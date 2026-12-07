@@ -3,6 +3,11 @@
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
 import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
+import { play } from "./sound.js";
+import { popcorn } from "./confetti.js";
+import { motionOff } from "./prefs.js";
+import { bindSettingsEvents } from "./settings-events.js";
+import { hop, celebrated, center } from "./effects.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -16,12 +21,42 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     else if (message) toast(message);
     return ok !== false;
   };
-  const open = (id) => { Object.assign(ui, { sheet: id, privacy: false, starter: null, detailsError: "", exportText: "" }); render(); };
-  const close = () => { Object.assign(ui, { sheet: null, privacy: false, starter: null, exportText: "" }); render(); };
+  // Opening a movie: the sheet grows out of the poster you tapped.
+  const open = (id, from) => {
+    cancelClose();
+    const r = from?.getBoundingClientRect?.();
+    ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
+    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+    play("whoosh");
+    render();
+  };
+  const reallyClose = () => {
+    Object.assign(ui, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "" });
+    render();
+  };
+  // Closing plays a short slide-out first, unless animations are off.
+  // Opening something else during that slide-out cancels the close.
+  let closeTimer = null;
+  const cancelClose = () => {
+    if (!closeTimer) return;
+    clearTimeout(closeTimer);
+    closeTimer = null;
+    document.querySelector("#sheet").classList.remove("out");
+  };
+  const close = () => {
+    const panel = document.querySelector("#sheet .sheet, #sheet .side");
+    if (!panel || motionOff()) { reallyClose(); return; }
+    if (closeTimer) return;
+    document.querySelector("#sheet").classList.add("out");
+    closeTimer = setTimeout(() => { closeTimer = null; document.querySelector("#sheet").classList.remove("out"); reallyClose(); }, 170);
+  };
+  const ratedCount = () => Object.values(store.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
 
   const actions = {
     close,
-    privacy: () => { Object.assign(ui, { privacy: true, sheet: null, starter: null }); render(); },
+    privacy: () => { Object.assign(ui, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true }); render(); },
+    "settings-open": () => {
+      cancelClose(); Object.assign(ui, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true }); play("whoosh"); render(); },
     "dismiss-note": () => store.clearNote(),
     "save-review": async (d) => {
       const text = ui.drafts[d.id] ?? document.getElementById(`review-${d.id}`)?.value ?? "";
@@ -34,16 +69,16 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     "pick-add": (d) => {
       const m = getCtx().byId.get(d.id);
       if (m && !isCatalogMovie(m.id) && !store.state.added.has(m.id)) store.addMovie(m);
-      did(store.setStatus(d.id, "want"), "Marked it!");
+      if (did(store.setStatus(d.id, "want"), "Marked it!")) { play("mark"); hop(); }
     },
-    "inbox-add": (d) => { if (did(store.setStatus(d.id, "want"), "Marked it!")) store.setSeen(d.rec, "added"); },
+    "inbox-add": (d) => { if (did(store.setStatus(d.id, "want"), "Marked it!")) { store.setSeen(d.rec, "added"); play("mark"); hop(); } },
     "inbox-dismiss": (d) => did(store.setSeen(d.rec, "dismissed")),
     "add-lookup": () => markey.lookUp(ui.q.trim()),
     "add-manual": () => { ui.add = { ...RESET_ADD(), manual: true }; render(); },
     "add-cancel": () => { ui.add = RESET_ADD(); render(); },
     "add-save": async () => {
       const m = ui.add.preview;
-      if (m && findDuplicate(m, getCtx().movies)) { toast("That movie is already here"); return; }
+      if (m && findDuplicate(m, getCtx().allMovies)) { toast("That movie is already here"); return; }
       if (m && did(await store.addMovie(m))) { ui.add = RESET_ADD(); open(m.id); }
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
@@ -68,10 +103,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "unhide-all": () => did(store.patchMe({ hidden: {} }), "Hidden picks can show up again"),
     // Friend requests: adding someone who added you = accepting.
-    "friend-add": (d) => {
+    "friend-add": (d, el) => {
       const me = store.state.me;
       if (did(store.patchMe({ friends: [...new Set([...me.friends, d.id])], ignored: me.ignored.filter((x) => x !== d.id) }))) {
-        toast(getCtx().rel.friends.includes(d.id) ? "You're friends now!" : "Friend request sent");
+        const nowFriends = getCtx().rel.friends.includes(d.id);
+        toast(nowFriends ? "You're friends now!" : "Friend request sent");
+        if (nowFriends) popcorn(center(el)); else play("click");
       }
     },
     "friend-ignore": (d) => did(store.patchMe({ ignored: [...new Set([...store.state.me.ignored, d.id])] }), "Request ignored"),
@@ -93,7 +130,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
   };
 
+  // Actions that make their own sound; every other tap gets a soft click.
+  const OWN_SOUND = new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
+
   document.addEventListener("click", (ev) => {
+    if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
     const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
@@ -107,15 +148,25 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       render();
       return;
     }
-    if (d.open !== undefined) { ev.preventDefault(); open(d.open); return; }
+    if (d.open !== undefined) { ev.preventDefault(); open(d.open, t); return; }
     if (d.status !== undefined) {
       const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
-      did(store.setStatus(d.id, d.status || null), msg);
+      if (did(store.setStatus(d.id, d.status || null), msg)) {
+        if (d.status === "want") { ui.flip = d.id; play("mark"); hop(); } else play(d.status === "watched" ? "star" : "click");
+      }
       return;
     }
     if (d.rate !== undefined) {
       const r = Number(d.rate);
-      did(store.setRating(d.id, store.state.me.entries[d.id]?.r === r ? null : r));
+      const before = ratedCount();
+      const next = store.state.me.entries[d.id]?.r === r ? null : r;
+      if (did(store.setRating(d.id, next))) {
+        ui.pop = next ? { id: d.id, r: next } : null;
+        // Big moments get popcorn: a 5-star rating, and your 3rd rating (onboarding done).
+        if (next === 5) { play("chime"); popcorn(center(t)); }
+        else if (before === 2 && ratedCount() === 3) { play("chime"); popcorn(center(t)); toast("Your picks are ready!"); }
+        else play("star");
+      }
       return;
     }
     if (d.lib !== undefined) { ui.lib = d.lib === "want" ? "want" : "watched"; if (ui.tab !== "library") location.hash = "#library"; render(); return; }
@@ -131,7 +182,17 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       render();
       return;
     }
-    if (d.friend !== undefined) { ui.friend = d.friend || null; ui.friendTab = "all"; render(); window.scrollTo(0, 0); return; }
+    if (d.friend !== undefined) {
+      ui.friend = d.friend || null;
+      ui.friendTab = "all";
+      render();
+      window.scrollTo(0, 0);
+      play("click");
+      // A 90%+ taste match gets popcorn, once per friend.
+      const f = ui.friend && getCtx().friends.find((x) => x.id === ui.friend);
+      if (f && f.match.score >= 90 && !celebrated(`match:${f.id}`)) setTimeout(() => popcorn(), 250);
+      return;
+    }
     if (d.ftab !== undefined) { ui.friendTab = d.ftab; render(); return; }
     if (d.sgenre !== undefined && ui.starter) {
       // Tap cycles: nothing -> love -> skip -> nothing
@@ -144,7 +205,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       return;
     }
     if (d.era !== undefined && ui.starter) { ui.starter = { ...ui.starter, era: d.era }; render(); return; }
-    if (Object.hasOwn(actions, d.action)) actions[d.action](d);
+    if (Object.hasOwn(actions, d.action)) {
+      if (!OWN_SOUND.has(d.action)) play("click");
+      actions[d.action](d, t);
+      return;
+    }
+    play("click");
   });
 
   document.addEventListener("submit", async (ev) => {
@@ -162,7 +228,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
         cast: [0, 1, 2].map((i) => $(`#add-cast-${i}`).value.trim()).filter(Boolean),
       };
       const { movie, errors } = checkMovie(draft, { level: "form" });
-      const dupe = movie && findDuplicate(movie, getCtx().movies);
+      const dupe = movie && findDuplicate(movie, getCtx().allMovies);
       if (errors.length || dupe) { ui.add = { ...ui.add, errors, dupe: dupe?.id || null, draft }; render(); return; }
       if (did(await store.addMovie(movie))) { ui.add = RESET_ADD(); open(movie.id); }
     }
@@ -195,6 +261,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter)) close();
+    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter || ui.settings)) close();
   });
+  // Closing from inside the sidebar (the ✕ and the backdrop) goes through the same close.
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest(".side [data-action='close']")) close();
+    if (ev.target.closest(".side [data-action='export'], .side [data-action='privacy']")) {
+      actions[ev.target.closest("[data-action]").dataset.action]();
+    }
+  });
+  bindSettingsEvents({ store, ui, render, toast, getCtx, did });
 }

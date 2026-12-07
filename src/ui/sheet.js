@@ -34,7 +34,7 @@ export function sheetView(ctx, id) {
 
     <div class="status">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "✓ Watched" : "Watched"}</button>
-      <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "✓ Marked" : "Mark it"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""} ${ui.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "✓ Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
     ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>`
@@ -43,7 +43,7 @@ export function sheetView(ctx, id) {
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
-      ${starInput(e.r, id)}
+      ${starInput(e.r, id, ui.pop?.id === id ? ui.pop.r : 0)}
       <label for="review-${esc(id)}" class="h3">Your review</label>
       <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
       <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>

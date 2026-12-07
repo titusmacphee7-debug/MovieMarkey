@@ -44,11 +44,13 @@ export function starText(r) {
 }
 
 // Tap the left half of a star for a half star, the right half for a full one.
-export function starInput(current, movieId) {
+// popTo: stars up to this value bounce in (right after a rating).
+export function starInput(current, movieId, popTo = 0) {
   let html = `<div class="stars" role="group" aria-label="Your rating">`;
   for (let i = 1; i <= 5; i++) {
     const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
-    html += `<span class="star ${fill}">★
+    const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
+    html += `<span class="star ${fill}${pop}" style="--i:${i}">★
       <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
       <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
     </span>`;
@@ -131,5 +133,6 @@ export const ICONS = {
   play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
   send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
   close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+  gear: P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
   spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
 };

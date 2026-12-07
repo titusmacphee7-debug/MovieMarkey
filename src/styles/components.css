@@ -128,9 +128,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 
 /* Movie sheet: slides up from the bottom on phones, centred on laptops */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:#000a}
-.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a;animation:up .22s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
-@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;transform:translateX(-50%);border-radius:20px;animation:none}}
+.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a}
+@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;translate:-50% 0;border-radius:20px}}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
@@ -183,3 +182,48 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .flabel{font-size:14px;color:var(--muted);margin:12px 0 6px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:8px}
 .errs{margin:6px 0;padding-left:20px;color:#ff9aa3;font-size:15px}
+
+/* Settings sidebar */
+.gear{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#0002;color:#fff;cursor:pointer}
+.gear:hover{background:#0004}
+.side{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(420px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding:20px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px;box-shadow:-10px 0 30px #000a}
+.side h3{margin-top:22px}
+.side h3 .meta{font-weight:400;margin-left:6px}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
+.tgl > span:first-child{display:flex;flex-direction:column}
+.tgl input{position:absolute;opacity:0;width:1px;height:1px}
+.knob{flex:none;width:48px;height:28px;border-radius:14px;background:var(--raised);border:1px solid var(--line);position:relative;transition:background .15s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.tgl input:checked + .knob{background:var(--red);border-color:var(--red)}
+.tgl input:checked + .knob::after{transform:translateX(20px);background:#fff}
+.tgl input:focus-visible + .knob{outline:3px solid var(--gold);outline-offset:2px}
+.range{display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;align-items:center;gap:12px;min-height:48px}
+.range input{accent-color:var(--red);padding:0;min-height:0;border:0;background:none}
+.danger{margin-top:12px;padding:12px 14px;border:1px solid #8a2d3a;background:#3b1a22;border-radius:12px}
+.danger-btn{background:#c0263a;border-color:#c0263a;color:#fff}
+
+/* Motion: transitions, click effects. All off with .calm (Reduce animations or the device setting). */
+#view.enter{animation:viewin .24s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+#sheet.in .sheet{animation:grow .26s cubic-bezier(.2,.9,.3,1.2)}
+#sheet.in .side{animation:slidein .24s ease-out}
+#sheet.in .sheet-bg{animation:fade .2s ease-out}
+#sheet.out .sheet{animation:shrink .17s ease-in forwards}
+#sheet.out .side{animation:slideout .17s ease-in forwards}
+#sheet.out .sheet-bg{animation:fade .17s ease-in reverse forwards}
+@keyframes grow{from{opacity:0;scale:.86}}
+@keyframes shrink{to{opacity:0;scale:.9}}
+@keyframes slidein{from{transform:translateX(100%)}}
+@keyframes slideout{to{transform:translateX(100%)}}
+@keyframes fade{from{opacity:0}}
+.btn,.chip,.poster,.mini,.gchip,.seg button,.person,.hit{transition:transform .12s ease,background .15s}
+.btn:active,.chip:active,.gchip:active,.seg button:active,.mini:active{transform:scale(.95)}
+.poster:active{transform:scale(.97)}
+.star.pop{animation:starpop .38s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes starpop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.btn.flip{animation:flip .45s ease-out}
+@keyframes flip{0%{transform:perspective(300px) rotateX(0)}50%{transform:perspective(300px) rotateX(90deg)}100%{transform:perspective(300px) rotateX(0)}}
+.brand .markey.hop{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-8deg)}65%{transform:translateY(0) rotate(6deg)}}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}

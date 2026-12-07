@@ -125,7 +125,9 @@ test("attack text from a friend never runs, and the privacy gate holds", async (
   await click('[data-open="heat-1995"]');
   await click('[data-action="get-details"]');
   assert.ok(doc.querySelector("#sheet").textContent.includes("window.__pwned"), "saved details should show as plain text");
-  await click('[data-action="privacy"]');
+  await click('[data-action="settings-open"]');
+  assert.ok(doc.querySelector(".side #exclude-input"), "settings should open");
+  await click('.side [data-action="privacy"]');
   window.location.hash = "#home";
   await wait(120);
   checkClean("home with inbox");
@@ -157,6 +159,48 @@ test("with no Claude at all, the page still works on this device", async () => {
   await wait(700);
   const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
   assert.equal(saved.me.entries["the-dark-knight-2008"].r, 4.5);
+  assert.deepEqual(errors, []);
+  window.close();
+});
+
+test("settings: excluding an actor removes their movies from For You", async () => {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (!/Could not parse CSS|Not implemented/.test(e.message)) errors.push(e.message); });
+  const dom = new JSDOM(html, { url: "https://moviemarkey.test/", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc });
+  const { window } = dom;
+  const doc = window.document;
+  await wait(200);
+  const rate = async (id, r) => {
+    doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
+    await wait(30);
+    doc.querySelector('[data-status="watched"]').click();
+    await wait(30);
+    doc.querySelector(`[data-rate="${r}"]`).click();
+    await wait(30);
+    window.document.querySelector('[data-action="close"]').click();
+    await wait(220);
+  };
+  doc.querySelector('[data-action="welcome-done"]').click();
+  for (const id of ["inception-2010", "the-dark-knight-2008", "the-prestige-2006"]) await rate(id, 5);
+  const recs = () => [...doc.querySelectorAll("#row-recs [data-open]")].map((b) => b.dataset.open);
+  assert.ok(recs().length > 0, "For You should show");
+  assert.ok(recs().includes("interstellar-2014"), "a Nolan fan should get Interstellar");
+
+  doc.querySelector('[data-action="settings-open"]').click();
+  await wait(50);
+  const input = doc.querySelector("#exclude-input");
+  input.value = "Matthew McConaughey";
+  input.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await wait(50);
+  assert.ok(doc.querySelector('.side [data-unexclude="people"]'), "the actor chip should show");
+  doc.querySelector('.side [data-maxrating="PG-13"]').click();
+  await wait(700);
+  assert.ok(!recs().includes("interstellar-2014"), "excluded actor's movie still showing");
+  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  assert.deepEqual(saved.me.settings.exclude.people, ["Matthew McConaughey"]);
+  assert.equal(saved.me.settings.maxRating, "PG-13");
   assert.deepEqual(errors, []);
   window.close();
 });

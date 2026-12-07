@@ -20,6 +20,8 @@ import { meView } from "./views/profile.js";
 import { sheetView } from "./sheet.js";
 import { privacyView } from "./privacy.js";
 import { starterView } from "./starter.js";
+import { settingsView } from "./settings.js";
+import { applyMotion, motionOff } from "./prefs.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -38,6 +40,13 @@ const ui = {
   feedAll: false,
   sheet: null,
   privacy: false,
+  settings: false,      // the settings sidebar
+  confirmDelete: false,
+  excludeMiss: "",
+  justOpened: false,    // play the open animation once
+  sheetOrigin: null,    // where the tapped poster was, so the sheet grows from it
+  pop: null,            // { id, r }: stars to pop after a rating
+  flip: null,           // movie id whose Mark it button just flipped
   starter: null, // the taste starter being edited: { love, skip, era }
   exportText: "",
   drafts: {},
@@ -68,6 +77,7 @@ function lookUpNames(ids) {
 const $ = (s) => document.querySelector(s);
 const getCtx = () => buildCtx({ store, ui, profiles });
 let queued = false;
+let lastViewKey = null;
 function render() {
   if (queued) return;
   queued = true;
@@ -114,14 +124,36 @@ function draw() {
     console.error(e);
     main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
   }
-  replaceKeeping($("#view"), main);
+  const view = $("#view");
+  replaceKeeping(view, main);
+  // Slide the page in when the tab (or the friend you're looking at) changes.
+  const key = `${ui.tab}:${ui.friend || ""}`;
+  if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
+    view.classList.remove("enter");
+    void view.offsetWidth;
+    view.classList.add("enter");
+  }
+  lastViewKey = key;
 
   let sheet = "";
   try {
-    sheet = ui.privacy ? privacyView(ui) : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
-  } catch (e) { console.error(e); ui.sheet = null; }
-  replaceKeeping($("#sheet"), sheet);
+    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui) : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+  } catch (e) { console.error(e); ui.sheet = null; ui.settings = false; }
+  const slot = $("#sheet");
+  if (!ui.justOpened) slot.classList.remove("in"); // the open animation plays once, not on every redraw
+  replaceKeeping(slot, sheet);
   document.body.classList.toggle("locked", Boolean(sheet));
+  if (ui.justOpened && sheet) {
+    const panel = slot.querySelector(".sheet, .side");
+    if (panel && ui.sheetOrigin && ui.sheet) panel.style.transformOrigin = `${ui.sheetOrigin.x}% ${ui.sheetOrigin.y}%`;
+    slot.classList.remove("in");
+    void slot.offsetWidth;
+    slot.classList.add("in");
+  }
+  ui.justOpened = false;
+  // One-shot effects: shown in this draw only.
+  ui.pop = null;
+  ui.flip = null;
 }
 
 // ---- routing ------------------------------------------------------------
@@ -140,6 +172,7 @@ function toast(text) {
   toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
 }
 
+applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
 bindEvents({ store, ui, render, toast, markey, getCtx });
 window.addEventListener("hashchange", route);

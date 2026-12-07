@@ -207,9 +207,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 
 /* Movie sheet: slides up from the bottom on phones, centred on laptops */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:#000a}
-.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a;animation:up .22s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:.4}}
-@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;transform:translateX(-50%);border-radius:20px;animation:none}}
+.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a}
+@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;translate:-50% 0;border-radius:20px}}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
@@ -262,6 +261,51 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .flabel{font-size:14px;color:var(--muted);margin:12px 0 6px}
 .three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:8px}
 .errs{margin:6px 0;padding-left:20px;color:#ff9aa3;font-size:15px}
+
+/* Settings sidebar */
+.gear{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#0002;color:#fff;cursor:pointer}
+.gear:hover{background:#0004}
+.side{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(420px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding:20px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px;box-shadow:-10px 0 30px #000a}
+.side h3{margin-top:22px}
+.side h3 .meta{font-weight:400;margin-left:6px}
+.tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
+.tgl > span:first-child{display:flex;flex-direction:column}
+.tgl input{position:absolute;opacity:0;width:1px;height:1px}
+.knob{flex:none;width:48px;height:28px;border-radius:14px;background:var(--raised);border:1px solid var(--line);position:relative;transition:background .15s}
+.knob::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.tgl input:checked + .knob{background:var(--red);border-color:var(--red)}
+.tgl input:checked + .knob::after{transform:translateX(20px);background:#fff}
+.tgl input:focus-visible + .knob{outline:3px solid var(--gold);outline-offset:2px}
+.range{display:grid;grid-template-columns:auto minmax(0,1fr) 3.5em;align-items:center;gap:12px;min-height:48px}
+.range input{accent-color:var(--red);padding:0;min-height:0;border:0;background:none}
+.danger{margin-top:12px;padding:12px 14px;border:1px solid #8a2d3a;background:#3b1a22;border-radius:12px}
+.danger-btn{background:#c0263a;border-color:#c0263a;color:#fff}
+
+/* Motion: transitions, click effects. All off with .calm (Reduce animations or the device setting). */
+#view.enter{animation:viewin .24s ease-out}
+@keyframes viewin{from{opacity:0;transform:translateY(10px)}}
+#sheet.in .sheet{animation:grow .26s cubic-bezier(.2,.9,.3,1.2)}
+#sheet.in .side{animation:slidein .24s ease-out}
+#sheet.in .sheet-bg{animation:fade .2s ease-out}
+#sheet.out .sheet{animation:shrink .17s ease-in forwards}
+#sheet.out .side{animation:slideout .17s ease-in forwards}
+#sheet.out .sheet-bg{animation:fade .17s ease-in reverse forwards}
+@keyframes grow{from{opacity:0;scale:.86}}
+@keyframes shrink{to{opacity:0;scale:.9}}
+@keyframes slidein{from{transform:translateX(100%)}}
+@keyframes slideout{to{transform:translateX(100%)}}
+@keyframes fade{from{opacity:0}}
+.btn,.chip,.poster,.mini,.gchip,.seg button,.person,.hit{transition:transform .12s ease,background .15s}
+.btn:active,.chip:active,.gchip:active,.seg button:active,.mini:active{transform:scale(.95)}
+.poster:active{transform:scale(.97)}
+.star.pop{animation:starpop .38s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i) * 45ms)}
+@keyframes starpop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+.btn.flip{animation:flip .45s ease-out}
+@keyframes flip{0%{transform:perspective(300px) rotateX(0)}50%{transform:perspective(300px) rotateX(90deg)}100%{transform:perspective(300px) rotateX(0)}}
+.brand .markey.hop{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-8deg)}65%{transform:translateY(0) rotate(6deg)}}
+.confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -286,7 +330,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
     </nav>
-    <button class="link priv" data-action="privacy">What we store</button>
+    <button class="gear" data-action="settings-open" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
 <div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
@@ -355,6 +399,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       director: text(raw.director, 80).trim() || "Unknown",
       runtime: num(raw.runtime, 1, 600),
       cast: stringList(raw.cast, 5, 60),
+      rating: ["G", "PG", "PG-13", "R", "NC-17", "NR"].includes(raw.rating) ? raw.rating : "NR",
       source: "added"
     };
   }
@@ -391,6 +436,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     const items = (Array.isArray(raw.items) ? raw.items : []).map((p) => ({ movie: validateMovie(p?.movie), why: text(p?.why, 160) })).filter((p) => p.movie).slice(0, 6);
     return { day: text(raw.day, 10), items };
   }
+  var AGE = ["any", "G", "PG", "PG-13", "R"];
+  function validateSettings(raw) {
+    const s = raw && typeof raw === "object" ? raw : {};
+    const ex = s.exclude && typeof s.exclude === "object" ? s.exclude : {};
+    return {
+      exclude: {
+        people: stringList(ex.people, 100, 60),
+        genres: stringList(ex.genres, 20, 20).filter((g) => GENRE_SET.has(g)),
+        movies: idList(ex.movies, 500)
+      },
+      maxRating: AGE.includes(s.maxRating) ? s.maxRating : "any",
+      hideUnrated: s.hideUnrated === true,
+      excludeInSearch: s.excludeInSearch === true,
+      profileVisibility: s.profileVisibility === "everyone" ? "everyone" : "friends"
+    };
+  }
   function idList(raw, limit) {
     return [...new Set((Array.isArray(raw) ? raw : []).filter(isSafeId))].slice(0, limit);
   }
@@ -417,6 +478,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       ai: validateUsage(r.ai),
       picks: validatePicks(r.picks),
       hidden: idMap(r.hidden, 1e3),
+      settings: validateSettings(r.settings),
       friends: idList(r.friends, 200),
       ignored: idList(r.ignored, 500),
       welcomed: r.welcomed === true,
@@ -692,6 +754,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
           }
         }
       },
+      // Erases your record, reviews and sent recommendations. Friends' own records may
+      // still list you as a friend; that's their data, and it means nothing once you're gone.
+      async deleteMine() {
+        if (!canChange()) return false;
+        clearTimeout(timer);
+        dirty = false;
+        try {
+          await retryOnce(() => adapter.deleteAllMine(state.meId));
+        } catch (e) {
+          problem(e);
+          return false;
+        }
+        state.me = emptyMe();
+        state.myReviews = {};
+        emit();
+        return true;
+      },
       // Everything saved about you, for "Copy my data" and the move to v2.
       exportMine() {
         return { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), me: state.me, reviews: state.myReviews };
@@ -743,6 +822,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         return snap.exists ? snap.data() : null;
       },
       saveDetails: (movieId, d) => db.doc(`details/${movieId}`).set(d),
+      async deleteAllMine(id) {
+        for (const sub of ["reviews", "sent"]) {
+          const snap = await db.collection(`people/${id}/${sub}`).get();
+          for (const d of snap.docs) await db.doc(`people/${id}/${sub}/${d.id}`).delete();
+        }
+        await db.doc(`people/${id}`).delete();
+      },
       // Names come from sign-in each time and are never saved.
       names: (ids) => ids.length ? user.profiles(ids) : Promise.resolve({})
     };
@@ -809,6 +895,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       },
       async names() {
         return {};
+      },
+      async deleteAllMine() {
+        try {
+          localStorage.removeItem(KEY);
+        } catch {
+        }
       }
     };
   }
@@ -1033,6 +1125,168 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     "the-holdovers-2023": ["Paul Giamatti", "Da'Vine Joy Randolph", "Dominic Sessa"]
   };
 
+  // src/data/ratings.js
+  var RATING_ORDER = ["G", "PG", "PG-13", "R", "NC-17"];
+  var RATINGS = {
+    "the-godfather-1972": "R",
+    "the-godfather-part-ii-1974": "R",
+    "the-shawshank-redemption-1994": "R",
+    "the-dark-knight-2008": "PG-13",
+    "pulp-fiction-1994": "R",
+    "fight-club-1999": "R",
+    "forrest-gump-1994": "PG-13",
+    "inception-2010": "PG-13",
+    "the-matrix-1999": "R",
+    "goodfellas-1990": "R",
+    "interstellar-2014": "PG-13",
+    "se7en-1995": "R",
+    "the-silence-of-the-lambs-1991": "R",
+    "spirited-away-2001": "PG",
+    "parasite-2019": "R",
+    "whiplash-2014": "R",
+    "the-prestige-2006": "PG-13",
+    "the-departed-2006": "R",
+    "gladiator-2000": "R",
+    "the-lion-king-1994": "G",
+    "back-to-the-future-1985": "PG",
+    "alien-1979": "R",
+    "aliens-1986": "R",
+    "terminator-2-judgment-day-1991": "R",
+    "jurassic-park-1993": "PG-13",
+    "saving-private-ryan-1998": "R",
+    "schindler-s-list-1993": "R",
+    "jaws-1975": "PG",
+    "raiders-of-the-lost-ark-1981": "PG",
+    "catch-me-if-you-can-2002": "PG-13",
+    "star-wars-1977": "PG",
+    "the-empire-strikes-back-1980": "PG",
+    "the-lord-of-the-rings-the-fellowship-of-the-ring-2001": "PG-13",
+    "the-lord-of-the-rings-the-return-of-the-king-2003": "PG-13",
+    "spider-man-into-the-spider-verse-2018": "PG",
+    "spider-man-across-the-spider-verse-2023": "PG",
+    "toy-story-1995": "G",
+    "wall-e-2008": "G",
+    "up-2009": "PG",
+    "inside-out-2015": "PG",
+    "coco-2017": "PG",
+    "ratatouille-2007": "G",
+    "the-incredibles-2004": "PG",
+    "the-iron-giant-1999": "PG",
+    "shrek-2001": "PG",
+    "mad-max-fury-road-2015": "R",
+    "blade-runner-1982": "R",
+    "blade-runner-2049-2017": "R",
+    "dune-2021": "PG-13",
+    "dune-part-two-2024": "PG-13",
+    "arrival-2016": "PG-13",
+    "prisoners-2013": "R",
+    "sicario-2015": "R",
+    "the-martian-2015": "PG-13",
+    "no-country-for-old-men-2007": "R",
+    "fargo-1996": "R",
+    "the-big-lebowski-1998": "R",
+    "there-will-be-blood-2007": "R",
+    "heat-1995": "R",
+    "reservoir-dogs-1992": "R",
+    "kill-bill-vol-1-2003": "R",
+    "django-unchained-2012": "R",
+    "inglourious-basterds-2009": "R",
+    "once-upon-a-time-in-hollywood-2019": "R",
+    "the-social-network-2010": "PG-13",
+    "gone-girl-2014": "R",
+    "zodiac-2007": "R",
+    "memento-2000": "R",
+    "oppenheimer-2023": "R",
+    "the-grand-budapest-hotel-2014": "R",
+    "fantastic-mr-fox-2009": "PG",
+    "get-out-2017": "R",
+    "us-2019": "R",
+    "nope-2022": "R",
+    "hereditary-2018": "R",
+    "the-shining-1980": "R",
+    "2001-a-space-odyssey-1968": "G",
+    "a-clockwork-orange-1971": "R",
+    "full-metal-jacket-1987": "R",
+    "the-thing-1982": "R",
+    "halloween-1978": "R",
+    "a-quiet-place-2018": "PG-13",
+    "it-follows-2014": "R",
+    "the-babadook-2014": "NR",
+    "psycho-1960": "R",
+    "rear-window-1954": "PG",
+    "vertigo-1958": "PG",
+    "casablanca-1942": "PG",
+    "citizen-kane-1941": "PG",
+    "12-angry-men-1957": "NR",
+    "the-good-the-bad-and-the-ugly-1966": "R",
+    "seven-samurai-1954": "NR",
+    "princess-mononoke-1997": "PG-13",
+    "my-neighbor-totoro-1988": "G",
+    "howl-s-moving-castle-2004": "PG",
+    "your-name-2016": "PG",
+    "akira-1988": "R",
+    "oldboy-2003": "R",
+    "memories-of-murder-2003": "NR",
+    "everything-everywhere-all-at-once-2022": "R",
+    "barbie-2023": "PG-13",
+    "lady-bird-2017": "R",
+    "little-women-2019": "PG",
+    "la-la-land-2016": "PG-13",
+    "moonlight-2016": "R",
+    "her-2013": "R",
+    "eternal-sunshine-of-the-spotless-mind-2004": "R",
+    "before-sunrise-1995": "R",
+    "past-lives-2023": "PG-13",
+    "amelie-2001": "R",
+    "pan-s-labyrinth-2006": "R",
+    "superbad-2007": "R",
+    "step-brothers-2008": "R",
+    "mean-girls-2004": "PG-13",
+    "napoleon-dynamite-2004": "PG",
+    "groundhog-day-1993": "PG",
+    "ferris-bueller-s-day-off-1986": "PG-13",
+    "the-breakfast-club-1985": "R",
+    "the-truman-show-1998": "PG",
+    "dead-poets-society-1989": "PG",
+    "monty-python-and-the-holy-grail-1975": "PG",
+    "shaun-of-the-dead-2004": "R",
+    "hot-fuzz-2007": "R",
+    "scott-pilgrim-vs-the-world-2010": "PG-13",
+    "baby-driver-2017": "R",
+    "john-wick-2014": "R",
+    "die-hard-1988": "R",
+    "top-gun-maverick-2022": "PG-13",
+    "edge-of-tomorrow-2014": "PG-13",
+    "the-avengers-2012": "PG-13",
+    "avengers-endgame-2019": "PG-13",
+    "guardians-of-the-galaxy-2014": "PG-13",
+    "black-panther-2018": "PG-13",
+    "creed-2015": "PG-13",
+    "sinners-2025": "R",
+    "rocky-1976": "PG",
+    "ford-v-ferrari-2019": "PG-13",
+    "logan-2017": "R",
+    "titanic-1997": "PG-13",
+    "avatar-2009": "PG-13",
+    "the-wolf-of-wall-street-2013": "R",
+    "taxi-driver-1976": "R",
+    "shutter-island-2010": "R",
+    "killers-of-the-flower-moon-2023": "R",
+    "joker-2019": "R",
+    "the-batman-2022": "PG-13",
+    "knives-out-2019": "PG-13",
+    "drive-2011": "R",
+    "nightcrawler-2014": "R",
+    "uncut-gems-2019": "R",
+    "ex-machina-2014": "R",
+    "children-of-men-2006": "R",
+    "gravity-2013": "PG-13",
+    "harry-potter-and-the-prisoner-of-azkaban-2004": "PG",
+    "pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003": "PG-13",
+    "good-will-hunting-1997": "R",
+    "the-holdovers-2023": "R"
+  };
+
   // src/data/waves/index.js
   var WAVES = [];
 
@@ -1198,7 +1452,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
   ];
   var STARTER = ROWS.map(([title, year, genres, director, runtime]) => {
     const id = makeMovieId(title, year);
-    return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
+    return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], rating: RATINGS[id] || "NR", source: "catalog" };
   });
   var CATALOG = [...STARTER, ...WAVES.flatMap((w) => w.movies.map((m) => ({ ...m, source: "catalog" })))];
   var QUICK_START_IDS = [
@@ -1509,11 +1763,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     if (typeof r !== "number") return "";
     return "\u2605".repeat(Math.floor(r)) + (r % 1 ? "\xBD" : "");
   }
-  function starInput(current, movieId) {
+  function starInput(current, movieId, popTo = 0) {
     let html = `<div class="stars" role="group" aria-label="Your rating">`;
     for (let i = 1; i <= 5; i++) {
       const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
-      html += `<span class="star ${fill}">\u2605
+      const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
+      html += `<span class="star ${fill}${pop}" style="--i:${i}">\u2605
       <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
       <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
     </span>`;
@@ -1590,6 +1845,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
     send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
     close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+    gear: P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
   };
 
@@ -1678,102 +1934,6 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     return events.sort((a, b) => b.at - a.at).slice(0, limit);
   }
 
-  // src/ui/derive.js
-  var catalogIds = new Set(CATALOG.map((m) => m.id));
-  var isCatalogMovie = (id) => catalogIds.has(id);
-  function buildCtx({ store: store2, ui: ui2, profiles: profiles2 }) {
-    const state = store2.state;
-    const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
-    const movies = [...CATALOG, ...added];
-    const byId = new Map(movies.map((m) => [m.id, m]));
-    for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
-    const taste = computeTaste(state.me.entries, byId);
-    const rel = relationships(state.meId, state.me, state.people);
-    const friends = rel.friends.map((id) => [id, state.people.get(id)]).map(([id, p]) => ({
-      id,
-      entries: p.doc.entries,
-      match: tasteMatch(state.me.entries, p.doc.entries),
-      taste: computeTaste(p.doc.entries, byId)
-    })).sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
-    const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched").sort((a, b) => b.at - a.at);
-    const starter = state.me.starter;
-    const base = { myEntries: state.me.entries, friends, movies, inbox, starter, hidden: state.me.hidden };
-    const unwatched = recommend({ ...base, limit: 1e6 });
-    const upNext = recommend({ ...base, from: "want", limit: 1e6 });
-    const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
-    const nameOf = (id) => profiles2.get(id)?.name || "A friend";
-    return {
-      store: store2,
-      state,
-      ui: ui2,
-      movies,
-      byId,
-      taste,
-      friends,
-      inbox,
-      starter,
-      rel,
-      recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
-      upNext: upNext.slice(0, 20),
-      // No guesses until Markey has something to go on.
-      guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
-      nameOf,
-      profileOf: (id) => ({ name: nameOf(id), avatarUrl: profiles2.get(id)?.avatarUrl || "" }),
-      badge: (id) => {
-        const e = state.me.entries[id];
-        if (e?.s === "watched") return e.r ? starText(e.r) : "\u2713";
-        if (e?.s === "want") return "Marked";
-        return "";
-      }
-    };
-  }
-
-  // src/logic/movie-check.js
-  var GENRE_SET2 = new Set(GENRES);
-  var THIS_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
-  function titleKey(title) {
-    return String(title || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
-  }
-  function checkMovie(raw, { level = "wave" } = {}) {
-    const errors = [];
-    const warnings = [];
-    const title = typeof raw?.title === "string" ? raw.title.trim() : "";
-    if (!title) errors.push("Title is missing.");
-    else if (title.length > 120) errors.push("Title is over 120 characters.");
-    const year = Number(raw?.year);
-    const hasYear = Number.isInteger(year) && year >= 1888 && year <= THIS_YEAR + 2;
-    if (!hasYear) (level === "wave" ? errors : warnings).push("Year is missing or not a real release year.");
-    const genres = Array.isArray(raw?.genres) ? raw.genres : [];
-    const bad = genres.filter((g) => !GENRE_SET2.has(g));
-    if (bad.length) errors.push(`Unknown genre: ${bad.join(", ")}. Use: ${GENRES.join(", ")}.`);
-    if (!genres.length) errors.push("Pick at least 1 genre.");
-    if (genres.length > 3) errors.push("At most 3 genres.");
-    if (new Set(genres).size !== genres.length) errors.push("A genre is listed twice.");
-    const director = typeof raw?.director === "string" ? raw.director.trim() : "";
-    if (!director) (level === "wave" ? errors : warnings).push("Director is missing.");
-    const runtime = raw?.runtime == null || raw.runtime === "" ? null : Number(raw.runtime);
-    if (runtime == null) (level === "wave" ? errors : warnings).push("Runtime is missing.");
-    else if (!Number.isInteger(runtime) || runtime < 1 || runtime > 600) errors.push("Runtime should be minutes, 1 to 600.");
-    const cast = (Array.isArray(raw?.cast) ? raw.cast : []).map((c) => typeof c === "string" ? c.trim() : "").filter(Boolean);
-    if (!cast.length) (level === "wave" ? errors : warnings).push("Add at least 1 main actor.");
-    if (cast.length > 3) errors.push("At most 3 main actors.");
-    if (errors.length) return { movie: null, errors, warnings };
-    const movie = {
-      id: makeMovieId(title, hasYear ? year : null),
-      title,
-      year: hasYear ? year : null,
-      genres: genres.slice(),
-      director: director || "Unknown",
-      runtime,
-      cast
-    };
-    return { movie, errors, warnings };
-  }
-  function findDuplicate(movie, existing) {
-    const key = titleKey(movie.title);
-    return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
-  }
-
   // src/logic/filter.js
   var EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all" });
   var SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", guess: "Markey's guess" };
@@ -1824,6 +1984,450 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
   }
 
+  // src/logic/exclude.js
+  var DEFAULT_SETTINGS = Object.freeze({
+    exclude: Object.freeze({ people: [], genres: [], movies: [] }),
+    maxRating: "any",
+    // "any" | "G" | "PG" | "PG-13" | "R"
+    hideUnrated: false,
+    // also hide movies with no age rating, when a limit is set
+    excludeInSearch: false,
+    profileVisibility: "friends"
+    // "friends" | "everyone"
+  });
+  function excludedBecause(movie, settings) {
+    const s = settings || DEFAULT_SETTINGS;
+    const ex = s.exclude || DEFAULT_SETTINGS.exclude;
+    if (ex.movies.includes(movie.id)) return "You excluded this movie";
+    const person = ex.people.find((p) => hasPerson(movie, p));
+    if (person) return `You excluded ${person}`;
+    const genre = ex.genres.find((g) => movie.genres.includes(g));
+    if (genre) return `You excluded ${genre}`;
+    if (s.maxRating && s.maxRating !== "any") {
+      const limit = RATING_ORDER.indexOf(s.maxRating);
+      const r = movie.rating;
+      if (!r || r === "NR") return s.hideUnrated ? "Not rated, and you hide unrated movies" : null;
+      if (RATING_ORDER.indexOf(r) > limit) return `Rated ${r}, above your ${s.maxRating} limit`;
+    }
+    return null;
+  }
+  var isExcluded = (movie, settings) => excludedBecause(movie, settings) !== null;
+
+  // src/ui/derive.js
+  var catalogIds = new Set(CATALOG.map((m) => m.id));
+  var isCatalogMovie = (id) => catalogIds.has(id);
+  function buildCtx({ store: store2, ui: ui2, profiles: profiles2 }) {
+    const state = store2.state;
+    const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
+    const movies = [...CATALOG, ...added];
+    const byId = new Map(movies.map((m) => [m.id, m]));
+    for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
+    const taste = computeTaste(state.me.entries, byId);
+    const rel = relationships(state.meId, state.me, state.people);
+    const friends = rel.friends.map((id) => [id, state.people.get(id)]).map(([id, p]) => ({
+      id,
+      entries: p.doc.entries,
+      match: tasteMatch(state.me.entries, p.doc.entries),
+      taste: computeTaste(p.doc.entries, byId)
+    })).sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
+    const publicPeople = rel.others.concat(rel.incoming, rel.outgoing).filter((id) => state.people.get(id)?.doc.settings?.profileVisibility === "everyone").map((id) => {
+      const entries = state.people.get(id).doc.entries;
+      return { id, entries, match: tasteMatch(state.me.entries, entries), taste: computeTaste(entries, byId) };
+    });
+    const settings = state.me.settings;
+    const allowed = movies.filter((m) => !isExcluded(m, settings));
+    const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings)).sort((a, b) => b.at - a.at);
+    const starter = state.me.starter;
+    const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
+    const unwatched = recommend({ ...base, limit: 1e6 });
+    const upNext = recommend({ ...base, from: "want", limit: 1e6 });
+    const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
+    const nameOf = (id) => profiles2.get(id)?.name || "A friend";
+    return {
+      store: store2,
+      state,
+      ui: ui2,
+      byId,
+      taste,
+      friends,
+      inbox,
+      starter,
+      rel,
+      publicPeople,
+      settings,
+      movies: settings.excludeInSearch ? allowed : movies,
+      allMovies: movies,
+      isExcluded: (m) => isExcluded(m, settings),
+      recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
+      upNext: upNext.slice(0, 20),
+      // No guesses until Markey has something to go on.
+      guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
+      nameOf,
+      profileOf: (id) => ({ name: nameOf(id), avatarUrl: profiles2.get(id)?.avatarUrl || "" }),
+      badge: (id) => {
+        const e = state.me.entries[id];
+        if (e?.s === "watched") return e.r ? starText(e.r) : "\u2713";
+        if (e?.s === "want") return "Marked";
+        return "";
+      }
+    };
+  }
+
+  // src/logic/movie-check.js
+  var GENRE_SET2 = new Set(GENRES);
+  var THIS_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
+  function titleKey(title) {
+    return String(title || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function checkMovie(raw, { level = "wave" } = {}) {
+    const errors = [];
+    const warnings = [];
+    const title = typeof raw?.title === "string" ? raw.title.trim() : "";
+    if (!title) errors.push("Title is missing.");
+    else if (title.length > 120) errors.push("Title is over 120 characters.");
+    const year = Number(raw?.year);
+    const hasYear = Number.isInteger(year) && year >= 1888 && year <= THIS_YEAR + 2;
+    if (!hasYear) (level === "wave" ? errors : warnings).push("Year is missing or not a real release year.");
+    const genres = Array.isArray(raw?.genres) ? raw.genres : [];
+    const bad = genres.filter((g) => !GENRE_SET2.has(g));
+    if (bad.length) errors.push(`Unknown genre: ${bad.join(", ")}. Use: ${GENRES.join(", ")}.`);
+    if (!genres.length) errors.push("Pick at least 1 genre.");
+    if (genres.length > 3) errors.push("At most 3 genres.");
+    if (new Set(genres).size !== genres.length) errors.push("A genre is listed twice.");
+    const director = typeof raw?.director === "string" ? raw.director.trim() : "";
+    if (!director) (level === "wave" ? errors : warnings).push("Director is missing.");
+    const runtime = raw?.runtime == null || raw.runtime === "" ? null : Number(raw.runtime);
+    if (runtime == null) (level === "wave" ? errors : warnings).push("Runtime is missing.");
+    else if (!Number.isInteger(runtime) || runtime < 1 || runtime > 600) errors.push("Runtime should be minutes, 1 to 600.");
+    const cast = (Array.isArray(raw?.cast) ? raw.cast : []).map((c) => typeof c === "string" ? c.trim() : "").filter(Boolean);
+    if (!cast.length) (level === "wave" ? errors : warnings).push("Add at least 1 main actor.");
+    if (cast.length > 3) errors.push("At most 3 main actors.");
+    const rating = raw?.rating ?? null;
+    if (rating !== null && !["G", "PG", "PG-13", "R", "NC-17", "NR"].includes(rating)) errors.push("Age rating should be G, PG, PG-13, R, NC-17 or NR.");
+    if (rating === null && level === "wave") warnings.push("No age rating: it will count as not rated.");
+    if (errors.length) return { movie: null, errors, warnings };
+    const movie = {
+      id: makeMovieId(title, hasYear ? year : null),
+      title,
+      year: hasYear ? year : null,
+      genres: genres.slice(),
+      director: director || "Unknown",
+      runtime,
+      cast,
+      rating: rating || "NR"
+    };
+    return { movie, errors, warnings };
+  }
+  function findDuplicate(movie, existing) {
+    const key = titleKey(movie.title);
+    return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
+  }
+
+  // src/ui/prefs.js
+  var KEY2 = "moviemarkey:device";
+  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false };
+  var prefs = { ...DEFAULTS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY2) || "null");
+    if (saved && typeof saved === "object") {
+      prefs = {
+        volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1 ? saved.volume : DEFAULTS.volume,
+        muted: saved.muted === true,
+        reduceMotion: saved.reduceMotion === true
+      };
+    }
+  } catch {
+  }
+  var getPrefs = () => prefs;
+  function setPrefs(patch) {
+    prefs = { ...prefs, ...patch };
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(prefs));
+    } catch {
+    }
+    applyMotion();
+  }
+  function motionOff() {
+    if (prefs.reduceMotion) return true;
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  }
+  function applyMotion() {
+    document.documentElement.classList.toggle("calm", motionOff());
+  }
+
+  // src/ui/sound.js
+  var ctx = null;
+  function audio() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ctx = new AC();
+      } catch {
+        return null;
+      }
+    }
+    if (ctx.state === "suspended") ctx.resume().catch(() => {
+    });
+    return ctx;
+  }
+  function tone(a, { freq, to = freq, start = 0, dur = 0.08, type = "sine", gain = 1 }) {
+    const t = a.currentTime + start;
+    const osc = a.createOscillator();
+    const g = a.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), t + dur);
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(gain * getPrefs().volume, t + 8e-3);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    osc.connect(g).connect(a.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+  function noise(a, { start = 0, dur = 0.2, from = 400, to = 2400, gain = 0.5, q: q2 = 1 }) {
+    const t = a.currentTime + start;
+    const buf = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource();
+    src.buffer = buf;
+    const f = a.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = q2;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = a.createGain();
+    g.gain.setValueAtTime(1e-4, t);
+    g.gain.exponentialRampToValueAtTime(gain * getPrefs().volume, t + dur * 0.3);
+    g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+    src.connect(f).connect(g).connect(a.destination);
+    src.start(t);
+  }
+  var SOUNDS = {
+    click: (a) => tone(a, { freq: 1400, to: 900, dur: 0.035, type: "triangle", gain: 0.25 }),
+    mark: (a) => {
+      tone(a, { freq: 520, to: 780, dur: 0.09, type: "triangle", gain: 0.5 });
+      tone(a, { freq: 1040, dur: 0.07, start: 0.07, gain: 0.3 });
+    },
+    star: (a) => tone(a, { freq: 880, to: 1320, dur: 0.06, type: "sine", gain: 0.35 }),
+    chime: (a) => [523, 659, 784, 1047].forEach((f, i) => tone(a, { freq: f, dur: 0.35, start: i * 0.07, gain: 0.45 })),
+    whoosh: (a) => noise(a, { dur: 0.22, from: 300, to: 2600, gain: 0.35, q: 0.7 }),
+    pop: (a) => {
+      for (let i = 0; i < 7; i++) noise(a, { start: i * 0.045 + Math.random() * 0.03, dur: 0.05, from: 1800, to: 900, gain: 0.7, q: 3 });
+    }
+  };
+  function play(name) {
+    const p = getPrefs();
+    if (p.muted || p.volume <= 0 || !Object.hasOwn(SOUNDS, name)) return;
+    const a = audio();
+    if (!a) return;
+    try {
+      SOUNDS[name](a);
+    } catch {
+    }
+  }
+
+  // src/ui/confetti.js
+  var running = false;
+  function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count = 36 } = {}) {
+    play("pop");
+    if (motionOff() || running) return;
+    running = true;
+    const c = document.createElement("canvas");
+    c.className = "confetti";
+    c.setAttribute("aria-hidden", "true");
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    c.width = window.innerWidth * dpr;
+    c.height = window.innerHeight * dpr;
+    document.body.append(c);
+    let g = null;
+    try {
+      g = c.getContext("2d");
+    } catch {
+    }
+    if (!g) {
+      c.remove();
+      running = false;
+      return;
+    }
+    g.scale(dpr, dpr);
+    const pieces = Array.from({ length: count }, () => ({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 9,
+      vy: -6 - Math.random() * 9,
+      r: 5 + Math.random() * 6,
+      spin: Math.random() * 6,
+      turn: (Math.random() - 0.5) * 0.3,
+      butter: Math.random() < 0.35
+      // some pieces are buttery yellow
+    }));
+    function kernel(p) {
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.spin);
+      const puffs = [[0, 0, 1], [p.r * 0.7, -p.r * 0.3, 0.8], [-p.r * 0.5, -p.r * 0.5, 0.75]];
+      g.fillStyle = "rgba(120, 60, 20, 0.35)";
+      for (const [px, py, s] of puffs) {
+        g.beginPath();
+        g.arc(px + 1, py + 1.5, p.r * s, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillStyle = p.butter ? "#ffe08a" : "#fff8ea";
+      for (const [px, py, s] of puffs) {
+        g.beginPath();
+        g.arc(px, py, p.r * s, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.restore();
+    }
+    const start = performance.now();
+    function frame(now) {
+      const t = now - start;
+      g.clearRect(0, 0, c.width, c.height);
+      for (const p of pieces) {
+        p.vy += 0.35;
+        p.vx *= 0.99;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.spin += p.turn;
+        kernel(p);
+      }
+      if (t < 1600) requestAnimationFrame(frame);
+      else {
+        c.remove();
+        running = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // src/ui/settings-events.js
+  function bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did }) {
+    const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
+    const patchExclude = (patch) => patchSettings({ exclude: { ...store2.state.me.settings.exclude, ...patch } });
+    function matchExclude(text2) {
+      const t = text2.trim().toLowerCase();
+      if (!t) return null;
+      const genre = GENRES.find((g) => g.toLowerCase() === t);
+      if (genre) return { kind: "genres", value: genre };
+      const movies = getCtx2().allMovies;
+      const person = peopleIndex(movies).find((p) => p.name.toLowerCase() === t);
+      if (person) return { kind: "people", value: person.name };
+      const movie = movies.find((m) => `${m.title} (${m.year || "?"})`.toLowerCase() === t) || movies.find((m) => m.title.toLowerCase() === t);
+      if (movie) return { kind: "movies", value: movie.id };
+      return null;
+    }
+    const actions = {
+      "delete-ask": () => {
+        ui2.confirmDelete = true;
+        render2();
+      },
+      "delete-cancel": () => {
+        ui2.confirmDelete = false;
+        render2();
+      },
+      "delete-mine": async () => {
+        ui2.confirmDelete = false;
+        if (await store2.deleteMine()) {
+          toast2("Your data is deleted");
+          ui2.settings = false;
+        } else did(false);
+        render2();
+      }
+    };
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");
+      if (!t || !t.closest(".side")) return;
+      const d = t.dataset;
+      if (d.unexclude !== void 0) {
+        const list = store2.state.me.settings.exclude[d.unexclude];
+        if (Array.isArray(list)) patchExclude({ [d.unexclude]: list.filter((x) => x !== d.v) });
+      } else if (d.maxrating !== void 0) {
+        patchSettings({ maxRating: d.maxrating });
+      } else if (d.visibility !== void 0) {
+        patchSettings({ profileVisibility: d.visibility === "everyone" ? "everyone" : "friends" });
+      } else if (Object.hasOwn(actions, d.action)) {
+        actions[d.action]();
+        return;
+      } else return;
+      play("click");
+    });
+    document.addEventListener("change", (ev) => {
+      const el = ev.target;
+      switch (el.id) {
+        case "set-muted":
+          setPrefs({ muted: el.checked });
+          render2();
+          play("click");
+          break;
+        case "set-volume":
+          setPrefs({ volume: Number(el.value) / 100 });
+          render2();
+          play("mark");
+          break;
+        case "set-motion":
+          setPrefs({ reduceMotion: el.checked });
+          render2();
+          play("click");
+          break;
+        case "set-unrated":
+          patchSettings({ hideUnrated: el.checked });
+          break;
+        case "set-insearch":
+          patchSettings({ excludeInSearch: el.checked });
+          break;
+        case "exclude-input": {
+          const hit = matchExclude(el.value);
+          ui2.excludeMiss = hit ? "" : el.value.trim();
+          if (hit) {
+            const list = store2.state.me.settings.exclude[hit.kind];
+            if (!list.includes(hit.value) && patchExclude({ [hit.kind]: [...list, hit.value] })) toast2("Excluded");
+            el.value = "";
+          }
+          render2();
+          break;
+        }
+        default:
+          break;
+      }
+    });
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "set-volume") return;
+      const label = ev.target.nextElementSibling;
+      if (label) label.textContent = `${ev.target.value}%`;
+      setPrefs({ volume: Number(ev.target.value) / 100 });
+    });
+    return { prefs: getPrefs };
+  }
+
+  // src/ui/effects.js
+  function hop() {
+    const m = document.querySelector(".brand .markey");
+    if (!m || motionOff()) return;
+    m.classList.remove("hop");
+    void m.getBoundingClientRect();
+    m.classList.add("hop");
+  }
+  function center(el) {
+    const r = el?.getBoundingClientRect?.();
+    return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : {};
+  }
+  function celebrated(key) {
+    try {
+      const seen = JSON.parse(localStorage.getItem("moviemarkey:celebrated") || "[]");
+      if (seen.includes(key)) return true;
+      localStorage.setItem("moviemarkey:celebrated", JSON.stringify([...seen, key].slice(-200)));
+    } catch {
+    }
+    return false;
+  }
+
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
   var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -1834,18 +2438,50 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       else if (message) toast2(message);
       return ok !== false;
     };
-    const open = (id) => {
-      Object.assign(ui2, { sheet: id, privacy: false, starter: null, detailsError: "", exportText: "" });
+    const open = (id, from) => {
+      cancelClose();
+      const r = from?.getBoundingClientRect?.();
+      ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
+      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+      play("whoosh");
       render2();
+    };
+    const reallyClose = () => {
+      Object.assign(ui2, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "" });
+      render2();
+    };
+    let closeTimer = null;
+    const cancelClose = () => {
+      if (!closeTimer) return;
+      clearTimeout(closeTimer);
+      closeTimer = null;
+      document.querySelector("#sheet").classList.remove("out");
     };
     const close = () => {
-      Object.assign(ui2, { sheet: null, privacy: false, starter: null, exportText: "" });
-      render2();
+      const panel2 = document.querySelector("#sheet .sheet, #sheet .side");
+      if (!panel2 || motionOff()) {
+        reallyClose();
+        return;
+      }
+      if (closeTimer) return;
+      document.querySelector("#sheet").classList.add("out");
+      closeTimer = setTimeout(() => {
+        closeTimer = null;
+        document.querySelector("#sheet").classList.remove("out");
+        reallyClose();
+      }, 170);
     };
+    const ratedCount = () => Object.values(store2.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
     const actions = {
       close,
       privacy: () => {
-        Object.assign(ui2, { privacy: true, sheet: null, starter: null });
+        Object.assign(ui2, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true });
+        render2();
+      },
+      "settings-open": () => {
+        cancelClose();
+        Object.assign(ui2, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true });
+        play("whoosh");
         render2();
       },
       "dismiss-note": () => store2.clearNote(),
@@ -1865,10 +2501,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       "pick-add": (d) => {
         const m = getCtx2().byId.get(d.id);
         if (m && !isCatalogMovie(m.id) && !store2.state.added.has(m.id)) store2.addMovie(m);
-        did(store2.setStatus(d.id, "want"), "Marked it!");
+        if (did(store2.setStatus(d.id, "want"), "Marked it!")) {
+          play("mark");
+          hop();
+        }
       },
       "inbox-add": (d) => {
-        if (did(store2.setStatus(d.id, "want"), "Marked it!")) store2.setSeen(d.rec, "added");
+        if (did(store2.setStatus(d.id, "want"), "Marked it!")) {
+          store2.setSeen(d.rec, "added");
+          play("mark");
+          hop();
+        }
       },
       "inbox-dismiss": (d) => did(store2.setSeen(d.rec, "dismissed")),
       "add-lookup": () => markey3.lookUp(ui2.q.trim()),
@@ -1882,7 +2525,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       },
       "add-save": async () => {
         const m = ui2.add.preview;
-        if (m && findDuplicate(m, getCtx2().movies)) {
+        if (m && findDuplicate(m, getCtx2().allMovies)) {
           toast2("That movie is already here");
           return;
         }
@@ -1916,10 +2559,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       },
       "unhide-all": () => did(store2.patchMe({ hidden: {} }), "Hidden picks can show up again"),
       // Friend requests: adding someone who added you = accepting.
-      "friend-add": (d) => {
+      "friend-add": (d, el) => {
         const me = store2.state.me;
         if (did(store2.patchMe({ friends: [.../* @__PURE__ */ new Set([...me.friends, d.id])], ignored: me.ignored.filter((x) => x !== d.id) }))) {
-          toast2(getCtx2().rel.friends.includes(d.id) ? "You're friends now!" : "Friend request sent");
+          const nowFriends = getCtx2().rel.friends.includes(d.id);
+          toast2(nowFriends ? "You're friends now!" : "Friend request sent");
+          if (nowFriends) popcorn(center(el));
+          else play("click");
         }
       },
       "friend-ignore": (d) => did(store2.patchMe({ ignored: [.../* @__PURE__ */ new Set([...store2.state.me.ignored, d.id])] }), "Request ignored"),
@@ -1953,7 +2599,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         }
       }
     };
+    const OWN_SOUND = /* @__PURE__ */ new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
     document.addEventListener("click", (ev) => {
+      if (ev.target.closest(".side")) return;
       const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
@@ -1973,17 +2621,35 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
       if (d.open !== void 0) {
         ev.preventDefault();
-        open(d.open);
+        open(d.open, t);
         return;
       }
       if (d.status !== void 0) {
         const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
-        did(store2.setStatus(d.id, d.status || null), msg);
+        if (did(store2.setStatus(d.id, d.status || null), msg)) {
+          if (d.status === "want") {
+            ui2.flip = d.id;
+            play("mark");
+            hop();
+          } else play(d.status === "watched" ? "star" : "click");
+        }
         return;
       }
       if (d.rate !== void 0) {
         const r = Number(d.rate);
-        did(store2.setRating(d.id, store2.state.me.entries[d.id]?.r === r ? null : r));
+        const before = ratedCount();
+        const next = store2.state.me.entries[d.id]?.r === r ? null : r;
+        if (did(store2.setRating(d.id, next))) {
+          ui2.pop = next ? { id: d.id, r: next } : null;
+          if (next === 5) {
+            play("chime");
+            popcorn(center(t));
+          } else if (before === 2 && ratedCount() === 3) {
+            play("chime");
+            popcorn(center(t));
+            toast2("Your picks are ready!");
+          } else play("star");
+        }
         return;
       }
       if (d.lib !== void 0) {
@@ -2024,6 +2690,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         ui2.friendTab = "all";
         render2();
         window.scrollTo(0, 0);
+        play("click");
+        const f2 = ui2.friend && getCtx2().friends.find((x) => x.id === ui2.friend);
+        if (f2 && f2.match.score >= 90 && !celebrated(`match:${f2.id}`)) setTimeout(() => popcorn(), 250);
         return;
       }
       if (d.ftab !== void 0) {
@@ -2045,7 +2714,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         render2();
         return;
       }
-      if (Object.hasOwn(actions, d.action)) actions[d.action](d);
+      if (Object.hasOwn(actions, d.action)) {
+        if (!OWN_SOUND.has(d.action)) play("click");
+        actions[d.action](d, t);
+        return;
+      }
+      play("click");
     });
     document.addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -2061,7 +2735,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
           cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`).value.trim()).filter(Boolean)
         };
         const { movie, errors } = checkMovie(draft, { level: "form" });
-        const dupe = movie && findDuplicate(movie, getCtx2().movies);
+        const dupe = movie && findDuplicate(movie, getCtx2().allMovies);
         if (errors.length || dupe) {
           ui2.add = { ...ui2.add, errors, dupe: dupe?.id || null, draft };
           render2();
@@ -2115,8 +2789,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
     });
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && (ui2.sheet || ui2.privacy || ui2.starter)) close();
+      if (ev.key === "Escape" && (ui2.sheet || ui2.privacy || ui2.starter || ui2.settings)) close();
     });
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest(".side [data-action='close']")) close();
+      if (ev.target.closest(".side [data-action='export'], .side [data-action='privacy']")) {
+        actions[ev.target.closest("[data-action]").dataset.action]();
+      }
+    });
+    bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did });
   }
 
   // src/logic/limits.js
@@ -2241,7 +2922,7 @@ Reply with JSON only: {"summary": "..."}`;
     const used = (kind, extra = {}) => store2.patchMe({ ai: recordAi(store2.state.me.ai, kind), ...extra });
     const entriesWith = (s) => Object.entries(store2.state.me.entries).filter(([, e]) => e.s === s);
     return {
-      async askPicks(ctx) {
+      async askPicks(ctx2) {
         const stop = blocked("picks");
         if (stop) {
           ui2.ai = { loading: false, error: stop };
@@ -2250,8 +2931,8 @@ Reply with JSON only: {"summary": "..."}`;
         }
         ui2.ai = { loading: true, error: "" };
         render2();
-        const ratedList = entriesWith("watched").filter(([, e]) => e.r).map(([id, e]) => ({ ...ctx.byId.get(id), rating: e.r })).filter((x) => x.title).sort((a, b) => Math.abs(b.rating - 3) - Math.abs(a.rating - 3)).slice(0, 40);
-        const titles = (s) => entriesWith(s).map(([id]) => ctx.byId.get(id)?.title).filter(Boolean);
+        const ratedList = entriesWith("watched").filter(([, e]) => e.r).map(([id, e]) => ({ ...ctx2.byId.get(id), rating: e.r })).filter((x) => x.title).sort((a, b) => Math.abs(b.rating - 3) - Math.abs(a.rating - 3)).slice(0, 40);
+        const titles = (s) => entriesWith(s).map(([id]) => ctx2.byId.get(id)?.title).filter(Boolean);
         try {
           const items = await claudePicks({ ratedList, wantTitles: titles("want").slice(0, 40), avoidTitles: titles("watched") });
           used("picks", { picks: { day: today(), items } });
@@ -2282,7 +2963,7 @@ Reply with JSON only: {"summary": "..."}`;
           render2();
         }
       },
-      async writeSummary(ctx) {
+      async writeSummary(ctx2) {
         const stop = blocked("summary");
         if (stop) {
           ui2.summaryError = stop;
@@ -2293,10 +2974,10 @@ Reply with JSON only: {"summary": "..."}`;
         ui2.summaryError = "";
         render2();
         const rated2 = entriesWith("watched").filter(([, e]) => e.r).sort((a, b) => b[1].r - a[1].r);
-        const title = ([id]) => ctx.byId.get(id)?.title;
+        const title = ([id]) => ctx2.byId.get(id)?.title;
         try {
           const text2 = await writeTasteSummary({
-            taste: ctx.taste,
+            taste: ctx2.taste,
             favourites: rated2.slice(0, 8).map(title).filter(Boolean),
             lows: rated2.filter(([, e]) => e.r <= 2.5).slice(-4).map(title).filter(Boolean)
           });
@@ -2329,30 +3010,30 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/home.js
-  function homeView(ctx) {
-    const { taste } = ctx;
+  function homeView(ctx2) {
+    const { taste } = ctx2;
     const parts = [];
-    const me = ctx.state.me;
+    const me = ctx2.state.me;
     if (!me.welcomed) parts.push(welcome());
-    if (taste.ratedCount < 3) parts.push(quickStart(ctx, !me.welcomed));
-    else if (!me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
+    if (taste.ratedCount < 3) parts.push(quickStart(ctx2, !me.welcomed));
+    else if (!me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
       parts.push(`<section class="sec">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 56)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
     }
-    if (ctx.inbox.length) parts.push(inboxSection(ctx));
-    if (ctx.recs.length) parts.push(forYou(ctx));
-    if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
-    if (ctx.upNext.length) {
+    if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
+    if (ctx2.recs.length) parts.push(forYou(ctx2));
+    if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
+    if (ctx2.upNext.length) {
       parts.push(`<section class="sec">
       <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>
       <p class="sub">Movies you've marked, best guess first.</p>
-      <div class="row" id="row-next">${ctx.upNext.map((r) => card(ctx, r.movie, `About ${starText(Math.round(r.score * 2) / 2)}`)).join("")}</div>
+      <div class="row" id="row-next">${ctx2.upNext.map((r) => card(ctx2, r.movie, `About ${starText(Math.round(r.score * 2) / 2)}`)).join("")}</div>
     </section>`);
     }
     return parts.join("");
   }
-  function card(ctx, movie, caption, canHide = false) {
-    return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
+  function card(ctx2, movie, caption, canHide = false) {
+    return `<div class="card">${poster(movie, { badge: ctx2.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
     ${canHide ? `<button class="mini" data-action="hide" data-id="${esc(movie.id)}">Not interested</button>` : ""}</div>`;
   }
   function welcome() {
@@ -2367,29 +3048,29 @@ Reply with JSON only: {"summary": "..."}`;
     <button class="btn" data-action="starter-open">Start my taste profile (optional)</button></div>
   </section>`;
   }
-  function quickStart(ctx, quiet2) {
-    const n = ctx.taste.ratedCount;
-    const movies = QUICK_START_IDS.map((id) => ctx.byId.get(id)).filter(Boolean);
+  function quickStart(ctx2, quiet2) {
+    const n = ctx2.taste.ratedCount;
+    const movies = QUICK_START_IDS.map((id) => ctx2.byId.get(id)).filter((m) => m && !ctx2.isExcluded(m));
     const line = n === 0 ? "Hi, I'm Markey! Rate 3 movies you've seen and I'll start finding movies for you." : n === 1 ? "Nice one! Two more and I can get to work." : "One more! Then I'll have picks ready.";
     return `<section class="sec quick">
     ${quiet2 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
     <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of 3</span></div>
     <div class="meter"><span style="width:${Math.min(100, n / 3 * 100)}%"></span></div>
     <p class="sub">Tap a poster to rate it. Haven't seen it? Skip it.</p>
-    ${ctx.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
-    <div class="grid">${movies.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>
+    ${ctx2.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
+    <div class="grid">${movies.map((m) => poster(m, { badge: ctx2.badge(m.id) })).join("")}</div>
   </section>`;
   }
-  function inboxSection(ctx) {
+  function inboxSection(ctx2) {
     return `<section class="sec">
-    <div class="sec-h"><h2>From friends</h2><span class="count">${ctx.inbox.length} new</span></div>
-    <div class="inbox">${ctx.inbox.map((r) => {
-      const m = ctx.byId.get(r.movieId);
+    <div class="sec-h"><h2>From friends</h2><span class="count">${ctx2.inbox.length} new</span></div>
+    <div class="inbox">${ctx2.inbox.map((r) => {
+      const m = ctx2.byId.get(r.movieId);
       if (!m) return "";
       return `<article class="rec">
         ${poster(m, { size: "sm" })}
         <div class="rec-b">
-          <p class="rec-who">${esc(ctx.nameOf(r.from))} recommends</p>
+          <p class="rec-who">${esc(ctx2.nameOf(r.from))} recommends</p>
           <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
           ${r.note ? `<p class="note">\u201C${esc(r.note)}\u201D</p>` : ""}
           <div class="btns">
@@ -2401,29 +3082,29 @@ Reply with JSON only: {"summary": "..."}`;
     }).join("")}</div>
   </section>`;
   }
-  function forYou(ctx) {
-    const recs = ctx.recs;
+  function forYou(ctx2) {
+    const recs = ctx2.recs;
     if (!recs.length) return "";
-    const title = (id) => ctx.byId.get(id)?.title || "a favourite";
+    const title = (id) => ctx2.byId.get(id)?.title || "a favourite";
     return `<section class="sec">
     <div class="sec-h"><h2>For you</h2></div>
-    ${markeySays(ctx.taste.ratedCount >= 3 && ctx.taste.wantCount === 0 ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later." : ctx.taste.ratedCount < 3 ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper." : ctx.friends.length ? "I picked these from your ratings and from friends with taste like yours." : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
+    ${markeySays(ctx2.taste.ratedCount >= 3 && ctx2.taste.wantCount === 0 ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later." : ctx2.taste.ratedCount < 3 ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper." : ctx2.friends.length ? "I picked these from your ratings and from friends with taste like yours." : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
     <div class="row" id="row-recs">${recs.map((r) => {
-      const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
-      return card(ctx, r.movie, why, true);
+      const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx2.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
+      return card(ctx2, r.movie, why, true);
     }).join("")}</div>
   </section>`;
   }
-  function askMarkey(ctx) {
-    const ai = ctx.ui.ai;
-    const enough = ctx.taste.ratedCount >= 3;
+  function askMarkey(ctx2) {
+    const ai = ctx2.ui.ai;
+    const enough = ctx2.taste.ratedCount >= 3;
     let body = "";
     if (ai.loading) body = markeySays("Hmm, let me look through everything you've rated\u2026", "think", 44);
     else if (ai.error) body = `<p class="sub err">${esc(ai.error)}</p>`;
     else if (ai.picks.length) {
-      body = `<div class="picks">${ai.picks.map((p) => {
-        const m = ctx.byId.get(p.movie.id) || p.movie;
-        const s = ctx.state.me.entries[m.id]?.s;
+      body = `<div class="picks">${ai.picks.filter((p) => !ctx2.isExcluded(p.movie)).map((p) => {
+        const m = ctx2.byId.get(p.movie.id) || p.movie;
+        const s = ctx2.state.me.entries[m.id]?.s;
         return `<article class="pick">
         ${poster(m, { size: "sm" })}
         <div class="rec-b">
@@ -2445,12 +3126,12 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/views/search.js
   var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
-  function searchView(ctx) {
-    const { ui: ui2 } = ctx;
+  function searchView(ctx2) {
+    const { ui: ui2 } = ctx2;
     const f = ui2.filters;
     const q2 = ui2.q.trim();
     const n = activeCount(f);
-    const list = filterMovies(ctx.movies, { q: q2, filters: f, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
+    const list = filterMovies(ctx2.movies, { q: q2, filters: f, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
     const showRows = Boolean(q2);
     return `<section class="sec">
     <label class="search" for="q">
@@ -2464,23 +3145,23 @@ Reply with JSON only: {"summary": "..."}`;
       <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui2.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
       ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
     </div>
-    ${ui2.filtersOpen ? panel(ctx) : chips(f)}
+    ${ui2.filtersOpen ? panel(ctx2) : chips(f)}
     <p class="sub">${list.length} movie${list.length === 1 ? "" : "s"}${n || q2 ? " match" : ""}</p>
-    ${list.length ? showRows ? `<ul class="hits">${list.slice(0, 80).map((m) => row(ctx, m)).join("")}</ul>` : `<div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>` : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
-    ${q2 ? addBlock(ctx, q2, list.length) : ""}
+    ${list.length ? showRows ? `<ul class="hits">${list.slice(0, 80).map((m) => row(ctx2, m)).join("")}</ul>` : `<div class="grid">${list.map((m) => poster(m, { badge: ctx2.badge(m.id) })).join("")}</div>` : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+    ${q2 ? addBlock(ctx2, q2, list.length) : ""}
   </section>`;
   }
-  function panel(ctx) {
-    const f = ctx.ui.filters;
+  function panel(ctx2) {
+    const f = ctx2.ui.filters;
     const on = (cond) => cond ? "on" : "";
-    const people = peopleIndex(ctx.movies);
+    const people = peopleIndex(ctx2.movies);
     return `<div class="fpanel">
     <div class="fhead2"><h3>Genres</h3>
       <div class="seg small" role="group" aria-label="Genre match">
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
       </div></div>
-    <div class="fchips">${GENRES.filter((g) => ctx.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
     <h3>Actor or director</h3>
     <div class="padd">
@@ -2490,7 +3171,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
 
     <h3>Decade</h3>
-    <div class="fchips">${decadesIn(ctx.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
     <h3>Status</h3>
     <div class="seg small" role="group" aria-label="Status">${STATUSES2.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
@@ -2508,8 +3189,8 @@ Reply with JSON only: {"summary": "..."}`;
     if (!items.length) return "";
     return `<div class="fchips active">${items.map(([kind, v, label]) => `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} \u2715</button>`).join("")}</div>`;
   }
-  function row(ctx, m) {
-    const e = ctx.state.me.entries[m.id];
+  function row(ctx2, m) {
+    const e = ctx2.state.me.entries[m.id];
     const status = e?.s === "watched" ? `<span class="chip on">${e.r ? esc(starText(e.r)) : "Watched"}</span>` : e?.s === "want" ? `<span class="chip">Marked</span>` : "";
     return `<li><button class="hit" data-open="${esc(m.id)}">
     ${poster(m, { size: "xs" }).replace("<button", "<span").replace(/<\/button>$/, "</span>")}
@@ -2519,12 +3200,12 @@ Reply with JSON only: {"summary": "..."}`;
     ${status}
   </button></li>`;
   }
-  function addBlock(ctx, q2, foundCount) {
-    const a = ctx.ui.add;
+  function addBlock(ctx2, q2, foundCount) {
+    const a = ctx2.ui.add;
     if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
     if (a.preview) {
       const m = a.preview;
-      const dupe = ctx.byId.has(m.id) || findDuplicate(m, ctx.movies);
+      const dupe = ctx2.byId.has(m.id) || findDuplicate(m, ctx2.allMovies);
       return `<div class="addbox">
       <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
       <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
@@ -2537,7 +3218,7 @@ Reply with JSON only: {"summary": "..."}`;
     </div>`;
     }
     if (a.manual) {
-      const dupe = a.dupe && ctx.byId.get(a.dupe);
+      const dupe = a.dupe && ctx2.byId.get(a.dupe);
       const v = a.draft || {};
       return `<form class="addbox form" data-form="add-manual">
       <h3>Add a movie</h3>
@@ -2557,16 +3238,16 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add \u201C${esc(q2)}\u201D:</p>
     <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
-    ${ctx.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
+    ${ctx2.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
 
   // src/ui/views/library.js
   var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
-  function libraryView(ctx) {
-    const { ui: ui2, state, taste } = ctx;
+  function libraryView(ctx2) {
+    const { ui: ui2, state, taste } = ctx2;
     const tab = ui2.lib;
-    let list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx.byId.get(id), e })).filter((x) => x.movie);
+    let list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
     const by = {
       recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
       rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
@@ -2587,8 +3268,8 @@ Reply with JSON only: {"summary": "..."}`;
       ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
     </div>
     ${list.length ? `<div class="grid">${list.map((x) => {
-      const reviewed = ctx.state.myReviews[x.movie.id] ? "has-review" : "";
-      return `<div class="${reviewed}">${poster(x.movie, { badge: ctx.badge(x.movie.id) })}</div>`;
+      const reviewed = ctx2.state.myReviews[x.movie.id] ? "has-review" : "";
+      return `<div class="${reviewed}">${poster(x.movie, { badge: ctx2.badge(x.movie.id) })}</div>`;
     }).join("")}</div>` : `<p class="empty">${esc(empty)}</p>`}
   </section>`;
   }
@@ -2610,7 +3291,7 @@ Reply with JSON only: {"summary": "..."}`;
     <span class="hcol" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>`;
   }
-  function tasteBlock(ctx, taste, { summary = "", summaryControl = "" } = {}) {
+  function tasteBlock(ctx2, taste, { summary = "", summaryControl = "" } = {}) {
     const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
     return `
     <div class="stats">
@@ -2633,12 +3314,12 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     ${taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
       <div class="row">${taste.favourites.map((f) => {
-      const m = ctx.byId.get(f.id);
+      const m = ctx2.byId.get(f.id);
       return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
     }).join("")}</div>` : ""}`;
   }
-  function meView(ctx) {
-    const { taste, state, ui: ui2 } = ctx;
+  function meView(ctx2) {
+    const { taste, state, ui: ui2 } = ctx2;
     const canAsk = taste.ratedCount >= 5;
     const control = !ui2.aiReady ? "" : ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
@@ -2646,7 +3327,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sec">
     <div class="sec-h"><h2>Your taste</h2></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
-    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control })}
+    ${tasteBlock(ctx2, taste, { summary: state.me.tasteSummary, summaryControl: control })}
     <div class="panel starter">
       <h3>Your taste starter</h3>
       ${state.me.starter?.love?.length || state.me.starter?.skip?.length ? `<p class="sub">Loves: ${esc((state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((state.me.starter.skip || []).join(", ") || "none")}.
@@ -2661,14 +3342,14 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/friend-profile.js
-  function friendProfile(ctx, f) {
+  function friendProfile(ctx2, f) {
     const id = f.id;
-    const p = ctx.profileOf(id);
-    const person = ctx.state.people.get(id);
-    const view = friendView(person.doc.entries, person.reviews, ctx.state.me.entries);
-    const shown = ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
-    const together = watchTogether(ctx.state.me.entries, person.doc.entries).filter((m) => ctx.byId.has(m));
-    const vs = youVsThem(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden });
+    const p = ctx2.profileOf(id);
+    const person = ctx2.state.people.get(id);
+    const view = friendView(person.doc.entries, person.reviews, ctx2.state.me.entries);
+    const shown = ctx2.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
+    const together = watchTogether(ctx2.state.me.entries, person.doc.entries).filter((m) => ctx2.byId.has(m));
+    const vs = youVsThem(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden });
     const name = p.name;
     return `<section class="sec">
     <button class="back" data-friend="">\u2039 All friends</button>
@@ -2680,25 +3361,25 @@ Reply with JSON only: {"summary": "..."}`;
 
     <h3 class="h3">Watch together</h3>
     ${together.length ? `<p class="sub">You've both marked ${together.length === 1 ? "this" : `these ${together.length}`}. Movie night sorted.</p>
-      <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>` : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
+      <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx2.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>` : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
 
     <h3 class="h3">You vs ${esc(name)}</h3>
     <div class="panels">
-      ${vsList(ctx, "You both loved", vs.bothLoved, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "Rate more of the same movies to find these.")}
-      ${vsList(ctx, "Biggest disagreements", vs.disagreements, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "No big disagreements yet.")}
-      ${vsList(ctx, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
+      ${vsList(ctx2, "You both loved", vs.bothLoved, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "Rate more of the same movies to find these.")}
+      ${vsList(ctx2, "Biggest disagreements", vs.disagreements, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "No big disagreements yet.")}
+      ${vsList(ctx2, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
     </div>
 
-    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "" })}
+    ${tasteBlock(ctx2, f.taste, { summary: person.doc.tasteSummary || "" })}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">
-      <button aria-selected="${ctx.ui.friendTab !== "reviews"}" data-ftab="all">All watched ${view.rows.length}</button>
-      <button aria-selected="${ctx.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
+      <button aria-selected="${ctx2.ui.friendTab !== "reviews"}" data-ftab="all">All watched ${view.rows.length}</button>
+      <button aria-selected="${ctx2.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
     </div>
     ${view.locked ? `<p class="lockline">${ICONS.lock}<span>${view.locked} review${view.locked === 1 ? " is" : "s are"} locked until you've watched ${view.locked === 1 ? "that movie" : "those movies"} too.</span></p>` : ""}
     <ul class="reviews">${shown.slice(0, 60).map((r) => {
-      const m = ctx.byId.get(r.movieId);
+      const m = ctx2.byId.get(r.movieId);
       if (!m) return "";
       return `<li>${poster(m, { size: "xs" })}
         <div class="rv"><strong>${esc(m.title)}</strong> <span class="gold">${esc(starText(r.rating))}</span>
@@ -2707,34 +3388,35 @@ Reply with JSON only: {"summary": "..."}`;
         </div></li>`;
     }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
     ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
-    <button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>
+    ${ctx2.friends.some((x) => x.id === id) ? `<button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>` : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
   </section>`;
   }
-  function vsList(ctx, title, items, line, empty) {
-    const list = items.filter((x) => ctx.byId.has(x.id)).slice(0, 5);
+  function vsList(ctx2, title, items, line, empty) {
+    const list = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
     return `<div class="panel"><h3>${title}</h3>${list.length ? `<ul class="vs">${list.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
-        <b>${esc(ctx.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
+        <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   }
 
   // src/ui/views/friends.js
-  function friendsView(ctx) {
-    const open = ctx.ui.friend && ctx.friends.find((f) => f.id === ctx.ui.friend);
-    if (open) return friendProfile(ctx, open);
-    if (ctx.state.mode === "local") {
+  function friendsView(ctx2) {
+    const open = ctx2.ui.friend && (ctx2.friends.find((f) => f.id === ctx2.ui.friend) || ctx2.publicPeople.find((f) => f.id === ctx2.ui.friend));
+    if (open) return friendProfile(ctx2, open);
+    if (ctx2.state.mode === "local") {
       return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
       <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
     }
-    const { rel } = ctx;
+    const { rel } = ctx2;
     return `<section class="sec">
-    <div class="sec-h"><h2>Friends</h2><span class="count">${ctx.friends.length}</span></div>
-    ${rel.incoming.length ? `<h3 class="h3">Friend requests</h3><ul class="people">${rel.incoming.map((id) => personRow(ctx, id, `
+    <div class="sec-h"><h2>Friends</h2><span class="count">${ctx2.friends.length}</span></div>
+    ${rel.incoming.length ? `<h3 class="h3">Friend requests</h3><ul class="people">${rel.incoming.map((id) => personRow(ctx2, id, `
       <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
-    ${activity(ctx)}
-    ${ctx.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>` : `<p class="empty">No friends yet. Add someone below, or invite people to this page.</p>`}
-    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
+    ${activity(ctx2)}
+    ${ctx2.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>` : `<p class="empty">No friends yet. Add someone below, or invite people to this page.</p>`}
+    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
-    ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx, id, `
+    ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx2, id, `
+      ${ctx2.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
       <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
     <div class="invite">
       <h3>Invite people</h3>
@@ -2743,16 +3425,16 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
   </section>`;
   }
-  function personRow(ctx, id, buttons, note) {
-    const p = ctx.profileOf(id);
+  function personRow(ctx2, id, buttons, note) {
+    const p = ctx2.profileOf(id);
     return `<li class="prow">
     ${avatar(p)}
     <span class="hit-b"><strong>${esc(p.name)}</strong>${note ? `<span class="meta">${esc(note)}</span>` : ""}</span>
     <span class="btns tight">${buttons}</span>
   </li>`;
   }
-  function friendRow(ctx, f) {
-    const p = ctx.profileOf(f.id);
+  function friendRow(ctx2, f) {
+    const p = ctx2.profileOf(f.id);
     const match = f.match.score != null ? `<b class="match">${f.match.score}%</b><span class="meta">match \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
     return `<li><button class="person" data-friend="${esc(f.id)}">
     ${avatar(p)}
@@ -2762,16 +3444,16 @@ Reply with JSON only: {"summary": "..."}`;
   </button></li>`;
   }
   var VERBS = { rated: "rated", watched: "watched", marked: "marked", reviewed: "reviewed" };
-  function activity(ctx) {
-    const people = ctx.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx.state.people.get(f.id)?.reviews }));
-    const all = activityFeed(people, ctx.state.me.entries, { limit: 30 }).filter((e) => ctx.byId.has(e.movieId));
-    const feed = ctx.ui.feedAll ? all : all.slice(0, 6);
+  function activity(ctx2) {
+    const people = ctx2.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx2.state.people.get(f.id)?.reviews }));
+    const all = activityFeed(people, ctx2.state.me.entries, { limit: 30 }).filter((e) => ctx2.byId.has(e.movieId));
+    const feed = ctx2.ui.feedAll ? all : all.slice(0, 6);
     if (!feed.length) return "";
     return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
-      const m = ctx.byId.get(e.movieId);
+      const m = ctx2.byId.get(e.movieId);
       const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
       return `<li><button class="feed-i" data-open="${esc(m.id)}">
-      <span><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
+      <span><b>${esc(ctx2.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
       <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
     }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ""}`;
   }
@@ -2783,15 +3465,15 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/sheet.js
-  function sheetView(ctx, id) {
-    const m = ctx.byId.get(id);
+  function sheetView(ctx2, id) {
+    const m = ctx2.byId.get(id);
     if (!m) return "";
-    const { state, ui: ui2 } = ctx;
+    const { state, ui: ui2 } = ctx2;
     const e = state.me.entries[id];
     const status = e?.s || "";
     const details = state.details.get(id);
     const review = ui2.drafts[id] ?? state.myReviews[id]?.text ?? "";
-    const guess = !status || status === "want" ? ctx.guessFor(id) : null;
+    const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
     return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
@@ -2811,27 +3493,27 @@ Reply with JSON only: {"summary": "..."}`;
 
     <div class="status">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
-      <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""} ${ui2.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
-    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
+    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
-      ${starInput(e.r, id)}
+      ${starInput(e.r, id, ui2.pop?.id === id ? ui2.pop.r : 0)}
       <label for="review-${esc(id)}" class="h3">Your review</label>
       <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
       <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>
       ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
     </div>` : ""}
 
-    ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
-    ${friendsBlock(ctx, id, status)}
-    ${sendBlock(ctx, id)}
+    ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
+    ${friendsBlock(ctx2, id, status)}
+    ${sendBlock(ctx2, id)}
   </article>`;
   }
-  function detailsBlock(ctx, id, d) {
-    const ui2 = ctx.ui;
+  function detailsBlock(ctx2, id, d) {
+    const ui2 = ctx2.ui;
     if (ui2.detailsLoading === id) return `<p class="sub pulse">Markey is writing a spoiler-free overview\u2026</p>`;
     if (!d) {
       return `<h3>About this movie</h3>
@@ -2844,26 +3526,26 @@ Reply with JSON only: {"summary": "..."}`;
     ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
     <p class="meta">Written by AI. It can get details wrong.</p>`;
   }
-  function friendsBlock(ctx, id, myStatus) {
-    const seen = ctx.friends.map((f) => ({ f, e: ctx.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx.state.people.get(f.id)?.reviews?.[id] })).filter((x) => x.e?.s === "watched");
+  function friendsBlock(ctx2, id, myStatus) {
+    const seen = ctx2.friends.map((f) => ({ f, e: ctx2.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx2.state.people.get(f.id)?.reviews?.[id] })).filter((x) => x.e?.s === "watched");
     if (!seen.length) return "";
-    const unlocked = canReadReview(ctx.state.me.entries, id);
+    const unlocked = canReadReview(ctx2.state.me.entries, id);
     return `<div class="blk"><h3>Friends who've seen it</h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
-      ${avatar(ctx.profileOf(f.id))}
-      <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
+      ${avatar(ctx2.profileOf(f.id))}
+      <div class="rv"><strong>${esc(ctx2.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
         ${rv?.text ? unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
       </div></li>`).join("")}</ul>
     ${!unlocked && myStatus !== "watched" && seen.some((x) => x.rv?.text) ? `<p class="meta">Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
   </div>`;
   }
-  function sendBlock(ctx, id) {
-    if (ctx.state.mode !== "shared" || !ctx.friends.length) return "";
-    const s = ctx.ui.send;
+  function sendBlock(ctx2, id) {
+    if (ctx2.state.mode !== "shared" || !ctx2.friends.length) return "";
+    const s = ctx2.ui.send;
     return `<form class="blk form" data-form="send" data-id="${esc(id)}">
     <h3>Recommend to a friend</h3>
     <div class="two">
-      <label>Friend<select id="send-to">${ctx.friends.map((f) => `<option value="${esc(f.id)}">${esc(ctx.nameOf(f.id))}</option>`).join("")}</select></label>
+      <label>Friend<select id="send-to">${ctx2.friends.map((f) => `<option value="${esc(f.id)}">${esc(ctx2.nameOf(f.id))}</option>`).join("")}</select></label>
       <label>Note (optional)<input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
     </div>
     <div class="btns"><button class="btn sm pri" type="submit" ${s.sending ? "disabled" : ""}>${ICONS.send}<span>${s.sending ? "Sending\u2026" : "Send"}</span></button>
@@ -2884,12 +3566,15 @@ Reply with JSON only: {"summary": "..."}`;
       <li>Your ratings and reviews</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
       <li>Movies you marked Not interested</li>
+      <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
     </ul>
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>Movies people add, and overviews and cast that Markey looks up</li></ul>
+    <h3>On this device only</h3>
+    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
     <h3>Never saved</h3>
     <ul class="plain">
       <li>No email, phone number or location</li>
@@ -2935,6 +3620,72 @@ Reply with JSON only: {"summary": "..."}`;
   </article>`;
   }
 
+  // src/ui/settings.js
+  var AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
+  var toggle2 = (id, on, label, sub = "") => `<label class="tgl" for="${id}">
+  <span><b>${label}</b>${sub ? `<span class="meta">${sub}</span>` : ""}</span>
+  <input type="checkbox" id="${id}" ${on ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
+  function settingsView(ctx2) {
+    const prefs2 = getPrefs();
+    const s = ctx2.settings;
+    const ex = s.exclude;
+    const shared = ctx2.state.mode === "shared";
+    const ui2 = ctx2.ui;
+    const movieName = (id) => ctx2.byId.get(id) ? `${ctx2.byId.get(id).title} (${ctx2.byId.get(id).year || "?"})` : id;
+    return `<div class="sheet-bg" data-action="close"></div>
+  <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
+
+    <h3>Sound <span class="meta">on this device</span></h3>
+    ${toggle2("set-muted", prefs2.muted, "Mute all sounds")}
+    <label class="range" for="set-volume"><span>Volume</span>
+      <input type="range" id="set-volume" min="0" max="100" step="5" value="${Math.round(prefs2.volume * 100)}" ${prefs2.muted ? "disabled" : ""}>
+      <span class="meta">${Math.round(prefs2.volume * 100)}%</span></label>
+
+    <h3>Motion <span class="meta">on this device</span></h3>
+    ${toggle2("set-motion", prefs2.reduceMotion, "Reduce animations", "Turns off transitions and confetti")}
+
+    <h3>Exclude</h3>
+    <p class="sub">Never show these in For You, Up next, Ask Markey or the quick start.</p>
+    <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
+    <datalist id="exclude-list">
+      ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
+      ${peopleIndex(ctx2.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
+      ${ctx2.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
+    </datalist>
+    ${ui2.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui2.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
+    <div class="fchips">
+      ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}
+      ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} \u2715</button>`).join("")}
+      ${ex.movies.map((id) => `<button class="chip on" data-unexclude="movies" data-v="${esc(id)}">${esc(movieName(id))} \u2715</button>`).join("")}
+    </div>
+
+    <h3>Age rating</h3>
+    <p class="sub">Highest US age rating to show in your picks.</p>
+    <div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s.maxRating === k}">${v}</button>`).join("")}</div>
+    ${s.maxRating !== "any" ? toggle2("set-unrated", s.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
+    ${toggle2("set-insearch", s.excludeInSearch, "Hide excluded movies from Search too")}
+    <p class="meta">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>
+
+    <h3>Privacy</h3>
+    <div class="seg small" role="group" aria-label="Who sees your taste profile">
+      <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
+      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">Everyone on the page</button>
+    </div>
+    <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
+
+    <h3>Your data</h3>
+    <div class="btns">
+      <button class="btn sm" data-action="export">Copy my data</button>
+      <button class="btn sm" data-action="privacy">What we store</button>
+    </div>
+    ${ui2.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui2.exportText)}</textarea>` : ""}
+    ${ui2.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
+         <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+  </aside>`;
+  }
+
   // src/ui/app.js
   var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
   var store = createStore(chooseAdapter);
@@ -2951,6 +3702,18 @@ Reply with JSON only: {"summary": "..."}`;
     feedAll: false,
     sheet: null,
     privacy: false,
+    settings: false,
+    // the settings sidebar
+    confirmDelete: false,
+    excludeMiss: "",
+    justOpened: false,
+    // play the open animation once
+    sheetOrigin: null,
+    // where the tapped poster was, so the sheet grows from it
+    pop: null,
+    // { id, r }: stars to pop after a rating
+    flip: null,
+    // movie id whose Mark it button just flipped
     starter: null,
     // the taste starter being edited: { love, skip, era }
     exportText: "",
@@ -2980,6 +3743,7 @@ Reply with JSON only: {"summary": "..."}`;
   var $ = (s) => document.querySelector(s);
   var getCtx = () => buildCtx({ store, ui, profiles });
   var queued = false;
+  var lastViewKey = null;
   function render() {
     if (queued) return;
     queued = true;
@@ -3011,8 +3775,8 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function draw() {
-    const ctx = getCtx();
-    const { state } = ctx;
+    const ctx2 = getCtx();
+    const { state } = ctx2;
     lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
     ui.ai.picks = state.me.picks?.items || [];
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
@@ -3020,28 +3784,49 @@ Reply with JSON only: {"summary": "..."}`;
     $("#note-text").textContent = state.note;
     for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
     const badge = $("#inbox-badge");
-    badge.hidden = !ctx.inbox.length;
-    badge.textContent = String(ctx.inbox.length);
+    badge.hidden = !ctx2.inbox.length;
+    badge.textContent = String(ctx2.inbox.length);
     const fbadge = $("#friends-badge");
-    fbadge.hidden = !ctx.rel.incoming.length;
-    fbadge.textContent = String(ctx.rel.incoming.length);
+    fbadge.hidden = !ctx2.rel.incoming.length;
+    fbadge.textContent = String(ctx2.rel.incoming.length);
     let main;
     try {
-      main = VIEWS[ui.tab](ctx);
+      main = VIEWS[ui.tab](ctx2);
     } catch (e) {
       console.error(e);
       main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
     }
-    replaceKeeping($("#view"), main);
+    const view = $("#view");
+    replaceKeeping(view, main);
+    const key = `${ui.tab}:${ui.friend || ""}`;
+    if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
+      view.classList.remove("enter");
+      void view.offsetWidth;
+      view.classList.add("enter");
+    }
+    lastViewKey = key;
     let sheet = "";
     try {
-      sheet = ui.privacy ? privacyView(ui) : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui) : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
     } catch (e) {
       console.error(e);
       ui.sheet = null;
+      ui.settings = false;
     }
-    replaceKeeping($("#sheet"), sheet);
+    const slot = $("#sheet");
+    if (!ui.justOpened) slot.classList.remove("in");
+    replaceKeeping(slot, sheet);
     document.body.classList.toggle("locked", Boolean(sheet));
+    if (ui.justOpened && sheet) {
+      const panel2 = slot.querySelector(".sheet, .side");
+      if (panel2 && ui.sheetOrigin && ui.sheet) panel2.style.transformOrigin = `${ui.sheetOrigin.x}% ${ui.sheetOrigin.y}%`;
+      slot.classList.remove("in");
+      void slot.offsetWidth;
+      slot.classList.add("in");
+    }
+    ui.justOpened = false;
+    ui.pop = null;
+    ui.flip = null;
   }
   function route() {
     const h = location.hash.slice(1);
@@ -3058,6 +3843,7 @@ Reply with JSON only: {"summary": "..."}`;
       t.hidden = true;
     }, 2200);
   }
+  applyMotion();
   var markey2 = createMarkeyActions({ store, ui, render });
   bindEvents({ store, ui, render, toast, markey: markey2, getCtx });
   window.addEventListener("hashchange", route);
