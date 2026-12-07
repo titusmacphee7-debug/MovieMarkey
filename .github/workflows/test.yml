@@ -1,0 +1,29 @@
+# Runs every test on every push and pull request. If this goes red, something broke.
+# Actions are pinned to exact commits (not tags) so they can't change under us;
+# Dependabot (.github/dependabot.yml) opens a PR when a new version comes out.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
+      - name: The committed page matches the source
+        run: git diff --exit-code dist/index.html || (echo "dist/index.html is out of date. Run npm run build and commit it." && exit 1)
