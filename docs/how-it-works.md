@@ -4,13 +4,20 @@
 
 1. `ui/app.js` catches the tap (look for `data-open`) and sets `ui.sheet` to that movie's id.
 2. It calls `render()`, which draws `ui/sheet.js` over the page.
-3. Tapping **Watched** calls `store.setStatus(...)` in `store/db.js`.
-4. The store updates your data right away so the screen changes instantly, then saves to the database half a second later. Lots of quick taps become one save.
+3. Tapping **Watched** is caught in `ui/events.js`, which calls `store.setStatus(...)` in `store/store.js`.
+4. The store updates your data right away so the screen changes instantly, then saves half a second later through the adapter (`store/adapters/`). Lots of quick taps become one save.
+5. While the page is still loading, changes are refused with a "Still loading" message. Otherwise the saved copy arriving a moment later would overwrite them.
 
-If you do this: change a status in `db.js` without calling `scheduleFlush()`
+If you do this: change your data in `store.js` without going through `changeMe()`
 Then this happens: the screen updates, but nothing is saved. A reload loses it.
 
-## Where your data lives
+## Data from other people
+
+Friends' records, added movies, saved details, Claude's answers and this browser's storage
+all pass through `logic/validate.js` once, as they arrive. After that the app trusts the shape.
+Everything shown on screen also goes through `esc()` in `ui/dom.js`. See `docs/security.md`.
+
+## Where your data lives (v1, Claude's database)
 
 ```
 people/<your id>                    your statuses, ratings, starter, AI usage

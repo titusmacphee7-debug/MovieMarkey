@@ -1,0 +1,47 @@
+# Security in MovieMarkey
+
+## Where untrusted data comes from
+
+Anything we didn't write ourselves is untrusted:
+
+1. **Friends' records:** their entries, reviews, notes, taste summary and starter
+2. **Movies people added**, and saved overviews and cast
+3. **Claude's answers:** they can be wrong or oddly shaped
+4. **Friends' names and avatars** from sign-in
+5. **This browser's storage**
+
+## What protects against what
+
+| Risk | Protection | Proved by |
+| --- | --- | --- |
+| A friend's text becomes code on your screen (XSS) | Every value goes through `esc()` before it joins the HTML | `tests/page.test.js` loads the real page with attack text in every field and checks after every step. Removing `esc()` from any of 5 places makes it fail |
+| A bad record crashes the page for everyone | `logic/validate.js` fixes or drops wrong types, huge text, impossible ratings and unsafe ids, once, as data arrives | `tests/validate.test.js`, `tests/store.test.js` |
+| Ids like `__proto__` breaking plain objects | `isSafeId()` refuses them everywhere | `tests/validate.test.js` |
+| Reading a friend's review of a movie you haven't seen | `logic/privacy.js` hides it until you've marked it Watched | `tests/logic.test.js`, `tests/page.test.js` |
+| Writing into someone else's record | Database rule: each person writes only under `people/<their id>` | Set when the page is published (`people/{self}` rule) |
+| Movie titles steering Claude (prompt injection) | Titles go into prompts quoted, as data. Every answer is checked before use | `tests/validate.test.js` |
+| AI usage running up | Buttons only, daily and weekly limits, cheapest tier, details saved once | `tests/logic.test.js` |
+| Unsafe links | Links are built in `logic/links.js`: always `https://`, encoded, opened with `noopener` | `tests/page.test.js` checks every link |
+| A change lost while loading | Changes are refused until saved data has loaded | `tests/store.test.js` |
+| A compromised build tool or Action | Exact versions, `npm audit` in CI, Actions pinned to commits, Dependabot | `.github/` |
+| Secrets in the code | There are none. The page never holds an API key; v2 keeps the AI key on a server | |
+
+## Known limits of v1 (fixed in v2)
+
+- **Friends are Editors.** Claude's sharing needs friends at Editor level to save their own
+  movies, and Editors can also publish a new version of the page. Only invite people you trust.
+- **The privacy gate hides reviews; it doesn't lock them.** Someone who reads the raw data
+  directly could see every review. v2 turns it into a database rule.
+- **AI limits are counted in each person's own record**, so a determined person could reset
+  their own count. v2 checks limits on a server.
+- **Shared movies and details can be overwritten** by anyone who can save. Everything shown
+  is still checked and escaped, so the worst case is a wrong title or overview.
+
+## Rules for new code
+
+1. New kind of shared data? Add a `validate…()` in `logic/validate.js` and call it where the
+   data arrives, in `store/store.js`.
+2. Showing any value in HTML? Wrap it in `esc()`. `markeySays()` takes HTML: only our own wording.
+3. New link to another site? Build it in `logic/links.js`.
+4. New AI button? Check `canUseAi()` first. See `ui/markey-actions.js`.
+5. Then add a line to `tests/page.test.js` that puts attack text in the new field.

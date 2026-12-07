@@ -1,0 +1,139 @@
+# Moving MovieMarkey to its own website (v2)
+
+v1 runs as a Claude artifact. v2 runs on its own website, so people can sign in with
+Google, Microsoft or Apple. This is the plan, and what's already ready for it.
+
+## What changes and what doesn't
+
+| Part | Files | v2 |
+| --- | --- | --- |
+| Logic: taste, privacy gate, For You, limits, data checks | `src/logic/` | **No change** |
+| Screens | `src/ui/` | **No change**, except removing Claude-only wording |
+| Saving | `src/store/adapters/` | **Add** `supabase.js` (a third adapter) |
+| Picking where to save | `src/store/connect.js` | Pick the new adapter |
+| AI requests | `src/ai/claude.js` | Call your own server instead (below) |
+| AI prompts and answer checks | `src/ai/prompts.js` | **No change** |
+
+If you do this: change `src/logic/` while moving
+Then this happens: two things change at once, and when something breaks you can't tell which one did it. Move first, improve after.
+
+## The adapter contract
+
+Every adapter returns an object with exactly these functions. `store/store.js` checks every
+piece of data that comes back, so an adapter only moves data and never needs its own checks.
+`tests/store.test.js` has a fake adapter you can copy as a starting point.
+
+| Function | Does |
+| --- | --- |
+| `kind` | `"shared"` (friends work) or `"local"` |
+| `connect()` | Returns `{ meId, canWrite, note? }` for whoever is signed in |
+| `watchPeople(cb, onError)` | Calls `cb(rows, { confirmed })` now and whenever any person record changes. `rows` is `[{ id, data }]` |
+| `watchReviews(personId, cb)` | Calls `cb(rows)` with that person's reviews (`id` is the movie id) |
+| `watchSentTo(personId, myId, cb)` | Calls `cb(rows)` with recommendations that person sent to me |
+| `watchMovies(cb)` | Calls `cb(rows)` with movies people added |
+| `saveMe(myId, doc)` | Replaces my whole person record |
+| `saveReview(myId, movieId, review)` | Saves `{ text, at }`, or deletes it when `review` is `null` |
+| `sendRec(myId, rec)` | Adds `{ to, movieId, note, at }` |
+| `saveMovie(movie)` | Saves an added movie |
+| `getDetails(movieId)` / `saveDetails(movieId, d)` | Reads or writes overview, cast and tags |
+| `names(ids)` | Returns `{ id: { name, avatarUrl } }`. Names are never saved |
+
+Errors are thrown as `{ code }`: `"invalid_argument"` (not allowed), `"quota_exceeded"`,
+`"unavailable"` (try again). The store retries `"unavailable"` once.
+
+## Database for v2 (Supabase example)
+
+Supabase gives you a Postgres database plus Google, Microsoft (Azure) and Apple sign-in.
+Row Level Security (RLS) does the job v1's database rules do: **you write only your own rows**.
+
+```sql
+create table people (
+  id uuid primary key references auth.users on delete cascade,
+  doc jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+create table reviews (
+  person_id uuid references people on delete cascade,
+  movie_id text not null check (movie_id ~ '^[a-z0-9][a-z0-9:_-]{0,119}$'),
+  text text not null check (length(text) between 1 and 4000),
+  at bigint not null,
+  primary key (person_id, movie_id)
+);
+create table recs (
+  id uuid primary key default gen_random_uuid(),
+  from_id uuid references people on delete cascade,
+  to_id uuid references people on delete cascade,
+  movie_id text not null,
+  note text not null default '' check (length(note) <= 280),
+  at bigint not null
+);
+create table movies (id text primary key, doc jsonb not null, added_by uuid references people);
+create table details (movie_id text primary key, doc jsonb not null);
+
+alter table people enable row level security;
+alter table reviews enable row level security;
+alter table recs enable row level security;
+alter table movies enable row level security;
+alter table details enable row level security;
+
+-- Signed-in people read everything; each person writes only their own rows.
+create policy "read" on people for select to authenticated using (true);
+create policy "write own" on people for all to authenticated using (id = auth.uid()) with check (id = auth.uid());
+create policy "read" on reviews for select to authenticated using (true);
+create policy "write own" on reviews for all to authenticated using (person_id = auth.uid()) with check (person_id = auth.uid());
+-- Recommendations: only the sender and the receiver can read one.
+create policy "read mine" on recs for select to authenticated using (from_id = auth.uid() or to_id = auth.uid());
+create policy "send as me" on recs for insert to authenticated with check (from_id = auth.uid());
+create policy "read" on movies for select to authenticated using (true);
+create policy "add" on movies for insert to authenticated with check (added_by = auth.uid());
+create policy "read" on details for select to authenticated using (true);
+create policy "add once" on details for insert to authenticated with check (true);
+```
+
+**v2 can fix two v1 weak spots:**
+
+1. **The privacy gate becomes a real lock.** In v1 it only hides reviews on the page. In v2,
+   replace the reviews read policy with one that only returns a review when the reader has
+   watched that movie too:
+
+   ```sql
+   drop policy "read" on reviews;
+   create policy "read if watched too" on reviews for select to authenticated using (
+     person_id = auth.uid()
+     or (select doc->'entries'->movie_id->>'s' from people where id = auth.uid()) = 'watched'
+   );
+   ```
+
+2. **Friends stop being Editors.** In v1, friends must be Editors to save, and Editors can also
+   change the page. In v2 everyone is just a signed-in user, so they can't. Add a
+   `friendships` table if you want friends-only instead of everyone-on-the-site.
+
+## AI in v2
+
+Never put an AI API key in the page: anyone can read the page's code. Instead:
+
+1. Make one server function (for example a Supabase Edge Function) that holds the key.
+2. It checks the person is signed in, checks the limits from `src/logic/limits.js` **on the
+   server** (in v1 the limits are counted in the person's own record, so a determined person
+   could reset them), then calls the AI API.
+3. In `src/ai/claude.js`, change `askJson()` to call that function. Prompts and answer checks
+   in `src/ai/prompts.js` stay as they are.
+
+## Moving people's data
+
+1. Each person opens **What we store** and taps **Copy my data** (v1). That's their record
+   and reviews as JSON.
+2. v2 gets an "Import from v1" screen that takes that JSON, runs it through
+   `validatePerson()` and `validateReview()`, and saves it under their new account.
+3. Movies people added and saved details can be copied over once by the owner.
+
+## Checklist
+
+- [ ] Supabase project, tables and policies above
+- [ ] Google, Microsoft and Apple sign-in turned on (Apple needs a paid Apple Developer account)
+- [ ] `src/store/adapters/supabase.js` written, passing a copy of `tests/store.test.js`
+- [ ] Server function for AI, with limits checked on the server
+- [ ] Privacy policy page (Google and Apple require one)
+- [ ] Hosting (for example Vercel) serving `dist/index.html`
+- [ ] Import from v1
+- [ ] `npm test` green, then tell friends the new address

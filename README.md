@@ -14,45 +14,62 @@ Live site: https://claude.ai/artifact/GFsWQJMMp46ejoaSUdCSBN
 
 ```
 src/
-  index.html            the page shell (header, tabs, empty slots the app fills)
+  index.html              the page shell (header, tabs, empty slots the app fills)
   styles/
-    base.css            colours, fonts, header, tab bar, page layout
-    components.css      posters, buttons, Markey's bubble, the movie sheet, taste charts
+    base.css              colours, fonts, header, tab bar, page layout
+    components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
   data/
-    movies.js           the starter catalog (~155 well-known movies)
-  logic/                pure logic, no page code: easy to test, easy to move to v2
-    catalog.js          movie ids, search, cleaning up added movies
-    taste.js            taste profile math and taste match %
-    privacy.js          the review privacy gate
-    recommend.js        the For You algorithm (+ the optional taste starter)
-    limits.js           AI usage limits
+    movies.js             the starter catalog (~155 well-known movies)
+    genres.js             every genre MovieMarkey knows
+  logic/                  pure logic, no page code: tested, and moves to v2 unchanged
+    validate.js           THE CHECKPOINT: every piece of data we didn't write goes through here
+    catalog.js            movie ids, search, cleaning up added movies
+    taste.js              taste profile math and taste match %
+    privacy.js            the review privacy gate
+    recommend.js          the For You algorithm (+ the optional taste starter)
+    limits.js             AI usage limits
+    links.js              links to other sites (Where to watch)
   store/
-    db.js               saving and loading (Claude's database, or this browser only)
+    store.js              your data and everyone's; saves your changes
+    connect.js            picks where data is saved
+    adapters/
+      claude-db.js        Claude's database (v1, shared with friends)
+      browser.js          this browser only
   ai/
-    claude.js           every request to Claude, plus the Where to watch link
+    prompts.js            what we ask Claude, and how answers are checked
+    claude.js             sends the requests (the only file that talks to Claude)
   ui/
-    app.js              START HERE: screen state, derived data, every tap
-    dom.js              helpers: escaping, posters, stars, icons, Markey's drawing
-    sheet.js            the movie sheet (opens when you tap a poster)
-    starter.js          the optional taste starter
-    privacy.js          the "What we store" panel
-    views/              one file per tab: home, search, library, friends, profile (Taste)
+    app.js                START HERE: screen state, drawing, routes
+    derive.js             taste, friends, inbox and picks worked out for the screens
+    events.js             every tap and form
+    markey-actions.js     every Markey (AI) button, with limits checked first
+    dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
+    sheet.js              the movie sheet (opens when you tap a poster)
+    starter.js            the optional taste starter
+    privacy.js            the "What we store" panel, with Copy my data
+    views/                one file per tab: home, search, library, friends, profile (Taste)
 tests/
-  logic.test.js         tests for everything in src/logic
+  logic.test.js           taste, privacy gate, recommendations, limits
+  validate.test.js        the checkpoint, fed junk and attack text
+  store.test.js           saving and loading, with a pretend database
+  page.test.js            the real page, with a "friend" whose data is attack text
 docs/
-  how-it-works.md       how the pieces fit, in plain words
-build.mjs               joins src/ into one page: dist/index.html
+  how-it-works.md         how the pieces fit, in plain words
+  security.md             what protects what, and the known limits
+  v2-migration.md         the plan for moving to our own website
+.github/                  tests run on every push; Dependabot watches for updates
+build.mjs                 joins src/ into one page: dist/index.html
 ```
 
 ## Commands
 
 ```
 npm install      # once, to get the build tool
-npm test         # run the tests. If one fails, the logic it names is broken.
+npm test         # build, then run every test. If one fails, the thing it names is broken.
 npm run build    # make dist/index.html, the file that gets published
 ```
 
 ## Moving off Claude later (v2)
 
-Only two files depend on Claude: `src/store/db.js` (saving) and `src/ai/claude.js` (AI).
-Everything in `src/logic/` works anywhere.
+Only two files depend on Claude: `src/store/adapters/claude-db.js` (saving) and
+`src/ai/claude.js` (AI). The full plan is in `docs/v2-migration.md`.
