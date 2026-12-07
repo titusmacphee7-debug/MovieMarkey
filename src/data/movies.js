@@ -2,6 +2,7 @@
 // Format per row: [title, year, "Genre|Genre", director, runtime in minutes]
 // Movies people add themselves live in the shared database (see store/store.js).
 import { makeMovieId } from "../logic/catalog.js";
+import { CAST } from "./cast.js";
 
 const ROWS = [
   ["The Godfather", 1972, "Crime|Drama", "Francis Ford Coppola", 175],
@@ -163,15 +164,10 @@ const ROWS = [
   ["The Holdovers", 2023, "Comedy|Drama", "Alexander Payne", 133],
 ];
 
-export const CATALOG = ROWS.map(([title, year, genres, director, runtime]) => ({
-  id: makeMovieId(title, year),
-  title,
-  year,
-  genres: genres.split("|"),
-  director,
-  runtime,
-  source: "catalog",
-}));
+export const CATALOG = ROWS.map(([title, year, genres, director, runtime]) => {
+  const id = makeMovieId(title, year);
+  return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
+});
 
 // Shown on the quick-start screen for brand new users: movies most people have seen.
 export const QUICK_START_IDS = [

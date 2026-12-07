@@ -1,17 +1,82 @@
-// Search tab: find a movie, browse by genre, or add one that isn't listed.
+// Search tab: search box, Filters panel (genres, actors and directors, decades, status),
+// removable chips for active filters, sorting, and adding a movie that isn't listed.
 import { esc, poster, starText } from "../dom.js";
-import { searchMovies, GENRES } from "../../logic/catalog.js";
+import { GENRES } from "../../logic/catalog.js";
+import { filterMovies, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
+
+const STATUSES = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
 
 export function searchView(ctx) {
   const { ui } = ctx;
+  const f = ui.filters;
   const q = ui.q.trim();
+  const n = activeCount(f);
+  const list = filterMovies(ctx.movies, { q, filters: f, sort: q && ui.searchSort === "newest" ? "relevance" : ui.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
+  const showRows = Boolean(q);
+
   return `<section class="sec">
     <label class="search" for="q">
       <span class="sr">Search movies</span>
-      <input id="q" type="search" autocomplete="off" placeholder="Title, director or genre" value="${esc(ui.q)}">
+      <input id="q" type="search" autocomplete="off" placeholder="Title, actor, director or genre" value="${esc(ui.q)}">
     </label>
-    ${q ? results(ctx, q) : browse(ctx)}
+    <div class="ftools">
+      <button class="btn sm ${ui.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui.filtersOpen}">
+        Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
+      <label class="sr" for="search-sort">Sort</label>
+      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui.searchSort ? "selected" : ""}>${q && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
+    </div>
+    ${ui.filtersOpen ? panel(ctx) : chips(f)}
+    <p class="sub">${list.length} movie${list.length === 1 ? "" : "s"}${n || q ? " match" : ""}</p>
+    ${list.length
+      ? showRows ? `<ul class="hits">${list.slice(0, 80).map((m) => row(ctx, m)).join("")}</ul>`
+        : `<div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>`
+      : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+    ${q ? addBlock(ctx, q, list.length) : ""}
   </section>`;
+}
+
+function panel(ctx) {
+  const f = ctx.ui.filters;
+  const on = (cond) => (cond ? "on" : "");
+  const people = peopleIndex(ctx.movies);
+  return `<div class="fpanel">
+    <div class="fhead2"><h3>Genres</h3>
+      <div class="seg small" role="group" aria-label="Genre match">
+        <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
+        <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
+      </div></div>
+    <div class="fchips">${GENRES.filter((g) => ctx.movies.some((m) => m.genres.includes(g)))
+      .map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+
+    <h3>Actor or director</h3>
+    <div class="padd">
+      <input id="person-input" list="people-list" autocomplete="off" placeholder="Start typing a name, like Brad Pitt">
+      <datalist id="people-list">${people.map((p) => `<option value="${esc(p.name)}">${p.n} movie${p.n === 1 ? "" : "s"}</option>`).join("")}</datalist>
+    </div>
+    ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} ✕</button>`).join("")}</div>` : ""}
+
+    <h3>Decade</h3>
+    <div class="fchips">${decadesIn(ctx.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+
+    <h3>Status</h3>
+    <div class="seg small" role="group" aria-label="Status">${STATUSES.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
+
+    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">Done</button></div>
+  </div>`;
+}
+
+// Active filters as removable chips, shown when the panel is closed.
+function chips(f) {
+  const items = [
+    ...f.genres.map((g) => ["genre", g, f.genres.length > 1 && f.genreMode === "all" ? `${g} (all)` : g]),
+    ...f.people.map((p) => ["person", p, p]),
+    ...f.decades.map((d) => ["decade", d, d]),
+    ...(f.status !== "all" ? [["status", f.status, STATUSES.find(([k]) => k === f.status)[1]]] : []),
+  ];
+  if (!items.length) return "";
+  return `<div class="fchips active">${items.map(([kind, v, label]) =>
+    `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} ✕</button>`).join("")}</div>`;
 }
 
 function row(ctx, m) {
@@ -23,22 +88,14 @@ function row(ctx, m) {
     ${poster(m, { size: "xs" }).replace("<button", "<span").replace(/<\/button>$/, "</span>")}
     <span class="hit-b"><strong>${esc(m.title)}</strong>
       <span class="meta">${esc(m.year || "")} · ${esc(m.director)}</span>
-      <span class="meta">${esc(m.genres.join(", "))}</span></span>
+      <span class="meta">${esc((m.cast || []).slice(0, 2).join(", ") || m.genres.join(", "))}</span></span>
     ${status}
   </button></li>`;
 }
 
-function results(ctx, q) {
-  const found = searchMovies(ctx.movies, q);
-  const add = addBlock(ctx, q, found.length);
-  if (!found.length) return `<p class="sub">No movies match “${esc(q)}”.</p>${add}`;
-  return `<p class="sub">${found.length} match${found.length === 1 ? "" : "es"}</p>
-    <ul class="hits">${found.map((m) => row(ctx, m)).join("")}</ul>${add}`;
-}
-
 function addBlock(ctx, q, foundCount) {
   const a = ctx.ui.add;
-  if (a.loading) return `<div class="addbox"><p class="pulse">Claude is looking up “${esc(q)}”…</p></div>`;
+  if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up “${esc(q)}”…</p></div>`;
   if (a.preview) {
     const m = a.preview;
     const dupe = ctx.byId.has(m.id);
@@ -69,18 +126,4 @@ function addBlock(ctx, q, foundCount) {
     <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
     ${ctx.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
-}
-
-function browse(ctx) {
-  const g = ctx.ui.genre;
-  const list = (g ? ctx.movies.filter((m) => m.genres.includes(g)) : ctx.movies)
-    .slice()
-    .sort((a, b) => (b.year || 0) - (a.year || 0));
-  return `<div class="chips scroll" id="genre-chips">
-      <button class="chip ${g ? "" : "on"}" data-genre="">All</button>
-      ${GENRES.filter((x) => ctx.movies.some((m) => m.genres.includes(x)))
-        .map((x) => `<button class="chip ${g === x ? "on" : ""}" data-genre="${x}">${x}</button>`).join("")}
-    </div>
-    <p class="sub">${list.length} movies${g ? ` in ${g}` : ""}, newest first</p>
-    <div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>`;
 }

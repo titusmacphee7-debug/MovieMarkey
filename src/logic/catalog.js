@@ -33,13 +33,14 @@ export function searchMovies(movies, query, limit = 40) {
   const scored = [];
   for (const m of movies) {
     const title = norm(m.title);
-    const hay = `${title} ${norm(m.director)} ${norm(m.genres.join(" "))} ${m.year}`;
+    const hay = `${title} ${norm(m.director)} ${norm((m.cast || []).join(" "))} ${norm(m.genres.join(" "))} ${m.year}`;
     if (!words.every((w) => hay.includes(w))) continue;
     let score = 0;
     if (title === q) score += 100;
     else if (title.startsWith(q)) score += 60;
     else if (title.includes(q)) score += 40;
     if (norm(m.director).includes(q)) score += 20;
+    if ((m.cast || []).some((c) => norm(c).includes(q))) score += 20;
     scored.push({ m, score });
   }
   scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
