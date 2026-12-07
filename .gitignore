@@ -1,1 +1,5 @@
 node_modules/
+supabase/functions/_shared/
+.env
+.env.*
+!.env.example

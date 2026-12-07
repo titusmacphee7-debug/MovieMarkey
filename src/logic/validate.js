@@ -49,6 +49,7 @@ export function validateMovie(raw, id = raw?.id) {
     genres: genres.length ? genres : ["Drama"],
     director: text(raw.director, 80).trim() || "Unknown",
     runtime: num(raw.runtime, 1, 600),
+    cast: stringList(raw.cast, 5, 60),
     source: "added",
   };
 }
