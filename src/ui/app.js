@@ -43,7 +43,7 @@ const ui = {
   drafts: {},
   aiReady: false, // can Markey's AI be used here? (set once at start)
   ai: { loading: false, error: "" },
-  add: { loading: false, preview: null, manual: false, error: "" },
+  add: { loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null },
   detailsLoading: null,
   detailsError: "",
   summaryLoading: false,

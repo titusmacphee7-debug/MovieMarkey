@@ -82,15 +82,15 @@ export function createMarkeyActions({ store, ui, render }) {
     async lookUp(query) {
       const stop = blocked("lookup");
       if (stop) { ui.add = { ...ui.add, manual: true, error: stop }; render(); return; }
-      ui.add = { loading: true, preview: null, manual: false, error: "" };
+      ui.add = { ...ui.add, loading: true, preview: null, manual: false, error: "" };
       render();
       try {
         const m = await lookUpMovie(query);
         used("lookup");
-        ui.add = m ? { loading: false, preview: m, manual: false, error: "" }
-          : { loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
+        ui.add = m ? { ...ui.add, loading: false, preview: m, manual: false, error: "" }
+          : { ...ui.add, loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
       } catch (e) {
-        ui.add = { loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
+        ui.add = { ...ui.add, loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
       }
       render();
     },

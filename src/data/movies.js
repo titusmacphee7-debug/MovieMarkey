@@ -1,8 +1,10 @@
 // Starter catalog: well-known movies so search works right away.
+// To add more movies, don't edit this file: add a wave (docs/adding-movies.md).
 // Format per row: [title, year, "Genre|Genre", director, runtime in minutes]
 // Movies people add themselves live in the shared database (see store/store.js).
 import { makeMovieId } from "../logic/catalog.js";
 import { CAST } from "./cast.js";
+import { WAVES } from "./waves/index.js";
 
 const ROWS = [
   ["The Godfather", 1972, "Crime|Drama", "Francis Ford Coppola", 175],
@@ -164,10 +166,13 @@ const ROWS = [
   ["The Holdovers", 2023, "Comedy|Drama", "Alexander Payne", 133],
 ];
 
-export const CATALOG = ROWS.map(([title, year, genres, director, runtime]) => {
+const STARTER = ROWS.map(([title, year, genres, director, runtime]) => {
   const id = makeMovieId(title, year);
   return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
 });
+
+// The starter list plus every wave (src/data/waves/), checked by tests/waves.test.js.
+export const CATALOG = [...STARTER, ...WAVES.flatMap((w) => w.movies.map((m) => ({ ...m, source: "catalog" })))];
 
 // Shown on the quick-start screen for brand new users: movies most people have seen.
 export const QUICK_START_IDS = [

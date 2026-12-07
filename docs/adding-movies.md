@@ -1,0 +1,74 @@
+# Adding movies
+
+Movies get into MovieMarkey two ways. Both pass the same checker (`src/logic/movie-check.js`),
+so the list stays complete and has no duplicates.
+
+| Way | Who | What's required |
+| --- | --- | --- |
+| **Waves**: batches of about 50, added to the catalog in the code | Titus (with Claude) | Everything: title, year, 1 to 3 genres, director, runtime, 1 to 3 main actors |
+| **Add a movie** form on the Search tab | Anyone using the site | Title and at least 1 genre. The rest is asked for, not forced |
+
+## A wave, step by step
+
+Each wave is one Linear issue (copy "Movie wave" below). Work through it in order; each step
+says what "done" looks like.
+
+1. **Pick the movies.** Write the list in the Linear issue: about 50 titles with years.
+   Mix it up: some your friends asked for, some to fill thin genres or decades.
+   *Done when:* the issue lists every title and year.
+
+2. **Write the wave file.** Copy `waves/TEMPLATE.json` to `waves/wave-02-<theme>.json` and fill
+   in one entry per movie. Claude can write this for you from the list, no AI cost to the site.
+   Genres must be from the list in `src/data/genres.js` (it's "Sci-Fi", not "SciFi").
+   *Done when:* the file has every movie from the issue.
+
+3. **Check it.** `npm run movies:check -- waves/wave-02-<theme>.json`
+   It lists every problem: missing fields, unknown genres, and movies already in the catalog
+   (it ignores "The", punctuation and case, and allows a year off by one).
+   *Done when:* it says "All good". Nothing is added until it does.
+
+4. **Add it.** `npm run movies:add -- waves/wave-02-<theme>.json`
+   This writes `src/data/waves/002-wave-02-<theme>.js` and adds it to `src/data/waves/index.js`.
+   *Done when:* it prints "Added N movies".
+
+5. **Test, build, publish.** `npm test` (the whole catalog must pass the full check and have no
+   duplicates), then `npm run build`, then publish `dist/index.html` (Claude does this).
+   *Done when:* the new movies show up in Search on the live site.
+
+6. **Commit and close.** Commit the wave JSON and the new wave file together, push, and close
+   the Linear issue with the count.
+
+If you do this: edit `src/data/movies.js` to add a movie
+Then this happens: it skips the wave history. Add a wave instead, even for one movie.
+
+If you do this: change a movie inside a wave file later (a typo, a missing actor)
+Then this happens: that's fine. Edit it there and run `npm test` to recheck everything.
+
+## Bringing in movies friends added
+
+Movies added with the form live in the site's database, not in the code. Every so often:
+
+1. Ask Claude to list the movies people added on the live site and write them as a wave file
+   (it can read the site's database).
+2. Fill in anything the form didn't require (runtime, actors).
+3. Run steps 3 to 6 above. The checker skips any that are now duplicates.
+
+Once a movie is in a wave, it's part of the catalog for everyone, with full details.
+
+## In v2
+
+v2 gets movies from TMDB automatically: search, pick, done. The checker still runs on every
+movie (`src/v2/tmdb.js` uses the same checks), and waves become optional.
+
+## Linear template: Movie wave
+
+> **Title:** Movie wave N: <theme>
+>
+> **Movies (about 50):** title (year), one per line
+>
+> - [ ] Wave file written (`waves/wave-NN-<theme>.json`)
+> - [ ] `npm run movies:check` says All good
+> - [ ] `npm run movies:add` done
+> - [ ] `npm test` passes
+> - [ ] Built and published; movies show in Search
+> - [ ] Committed and pushed

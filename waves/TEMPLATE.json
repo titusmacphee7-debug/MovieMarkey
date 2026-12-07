@@ -1,0 +1,10 @@
+[
+  {
+    "title": "Movie Title",
+    "year": 2024,
+    "genres": ["Drama", "Thriller"],
+    "director": "Director Name",
+    "runtime": 120,
+    "cast": ["Lead Actor", "Second Actor", "Third Actor"]
+  }
+]

@@ -3,6 +3,7 @@
 import { esc, poster, starText } from "../dom.js";
 import { GENRES } from "../../logic/catalog.js";
 import { filterMovies, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
+import { findDuplicate } from "../../logic/movie-check.js";
 
 const STATUSES = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
 
@@ -98,7 +99,7 @@ function addBlock(ctx, q, foundCount) {
   if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up “${esc(q)}”…</p></div>`;
   if (a.preview) {
     const m = a.preview;
-    const dupe = ctx.byId.has(m.id);
+    const dupe = ctx.byId.has(m.id) || findDuplicate(m, ctx.movies);
     return `<div class="addbox">
       <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
       <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
@@ -113,12 +114,21 @@ function addBlock(ctx, q, foundCount) {
     </div>`;
   }
   if (a.manual) {
+    const dupe = a.dupe && ctx.byId.get(a.dupe);
+    const v = a.draft || {};
     return `<form class="addbox form" data-form="add-manual">
-      ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
-      <label>Title<input id="add-title" required maxlength="120" value="${esc(q)}"></label>
-      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1880" max="2100"></label>
-      <label>Main genre<select id="add-genre">${GENRES.map((g) => `<option${g === "Drama" ? " selected" : ""}>${g}</option>`).join("")}</select></label></div>
-      <label>Director<input id="add-director" maxlength="80"></label>
+      <h3>Add a movie</h3>
+      <p class="meta">Title and at least 1 genre are needed. The rest helps filters and For You.</p>
+      ${dupe ? `<p class="sub err">That looks like ${esc(dupe.title)} (${esc(dupe.year || "")}), which is already here. <button class="link" type="button" data-open="${esc(dupe.id)}">Open it</button></p>` : ""}
+      ${a.errors?.length ? `<ul class="errs">${a.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
+      <label>Title<input id="add-title" required maxlength="120" value="${esc(v.title ?? q)}"></label>
+      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1888" max="2100" value="${esc(v.year ?? "")}"></label>
+      <label>Runtime (minutes)<input id="add-runtime" type="number" inputmode="numeric" min="1" max="600" value="${esc(v.runtime ?? "")}"></label></div>
+      <p class="flabel">Genres (up to 3)</p>
+      <div class="fchips">${GENRES.map((g) => `<button type="button" class="chip ${a.genres.includes(g) ? "on" : ""}" data-addgenre="${g}" aria-pressed="${a.genres.includes(g)}">${g}</button>`).join("")}</div>
+      <label>Director<input id="add-director" maxlength="80" value="${esc(v.director ?? "")}"></label>
+      <p class="flabel">Main actors (up to 3)</p>
+      <div class="three">${[0, 1, 2].map((i) => `<input id="add-cast-${i}" maxlength="60" aria-label="Actor ${i + 1}" placeholder="Actor ${i + 1}" value="${esc(v.cast?.[i] ?? "")}">`).join("")}</div>
       <div class="btns"><button class="btn pri" type="submit">Add movie</button><button class="btn" type="button" data-action="add-cancel">Cancel</button></div>
     </form>`;
   }

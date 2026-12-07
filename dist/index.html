@@ -259,6 +259,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .vs .feed-i{flex-direction:column;gap:2px}
 .av.initial{display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;font:800 20px/1 var(--disp)}
 .av.lg.initial{font-size:30px}
+.flabel{font-size:14px;color:var(--muted);margin:12px 0 6px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:8px}
+.errs{margin:6px 0;padding-left:20px;color:#ff9aa3;font-size:15px}
 </style>
 </head>
 <body>
@@ -1030,6 +1033,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     "the-holdovers-2023": ["Paul Giamatti", "Da'Vine Joy Randolph", "Dominic Sessa"]
   };
 
+  // src/data/waves/index.js
+  var WAVES = [];
+
   // src/data/movies.js
   var ROWS = [
     ["The Godfather", 1972, "Crime|Drama", "Francis Ford Coppola", 175],
@@ -1190,10 +1196,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     ["Good Will Hunting", 1997, "Drama|Romance", "Gus Van Sant", 126],
     ["The Holdovers", 2023, "Comedy|Drama", "Alexander Payne", 133]
   ];
-  var CATALOG = ROWS.map(([title, year, genres, director, runtime]) => {
+  var STARTER = ROWS.map(([title, year, genres, director, runtime]) => {
     const id = makeMovieId(title, year);
     return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
   });
+  var CATALOG = [...STARTER, ...WAVES.flatMap((w) => w.movies.map((m) => ({ ...m, source: "catalog" })))];
   var QUICK_START_IDS = [
     "the-dark-knight-2008",
     "inception-2010",
@@ -1721,6 +1728,52 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     };
   }
 
+  // src/logic/movie-check.js
+  var GENRE_SET2 = new Set(GENRES);
+  var THIS_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
+  function titleKey(title) {
+    return String(title || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]+/g, " ").replace(/\b(the|a|an)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function checkMovie(raw, { level = "wave" } = {}) {
+    const errors = [];
+    const warnings = [];
+    const title = typeof raw?.title === "string" ? raw.title.trim() : "";
+    if (!title) errors.push("Title is missing.");
+    else if (title.length > 120) errors.push("Title is over 120 characters.");
+    const year = Number(raw?.year);
+    const hasYear = Number.isInteger(year) && year >= 1888 && year <= THIS_YEAR + 2;
+    if (!hasYear) (level === "wave" ? errors : warnings).push("Year is missing or not a real release year.");
+    const genres = Array.isArray(raw?.genres) ? raw.genres : [];
+    const bad = genres.filter((g) => !GENRE_SET2.has(g));
+    if (bad.length) errors.push(`Unknown genre: ${bad.join(", ")}. Use: ${GENRES.join(", ")}.`);
+    if (!genres.length) errors.push("Pick at least 1 genre.");
+    if (genres.length > 3) errors.push("At most 3 genres.");
+    if (new Set(genres).size !== genres.length) errors.push("A genre is listed twice.");
+    const director = typeof raw?.director === "string" ? raw.director.trim() : "";
+    if (!director) (level === "wave" ? errors : warnings).push("Director is missing.");
+    const runtime = raw?.runtime == null || raw.runtime === "" ? null : Number(raw.runtime);
+    if (runtime == null) (level === "wave" ? errors : warnings).push("Runtime is missing.");
+    else if (!Number.isInteger(runtime) || runtime < 1 || runtime > 600) errors.push("Runtime should be minutes, 1 to 600.");
+    const cast = (Array.isArray(raw?.cast) ? raw.cast : []).map((c) => typeof c === "string" ? c.trim() : "").filter(Boolean);
+    if (!cast.length) (level === "wave" ? errors : warnings).push("Add at least 1 main actor.");
+    if (cast.length > 3) errors.push("At most 3 main actors.");
+    if (errors.length) return { movie: null, errors, warnings };
+    const movie = {
+      id: makeMovieId(title, hasYear ? year : null),
+      title,
+      year: hasYear ? year : null,
+      genres: genres.slice(),
+      director: director || "Unknown",
+      runtime,
+      cast
+    };
+    return { movie, errors, warnings };
+  }
+  function findDuplicate(movie, existing) {
+    const key = titleKey(movie.title);
+    return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
+  }
+
   // src/logic/filter.js
   var EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all" });
   var SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", guess: "Markey's guess" };
@@ -1772,7 +1825,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
   }
 
   // src/ui/events.js
-  var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "" });
+  var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
   var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
   function bindEvents({ store: store2, ui: ui2, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
     const $2 = (s) => document.querySelector(s);
@@ -1829,6 +1882,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       },
       "add-save": async () => {
         const m = ui2.add.preview;
+        if (m && findDuplicate(m, getCtx2().movies)) {
+          toast2("That movie is already here");
+          return;
+        }
         if (m && did(await store2.addMovie(m))) {
           ui2.add = RESET_ADD();
           open(m.id);
@@ -1897,9 +1954,23 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
     };
     document.addEventListener("click", (ev) => {
-      const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+      const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
+      if (d.addgenre !== void 0) {
+        const g = ui2.add.genres;
+        ui2.add = { ...ui2.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
+        ui2.add.draft = {
+          ...ui2.add.draft || {},
+          title: $2("#add-title")?.value,
+          year: $2("#add-year")?.value,
+          runtime: $2("#add-runtime")?.value,
+          director: $2("#add-director")?.value,
+          cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`)?.value || "")
+        };
+        render2();
+        return;
+      }
       if (d.open !== void 0) {
         ev.preventDefault();
         open(d.open);
@@ -1980,20 +2051,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       ev.preventDefault();
       const form = ev.target;
       if (form.dataset.form === "add-manual") {
-        const m = cleanMovie({
+        const num2 = (id) => $2(id).value === "" ? null : Number($2(id).value);
+        const draft = {
           title: $2("#add-title").value,
-          year: $2("#add-year").value,
-          genres: [$2("#add-genre").value],
-          director: $2("#add-director").value
-        });
-        if (!m) {
-          ui2.add = { ...ui2.add, error: "Give the movie a title." };
+          year: num2("#add-year"),
+          runtime: num2("#add-runtime"),
+          genres: ui2.add.genres,
+          director: $2("#add-director").value,
+          cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`).value.trim()).filter(Boolean)
+        };
+        const { movie, errors } = checkMovie(draft, { level: "form" });
+        const dupe = movie && findDuplicate(movie, getCtx2().movies);
+        if (errors.length || dupe) {
+          ui2.add = { ...ui2.add, errors, dupe: dupe?.id || null, draft };
           render2();
           return;
         }
-        if (did(await store2.addMovie(m))) {
+        if (did(await store2.addMovie(movie))) {
           ui2.add = RESET_ADD();
-          open(m.id);
+          open(movie.id);
         }
       }
       if (form.dataset.form === "send") {
@@ -2238,14 +2314,14 @@ Reply with JSON only: {"summary": "..."}`;
           render2();
           return;
         }
-        ui2.add = { loading: true, preview: null, manual: false, error: "" };
+        ui2.add = { ...ui2.add, loading: true, preview: null, manual: false, error: "" };
         render2();
         try {
           const m = await lookUpMovie(query);
           used("lookup");
-          ui2.add = m ? { loading: false, preview: m, manual: false, error: "" } : { loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
+          ui2.add = m ? { ...ui2.add, loading: false, preview: m, manual: false, error: "" } : { ...ui2.add, loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
         } catch (e) {
-          ui2.add = { loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
+          ui2.add = { ...ui2.add, loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
         }
         render2();
       }
@@ -2448,7 +2524,7 @@ Reply with JSON only: {"summary": "..."}`;
     if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
     if (a.preview) {
       const m = a.preview;
-      const dupe = ctx.byId.has(m.id);
+      const dupe = ctx.byId.has(m.id) || findDuplicate(m, ctx.movies);
       return `<div class="addbox">
       <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
       <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
@@ -2461,12 +2537,21 @@ Reply with JSON only: {"summary": "..."}`;
     </div>`;
     }
     if (a.manual) {
+      const dupe = a.dupe && ctx.byId.get(a.dupe);
+      const v = a.draft || {};
       return `<form class="addbox form" data-form="add-manual">
-      ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
-      <label>Title<input id="add-title" required maxlength="120" value="${esc(q2)}"></label>
-      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1880" max="2100"></label>
-      <label>Main genre<select id="add-genre">${GENRES.map((g) => `<option${g === "Drama" ? " selected" : ""}>${g}</option>`).join("")}</select></label></div>
-      <label>Director<input id="add-director" maxlength="80"></label>
+      <h3>Add a movie</h3>
+      <p class="meta">Title and at least 1 genre are needed. The rest helps filters and For You.</p>
+      ${dupe ? `<p class="sub err">That looks like ${esc(dupe.title)} (${esc(dupe.year || "")}), which is already here. <button class="link" type="button" data-open="${esc(dupe.id)}">Open it</button></p>` : ""}
+      ${a.errors?.length ? `<ul class="errs">${a.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
+      <label>Title<input id="add-title" required maxlength="120" value="${esc(v.title ?? q2)}"></label>
+      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1888" max="2100" value="${esc(v.year ?? "")}"></label>
+      <label>Runtime (minutes)<input id="add-runtime" type="number" inputmode="numeric" min="1" max="600" value="${esc(v.runtime ?? "")}"></label></div>
+      <p class="flabel">Genres (up to 3)</p>
+      <div class="fchips">${GENRES.map((g) => `<button type="button" class="chip ${a.genres.includes(g) ? "on" : ""}" data-addgenre="${g}" aria-pressed="${a.genres.includes(g)}">${g}</button>`).join("")}</div>
+      <label>Director<input id="add-director" maxlength="80" value="${esc(v.director ?? "")}"></label>
+      <p class="flabel">Main actors (up to 3)</p>
+      <div class="three">${[0, 1, 2].map((i) => `<input id="add-cast-${i}" maxlength="60" aria-label="Actor ${i + 1}" placeholder="Actor ${i + 1}" value="${esc(v.cast?.[i] ?? "")}">`).join("")}</div>
       <div class="btns"><button class="btn pri" type="submit">Add movie</button><button class="btn" type="button" data-action="add-cancel">Cancel</button></div>
     </form>`;
     }
@@ -2873,7 +2958,7 @@ Reply with JSON only: {"summary": "..."}`;
     aiReady: false,
     // can Markey's AI be used here? (set once at start)
     ai: { loading: false, error: "" },
-    add: { loading: false, preview: null, manual: false, error: "" },
+    add: { loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null },
     detailsLoading: null,
     detailsError: "",
     summaryLoading: false,

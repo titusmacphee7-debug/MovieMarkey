@@ -19,14 +19,19 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
   data/
-    movies.js             the starter catalog (~155 well-known movies)
+    movies.js             the starter catalog (157 movies) + every wave
+    cast.js               main cast for the starter movies
+    waves/                movie waves added later, one file each (docs/adding-movies.md)
     genres.js             every genre MovieMarkey knows
   logic/                  pure logic, no page code: tested, and moves to v2 unchanged
     validate.js           THE CHECKPOINT: every piece of data we didn't write goes through here
     catalog.js            movie ids, search, cleaning up added movies
     taste.js              taste profile math and taste match %
     privacy.js            the review privacy gate
-    recommend.js          the For You algorithm (+ the optional taste starter)
+    recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
+    filter.js             the Search tab's filters
+    friends.js            friend requests, Watch together, You vs them, activity feed
+    movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
   store/
@@ -47,10 +52,13 @@ src/
     sheet.js              the movie sheet (opens when you tap a poster)
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
-    views/                one file per tab: home, search, library, friends, profile (Taste)
+    views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
-scripts/sync-shared.mjs   v2: copies shared logic into the server functions
+scripts/
+  add-wave.mjs            checks a wave file and adds it (npm run movies:check / movies:add)
+  sync-shared.mjs         v2: copies shared logic into the server functions
+waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
   validate.test.js        the checkpoint, fed junk and attack text
@@ -58,11 +66,15 @@ tests/
   page.test.js            the real page, with a "friend" whose data is attack text
   v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
   sql.test.js             v2 database rules in a real Postgres, as three different people
+  filter.test.js          the Search filters
+  friends.test.js         friend requests, Watch together, You vs them, activity feed
+  waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
   security.md             what protects what, and the known limits
   v2-migration.md         the plan for moving to our own website
-  v2-setup.md             the accounts and commands only Titus can do, step by step
+  v2-setup.md             the free accounts and commands only Titus can do, step by step
+  adding-movies.md        how movies get added: waves and the Add form
 .github/                  tests run on every push; Dependabot watches for updates
 build.mjs                 joins src/ into one page: dist/index.html
 ```
@@ -73,6 +85,8 @@ build.mjs                 joins src/ into one page: dist/index.html
 npm install      # once, to get the build tool
 npm test         # build, then run every test. If one fails, the thing it names is broken.
 npm run build    # make dist/index.html, the file that gets published
+npm run movies:check -- waves/file.json   # check a wave of movies (changes nothing)
+npm run movies:add   -- waves/file.json   # add it to the catalog
 ```
 
 ## Moving off Claude later (v2)

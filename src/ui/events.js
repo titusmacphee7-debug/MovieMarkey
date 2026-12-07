@@ -1,10 +1,10 @@
 // Every tap, form and keypress. Buttons say what they do with data-* attributes
 // (data-open, data-status, data-action, ...); this file reads them and acts.
-import { cleanMovie } from "../logic/catalog.js";
+import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
 import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
 
-const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "" });
+const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
@@ -43,6 +43,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     "add-cancel": () => { ui.add = RESET_ADD(); render(); },
     "add-save": async () => {
       const m = ui.add.preview;
+      if (m && findDuplicate(m, getCtx().movies)) { toast("That movie is already here"); return; }
       if (m && did(await store.addMovie(m))) { ui.add = RESET_ADD(); open(m.id); }
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
@@ -93,10 +94,19 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   };
 
   document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
+    if (d.addgenre !== undefined) {
+      const g = ui.add.genres;
+      ui.add = { ...ui.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
+      // keep what's typed so far
+      ui.add.draft = { ...(ui.add.draft || {}), title: $("#add-title")?.value, year: $("#add-year")?.value, runtime: $("#add-runtime")?.value, director: $("#add-director")?.value,
+        cast: [0, 1, 2].map((i) => $(`#add-cast-${i}`)?.value || "") };
+      render();
+      return;
+    }
     if (d.open !== undefined) { ev.preventDefault(); open(d.open); return; }
     if (d.status !== undefined) {
       const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
@@ -141,14 +151,20 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     ev.preventDefault();
     const form = ev.target;
     if (form.dataset.form === "add-manual") {
-      const m = cleanMovie({
+      // The same checker the wave files use (logic/movie-check.js), at "form" level.
+      const num = (id) => ($(id).value === "" ? null : Number($(id).value));
+      const draft = {
         title: $("#add-title").value,
-        year: $("#add-year").value,
-        genres: [$("#add-genre").value],
+        year: num("#add-year"),
+        runtime: num("#add-runtime"),
+        genres: ui.add.genres,
         director: $("#add-director").value,
-      });
-      if (!m) { ui.add = { ...ui.add, error: "Give the movie a title." }; render(); return; }
-      if (did(await store.addMovie(m))) { ui.add = RESET_ADD(); open(m.id); }
+        cast: [0, 1, 2].map((i) => $(`#add-cast-${i}`).value.trim()).filter(Boolean),
+      };
+      const { movie, errors } = checkMovie(draft, { level: "form" });
+      const dupe = movie && findDuplicate(movie, getCtx().movies);
+      if (errors.length || dupe) { ui.add = { ...ui.add, errors, dupe: dupe?.id || null, draft }; render(); return; }
+      if (did(await store.addMovie(movie))) { ui.add = RESET_ADD(); open(movie.id); }
     }
     if (form.dataset.form === "send") {
       const id = form.dataset.id;
