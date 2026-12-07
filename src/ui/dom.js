@@ -65,6 +65,7 @@ export function reasonText(reason, movieTitle, nameOf) {
     case "friend": return `${nameOf(reason.who)} gave it ${starText(reason.rating)}`;
     case "genre": return `You rate ${reason.genre} high`;
     case "starter": return `You said you love ${reason.genre}`;
+    case "actor": return `Because you like ${reason.actor}`;
     default: return "";
   }
 }
@@ -109,6 +110,14 @@ export function markey(mood = "happy", size = 72) {
 // or run anything else through esc() first.
 export function markeySays(text, mood = "happy", size = 64) {
   return `<div class="says">${markey(mood, size)}<p class="bubble">${text}</p></div>`;
+}
+
+// A profile photo, or the first letter of the name when there's no photo.
+export function avatar(p, big = false) {
+  const cls = big ? "av lg" : "av";
+  return p.avatarUrl
+    ? `<img class="${cls}" src="${esc(p.avatarUrl)}" alt="">`
+    : `<span class="${cls} initial" aria-hidden="true">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
 }
 
 const P = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

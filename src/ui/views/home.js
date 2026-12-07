@@ -28,8 +28,9 @@ export function homeView(ctx) {
   return parts.join("");
 }
 
-function card(ctx, movie, caption) {
-  return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p></div>`;
+function card(ctx, movie, caption, canHide = false) {
+  return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
+    ${canHide ? `<button class="mini" data-action="hide" data-id="${esc(movie.id)}">Not interested</button>` : ""}</div>`;
 }
 
 function welcome() {
@@ -98,7 +99,7 @@ function forYou(ctx) {
         : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
     <div class="row" id="row-recs">${recs.map((r) => {
       const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
-      return card(ctx, r.movie, why);
+      return card(ctx, r.movie, why, true);
     }).join("")}</div>
   </section>`;
 }

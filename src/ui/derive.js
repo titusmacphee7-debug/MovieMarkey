@@ -3,8 +3,9 @@
 // Called on every draw. It only reads; it never changes anything.
 import { CATALOG } from "../data/movies.js";
 import { computeTaste, tasteMatch } from "../logic/taste.js";
-import { recommend } from "../logic/recommend.js";
+import { recommend, diversify } from "../logic/recommend.js";
 import { starText } from "./dom.js";
+import { relationships } from "../logic/friends.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
@@ -18,8 +19,11 @@ export function buildCtx({ store, ui, profiles }) {
   for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
 
   const taste = computeTaste(state.me.entries, byId);
-  const friends = [...state.people.entries()]
-    .filter(([id, p]) => id !== state.meId && p.doc.joinedAt)
+  // Only people you've BOTH added count as friends: they see your taste, send you
+  // recommendations, and count in your For You picks.
+  const rel = relationships(state.meId, state.me, state.people);
+  const friends = rel.friends
+    .map((id) => [id, state.people.get(id)])
     .map(([id, p]) => ({
       id,
       entries: p.doc.entries,
@@ -34,15 +38,15 @@ export function buildCtx({ store, ui, profiles }) {
     .sort((a, b) => b.at - a.at);
 
   const starter = state.me.starter;
-  const base = { myEntries: state.me.entries, friends, movies, inbox, starter };
+  const base = { myEntries: state.me.entries, friends, movies, inbox, starter, hidden: state.me.hidden };
   const unwatched = recommend({ ...base, limit: 1e6 });
   const upNext = recommend({ ...base, from: "want", limit: 1e6 });
   const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
 
   const nameOf = (id) => profiles.get(id)?.name || "A friend";
   return {
-    store, state, ui, movies, byId, taste, friends, inbox, starter,
-    recs: taste.ratedCount || starter?.love?.length ? unwatched.slice(0, 12) : [],
+    store, state, ui, movies, byId, taste, friends, inbox, starter, rel,
+    recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
     upNext: upNext.slice(0, 20),
     // No guesses until Markey has something to go on.
     guessFor: (id) => (guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null),

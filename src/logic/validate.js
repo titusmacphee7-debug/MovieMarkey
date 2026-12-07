@@ -95,6 +95,18 @@ function validatePicks(raw) {
   return { day: text(raw.day, 10), items };
 }
 
+function idList(raw, limit) {
+  return [...new Set((Array.isArray(raw) ? raw : []).filter(isSafeId))].slice(0, limit);
+}
+
+// { movieId: timestamp } with safe ids only (Not interested list).
+function idMap(raw, limit) {
+  const out = Object.create(null);
+  if (!raw || typeof raw !== "object") return out;
+  for (const [id, at] of Object.entries(raw).slice(0, limit)) if (isSafeId(id)) out[id] = time(at);
+  return out;
+}
+
 // A whole person record: people/<id>. Used for friends AND for your own record.
 export function validatePerson(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
@@ -112,6 +124,9 @@ export function validatePerson(raw) {
     starter: validateStarter(r.starter),
     ai: validateUsage(r.ai),
     picks: validatePicks(r.picks),
+    hidden: idMap(r.hidden, 1000),
+    friends: idList(r.friends, 200),
+    ignored: idList(r.ignored, 500),
     welcomed: r.welcomed === true,
     friendTipDone: r.friendTipDone === true,
     joinedAt: time(r.joinedAt),

@@ -11,7 +11,8 @@ export function privacyView(ui) {
     <ul class="plain">
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
-      <li>Recommendations you send to friends, and which ones you dismissed</li>
+      <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
+      <li>Movies you marked Not interested</li>
       <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
@@ -26,7 +27,7 @@ export function privacyView(ui) {
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      <li>Friends on this page see your taste profile, your ratings and what you've watched.</li>
+      <li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>

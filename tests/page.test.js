@@ -16,9 +16,11 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 function fakeClaude() {
   const rows = {
     people: [
-      { id: "u_me", data: { joinedAt: 1, welcomed: true, entries: { "heat-1995": { s: "watched", r: 4, at: 2 }, "up-2009": { s: "watched", r: 3, at: 2 }, "alien-1979": { s: "watched", r: 5, at: 2 } } } },
+      { id: "u_me", data: { joinedAt: 1, welcomed: true, friends: ["u_evil"], entries: { "heat-1995": { s: "watched", r: 4, at: 2 }, "up-2009": { s: "watched", r: 3, at: 2 }, "alien-1979": { s: "watched", r: 5, at: 2 } } } },
+      { id: "u_stranger", data: { joinedAt: 1, friends: ["u_me"] } }, // a friend request, name is attack text
       { id: "u_evil", data: {
         joinedAt: 1,
+        friends: ["u_me"],
         tasteSummary: ATTACK,
         starter: { love: [ATTACK] },
         entries: {
@@ -104,6 +106,8 @@ test("attack text from a friend never runs, and the privacy gate holds", async (
   }
   window.location.hash = "#friends";
   await wait(80);
+  assert.ok(doc.querySelector('[data-action="friend-add"][data-id="u_stranger"]'), "the request should show with Accept");
+  checkClean("friends list with a request");
   await click('[data-friend="u_evil"]');
   const friendPage = doc.querySelector("#view").textContent;
 

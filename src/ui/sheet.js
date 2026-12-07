@@ -1,7 +1,7 @@
 // The movie sheet: opens over any tab when you tap a poster.
 // Status (Watched / Mark it), rating, review, details, where to watch,
 // recommending to a friend, and friends' reviews (through the privacy gate).
-import { esc, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
+import { esc, avatar, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
 
@@ -37,7 +37,9 @@ export function sheetView(ctx, id) {
       <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "✓ Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
-    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ""}
+    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>`
+      : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>`
+      : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
@@ -77,7 +79,7 @@ function friendsBlock(ctx, id, myStatus) {
   const unlocked = canReadReview(ctx.state.me.entries, id);
   return `<div class="blk"><h3>Friends who've seen it</h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
-      <img class="av" src="${esc(ctx.profileOf(f.id).avatarUrl || "")}" alt="">
+      ${avatar(ctx.profileOf(f.id))}
       <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
         ${rv?.text ? (unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>`) : ""}
       </div></li>`).join("")}</ul>

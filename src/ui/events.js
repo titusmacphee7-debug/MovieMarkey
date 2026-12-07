@@ -2,8 +2,10 @@
 // (data-open, data-status, data-action, ...); this file reads them and acts.
 import { cleanMovie } from "../logic/catalog.js";
 import { isCatalogMovie } from "./derive.js";
+import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "" });
+const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   const $ = (s) => document.querySelector(s);
@@ -53,6 +55,36 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     "starter-save": () => {
       if (did(store.patchMe({ starter: ui.starter, welcomed: true }), "Markey's got a head start!")) { ui.starter = null; render(); }
     },
+    hide: (d) => {
+      if (did(store.patchMe({ hidden: { ...store.state.me.hidden, [d.id]: Date.now() } }), "Got it. Fewer like that.")) {
+        if (ui.sheet === d.id) close();
+      }
+    },
+    unhide: (d) => {
+      const hidden = { ...store.state.me.hidden };
+      delete hidden[d.id];
+      did(store.patchMe({ hidden }), "It can show up again");
+    },
+    "unhide-all": () => did(store.patchMe({ hidden: {} }), "Hidden picks can show up again"),
+    // Friend requests: adding someone who added you = accepting.
+    "friend-add": (d) => {
+      const me = store.state.me;
+      if (did(store.patchMe({ friends: [...new Set([...me.friends, d.id])], ignored: me.ignored.filter((x) => x !== d.id) }))) {
+        toast(getCtx().rel.friends.includes(d.id) ? "You're friends now!" : "Friend request sent");
+      }
+    },
+    "friend-ignore": (d) => did(store.patchMe({ ignored: [...new Set([...store.state.me.ignored, d.id])] }), "Request ignored"),
+    "friend-remove": (d) => {
+      const me = store.state.me;
+      // Also ignored, so their old request doesn't pop straight back up.
+      if (did(store.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [...new Set([...me.ignored, d.id])] }), "Removed")) {
+        if (ui.friend === d.id) ui.friend = null;
+        render();
+      }
+    },
+    "feed-more": () => { ui.feedAll = true; render(); },
+    "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
+    "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
     export: async () => {
       const json = JSON.stringify(store.exportMine(), null, 2);
       try { await navigator.clipboard.writeText(json); toast("Your data is copied"); }
@@ -61,7 +93,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   };
 
   document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-genre],[data-friend],[data-ftab],[data-sgenre],[data-era]");
+    const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
@@ -77,7 +109,18 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       return;
     }
     if (d.lib !== undefined) { ui.lib = d.lib === "want" ? "want" : "watched"; if (ui.tab !== "library") location.hash = "#library"; render(); return; }
-    if (d.genre !== undefined) { ui.genre = d.genre; render(); return; }
+    // Search filters
+    const f = ui.filters;
+    if (d.fgenre !== undefined) { ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) }; render(); return; }
+    if (d.gmode !== undefined) { ui.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" }; render(); return; }
+    if (d.fdecade !== undefined) { ui.filters = { ...f, decades: toggle(f.decades, d.fdecade) }; render(); return; }
+    if (d.fstatus !== undefined) { ui.filters = { ...f, status: d.fstatus }; render(); return; }
+    if (d.fremove !== undefined) {
+      const key = { genre: "genres", person: "people", decade: "decades" }[d.fremove];
+      ui.filters = key ? { ...f, [key]: f[key].filter((x) => x !== d.v) } : { ...f, status: "all" };
+      render();
+      return;
+    }
     if (d.friend !== undefined) { ui.friend = d.friend || null; ui.friendTab = "all"; render(); window.scrollTo(0, 0); return; }
     if (d.ftab !== undefined) { ui.friendTab = d.ftab; render(); return; }
     if (d.sgenre !== undefined && ui.starter) {
@@ -109,6 +152,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
     if (form.dataset.form === "send") {
       const id = form.dataset.id;
+      if (!getCtx().rel.friends.includes($("#send-to").value)) { toast("You can only send to friends"); return; }
       ui.send = { sending: true, sentFor: null };
       render();
       const ok = await store.sendRec($("#send-to").value, id, $("#send-note").value);
@@ -125,6 +169,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   });
   document.addEventListener("change", (ev) => {
     if (ev.target.id === "sort") { ui.sort = ev.target.value; render(); }
+    if (ev.target.id === "search-sort") { ui.searchSort = ev.target.value; render(); }
+    if (ev.target.id === "person-input") {
+      // Only names that exist in the movie list can be added.
+      const typed = ev.target.value.trim().toLowerCase();
+      const hit = peopleIndex(getCtx().movies).find((p) => p.name.toLowerCase() === typed);
+      if (hit && !ui.filters.people.includes(hit.name)) ui.filters = { ...ui.filters, people: [...ui.filters.people, hit.name] };
+      if (hit) { ev.target.value = ""; render(); }
+    }
   });
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter)) close();

@@ -70,5 +70,8 @@ export function meView(ctx) {
         : `<p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>`}
       <button class="btn sm" data-action="starter-open">${state.me.starter ? "Edit" : "Start it"}</button>
     </div>
+    ${Object.keys(state.me.hidden).length ? `<div class="panel starter"><h3>Not interested</h3>
+      <p class="sub">${Object.keys(state.me.hidden).length} movie${Object.keys(state.me.hidden).length === 1 ? " is" : "s are"} hidden from your picks, and similar ones rank lower.</p>
+      <button class="btn sm" data-action="unhide-all">Show them all again</button></div>` : ""}
   </section>`;
 }

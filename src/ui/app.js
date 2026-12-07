@@ -11,6 +11,7 @@ import { buildCtx } from "./derive.js";
 import { bindEvents } from "./events.js";
 import { createMarkeyActions } from "./markey-actions.js";
 import { aiAvailable } from "../ai/claude.js";
+import { EMPTY_FILTERS } from "../logic/filter.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
@@ -27,11 +28,14 @@ const store = createStore(chooseAdapter);
 const ui = {
   tab: "home",
   q: "",
-  genre: "",
+  filters: { ...EMPTY_FILTERS },
+  filtersOpen: false,
+  searchSort: "newest",
   lib: "watched",
   sort: "recent",
   friend: null,
   friendTab: "all",
+  feedAll: false,
   sheet: null,
   privacy: false,
   starter: null, // the taste starter being edited: { love, skip, era }
@@ -101,6 +105,9 @@ function draw() {
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
+  const fbadge = $("#friends-badge");
+  fbadge.hidden = !ctx.rel.incoming.length;
+  fbadge.textContent = String(ctx.rel.incoming.length);
 
   let main;
   try { main = VIEWS[ui.tab](ctx); } catch (e) {

@@ -236,6 +236,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .gchip.love{background:var(--c);border-color:var(--c);color:#fff}
 .gchip.skip{opacity:.5;text-decoration:line-through;border-style:dashed}
 .panel.starter{margin-top:16px}
+
+/* Search filters */
+.ftools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ftools select{width:auto;min-height:40px;padding:6px 10px}
+.fcount{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#1b0b10;font-size:13px;padding:0 6px}
+.fpanel{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:4px 16px 16px}
+.fhead2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips.active{margin-top:12px}
+.padd input{max-width:420px}
+.mini{background:none;border:0;color:var(--muted);font-size:13px;padding:6px 0;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Friends */
+.prow{display:flex;align-items:center;gap:14px;padding:10px 6px;border-bottom:1px solid var(--line)}
+.btns.tight{margin-top:0;flex:none}
+.feed{list-style:none;margin:6px 0 0;padding:0}
+.feed-i{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;padding:10px 4px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}
+.feed-i:hover{background:var(--surface)}
+.locked.inline{display:inline-flex;font-size:13px}
+.vs{list-style:none;margin:0;padding:0}
+.vs .feed-i{flex-direction:column;gap:2px}
+.av.initial{display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--red-d));color:#fff;font:800 20px/1 var(--disp)}
+.av.lg.initial{font-size:30px}
 </style>
 </head>
 <body>
@@ -257,7 +280,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span><b id="inbox-badge" class="nbadge" hidden></b></a>
       <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></a>
       <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/></svg><span>Library</span></a>
-      <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span></a>
+      <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
     </nav>
     <button class="link priv" data-action="privacy">What we store</button>
@@ -365,6 +388,15 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     const items = (Array.isArray(raw.items) ? raw.items : []).map((p) => ({ movie: validateMovie(p?.movie), why: text(p?.why, 160) })).filter((p) => p.movie).slice(0, 6);
     return { day: text(raw.day, 10), items };
   }
+  function idList(raw, limit) {
+    return [...new Set((Array.isArray(raw) ? raw : []).filter(isSafeId))].slice(0, limit);
+  }
+  function idMap(raw, limit) {
+    const out = /* @__PURE__ */ Object.create(null);
+    if (!raw || typeof raw !== "object") return out;
+    for (const [id, at] of Object.entries(raw).slice(0, limit)) if (isSafeId(id)) out[id] = time(at);
+    return out;
+  }
   function validatePerson(raw) {
     const r = raw && typeof raw === "object" ? raw : {};
     const seen = /* @__PURE__ */ Object.create(null);
@@ -381,6 +413,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       starter: validateStarter(r.starter),
       ai: validateUsage(r.ai),
       picks: validatePicks(r.picks),
+      hidden: idMap(r.hidden, 1e3),
+      friends: idList(r.friends, 200),
+      ignored: idList(r.ignored, 500),
       welcomed: r.welcomed === true,
       friendTipDone: r.friendTipDone === true,
       joinedAt: time(r.joinedAt)
@@ -808,13 +843,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     const scored = [];
     for (const m of movies) {
       const title = norm(m.title);
-      const hay = `${title} ${norm(m.director)} ${norm(m.genres.join(" "))} ${m.year}`;
+      const hay = `${title} ${norm(m.director)} ${norm((m.cast || []).join(" "))} ${norm(m.genres.join(" "))} ${m.year}`;
       if (!words.every((w) => hay.includes(w))) continue;
       let score = 0;
       if (title === q2) score += 100;
       else if (title.startsWith(q2)) score += 60;
       else if (title.includes(q2)) score += 40;
       if (norm(m.director).includes(q2)) score += 20;
+      if ((m.cast || []).some((c) => norm(c).includes(q2))) score += 20;
       scored.push({ m, score });
     }
     scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
@@ -832,6 +868,167 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       makeMovieId(title.slice(0, 120), okYear)
     );
   }
+
+  // src/data/cast.js
+  var CAST = {
+    "the-godfather-1972": ["Marlon Brando", "Al Pacino", "James Caan"],
+    "the-godfather-part-ii-1974": ["Al Pacino", "Robert De Niro", "Robert Duvall"],
+    "the-shawshank-redemption-1994": ["Tim Robbins", "Morgan Freeman", "Bob Gunton"],
+    "the-dark-knight-2008": ["Christian Bale", "Heath Ledger", "Aaron Eckhart"],
+    "pulp-fiction-1994": ["John Travolta", "Uma Thurman", "Samuel L. Jackson"],
+    "fight-club-1999": ["Brad Pitt", "Edward Norton", "Helena Bonham Carter"],
+    "forrest-gump-1994": ["Tom Hanks", "Robin Wright", "Gary Sinise"],
+    "inception-2010": ["Leonardo DiCaprio", "Joseph Gordon-Levitt", "Elliot Page"],
+    "the-matrix-1999": ["Keanu Reeves", "Laurence Fishburne", "Carrie-Anne Moss"],
+    "goodfellas-1990": ["Robert De Niro", "Ray Liotta", "Joe Pesci"],
+    "interstellar-2014": ["Matthew McConaughey", "Anne Hathaway", "Jessica Chastain"],
+    "se7en-1995": ["Brad Pitt", "Morgan Freeman", "Gwyneth Paltrow"],
+    "the-silence-of-the-lambs-1991": ["Jodie Foster", "Anthony Hopkins", "Scott Glenn"],
+    "spirited-away-2001": ["Rumi Hiiragi", "Miyu Irino", "Mari Natsuki"],
+    "parasite-2019": ["Song Kang-ho", "Lee Sun-kyun", "Cho Yeo-jeong"],
+    "whiplash-2014": ["Miles Teller", "J.K. Simmons", "Melissa Benoist"],
+    "the-prestige-2006": ["Hugh Jackman", "Christian Bale", "Michael Caine"],
+    "the-departed-2006": ["Leonardo DiCaprio", "Matt Damon", "Jack Nicholson"],
+    "gladiator-2000": ["Russell Crowe", "Joaquin Phoenix", "Connie Nielsen"],
+    "the-lion-king-1994": ["Matthew Broderick", "Jeremy Irons", "James Earl Jones"],
+    "back-to-the-future-1985": ["Michael J. Fox", "Christopher Lloyd", "Lea Thompson"],
+    "alien-1979": ["Sigourney Weaver", "Tom Skerritt", "John Hurt"],
+    "aliens-1986": ["Sigourney Weaver", "Michael Biehn", "Bill Paxton"],
+    "terminator-2-judgment-day-1991": ["Arnold Schwarzenegger", "Linda Hamilton", "Edward Furlong"],
+    "jurassic-park-1993": ["Sam Neill", "Laura Dern", "Jeff Goldblum"],
+    "saving-private-ryan-1998": ["Tom Hanks", "Matt Damon", "Tom Sizemore"],
+    "schindler-s-list-1993": ["Liam Neeson", "Ralph Fiennes", "Ben Kingsley"],
+    "jaws-1975": ["Roy Scheider", "Robert Shaw", "Richard Dreyfuss"],
+    "raiders-of-the-lost-ark-1981": ["Harrison Ford", "Karen Allen", "Paul Freeman"],
+    "catch-me-if-you-can-2002": ["Leonardo DiCaprio", "Tom Hanks", "Christopher Walken"],
+    "star-wars-1977": ["Mark Hamill", "Harrison Ford", "Carrie Fisher"],
+    "the-empire-strikes-back-1980": ["Mark Hamill", "Harrison Ford", "Carrie Fisher"],
+    "the-lord-of-the-rings-the-fellowship-of-the-ring-2001": ["Elijah Wood", "Ian McKellen", "Viggo Mortensen"],
+    "the-lord-of-the-rings-the-return-of-the-king-2003": ["Elijah Wood", "Viggo Mortensen", "Ian McKellen"],
+    "spider-man-into-the-spider-verse-2018": ["Shameik Moore", "Hailee Steinfeld", "Jake Johnson"],
+    "spider-man-across-the-spider-verse-2023": ["Shameik Moore", "Hailee Steinfeld", "Oscar Isaac"],
+    "toy-story-1995": ["Tom Hanks", "Tim Allen", "Don Rickles"],
+    "wall-e-2008": ["Ben Burtt", "Elissa Knight", "Jeff Garlin"],
+    "up-2009": ["Ed Asner", "Jordan Nagai", "Christopher Plummer"],
+    "inside-out-2015": ["Amy Poehler", "Phyllis Smith", "Bill Hader"],
+    "coco-2017": ["Anthony Gonzalez", "Gael Garc\xEDa Bernal", "Benjamin Bratt"],
+    "ratatouille-2007": ["Patton Oswalt", "Lou Romano", "Brad Garrett"],
+    "the-incredibles-2004": ["Craig T. Nelson", "Holly Hunter", "Samuel L. Jackson"],
+    "the-iron-giant-1999": ["Eli Marienthal", "Vin Diesel", "Jennifer Aniston"],
+    "shrek-2001": ["Mike Myers", "Eddie Murphy", "Cameron Diaz"],
+    "mad-max-fury-road-2015": ["Tom Hardy", "Charlize Theron", "Nicholas Hoult"],
+    "blade-runner-1982": ["Harrison Ford", "Rutger Hauer", "Sean Young"],
+    "blade-runner-2049-2017": ["Ryan Gosling", "Harrison Ford", "Ana de Armas"],
+    "dune-2021": ["Timoth\xE9e Chalamet", "Rebecca Ferguson", "Oscar Isaac"],
+    "dune-part-two-2024": ["Timoth\xE9e Chalamet", "Zendaya", "Rebecca Ferguson"],
+    "arrival-2016": ["Amy Adams", "Jeremy Renner", "Forest Whitaker"],
+    "prisoners-2013": ["Hugh Jackman", "Jake Gyllenhaal", "Viola Davis"],
+    "sicario-2015": ["Emily Blunt", "Benicio del Toro", "Josh Brolin"],
+    "the-martian-2015": ["Matt Damon", "Jessica Chastain", "Kristen Wiig"],
+    "no-country-for-old-men-2007": ["Tommy Lee Jones", "Javier Bardem", "Josh Brolin"],
+    "fargo-1996": ["Frances McDormand", "William H. Macy", "Steve Buscemi"],
+    "the-big-lebowski-1998": ["Jeff Bridges", "John Goodman", "Julianne Moore"],
+    "there-will-be-blood-2007": ["Daniel Day-Lewis", "Paul Dano", "Kevin J. O'Connor"],
+    "heat-1995": ["Al Pacino", "Robert De Niro", "Val Kilmer"],
+    "reservoir-dogs-1992": ["Harvey Keitel", "Tim Roth", "Michael Madsen"],
+    "kill-bill-vol-1-2003": ["Uma Thurman", "Lucy Liu", "Vivica A. Fox"],
+    "django-unchained-2012": ["Jamie Foxx", "Christoph Waltz", "Leonardo DiCaprio"],
+    "inglourious-basterds-2009": ["Brad Pitt", "Christoph Waltz", "M\xE9lanie Laurent"],
+    "once-upon-a-time-in-hollywood-2019": ["Leonardo DiCaprio", "Brad Pitt", "Margot Robbie"],
+    "the-social-network-2010": ["Jesse Eisenberg", "Andrew Garfield", "Justin Timberlake"],
+    "gone-girl-2014": ["Ben Affleck", "Rosamund Pike", "Neil Patrick Harris"],
+    "zodiac-2007": ["Jake Gyllenhaal", "Mark Ruffalo", "Robert Downey Jr."],
+    "memento-2000": ["Guy Pearce", "Carrie-Anne Moss", "Joe Pantoliano"],
+    "oppenheimer-2023": ["Cillian Murphy", "Emily Blunt", "Robert Downey Jr."],
+    "the-grand-budapest-hotel-2014": ["Ralph Fiennes", "Tony Revolori", "Saoirse Ronan"],
+    "fantastic-mr-fox-2009": ["George Clooney", "Meryl Streep", "Jason Schwartzman"],
+    "get-out-2017": ["Daniel Kaluuya", "Allison Williams", "Bradley Whitford"],
+    "us-2019": ["Lupita Nyong'o", "Winston Duke", "Elisabeth Moss"],
+    "nope-2022": ["Daniel Kaluuya", "Keke Palmer", "Steven Yeun"],
+    "hereditary-2018": ["Toni Collette", "Alex Wolff", "Milly Shapiro"],
+    "the-shining-1980": ["Jack Nicholson", "Shelley Duvall", "Danny Lloyd"],
+    "2001-a-space-odyssey-1968": ["Keir Dullea", "Gary Lockwood", "William Sylvester"],
+    "a-clockwork-orange-1971": ["Malcolm McDowell", "Patrick Magee", "Michael Bates"],
+    "full-metal-jacket-1987": ["Matthew Modine", "R. Lee Ermey", "Vincent D'Onofrio"],
+    "the-thing-1982": ["Kurt Russell", "Wilford Brimley", "Keith David"],
+    "halloween-1978": ["Jamie Lee Curtis", "Donald Pleasence", "Nancy Kyes"],
+    "a-quiet-place-2018": ["Emily Blunt", "John Krasinski", "Millicent Simmonds"],
+    "it-follows-2014": ["Maika Monroe", "Keir Gilchrist", "Daniel Zovatto"],
+    "the-babadook-2014": ["Essie Davis", "Noah Wiseman", "Daniel Henshall"],
+    "psycho-1960": ["Anthony Perkins", "Janet Leigh", "Vera Miles"],
+    "rear-window-1954": ["James Stewart", "Grace Kelly", "Wendell Corey"],
+    "vertigo-1958": ["James Stewart", "Kim Novak", "Barbara Bel Geddes"],
+    "casablanca-1942": ["Humphrey Bogart", "Ingrid Bergman", "Paul Henreid"],
+    "citizen-kane-1941": ["Orson Welles", "Joseph Cotten", "Dorothy Comingore"],
+    "12-angry-men-1957": ["Henry Fonda", "Lee J. Cobb", "Martin Balsam"],
+    "the-good-the-bad-and-the-ugly-1966": ["Clint Eastwood", "Eli Wallach", "Lee Van Cleef"],
+    "seven-samurai-1954": ["Toshiro Mifune", "Takashi Shimura", "Keiko Tsushima"],
+    "princess-mononoke-1997": ["Y\u014Dji Matsuda", "Yuriko Ishida", "Y\u016Bko Tanaka"],
+    "my-neighbor-totoro-1988": ["Noriko Hidaka", "Chika Sakamoto", "Shigesato Itoi"],
+    "howl-s-moving-castle-2004": ["Chieko Baisho", "Takuya Kimura", "Akihiro Miwa"],
+    "your-name-2016": ["Ryunosuke Kamiki", "Mone Kamishiraishi", "Masami Nagasawa"],
+    "akira-1988": ["Mitsuo Iwata", "Nozomu Sasaki", "Mami Koyama"],
+    "oldboy-2003": ["Choi Min-sik", "Yoo Ji-tae", "Kang Hye-jung"],
+    "memories-of-murder-2003": ["Song Kang-ho", "Kim Sang-kyung", "Kim Roi-ha"],
+    "everything-everywhere-all-at-once-2022": ["Michelle Yeoh", "Ke Huy Quan", "Stephanie Hsu"],
+    "barbie-2023": ["Margot Robbie", "Ryan Gosling", "America Ferrera"],
+    "lady-bird-2017": ["Saoirse Ronan", "Laurie Metcalf", "Tracy Letts"],
+    "little-women-2019": ["Saoirse Ronan", "Emma Watson", "Florence Pugh"],
+    "la-la-land-2016": ["Ryan Gosling", "Emma Stone", "John Legend"],
+    "moonlight-2016": ["Trevante Rhodes", "Mahershala Ali", "Naomie Harris"],
+    "her-2013": ["Joaquin Phoenix", "Scarlett Johansson", "Amy Adams"],
+    "eternal-sunshine-of-the-spotless-mind-2004": ["Jim Carrey", "Kate Winslet", "Kirsten Dunst"],
+    "before-sunrise-1995": ["Ethan Hawke", "Julie Delpy", "Andrea Eckert"],
+    "past-lives-2023": ["Greta Lee", "Teo Yoo", "John Magaro"],
+    "amelie-2001": ["Audrey Tautou", "Mathieu Kassovitz", "Rufus"],
+    "pan-s-labyrinth-2006": ["Ivana Baquero", "Sergi L\xF3pez", "Maribel Verd\xFA"],
+    "superbad-2007": ["Jonah Hill", "Michael Cera", "Christopher Mintz-Plasse"],
+    "step-brothers-2008": ["Will Ferrell", "John C. Reilly", "Mary Steenburgen"],
+    "mean-girls-2004": ["Lindsay Lohan", "Rachel McAdams", "Tina Fey"],
+    "napoleon-dynamite-2004": ["Jon Heder", "Efren Ramirez", "Jon Gries"],
+    "groundhog-day-1993": ["Bill Murray", "Andie MacDowell", "Chris Elliott"],
+    "ferris-bueller-s-day-off-1986": ["Matthew Broderick", "Alan Ruck", "Mia Sara"],
+    "the-breakfast-club-1985": ["Emilio Estevez", "Molly Ringwald", "Judd Nelson"],
+    "the-truman-show-1998": ["Jim Carrey", "Laura Linney", "Ed Harris"],
+    "dead-poets-society-1989": ["Robin Williams", "Robert Sean Leonard", "Ethan Hawke"],
+    "monty-python-and-the-holy-grail-1975": ["Graham Chapman", "John Cleese", "Eric Idle"],
+    "shaun-of-the-dead-2004": ["Simon Pegg", "Nick Frost", "Kate Ashfield"],
+    "hot-fuzz-2007": ["Simon Pegg", "Nick Frost", "Jim Broadbent"],
+    "scott-pilgrim-vs-the-world-2010": ["Michael Cera", "Mary Elizabeth Winstead", "Kieran Culkin"],
+    "baby-driver-2017": ["Ansel Elgort", "Kevin Spacey", "Lily James"],
+    "john-wick-2014": ["Keanu Reeves", "Michael Nyqvist", "Alfie Allen"],
+    "die-hard-1988": ["Bruce Willis", "Alan Rickman", "Bonnie Bedelia"],
+    "top-gun-maverick-2022": ["Tom Cruise", "Miles Teller", "Jennifer Connelly"],
+    "edge-of-tomorrow-2014": ["Tom Cruise", "Emily Blunt", "Bill Paxton"],
+    "the-avengers-2012": ["Robert Downey Jr.", "Chris Evans", "Scarlett Johansson"],
+    "avengers-endgame-2019": ["Robert Downey Jr.", "Chris Evans", "Mark Ruffalo"],
+    "guardians-of-the-galaxy-2014": ["Chris Pratt", "Zoe Salda\xF1a", "Dave Bautista"],
+    "black-panther-2018": ["Chadwick Boseman", "Michael B. Jordan", "Lupita Nyong'o"],
+    "creed-2015": ["Michael B. Jordan", "Sylvester Stallone", "Tessa Thompson"],
+    "sinners-2025": ["Michael B. Jordan", "Hailee Steinfeld", "Miles Caton"],
+    "rocky-1976": ["Sylvester Stallone", "Talia Shire", "Burt Young"],
+    "ford-v-ferrari-2019": ["Matt Damon", "Christian Bale", "Jon Bernthal"],
+    "logan-2017": ["Hugh Jackman", "Patrick Stewart", "Dafne Keen"],
+    "titanic-1997": ["Leonardo DiCaprio", "Kate Winslet", "Billy Zane"],
+    "avatar-2009": ["Sam Worthington", "Zoe Salda\xF1a", "Sigourney Weaver"],
+    "the-wolf-of-wall-street-2013": ["Leonardo DiCaprio", "Jonah Hill", "Margot Robbie"],
+    "taxi-driver-1976": ["Robert De Niro", "Jodie Foster", "Cybill Shepherd"],
+    "shutter-island-2010": ["Leonardo DiCaprio", "Mark Ruffalo", "Ben Kingsley"],
+    "killers-of-the-flower-moon-2023": ["Leonardo DiCaprio", "Robert De Niro", "Lily Gladstone"],
+    "joker-2019": ["Joaquin Phoenix", "Robert De Niro", "Zazie Beetz"],
+    "the-batman-2022": ["Robert Pattinson", "Zo\xEB Kravitz", "Paul Dano"],
+    "knives-out-2019": ["Daniel Craig", "Ana de Armas", "Chris Evans"],
+    "drive-2011": ["Ryan Gosling", "Carey Mulligan", "Bryan Cranston"],
+    "nightcrawler-2014": ["Jake Gyllenhaal", "Rene Russo", "Riz Ahmed"],
+    "uncut-gems-2019": ["Adam Sandler", "Julia Fox", "Kevin Garnett"],
+    "ex-machina-2014": ["Domhnall Gleeson", "Alicia Vikander", "Oscar Isaac"],
+    "children-of-men-2006": ["Clive Owen", "Julianne Moore", "Michael Caine"],
+    "gravity-2013": ["Sandra Bullock", "George Clooney", "Ed Harris"],
+    "harry-potter-and-the-prisoner-of-azkaban-2004": ["Daniel Radcliffe", "Rupert Grint", "Emma Watson"],
+    "pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003": ["Johnny Depp", "Geoffrey Rush", "Orlando Bloom"],
+    "good-will-hunting-1997": ["Matt Damon", "Robin Williams", "Ben Affleck"],
+    "the-holdovers-2023": ["Paul Giamatti", "Da'Vine Joy Randolph", "Dominic Sessa"]
+  };
 
   // src/data/movies.js
   var ROWS = [
@@ -993,15 +1190,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     ["Good Will Hunting", 1997, "Drama|Romance", "Gus Van Sant", 126],
     ["The Holdovers", 2023, "Comedy|Drama", "Alexander Payne", 133]
   ];
-  var CATALOG = ROWS.map(([title, year, genres, director, runtime]) => ({
-    id: makeMovieId(title, year),
-    title,
-    year,
-    genres: genres.split("|"),
-    director,
-    runtime,
-    source: "catalog"
-  }));
+  var CATALOG = ROWS.map(([title, year, genres, director, runtime]) => {
+    const id = makeMovieId(title, year);
+    return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
+  });
   var QUICK_START_IDS = [
     "the-dark-knight-2008",
     "inception-2010",
@@ -1111,21 +1303,29 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     // same idea for "newer movies" or "classics"
     genre: 0.6,
     director: 0.8,
+    actor: 0.5,
     decade: 0.3,
     social: 1.2,
     sentByFriend: 0.5,
-    unknownFriend: 0.25
+    notInterested: -1,
+    // a hidden movie counts like a rating 1 star below your average...
+    notInterestedWeight: 0.5,
+    // ...but only half as much as a real rating
+    unknownFriend: 0.15,
     // weight for a friend whose taste match we can't work out yet
+    trustAfter: 5
+    // shared ratings before a friend's match is half-trusted
   };
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
   function affinity(list, keysOf, myAvg, seed = {}) {
     const acc = /* @__PURE__ */ new Map();
     for (const [key, amount] of Object.entries(seed)) acc.set(key, { sum: amount, count: 1 });
     for (const item of list) {
+      const w = item.w ?? 1;
       for (const key of keysOf(item.movie)) {
         const a = acc.get(key) || { sum: 0, count: 0 };
-        a.sum += item.rating - myAvg;
-        a.count += 1;
+        a.sum += w * (item.rating - myAvg);
+        a.count += w;
         acc.set(key, a);
       }
     }
@@ -1142,20 +1342,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     for (const d of eras) decades[d] = WEIGHTS.starterEra;
     return { genres, decades };
   }
-  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null }) {
+  function friendWeight(match) {
+    if (match?.score == null) return WEIGHTS.unknownFriend;
+    const shared = match.shared ?? 0;
+    return (match.score / 100) ** 2 * (shared / (shared + WEIGHTS.trustAfter));
+  }
+  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
     const byId = new Map(movies.map((m) => [m.id, m]));
     const mine = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
     const myAvg = average(mine.map((x) => x.rating)) ?? 3;
+    const dislikes = Object.keys(hidden || {}).map((id) => byId.get(id)).filter(Boolean).map((movie) => ({ movie, rating: myAvg + WEIGHTS.notInterested, w: WEIGHTS.notInterestedWeight }));
+    const signals = [...mine, ...dislikes];
     const seeds = starterSeeds(starter);
-    const genreAff = affinity(mine, (m) => m.genres, myAvg, seeds.genres);
-    const directorAff = affinity(mine, (m) => [m.director], myAvg);
+    const genreAff = affinity(signals, (m) => m.genres, myAvg, seeds.genres);
+    const directorAff = affinity(signals, (m) => [m.director], myAvg);
+    const actorAff = affinity(signals, (m) => m.cast || [], myAvg);
     const decadeAff = affinity(mine, (m) => [decadeOf(m.year)], myAvg, seeds.decades);
     const loved = mine.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
     const friendData = friends.map((f) => {
       const fr = rated(f.entries);
       return {
         id: f.id,
-        weight: f.match?.score != null ? (f.match.score / 100) ** 2 : WEIGHTS.unknownFriend,
+        weight: friendWeight(f.match),
         avg: average(fr.map((x) => x.rating)) ?? 3,
         ratings: new Map(fr.map((x) => [x.movieId, x.rating]))
       };
@@ -1164,13 +1372,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
     const candidates = movies.filter((m) => {
       const s = myEntries?.[m.id]?.s;
-      return from === "want" ? s === "want" : s !== "watched" && s !== "want";
+      if (from === "want") return s === "want";
+      return s !== "watched" && s !== "want" && !hidden?.[m.id];
     });
-    const results2 = candidates.map((movie, index) => {
+    const results = candidates.map((movie, index) => {
       const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
       const d = directorAff.get(movie.director) || 0;
+      const known = (movie.cast || []).filter((c) => actorAff.has(c)).map((c) => actorAff.get(c));
+      const a = average(known) || 0;
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
-      const content = WEIGHTS.genre * g + WEIGHTS.director * d + WEIGHTS.decade * dec;
+      const content = WEIGHTS.genre * g + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec;
       let num2 = 0;
       let den = 0;
       let fan = null;
@@ -1186,16 +1397,43 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       const score = clamp(myAvg + content + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0), 0.5, 5);
       return { movie, score, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
-    results2.sort((a, b) => b.score - a.score || a.index - b.index);
-    return results2.slice(0, limit).map(({ index, ...r }) => r);
+    results.sort((a, b) => b.score - a.score || a.index - b.index);
+    return results.slice(0, limit).map(({ index, ...r }) => r);
+  }
+  function diversify(ranked, limit, { director = 0.35, genre = 0.12 } = {}) {
+    const pool = ranked.slice();
+    const picked = [];
+    const dirCount = /* @__PURE__ */ new Map();
+    const genreCount = /* @__PURE__ */ new Map();
+    while (picked.length < limit && pool.length) {
+      let best = 0;
+      let bestScore = -Infinity;
+      for (let i = 0; i < Math.min(pool.length, 40); i++) {
+        const m = pool[i].movie;
+        const s = pool[i].score - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0);
+        if (s > bestScore) {
+          bestScore = s;
+          best = i;
+        }
+      }
+      const [r] = pool.splice(best, 1);
+      picked.push(r);
+      dirCount.set(r.movie.director, (dirCount.get(r.movie.director) || 0) + 1);
+      genreCount.set(r.movie.genres[0], (genreCount.get(r.movie.genres[0]) || 0) + 1);
+    }
+    return picked;
   }
   function explain({ movie, loved, genreAff, sender, fan, starter }) {
     const reasons = [];
     if (sender) reasons.push({ type: "sent", who: sender });
     const sameDirector = loved.find((x) => x.movie.director === movie.director && x.movie.id !== movie.id);
     if (sameDirector) reasons.push({ type: "director", movieId: sameDirector.movieId, director: movie.director });
-    if (fan) reasons.push({ type: "friend", who: fan.who, rating: fan.rating });
     if (!sameDirector) {
+      const actor = (movie.cast || []).find((c) => loved.filter((x) => x.movie.id !== movie.id && (x.movie.cast || []).includes(c)).length >= 2);
+      if (actor) reasons.push({ type: "actor", actor });
+    }
+    if (fan) reasons.push({ type: "friend", who: fan.who, rating: fan.rating });
+    if (!reasons.length) {
       let best = null;
       for (const x of loved) {
         const overlap = x.movie.genres.filter((g) => movie.genres.includes(g)).length;
@@ -1289,6 +1527,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         return `You rate ${reason.genre} high`;
       case "starter":
         return `You said you love ${reason.genre}`;
+      case "actor":
+        return `Because you like ${reason.actor}`;
       default:
         return "";
     }
@@ -1328,6 +1568,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
   function markeySays(text2, mood = "happy", size = 64) {
     return `<div class="says">${markey(mood, size)}<p class="bubble">${text2}</p></div>`;
   }
+  function avatar(p, big = false) {
+    const cls = big ? "av lg" : "av";
+    return p.avatarUrl ? `<img class="${cls}" src="${esc(p.avatarUrl)}" alt="">` : `<span class="${cls} initial" aria-hidden="true">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;
+  }
   var P = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   var ICONS = {
     home: P('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
@@ -1342,6 +1586,91 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
   };
 
+  // src/logic/privacy.js
+  function hasWatched(myEntries, movieId) {
+    return myEntries?.[movieId]?.s === "watched";
+  }
+  function canReadReview(myEntries, movieId) {
+    return hasWatched(myEntries, movieId);
+  }
+  function friendView(friendEntries, friendReviews, myEntries) {
+    const rows = [];
+    for (const [movieId, e] of Object.entries(friendEntries || {})) {
+      if (e?.s !== "watched") continue;
+      const review = friendReviews?.[movieId]?.text || "";
+      const unlocked = canReadReview(myEntries, movieId);
+      rows.push({
+        movieId,
+        rating: typeof e.r === "number" ? e.r : null,
+        at: e.at || 0,
+        hasReview: Boolean(review),
+        locked: Boolean(review) && !unlocked,
+        review: unlocked ? review : null
+      });
+    }
+    rows.sort((a, b) => b.at - a.at);
+    return {
+      rows,
+      readable: rows.filter((r) => r.hasReview && !r.locked).length,
+      locked: rows.filter((r) => r.locked).length
+    };
+  }
+
+  // src/logic/friends.js
+  function relationships(meId, me, people) {
+    const mine = new Set(me.friends || []);
+    const ignored = new Set(me.ignored || []);
+    const out = { friends: [], incoming: [], outgoing: [], others: [] };
+    for (const [id, p] of people) {
+      if (id === meId || !p.doc?.joinedAt) continue;
+      const theyAdded = (p.doc.friends || []).includes(meId);
+      if (mine.has(id) && theyAdded) out.friends.push(id);
+      else if (mine.has(id)) out.outgoing.push(id);
+      else if (theyAdded && !ignored.has(id)) out.incoming.push(id);
+      else out.others.push(id);
+    }
+    return out;
+  }
+  function watchTogether(myEntries, theirEntries) {
+    return Object.keys(myEntries || {}).filter((id) => myEntries[id]?.s === "want" && theirEntries?.[id]?.s === "want");
+  }
+  function youVsThem(myEntries, theirEntries, { hidden = {} } = {}) {
+    const bothLoved = [];
+    const disagreements = [];
+    const theirFaves = [];
+    for (const [id, t] of Object.entries(theirEntries || {})) {
+      if (t?.s !== "watched" || typeof t.r !== "number") continue;
+      const m = myEntries?.[id];
+      if (m?.s === "watched" && typeof m.r === "number") {
+        if (m.r >= 4 && t.r >= 4) bothLoved.push({ id, mine: m.r, theirs: t.r });
+        if (Math.abs(m.r - t.r) >= 1.5) disagreements.push({ id, mine: m.r, theirs: t.r, gap: Math.abs(m.r - t.r) });
+      } else if (t.r >= 4 && m?.s !== "watched" && !hidden[id]) {
+        theirFaves.push({ id, theirs: t.r });
+      }
+    }
+    bothLoved.sort((a, b) => b.mine + b.theirs - (a.mine + a.theirs));
+    disagreements.sort((a, b) => b.gap - a.gap);
+    theirFaves.sort((a, b) => b.theirs - a.theirs);
+    return { bothLoved, disagreements, theirFaves };
+  }
+  function activityFeed(friends, myEntries, { now = Date.now(), days = 30, limit = 20 } = {}) {
+    const since = now - days * 864e5;
+    const events = [];
+    for (const f of friends) {
+      for (const [movieId, e] of Object.entries(f.entries || {})) {
+        if (!e?.at || e.at < since) continue;
+        if (e.s === "watched") events.push({ who: f.id, movieId, kind: e.r ? "rated" : "watched", rating: e.r ?? null, at: e.at });
+        else if (e.s === "want") events.push({ who: f.id, movieId, kind: "marked", at: e.at });
+      }
+      const gated = friendView(f.entries, f.reviews, myEntries);
+      for (const row2 of gated.rows) {
+        const at = f.reviews?.[row2.movieId]?.at || 0;
+        if (row2.hasReview && at >= since) events.push({ who: f.id, movieId: row2.movieId, kind: "reviewed", locked: row2.locked, at });
+      }
+    }
+    return events.sort((a, b) => b.at - a.at).slice(0, limit);
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var isCatalogMovie = (id) => catalogIds.has(id);
@@ -1352,7 +1681,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     const byId = new Map(movies.map((m) => [m.id, m]));
     for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
     const taste = computeTaste(state.me.entries, byId);
-    const friends = [...state.people.entries()].filter(([id, p]) => id !== state.meId && p.doc.joinedAt).map(([id, p]) => ({
+    const rel = relationships(state.meId, state.me, state.people);
+    const friends = rel.friends.map((id) => [id, state.people.get(id)]).map(([id, p]) => ({
       id,
       entries: p.doc.entries,
       match: tasteMatch(state.me.entries, p.doc.entries),
@@ -1360,7 +1690,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     })).sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
     const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched").sort((a, b) => b.at - a.at);
     const starter = state.me.starter;
-    const base = { myEntries: state.me.entries, friends, movies, inbox, starter };
+    const base = { myEntries: state.me.entries, friends, movies, inbox, starter, hidden: state.me.hidden };
     const unwatched = recommend({ ...base, limit: 1e6 });
     const upNext = recommend({ ...base, from: "want", limit: 1e6 });
     const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
@@ -1375,7 +1705,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       friends,
       inbox,
       starter,
-      recs: taste.ratedCount || starter?.love?.length ? unwatched.slice(0, 12) : [],
+      rel,
+      recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
       upNext: upNext.slice(0, 20),
       // No guesses until Markey has something to go on.
       guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
@@ -1390,8 +1721,59 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     };
   }
 
+  // src/logic/filter.js
+  var EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all" });
+  var SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", guess: "Markey's guess" };
+  var lower = (s) => String(s || "").toLowerCase();
+  function hasPerson(movie, name) {
+    const n = lower(name);
+    return (movie.cast || []).some((c) => lower(c) === n) || lower(movie.director).split(/\s*(?:&|,| and )\s*/).includes(n) || lower(movie.director) === n;
+  }
+  function activeCount(f) {
+    return f.genres.length + f.people.length + f.decades.length + (f.status !== "all" ? 1 : 0);
+  }
+  function matches(movie, f, entries) {
+    if (f.genres.length) {
+      const has = (g) => movie.genres.includes(g);
+      if (f.genreMode === "all" ? !f.genres.every(has) : !f.genres.some(has)) return false;
+    }
+    if (f.people.length && !f.people.every((p) => hasPerson(movie, p))) return false;
+    if (f.decades.length && !f.decades.includes(decadeOf(movie.year))) return false;
+    const s = entries?.[movie.id]?.s;
+    if (f.status === "unseen" && s === "watched") return false;
+    if (f.status === "want" && s !== "want") return false;
+    if (f.status === "watched" && s !== "watched") return false;
+    return true;
+  }
+  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null } = {}) {
+    const text2 = q2.trim();
+    let list = text2 ? searchMovies(movies, text2, 500) : movies.slice();
+    list = list.filter((m) => matches(m, filters, entries));
+    if (text2 && sort === "relevance") return list;
+    const by = {
+      newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
+      oldest: (a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title),
+      title: (a, b) => a.title.localeCompare(b.title),
+      guess: (a, b) => (guessFor(b.id) ?? -1) - (guessFor(a.id) ?? -1) || (b.year || 0) - (a.year || 0)
+    };
+    return Object.hasOwn(by, sort) ? list.sort(by[sort]) : list;
+  }
+  function peopleIndex(movies) {
+    const count = /* @__PURE__ */ new Map();
+    for (const m of movies) {
+      for (const name of /* @__PURE__ */ new Set([...m.cast || [], m.director])) {
+        if (name && name !== "Unknown") count.set(name, (count.get(name) || 0) + 1);
+      }
+    }
+    return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+  }
+  function decadesIn(movies) {
+    return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
+  }
+
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "" });
+  var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
   function bindEvents({ store: store2, ui: ui2, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
     const $2 = (s) => document.querySelector(s);
     const did = (ok, message) => {
@@ -1465,6 +1847,44 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
           render2();
         }
       },
+      hide: (d) => {
+        if (did(store2.patchMe({ hidden: { ...store2.state.me.hidden, [d.id]: Date.now() } }), "Got it. Fewer like that.")) {
+          if (ui2.sheet === d.id) close();
+        }
+      },
+      unhide: (d) => {
+        const hidden = { ...store2.state.me.hidden };
+        delete hidden[d.id];
+        did(store2.patchMe({ hidden }), "It can show up again");
+      },
+      "unhide-all": () => did(store2.patchMe({ hidden: {} }), "Hidden picks can show up again"),
+      // Friend requests: adding someone who added you = accepting.
+      "friend-add": (d) => {
+        const me = store2.state.me;
+        if (did(store2.patchMe({ friends: [.../* @__PURE__ */ new Set([...me.friends, d.id])], ignored: me.ignored.filter((x) => x !== d.id) }))) {
+          toast2(getCtx2().rel.friends.includes(d.id) ? "You're friends now!" : "Friend request sent");
+        }
+      },
+      "friend-ignore": (d) => did(store2.patchMe({ ignored: [.../* @__PURE__ */ new Set([...store2.state.me.ignored, d.id])] }), "Request ignored"),
+      "friend-remove": (d) => {
+        const me = store2.state.me;
+        if (did(store2.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [.../* @__PURE__ */ new Set([...me.ignored, d.id])] }), "Removed")) {
+          if (ui2.friend === d.id) ui2.friend = null;
+          render2();
+        }
+      },
+      "feed-more": () => {
+        ui2.feedAll = true;
+        render2();
+      },
+      "filters-toggle": () => {
+        ui2.filtersOpen = !ui2.filtersOpen;
+        render2();
+      },
+      "filters-clear": () => {
+        ui2.filters = { ...EMPTY_FILTERS };
+        render2();
+      },
       export: async () => {
         const json = JSON.stringify(store2.exportMine(), null, 2);
         try {
@@ -1477,7 +1897,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
     };
     document.addEventListener("click", (ev) => {
-      const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-genre],[data-friend],[data-ftab],[data-sgenre],[data-era]");
+      const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
       if (d.open !== void 0) {
@@ -1501,8 +1921,30 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
         render2();
         return;
       }
-      if (d.genre !== void 0) {
-        ui2.genre = d.genre;
+      const f = ui2.filters;
+      if (d.fgenre !== void 0) {
+        ui2.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
+        render2();
+        return;
+      }
+      if (d.gmode !== void 0) {
+        ui2.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" };
+        render2();
+        return;
+      }
+      if (d.fdecade !== void 0) {
+        ui2.filters = { ...f, decades: toggle(f.decades, d.fdecade) };
+        render2();
+        return;
+      }
+      if (d.fstatus !== void 0) {
+        ui2.filters = { ...f, status: d.fstatus };
+        render2();
+        return;
+      }
+      if (d.fremove !== void 0) {
+        const key = { genre: "genres", person: "people", decade: "decades" }[d.fremove];
+        ui2.filters = key ? { ...f, [key]: f[key].filter((x) => x !== d.v) } : { ...f, status: "all" };
         render2();
         return;
       }
@@ -1556,6 +1998,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
       if (form.dataset.form === "send") {
         const id = form.dataset.id;
+        if (!getCtx2().rel.friends.includes($2("#send-to").value)) {
+          toast2("You can only send to friends");
+          return;
+        }
         ui2.send = { sending: true, sentFor: null };
         render2();
         const ok = await store2.sendRec($2("#send-to").value, id, $2("#send-note").value);
@@ -1577,6 +2023,19 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       if (ev.target.id === "sort") {
         ui2.sort = ev.target.value;
         render2();
+      }
+      if (ev.target.id === "search-sort") {
+        ui2.searchSort = ev.target.value;
+        render2();
+      }
+      if (ev.target.id === "person-input") {
+        const typed = ev.target.value.trim().toLowerCase();
+        const hit = peopleIndex(getCtx2().movies).find((p) => p.name.toLowerCase() === typed);
+        if (hit && !ui2.filters.people.includes(hit.name)) ui2.filters = { ...ui2.filters, people: [...ui2.filters.people, hit.name] };
+        if (hit) {
+          ev.target.value = "";
+          render2();
+        }
       }
     });
     document.addEventListener("keydown", (ev) => {
@@ -1816,8 +2275,9 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return parts.join("");
   }
-  function card(ctx, movie, caption) {
-    return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p></div>`;
+  function card(ctx, movie, caption, canHide = false) {
+    return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
+    ${canHide ? `<button class="mini" data-action="hide" data-id="${esc(movie.id)}">Not interested</button>` : ""}</div>`;
   }
   function welcome() {
     return `<section class="sec welcome">
@@ -1874,7 +2334,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${markeySays(ctx.taste.ratedCount >= 3 && ctx.taste.wantCount === 0 ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later." : ctx.taste.ratedCount < 3 ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper." : ctx.friends.length ? "I picked these from your ratings and from friends with taste like yours." : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
     <div class="row" id="row-recs">${recs.map((r) => {
       const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
-      return card(ctx, r.movie, why);
+      return card(ctx, r.movie, why, true);
     }).join("")}</div>
   </section>`;
   }
@@ -1908,16 +2368,69 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/search.js
+  var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
   function searchView(ctx) {
     const { ui: ui2 } = ctx;
+    const f = ui2.filters;
     const q2 = ui2.q.trim();
+    const n = activeCount(f);
+    const list = filterMovies(ctx.movies, { q: q2, filters: f, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
+    const showRows = Boolean(q2);
     return `<section class="sec">
     <label class="search" for="q">
       <span class="sr">Search movies</span>
-      <input id="q" type="search" autocomplete="off" placeholder="Title, director or genre" value="${esc(ui2.q)}">
+      <input id="q" type="search" autocomplete="off" placeholder="Title, actor, director or genre" value="${esc(ui2.q)}">
     </label>
-    ${q2 ? results(ctx, q2) : browse(ctx)}
+    <div class="ftools">
+      <button class="btn sm ${ui2.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui2.filtersOpen}">
+        Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
+      <label class="sr" for="search-sort">Sort</label>
+      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui2.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
+    </div>
+    ${ui2.filtersOpen ? panel(ctx) : chips(f)}
+    <p class="sub">${list.length} movie${list.length === 1 ? "" : "s"}${n || q2 ? " match" : ""}</p>
+    ${list.length ? showRows ? `<ul class="hits">${list.slice(0, 80).map((m) => row(ctx, m)).join("")}</ul>` : `<div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>` : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+    ${q2 ? addBlock(ctx, q2, list.length) : ""}
   </section>`;
+  }
+  function panel(ctx) {
+    const f = ctx.ui.filters;
+    const on = (cond) => cond ? "on" : "";
+    const people = peopleIndex(ctx.movies);
+    return `<div class="fpanel">
+    <div class="fhead2"><h3>Genres</h3>
+      <div class="seg small" role="group" aria-label="Genre match">
+        <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
+        <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
+      </div></div>
+    <div class="fchips">${GENRES.filter((g) => ctx.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+
+    <h3>Actor or director</h3>
+    <div class="padd">
+      <input id="person-input" list="people-list" autocomplete="off" placeholder="Start typing a name, like Brad Pitt">
+      <datalist id="people-list">${people.map((p) => `<option value="${esc(p.name)}">${p.n} movie${p.n === 1 ? "" : "s"}</option>`).join("")}</datalist>
+    </div>
+    ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
+
+    <h3>Decade</h3>
+    <div class="fchips">${decadesIn(ctx.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+
+    <h3>Status</h3>
+    <div class="seg small" role="group" aria-label="Status">${STATUSES2.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
+
+    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">Done</button></div>
+  </div>`;
+  }
+  function chips(f) {
+    const items = [
+      ...f.genres.map((g) => ["genre", g, f.genres.length > 1 && f.genreMode === "all" ? `${g} (all)` : g]),
+      ...f.people.map((p) => ["person", p, p]),
+      ...f.decades.map((d) => ["decade", d, d]),
+      ...f.status !== "all" ? [["status", f.status, STATUSES2.find(([k]) => k === f.status)[1]]] : []
+    ];
+    if (!items.length) return "";
+    return `<div class="fchips active">${items.map(([kind, v, label]) => `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} \u2715</button>`).join("")}</div>`;
   }
   function row(ctx, m) {
     const e = ctx.state.me.entries[m.id];
@@ -1926,20 +2439,13 @@ Reply with JSON only: {"summary": "..."}`;
     ${poster(m, { size: "xs" }).replace("<button", "<span").replace(/<\/button>$/, "</span>")}
     <span class="hit-b"><strong>${esc(m.title)}</strong>
       <span class="meta">${esc(m.year || "")} \xB7 ${esc(m.director)}</span>
-      <span class="meta">${esc(m.genres.join(", "))}</span></span>
+      <span class="meta">${esc((m.cast || []).slice(0, 2).join(", ") || m.genres.join(", "))}</span></span>
     ${status}
   </button></li>`;
   }
-  function results(ctx, q2) {
-    const found = searchMovies(ctx.movies, q2);
-    const add = addBlock(ctx, q2, found.length);
-    if (!found.length) return `<p class="sub">No movies match \u201C${esc(q2)}\u201D.</p>${add}`;
-    return `<p class="sub">${found.length} match${found.length === 1 ? "" : "es"}</p>
-    <ul class="hits">${found.map((m) => row(ctx, m)).join("")}</ul>${add}`;
-  }
   function addBlock(ctx, q2, foundCount) {
     const a = ctx.ui.add;
-    if (a.loading) return `<div class="addbox"><p class="pulse">Claude is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
+    if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
     if (a.preview) {
       const m = a.preview;
       const dupe = ctx.byId.has(m.id);
@@ -1969,19 +2475,9 @@ Reply with JSON only: {"summary": "..."}`;
     ${ctx.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
-  function browse(ctx) {
-    const g = ctx.ui.genre;
-    const list = (g ? ctx.movies.filter((m) => m.genres.includes(g)) : ctx.movies).slice().sort((a, b) => (b.year || 0) - (a.year || 0));
-    return `<div class="chips scroll" id="genre-chips">
-      <button class="chip ${g ? "" : "on"}" data-genre="">All</button>
-      ${GENRES.filter((x) => ctx.movies.some((m) => m.genres.includes(x))).map((x) => `<button class="chip ${g === x ? "on" : ""}" data-genre="${x}">${x}</button>`).join("")}
-    </div>
-    <p class="sub">${list.length} movies${g ? ` in ${g}` : ""}, newest first</p>
-    <div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>`;
-  }
 
   // src/ui/views/library.js
-  var SORTS = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
+  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
   function libraryView(ctx) {
     const { ui: ui2, state, taste } = ctx;
     const tab = ui2.lib;
@@ -2002,7 +2498,7 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     <div class="toolbar">
       <label for="sort">Sort</label>
-      <select id="sort">${Object.entries(SORTS).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
       ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
     </div>
     ${list.length ? `<div class="grid">${list.map((x) => {
@@ -2010,36 +2506,6 @@ Reply with JSON only: {"summary": "..."}`;
       return `<div class="${reviewed}">${poster(x.movie, { badge: ctx.badge(x.movie.id) })}</div>`;
     }).join("")}</div>` : `<p class="empty">${esc(empty)}</p>`}
   </section>`;
-  }
-
-  // src/logic/privacy.js
-  function hasWatched(myEntries, movieId) {
-    return myEntries?.[movieId]?.s === "watched";
-  }
-  function canReadReview(myEntries, movieId) {
-    return hasWatched(myEntries, movieId);
-  }
-  function friendView(friendEntries, friendReviews, myEntries) {
-    const rows = [];
-    for (const [movieId, e] of Object.entries(friendEntries || {})) {
-      if (e?.s !== "watched") continue;
-      const review = friendReviews?.[movieId]?.text || "";
-      const unlocked = canReadReview(myEntries, movieId);
-      rows.push({
-        movieId,
-        rating: typeof e.r === "number" ? e.r : null,
-        at: e.at || 0,
-        hasReview: Boolean(review),
-        locked: Boolean(review) && !unlocked,
-        review: unlocked ? review : null
-      });
-    }
-    rows.sort((a, b) => b.at - a.at);
-    return {
-      rows,
-      readable: rows.filter((r) => r.hasReview && !r.locked).length,
-      locked: rows.filter((r) => r.locked).length
-    };
   }
 
   // src/ui/views/profile.js
@@ -2103,52 +2569,43 @@ Reply with JSON only: {"summary": "..."}`;
            <p class="meta">This gives For You a head start and fades out as you rate more.</p>` : `<p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>`}
       <button class="btn sm" data-action="starter-open">${state.me.starter ? "Edit" : "Start it"}</button>
     </div>
+    ${Object.keys(state.me.hidden).length ? `<div class="panel starter"><h3>Not interested</h3>
+      <p class="sub">${Object.keys(state.me.hidden).length} movie${Object.keys(state.me.hidden).length === 1 ? " is" : "s are"} hidden from your picks, and similar ones rank lower.</p>
+      <button class="btn sm" data-action="unhide-all">Show them all again</button></div>` : ""}
   </section>`;
   }
 
-  // src/ui/views/friends.js
-  function friendsView(ctx) {
-    const open = ctx.ui.friend && ctx.friends.find((f) => f.id === ctx.ui.friend);
-    if (open) return friendProfile(ctx, open);
-    const { state } = ctx;
-    if (state.mode === "local") {
-      return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
-      <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
-    }
-    const list = ctx.friends;
-    return `<section class="sec">
-    <div class="sec-h"><h2>Friends</h2><span class="count">${list.length}</span></div>
-    ${list.length ? `<ul class="people">${list.map((f) => {
-      const p = ctx.profileOf(f.id);
-      const match = f.match.score != null ? `<b class="match">${f.match.score}%</b><span class="meta">match \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
-      return `<li><button class="person" data-friend="${esc(f.id)}">
-        <img class="av" src="${esc(p.avatarUrl || "")}" alt="">
-        <span class="hit-b"><strong>${esc(p.name)}</strong>
-          <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` \xB7 loves ${esc(f.taste.genres[0].name)}` : ""}</span></span>
-        <span class="mcol">${match}</span>
-      </button></li>`;
-    }).join("")}</ul>` : `<p class="empty">No friends here yet.</p>`}
-    <div class="invite">
-      <h3>Add friends</h3>
-      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in.</p>
-      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
-    </div>
-  </section>`;
-  }
+  // src/ui/views/friend-profile.js
   function friendProfile(ctx, f) {
     const id = f.id;
     const p = ctx.profileOf(id);
     const person = ctx.state.people.get(id);
     const view = friendView(person.doc.entries, person.reviews, ctx.state.me.entries);
     const shown = ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
+    const together = watchTogether(ctx.state.me.entries, person.doc.entries).filter((m) => ctx.byId.has(m));
+    const vs = youVsThem(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden });
+    const name = p.name;
     return `<section class="sec">
     <button class="back" data-friend="">\u2039 All friends</button>
     <div class="fhead">
-      <img class="av lg" src="${esc(p.avatarUrl || "")}" alt="">
-      <div><h2>${esc(p.name)}</h2>
+      ${avatar(p, true)}
+      <div><h2>${esc(name)}</h2>
         <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
     </div>
+
+    <h3 class="h3">Watch together</h3>
+    ${together.length ? `<p class="sub">You've both marked ${together.length === 1 ? "this" : `these ${together.length}`}. Movie night sorted.</p>
+      <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>` : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
+
+    <h3 class="h3">You vs ${esc(name)}</h3>
+    <div class="panels">
+      ${vsList(ctx, "You both loved", vs.bothLoved, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "Rate more of the same movies to find these.")}
+      ${vsList(ctx, "Biggest disagreements", vs.disagreements, (x) => `you ${starText(x.mine)} \xB7 them ${starText(x.theirs)}`, "No big disagreements yet.")}
+      ${vsList(ctx, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
+    </div>
+
     ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "" })}
+
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">
       <button aria-selected="${ctx.ui.friendTab !== "reviews"}" data-ftab="all">All watched ${view.rows.length}</button>
@@ -2165,7 +2622,73 @@ Reply with JSON only: {"summary": "..."}`;
         </div></li>`;
     }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
     ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
+    <button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>
   </section>`;
+  }
+  function vsList(ctx, title, items, line, empty) {
+    const list = items.filter((x) => ctx.byId.has(x.id)).slice(0, 5);
+    return `<div class="panel"><h3>${title}</h3>${list.length ? `<ul class="vs">${list.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
+        <b>${esc(ctx.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
+  }
+
+  // src/ui/views/friends.js
+  function friendsView(ctx) {
+    const open = ctx.ui.friend && ctx.friends.find((f) => f.id === ctx.ui.friend);
+    if (open) return friendProfile(ctx, open);
+    if (ctx.state.mode === "local") {
+      return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
+      <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
+    }
+    const { rel } = ctx;
+    return `<section class="sec">
+    <div class="sec-h"><h2>Friends</h2><span class="count">${ctx.friends.length}</span></div>
+    ${rel.incoming.length ? `<h3 class="h3">Friend requests</h3><ul class="people">${rel.incoming.map((id) => personRow(ctx, id, `
+      <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
+      <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
+    ${activity(ctx)}
+    ${ctx.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>` : `<p class="empty">No friends yet. Add someone below, or invite people to this page.</p>`}
+    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
+      <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
+    ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx, id, `
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
+    <div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, add them as a friend.</p>
+      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
+    </div>
+  </section>`;
+  }
+  function personRow(ctx, id, buttons, note) {
+    const p = ctx.profileOf(id);
+    return `<li class="prow">
+    ${avatar(p)}
+    <span class="hit-b"><strong>${esc(p.name)}</strong>${note ? `<span class="meta">${esc(note)}</span>` : ""}</span>
+    <span class="btns tight">${buttons}</span>
+  </li>`;
+  }
+  function friendRow(ctx, f) {
+    const p = ctx.profileOf(f.id);
+    const match = f.match.score != null ? `<b class="match">${f.match.score}%</b><span class="meta">match \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
+    return `<li><button class="person" data-friend="${esc(f.id)}">
+    ${avatar(p)}
+    <span class="hit-b"><strong>${esc(p.name)}</strong>
+      <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` \xB7 loves ${esc(f.taste.genres[0].name)}` : ""}</span></span>
+    <span class="mcol">${match}</span>
+  </button></li>`;
+  }
+  var VERBS = { rated: "rated", watched: "watched", marked: "marked", reviewed: "reviewed" };
+  function activity(ctx) {
+    const people = ctx.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx.state.people.get(f.id)?.reviews }));
+    const all = activityFeed(people, ctx.state.me.entries, { limit: 30 }).filter((e) => ctx.byId.has(e.movieId));
+    const feed = ctx.ui.feedAll ? all : all.slice(0, 6);
+    if (!feed.length) return "";
+    return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
+      const m = ctx.byId.get(e.movieId);
+      const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
+      return `<li><button class="feed-i" data-open="${esc(m.id)}">
+      <span><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
+      <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
+    }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ""}`;
   }
 
   // src/logic/links.js
@@ -2206,7 +2729,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
-    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ""}
+    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
@@ -2242,7 +2765,7 @@ Reply with JSON only: {"summary": "..."}`;
     const unlocked = canReadReview(ctx.state.me.entries, id);
     return `<div class="blk"><h3>Friends who've seen it</h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
-      <img class="av" src="${esc(ctx.profileOf(f.id).avatarUrl || "")}" alt="">
+      ${avatar(ctx.profileOf(f.id))}
       <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
         ${rv?.text ? unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
       </div></li>`).join("")}</ul>
@@ -2274,7 +2797,8 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain">
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
-      <li>Recommendations you send to friends, and which ones you dismissed</li>
+      <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
+      <li>Movies you marked Not interested</li>
       <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
@@ -2289,7 +2813,7 @@ Reply with JSON only: {"summary": "..."}`;
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      <li>Friends on this page see your taste profile, your ratings and what you've watched.</li>
+      <li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>
@@ -2332,11 +2856,14 @@ Reply with JSON only: {"summary": "..."}`;
   var ui = {
     tab: "home",
     q: "",
-    genre: "",
+    filters: { ...EMPTY_FILTERS },
+    filtersOpen: false,
+    searchSort: "newest",
     lib: "watched",
     sort: "recent",
     friend: null,
     friendTab: "all",
+    feedAll: false,
     sheet: null,
     privacy: false,
     starter: null,
@@ -2410,6 +2937,9 @@ Reply with JSON only: {"summary": "..."}`;
     const badge = $("#inbox-badge");
     badge.hidden = !ctx.inbox.length;
     badge.textContent = String(ctx.inbox.length);
+    const fbadge = $("#friends-badge");
+    fbadge.hidden = !ctx.rel.incoming.length;
+    fbadge.textContent = String(ctx.rel.incoming.length);
     let main;
     try {
       main = VIEWS[ui.tab](ctx);
