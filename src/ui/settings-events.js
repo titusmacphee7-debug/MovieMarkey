@@ -1,0 +1,86 @@
+// Taps and changes inside the settings sidebar (ui/settings.js).
+import { GENRES } from "../logic/catalog.js";
+import { peopleIndex } from "../logic/filter.js";
+import { getPrefs, setPrefs } from "./prefs.js";
+import { play } from "./sound.js";
+
+export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
+  const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
+  const patchExclude = (patch) => patchSettings({ exclude: { ...store.state.me.settings.exclude, ...patch } });
+
+  // What the typed text matches: a genre, a person, or a movie ("Title (Year)" or just the title).
+  function matchExclude(text) {
+    const t = text.trim().toLowerCase();
+    if (!t) return null;
+    const genre = GENRES.find((g) => g.toLowerCase() === t);
+    if (genre) return { kind: "genres", value: genre };
+    const movies = getCtx().allMovies;
+    const person = peopleIndex(movies).find((p) => p.name.toLowerCase() === t);
+    if (person) return { kind: "people", value: person.name };
+    const movie = movies.find((m) => `${m.title} (${m.year || "?"})`.toLowerCase() === t) || movies.find((m) => m.title.toLowerCase() === t);
+    if (movie) return { kind: "movies", value: movie.id };
+    return null;
+  }
+
+  const actions = {
+    "delete-ask": () => { ui.confirmDelete = true; render(); },
+    "delete-cancel": () => { ui.confirmDelete = false; render(); },
+    "delete-mine": async () => {
+      ui.confirmDelete = false;
+      if (await store.deleteMine()) { toast("Your data is deleted"); ui.settings = false; }
+      else did(false);
+      render();
+    },
+  };
+
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");
+    if (!t || !t.closest(".side")) return;
+    const d = t.dataset;
+    if (d.unexclude !== undefined) {
+      const list = store.state.me.settings.exclude[d.unexclude];
+      if (Array.isArray(list)) patchExclude({ [d.unexclude]: list.filter((x) => x !== d.v) });
+    } else if (d.maxrating !== undefined) {
+      patchSettings({ maxRating: d.maxrating });
+    } else if (d.visibility !== undefined) {
+      patchSettings({ profileVisibility: d.visibility === "everyone" ? "everyone" : "friends" });
+    } else if (Object.hasOwn(actions, d.action)) {
+      actions[d.action]();
+      return;
+    } else return;
+    play("click");
+  });
+
+  document.addEventListener("change", (ev) => {
+    const el = ev.target;
+    switch (el.id) {
+      case "set-muted": setPrefs({ muted: el.checked }); render(); play("click"); break;
+      case "set-volume": setPrefs({ volume: Number(el.value) / 100 }); render(); play("mark"); break;
+      case "set-motion": setPrefs({ reduceMotion: el.checked }); render(); play("click"); break;
+      case "set-unrated": patchSettings({ hideUnrated: el.checked }); break;
+      case "set-insearch": patchSettings({ excludeInSearch: el.checked }); break;
+      case "exclude-input": {
+        const hit = matchExclude(el.value);
+        ui.excludeMiss = hit ? "" : el.value.trim();
+        if (hit) {
+          const list = store.state.me.settings.exclude[hit.kind];
+          if (!list.includes(hit.value) && patchExclude({ [hit.kind]: [...list, hit.value] })) toast("Excluded");
+          el.value = "";
+        }
+        render();
+        break;
+      }
+      default: break;
+    }
+  });
+
+  // The volume label follows the slider while dragging.
+  document.addEventListener("input", (ev) => {
+    if (ev.target.id !== "set-volume") return;
+    const label = ev.target.nextElementSibling;
+    if (label) label.textContent = `${ev.target.value}%`;
+    setPrefs({ volume: Number(ev.target.value) / 100 });
+  });
+
+  return { prefs: getPrefs };
+}

@@ -6,6 +6,7 @@ import { computeTaste, tasteMatch } from "../logic/taste.js";
 import { recommend, diversify } from "../logic/recommend.js";
 import { starText } from "./dom.js";
 import { relationships } from "../logic/friends.js";
+import { isExcluded } from "../logic/exclude.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
@@ -32,20 +33,35 @@ export function buildCtx({ store, ui, profiles }) {
     }))
     .sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
 
+  // People whose profile is open to everyone on the page can be viewed without being friends.
+  const publicPeople = rel.others.concat(rel.incoming, rel.outgoing)
+    .filter((id) => state.people.get(id)?.doc.settings?.profileVisibility === "everyone")
+    .map((id) => {
+      const entries = state.people.get(id).doc.entries;
+      return { id, entries, match: tasteMatch(state.me.entries, entries), taste: computeTaste(entries, byId) };
+    });
+
+  // Your exclude settings: these movies never appear in picks (and in Search if you chose).
+  const settings = state.me.settings;
+  const allowed = movies.filter((m) => !isExcluded(m, settings));
+
   const inbox = friends
     .flatMap((f) => state.people.get(f.id)?.sentToMe || [])
-    .filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched")
+    .filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings))
     .sort((a, b) => b.at - a.at);
 
   const starter = state.me.starter;
-  const base = { myEntries: state.me.entries, friends, movies, inbox, starter, hidden: state.me.hidden };
+  const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
   const unwatched = recommend({ ...base, limit: 1e6 });
   const upNext = recommend({ ...base, from: "want", limit: 1e6 });
   const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
 
   const nameOf = (id) => profiles.get(id)?.name || "A friend";
   return {
-    store, state, ui, movies, byId, taste, friends, inbox, starter, rel,
+    store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings,
+    movies: settings.excludeInSearch ? allowed : movies,
+    allMovies: movies,
+    isExcluded: (m) => isExcluded(m, settings),
     recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
     upNext: upNext.slice(0, 20),
     // No guesses until Markey has something to go on.

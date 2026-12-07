@@ -54,7 +54,8 @@ export function friendProfile(ctx, f) {
         </div></li>`;
     }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
     ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
-    <button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>
+    ${ctx.friends.some((x) => x.id === id) ? `<button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>`
+      : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
   </section>`;
 }
 

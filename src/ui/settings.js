@@ -1,0 +1,76 @@
+// The settings sidebar: sound and motion (this device), exclude lists, age limit,
+// profile visibility, and your data. Opens from the gear in the header.
+import { esc, ICONS, markey } from "./dom.js";
+import { getPrefs } from "./prefs.js";
+import { GENRES } from "../logic/catalog.js";
+import { peopleIndex } from "../logic/filter.js";
+
+const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
+
+const toggle = (id, on, label, sub = "") => `<label class="tgl" for="${id}">
+  <span><b>${label}</b>${sub ? `<span class="meta">${sub}</span>` : ""}</span>
+  <input type="checkbox" id="${id}" ${on ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
+
+export function settingsView(ctx) {
+  const prefs = getPrefs();
+  const s = ctx.settings;
+  const ex = s.exclude;
+  const shared = ctx.state.mode === "shared";
+  const ui = ctx.ui;
+  const movieName = (id) => ctx.byId.get(id) ? `${ctx.byId.get(id).title} (${ctx.byId.get(id).year || "?"})` : id;
+
+  return `<div class="sheet-bg" data-action="close"></div>
+  <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
+
+    <h3>Sound <span class="meta">on this device</span></h3>
+    ${toggle("set-muted", prefs.muted, "Mute all sounds")}
+    <label class="range" for="set-volume"><span>Volume</span>
+      <input type="range" id="set-volume" min="0" max="100" step="5" value="${Math.round(prefs.volume * 100)}" ${prefs.muted ? "disabled" : ""}>
+      <span class="meta">${Math.round(prefs.volume * 100)}%</span></label>
+
+    <h3>Motion <span class="meta">on this device</span></h3>
+    ${toggle("set-motion", prefs.reduceMotion, "Reduce animations", "Turns off transitions and confetti")}
+
+    <h3>Exclude</h3>
+    <p class="sub">Never show these in For You, Up next, Ask Markey or the quick start.</p>
+    <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
+    <datalist id="exclude-list">
+      ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
+      ${peopleIndex(ctx.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
+      ${ctx.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
+    </datalist>
+    ${ui.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called “${esc(ui.excludeMiss)}”. Pick one from the list.</p>` : ""}
+    <div class="fchips">
+      ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} ✕</button>`).join("")}
+      ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} ✕</button>`).join("")}
+      ${ex.movies.map((id) => `<button class="chip on" data-unexclude="movies" data-v="${esc(id)}">${esc(movieName(id))} ✕</button>`).join("")}
+    </div>
+
+    <h3>Age rating</h3>
+    <p class="sub">Highest US age rating to show in your picks.</p>
+    <div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s.maxRating === k}">${v}</button>`).join("")}</div>
+    ${s.maxRating !== "any" ? toggle("set-unrated", s.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
+    ${toggle("set-insearch", s.excludeInSearch, "Hide excluded movies from Search too")}
+    <p class="meta">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>
+
+    <h3>Privacy</h3>
+    <div class="seg small" role="group" aria-label="Who sees your taste profile">
+      <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
+      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">Everyone on the page</button>
+    </div>
+    <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
+
+    <h3>Your data</h3>
+    <div class="btns">
+      <button class="btn sm" data-action="export">Copy my data</button>
+      <button class="btn sm" data-action="privacy">What we store</button>
+    </div>
+    ${ui.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui.exportText)}</textarea>` : ""}
+    ${ui.confirmDelete
+      ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
+         <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>`
+      : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+  </aside>`;
+}

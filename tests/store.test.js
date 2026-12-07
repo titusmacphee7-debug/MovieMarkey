@@ -29,6 +29,7 @@ function fakeAdapter({ me = null, people = [], kind = "shared", canWrite = true,
     async getDetails() { return null; },
     async saveDetails() {},
     async names() { return {}; },
+    async deleteAllMine(id) { saved.push({ id, deleted: true }); },
     me, people,
   };
 }
@@ -120,4 +121,14 @@ test("export holds only your own data", async () => {
   a.push([{ id: "u_me", data: { joinedAt: 1 } }, { id: "u_friend", data: { joinedAt: 2, tasteSummary: "theirs" } }]);
   const out = JSON.stringify(store.exportMine());
   assert.ok(!out.includes("theirs"));
+});
+
+test("delete my data erases everything of mine and stops pending saves", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1, entries: { "up-2009": { s: "want", r: null, at: 1 } } } }]);
+  store.setStatus("heat-1995", "watched");
+  assert.equal(await store.deleteMine(), true);
+  await wait(700);
+  assert.deepEqual(a.saved, [{ id: "u_me", deleted: true }]); // the pending save never ran
+  assert.deepEqual(Object.keys(store.state.me.entries), []);
 });

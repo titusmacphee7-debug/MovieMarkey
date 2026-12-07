@@ -37,6 +37,7 @@ piece of data that comes back, so an adapter only moves data and never needs its
 | `saveMovie(movie)` | Saves an added movie |
 | `getDetails(movieId)` / `saveDetails(movieId, d)` | Reads or writes overview, cast and tags |
 | `names(ids)` | Returns `{ id: { name, avatarUrl } }`. Names are never saved |
+| `deleteAllMine(myId)` | Erases my record, reviews and sent recommendations ("Delete my data") |
 
 Errors are thrown as `{ code }`: `"invalid_argument"` (not allowed), `"quota_exceeded"`,
 `"unavailable"` (try again). The store retries `"unavailable"` once.

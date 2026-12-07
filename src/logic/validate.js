@@ -50,6 +50,7 @@ export function validateMovie(raw, id = raw?.id) {
     director: text(raw.director, 80).trim() || "Unknown",
     runtime: num(raw.runtime, 1, 600),
     cast: stringList(raw.cast, 5, 60),
+    rating: ["G", "PG", "PG-13", "R", "NC-17", "NR"].includes(raw.rating) ? raw.rating : "NR",
     source: "added",
   };
 }
@@ -95,6 +96,23 @@ function validatePicks(raw) {
   return { day: text(raw.day, 10), items };
 }
 
+const AGE = ["any", "G", "PG", "PG-13", "R"];
+function validateSettings(raw) {
+  const s = raw && typeof raw === "object" ? raw : {};
+  const ex = s.exclude && typeof s.exclude === "object" ? s.exclude : {};
+  return {
+    exclude: {
+      people: stringList(ex.people, 100, 60),
+      genres: stringList(ex.genres, 20, 20).filter((g) => GENRE_SET.has(g)),
+      movies: idList(ex.movies, 500),
+    },
+    maxRating: AGE.includes(s.maxRating) ? s.maxRating : "any",
+    hideUnrated: s.hideUnrated === true,
+    excludeInSearch: s.excludeInSearch === true,
+    profileVisibility: s.profileVisibility === "everyone" ? "everyone" : "friends",
+  };
+}
+
 function idList(raw, limit) {
   return [...new Set((Array.isArray(raw) ? raw : []).filter(isSafeId))].slice(0, limit);
 }
@@ -125,6 +143,7 @@ export function validatePerson(raw) {
     ai: validateUsage(r.ai),
     picks: validatePicks(r.picks),
     hidden: idMap(r.hidden, 1000),
+    settings: validateSettings(r.settings),
     friends: idList(r.friends, 200),
     ignored: idList(r.ignored, 500),
     welcomed: r.welcomed === true,

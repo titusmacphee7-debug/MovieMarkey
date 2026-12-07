@@ -51,6 +51,10 @@ export function checkMovie(raw, { level = "wave" } = {}) {
   if (!cast.length) (level === "wave" ? errors : warnings).push("Add at least 1 main actor.");
   if (cast.length > 3) errors.push("At most 3 main actors.");
 
+  const rating = raw?.rating ?? null;
+  if (rating !== null && !["G", "PG", "PG-13", "R", "NC-17", "NR"].includes(rating)) errors.push("Age rating should be G, PG, PG-13, R, NC-17 or NR.");
+  if (rating === null && level === "wave") warnings.push("No age rating: it will count as not rated.");
+
   if (errors.length) return { movie: null, errors, warnings };
   const movie = {
     id: makeMovieId(title, hasYear ? year : null),
@@ -60,6 +64,7 @@ export function checkMovie(raw, { level = "wave" } = {}) {
     director: director || "Unknown",
     runtime,
     cast,
+    rating: rating || "NR",
   };
   return { movie, errors, warnings };
 }

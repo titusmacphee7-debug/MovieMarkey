@@ -99,7 +99,7 @@ function addBlock(ctx, q, foundCount) {
   if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up “${esc(q)}”…</p></div>`;
   if (a.preview) {
     const m = a.preview;
-    const dupe = ctx.byId.has(m.id) || findDuplicate(m, ctx.movies);
+    const dupe = ctx.byId.has(m.id) || findDuplicate(m, ctx.allMovies);
     return `<div class="addbox">
       <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
       <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">

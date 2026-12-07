@@ -235,6 +235,21 @@ export function createStore(chooseAdapter) {
       if (state.canWrite) { try { await adapter.saveDetails(movieId, d); } catch { /* still shown */ } }
     },
 
+    // Erases your record, reviews and sent recommendations. Friends' own records may
+    // still list you as a friend; that's their data, and it means nothing once you're gone.
+    async deleteMine() {
+      if (!canChange()) return false;
+      clearTimeout(timer);
+      dirty = false;
+      try {
+        await retryOnce(() => adapter.deleteAllMine(state.meId));
+      } catch (e) { problem(e); return false; }
+      state.me = emptyMe();
+      state.myReviews = {};
+      emit();
+      return true;
+    },
+
     // Everything saved about you, for "Copy my data" and the move to v2.
     exportMine() {
       return { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };

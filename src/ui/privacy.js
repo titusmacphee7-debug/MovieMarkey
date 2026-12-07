@@ -13,12 +13,15 @@ export function privacyView(ui) {
       <li>Your ratings and reviews</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
       <li>Movies you marked Not interested</li>
+      <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
     </ul>
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>Movies people add, and overviews and cast that Markey looks up</li></ul>
+    <h3>On this device only</h3>
+    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
     <h3>Never saved</h3>
     <ul class="plain">
       <li>No email, phone number or location</li>

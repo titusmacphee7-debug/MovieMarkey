@@ -43,5 +43,6 @@ export function createBrowserAdapter(note = "") {
     async getDetails(movieId) { return read(`${KEY}:details:${movieId}`, null); },
     async saveDetails(movieId, d) { write(`${KEY}:details:${movieId}`, d); },
     async names() { return {}; },
+    async deleteAllMine() { try { localStorage.removeItem(KEY); } catch { /* nothing saved */ } },
   };
 }

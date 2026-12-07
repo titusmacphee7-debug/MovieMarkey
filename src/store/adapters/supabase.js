@@ -93,6 +93,14 @@ export function createSupabaseAdapter(supabase) {
       return data?.doc ?? null;
     },
 
+    // Your sign-in account itself is deleted separately (Supabase auth), which also
+    // cascades to everything here.
+    async deleteAllMine(id) {
+      fail((await supabase.from("reviews").delete().eq("person_id", id)).error);
+      fail((await supabase.from("recs").delete().eq("from_id", id)).error);
+      fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
+    },
+
     // In v2 the server writes details (supabase/functions/markey), so this does nothing.
     async saveDetails() {},
 

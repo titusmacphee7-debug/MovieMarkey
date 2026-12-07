@@ -49,6 +49,13 @@ export async function createClaudeAdapter() {
       return snap.exists ? snap.data() : null;
     },
     saveDetails: (movieId, d) => db.doc(`details/${movieId}`).set(d),
+    async deleteAllMine(id) {
+      for (const sub of ["reviews", "sent"]) {
+        const snap = await db.collection(`people/${id}/${sub}`).get();
+        for (const d of snap.docs) await db.doc(`people/${id}/${sub}/${d.id}`).delete();
+      }
+      await db.doc(`people/${id}`).delete();
+    },
     // Names come from sign-in each time and are never saved.
     names: (ids) => (ids.length ? user.profiles(ids) : Promise.resolve({})),
   };

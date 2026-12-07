@@ -4,6 +4,7 @@
 // Movies people add themselves live in the shared database (see store/store.js).
 import { makeMovieId } from "../logic/catalog.js";
 import { CAST } from "./cast.js";
+import { RATINGS } from "./ratings.js";
 import { WAVES } from "./waves/index.js";
 
 const ROWS = [
@@ -168,7 +169,7 @@ const ROWS = [
 
 const STARTER = ROWS.map(([title, year, genres, director, runtime]) => {
   const id = makeMovieId(title, year);
-  return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], source: "catalog" };
+  return { id, title, year, genres: genres.split("|"), director, runtime, cast: CAST[id] || [], rating: RATINGS[id] || "NR", source: "catalog" };
 });
 
 // The starter list plus every wave (src/data/waves/), checked by tests/waves.test.js.

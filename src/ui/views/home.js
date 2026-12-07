@@ -48,7 +48,7 @@ function welcome() {
 
 function quickStart(ctx, quiet) {
   const n = ctx.taste.ratedCount;
-  const movies = QUICK_START_IDS.map((id) => ctx.byId.get(id)).filter(Boolean);
+  const movies = QUICK_START_IDS.map((id) => ctx.byId.get(id)).filter((m) => m && !ctx.isExcluded(m));
   const line = n === 0
     ? "Hi, I'm Markey! Rate 3 movies you've seen and I'll start finding movies for you."
     : n === 1 ? "Nice one! Two more and I can get to work." : "One more! Then I'll have picks ready.";
@@ -111,7 +111,7 @@ function askMarkey(ctx) {
   if (ai.loading) body = markeySays("Hmm, let me look through everything you've rated…", "think", 44);
   else if (ai.error) body = `<p class="sub err">${esc(ai.error)}</p>`;
   else if (ai.picks.length) {
-    body = `<div class="picks">${ai.picks.map((p) => {
+    body = `<div class="picks">${ai.picks.filter((p) => !ctx.isExcluded(p.movie)).map((p) => {
       const m = ctx.byId.get(p.movie.id) || p.movie;
       const s = ctx.state.me.entries[m.id]?.s;
       return `<article class="pick">

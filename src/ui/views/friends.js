@@ -5,7 +5,7 @@ import { activityFeed } from "../../logic/friends.js";
 import { friendProfile } from "./friend-profile.js";
 
 export function friendsView(ctx) {
-  const open = ctx.ui.friend && ctx.friends.find((f) => f.id === ctx.ui.friend);
+  const open = ctx.ui.friend && (ctx.friends.find((f) => f.id === ctx.ui.friend) || ctx.publicPeople.find((f) => f.id === ctx.ui.friend));
   if (open) return friendProfile(ctx, open);
   if (ctx.state.mode === "local") {
     return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
@@ -23,6 +23,7 @@ export function friendsView(ctx) {
     ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx, id, `
+      ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
       <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
     <div class="invite">
       <h3>Invite people</h3>
