@@ -1,0 +1,67 @@
+/* VOICE   everyday hobby, playful but tidy
+   IDEA    a cinema at night: marquee lights, a wall of posters, a ticket-red bookmark (Markey)
+   PICTURE the poster wall itself, plus Markey in his speech bubbles
+   COLOUR  night ground, marquee red, bulb gold for stars and highlights (fixed night palette)
+   TYPE    Big Shoulders Display (marquee lettering) + DM Sans
+   LAYOUT  phone: header, content, tab bar at the bottom. Laptop: tabs in the header, content up to 1100px */
+:root{color-scheme:dark;--bg:#140a10;--surface:#1f1119;--raised:#2a1822;--line:#3d2632;--ink:#fbeee4;--muted:#c9aab5;--red:#e8343e;--red-d:#b01e35;--gold:#ffd23f;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h2{font:800 34px/1.05 var(--disp);letter-spacing:-.01em}
+h3,.h3{font-size:17px;font-weight:700;margin:20px 0 8px;display:block}
+p{margin:6px 0}
+img{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header: a red marquee band with a row of bulbs along the bottom */
+.top{position:sticky;top:0;z-index:20;background:var(--red-d) linear-gradient(180deg,var(--red),var(--red-d));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
+.top::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe7a3 0 2.6px,#ffd23f55 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,#7d1224}
+.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:#fff7e6;text-shadow:0 0 12px #ffd23f66}
+.brand .markey{width:26px;height:32px;filter:drop-shadow(0 1px 0 #0005)}
+.mode{font-size:13px;color:#ffe3e6;white-space:nowrap}
+.priv{margin-left:auto;color:#ffe3e6;font-size:14px}
+
+/* Tabs: a bar at the bottom on phones, in the header on wider screens */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
+.tabs a[aria-current=page]{color:var(--gold)}
+.tabs a[aria-current=page] svg{stroke:var(--gold)}
+.nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+@media (min-width:760px){
+  body{padding-bottom:24px}
+  .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
+  .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
+  .tabs a svg{width:18px;height:18px}
+  .tabs a[aria-current=page]{background:#0003;color:#fff}
+  .nbadge{position:static}
+}
+@media (max-width:420px){.mode{display:none}}
+
+.wrap{max-width:1100px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.sec{padding:22px 0 8px}
+.sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:15px}
+.meta{color:var(--muted);font-size:14px}
+.count{color:var(--gold);font-weight:700;white-space:nowrap}
+.more{color:var(--gold);font-weight:700;text-decoration:none;white-space:nowrap}
+.err{color:#ff9aa3}
+.empty{color:var(--muted);padding:24px 0}
+.gold{color:var(--gold);white-space:nowrap}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+.note{max-width:1100px;margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
+.note[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
+#toast[hidden]{display:none}
+@media (min-width:760px){#toast{bottom:28px}}

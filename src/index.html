@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MovieMarkey</title>
+<meta name="claude:search" content="MovieMarkey is a movie tracker and review site for friends. Mark movies to watch, log what you've watched with half-star ratings and reviews, see a taste profile, and get recommendations from Markey, a small red bookmark mascot. Dark cinema look with genre-coloured posters, like a shared Letterboxd-style watchlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<!--CSS-->
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#home"><!--MARKEY--><span>MovieMarkey</span></a>
+    <span id="mode" class="mode"></span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#home" data-tab="home"><!--I:home--><span>Home</span><b id="inbox-badge" class="nbadge" hidden></b></a>
+      <a href="#search" data-tab="search"><!--I:search--><span>Search</span></a>
+      <a href="#library" data-tab="library"><!--I:library--><span>Library</span></a>
+      <a href="#friends" data-tab="friends"><!--I:friends--><span>Friends</span></a>
+      <a href="#taste" data-tab="taste"><!--I:me--><span>Taste</span></a>
+    </nav>
+    <button class="link priv" data-action="privacy">What we store</button>
+  </div>
+</header>
+<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
+<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="sheet"></div>
+<div id="toast" role="status" hidden></div>
+<!--JS-->
+</body>
+</html>

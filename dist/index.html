@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MovieMarkey</title>
+<meta name="claude:search" content="MovieMarkey is a movie tracker and review site for friends. Mark movies to watch, log what you've watched with half-star ratings and reviews, see a taste profile, and get recommendations from Markey, a small red bookmark mascot. Dark cinema look with genre-coloured posters, like a shared Letterboxd-style watchlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   everyday hobby, playful but tidy
+   IDEA    a cinema at night: marquee lights, a wall of posters, a ticket-red bookmark (Markey)
+   PICTURE the poster wall itself, plus Markey in his speech bubbles
+   COLOUR  night ground, marquee red, bulb gold for stars and highlights (fixed night palette)
+   TYPE    Big Shoulders Display (marquee lettering) + DM Sans
+   LAYOUT  phone: header, content, tab bar at the bottom. Laptop: tabs in the header, content up to 1100px */
+:root{color-scheme:dark;--bg:#140a10;--surface:#1f1119;--raised:#2a1822;--line:#3d2632;--ink:#fbeee4;--muted:#c9aab5;--red:#e8343e;--red-d:#b01e35;--gold:#ffd23f;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body.locked{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h2,h3{margin:0;line-height:1.1;text-wrap:balance}
+h2{font:800 34px/1.05 var(--disp);letter-spacing:-.01em}
+h3,.h3{font-size:17px;font-weight:700;margin:20px 0 8px;display:block}
+p{margin:6px 0}
+img{max-width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Header: a red marquee band with a row of bulbs along the bottom */
+.top{position:sticky;top:0;z-index:20;background:var(--red-d) linear-gradient(180deg,var(--red),var(--red-d));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
+.top::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe7a3 0 2.6px,#ffd23f55 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,#7d1224}
+.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:#fff7e6;text-shadow:0 0 12px #ffd23f66}
+.brand .markey{width:26px;height:32px;filter:drop-shadow(0 1px 0 #0005)}
+.mode{font-size:13px;color:#ffe3e6;white-space:nowrap}
+.priv{margin-left:auto;color:#ffe3e6;font-size:14px}
+
+/* Tabs: a bar at the bottom on phones, in the header on wider screens */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
+.tabs a[aria-current=page]{color:var(--gold)}
+.tabs a[aria-current=page] svg{stroke:var(--gold)}
+.nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
+@media (min-width:760px){
+  body{padding-bottom:24px}
+  .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
+  .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
+  .tabs a svg{width:18px;height:18px}
+  .tabs a[aria-current=page]{background:#0003;color:#fff}
+  .nbadge{position:static}
+}
+@media (max-width:420px){.mode{display:none}}
+
+.wrap{max-width:1100px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.sec{padding:22px 0 8px}
+.sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.sub{color:var(--muted);font-size:15px}
+.meta{color:var(--muted);font-size:14px}
+.count{color:var(--gold);font-weight:700;white-space:nowrap}
+.more{color:var(--gold);font-weight:700;text-decoration:none;white-space:nowrap}
+.err{color:#ff9aa3}
+.empty{color:var(--muted);padding:24px 0}
+.gold{color:var(--gold);white-space:nowrap}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.5}}
+
+.note{max-width:1100px;margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
+.note[hidden]{display:none}
+#toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
+#toast[hidden]{display:none}
+@media (min-width:760px){#toast{bottom:28px}}
+
+/* Buttons, chips, form fields */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#6b3d4f}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pri:hover{background:#ff4450}
+.btn.ghost{background:none}
+.btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg{width:18px;height:18px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.link{background:none;border:0;padding:8px 0;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1b0b10;font-weight:700}
+.chips{display:flex;gap:8px;padding:12px 0 4px;overflow-x:auto;scrollbar-width:none}
+input,select,textarea{width:100%;font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:46px}
+textarea{resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+.form label{display:block;font-size:14px;color:var(--muted);margin-top:10px}
+.form label input,.form label select{margin-top:4px;color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0 12px}
+.search input{min-height:54px;font-size:18px;padding-left:46px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c9aab5' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") 14px 50%/22px no-repeat}
+
+/* Posters: drawn from genre colours, with a pattern picked from the movie's id */
+.poster{position:relative;display:flex;flex-direction:column;justify-content:flex-end;width:100%;aspect-ratio:2/3;padding:8%;border:0;border-radius:10px;overflow:hidden;text-align:left;color:#fff;cursor:pointer;container-type:inline-size;background:linear-gradient(160deg,var(--a) 10%,color-mix(in oklab,var(--b) 55%,#000) 100%);box-shadow:inset 0 0 0 1px #ffffff14,0 4px 14px #0006;transition:transform .15s}
+.poster:hover{transform:translateY(-3px)}
+.poster::before,.poster::after{content:"";position:absolute;inset:0;pointer-events:none}
+.poster.p0::before{background:radial-gradient(circle at var(--x) var(--y),transparent 0 22%,#ffffff2e 23% 29%,transparent 30%)}
+.poster.p1::before{background:repeating-linear-gradient(-28deg,#ffffff12 0 7px,transparent 7px 20px)}
+.poster.p2::before{background:radial-gradient(circle at var(--x) var(--y),#fff3c8aa 0,#fff3c822 22%,transparent 42%)}
+.poster::after{background:linear-gradient(180deg,transparent 35%,#0000008c 100%)}
+.pt{position:relative;z-index:1;font:800 clamp(9px,15cqw,30px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere;text-shadow:0 2px 6px #0007}
+.poster.l .pt{font-size:clamp(8px,12cqw,24px)}
+.poster.xl .pt{font-size:clamp(7px,9.5cqw,19px)}
+.pm{position:relative;z-index:1;font-size:clamp(8px,9cqw,13px);opacity:.85;margin-top:3%}
+.pb{position:absolute;z-index:2;top:6px;right:6px;background:#0d0609d9;color:var(--gold);font-size:clamp(9px,10cqw,13px);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.poster.xs{width:48px;flex:none;padding:5px;border-radius:6px}
+.poster.xs .pm,.poster.xs .pb{display:none}
+.poster.sm{width:76px;flex:none}
+.poster.sm .pm{display:none}
+.poster.md{width:116px;flex:none}
+.has-review .poster{box-shadow:inset 0 0 0 2px var(--gold),0 4px 14px #0006}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;margin-top:12px}
+@media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 8px;scrollbar-width:thin}
+.card{flex:none;width:128px;scroll-snap-align:start}
+@media (min-width:760px){.card{width:150px}}
+.cap{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.3}
+
+/* Markey and his speech bubble */
+.says{display:flex;align-items:flex-end;gap:10px;margin:8px 0 12px}
+.says .markey{flex:none}
+.bubble{position:relative;margin:0 0 18px;background:var(--ink);color:#1b0b10;padding:12px 16px;border-radius:16px 16px 16px 4px;font-size:16px;line-height:1.4;max-width:560px}
+.bubble a{color:var(--red-d);font-weight:700}
+.bubble::before{content:"";position:absolute;left:-7px;bottom:0;border:7px solid transparent;border-right-color:var(--ink);border-bottom-color:var(--ink)}
+.welcome{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.steps{list-style:none;padding:0;margin:4px 0 16px;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));counter-reset:s}
+.steps li{counter-increment:s;background:var(--raised);border-radius:12px;padding:12px 14px 12px 50px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:15px}
+.meter{height:10px;border-radius:5px;background:var(--raised);overflow:hidden;margin:10px 0 4px}
+.meter span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
+
+/* Lists: search hits, recs, picks, people, reviews */
+.hits,.people,.reviews,.cast,.plain{list-style:none;margin:10px 0 0;padding:0}
+.hit,.person{display:flex;align-items:center;gap:14px;width:100%;padding:10px 6px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;border-radius:0}
+.hit:hover,.person:hover{background:var(--surface)}
+.hit-b{display:flex;flex-direction:column;flex:1;line-height:1.35}
+.hit .chip{cursor:pointer;flex:none}
+.rec,.pick{display:flex;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;align-items:flex-start}
+.inbox,.picks{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));margin-top:12px}
+.rec-b{flex:1}
+.rec-b h3{margin:0 0 2px;font-size:18px}
+.yr{color:var(--muted);font-weight:400}
+.rec-who{color:var(--gold);font-weight:700;font-size:14px;margin:0 0 2px}
+.note{font-style:italic}
+.ask{border-top:1px solid var(--line);margin-top:18px}
+.addbox{margin-top:18px;padding:16px;background:var(--surface);border:1px dashed #6b3d4f;border-radius:14px}
+.av{width:44px;height:44px;border-radius:50%;flex:none;background:var(--raised);object-fit:cover}
+.av.lg{width:64px;height:64px}
+.mcol{display:flex;flex-direction:column;align-items:flex-end;text-align:right;max-width:40%}
+.match{font:800 26px/1 var(--disp);color:var(--gold)}
+.invite{margin-top:22px;background:var(--surface);border-radius:14px;padding:4px 16px 12px}
+.back{background:none;border:0;color:var(--gold);font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
+.fhead{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.reviews li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rv{flex:1}
+.rv p{margin:6px 0 0;white-space:pre-wrap}
+.locked,.lockline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
+.locked svg,.lockline svg{width:16px;height:16px;flex:none}
+.cast li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.plain li{position:relative;padding:4px 0 4px 18px}
+.plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+
+/* Library */
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-top:4px}
+.seg button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg button[aria-selected=true]{background:var(--red);color:#fff}
+.seg b{font-weight:400;opacity:.8;margin-left:4px}
+.seg.small button{min-height:40px;font-size:15px}
+.toolbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.toolbar label{color:var(--muted);font-size:14px}
+.toolbar select{width:auto;min-height:40px;padding:6px 10px}
+
+/* Taste profile */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--surface);border-radius:14px;padding:12px}
+.stat b{display:block;font:800 clamp(26px,6vw,40px)/1 var(--disp);color:var(--gold)}
+.stat span{font-size:13px;color:var(--muted)}
+@media (max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.style-card{margin-top:12px;background:linear-gradient(135deg,#3a1220,var(--surface));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.style{font:800 28px/1.05 var(--disp);margin:0}
+.summary{font-size:17px;margin:10px 0 6px;padding-left:12px;border-left:3px solid var(--gold)}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
+.panel{background:var(--surface);border-radius:14px;padding:2px 16px 14px}
+.bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bars li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.bl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt{height:12px;background:var(--raised);border-radius:6px;overflow:hidden}
+.bt span{display:block;height:100%;border-radius:6px}
+.bv{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.histo{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;align-items:end;height:110px}
+.hcol{height:100%;display:flex;align-items:flex-end;background:var(--raised);border-radius:4px}
+.hcol span{display:block;width:100%;background:var(--gold);border-radius:4px;min-height:2px}
+.hax{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:4px}
+
+/* Movie sheet: slides up from the bottom on phones, centred on laptops */
+.sheet-bg{position:fixed;inset:0;z-index:50;background:#000a}
+.sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;transform:translateX(-50%);border-radius:20px;animation:none}}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer}
+.sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
+.sh-info{flex:1}
+.sh-info h2{font-size:30px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
+.tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
+.guess{margin-top:10px;font-size:14px;color:var(--muted)}
+.guess b{color:var(--gold)}
+.status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-top:18px}
+.blk{border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
+.stars{display:flex;align-items:center;gap:0;flex-wrap:wrap}
+.star{position:relative;width:42px;height:46px;display:grid;place-items:center;font-size:36px;line-height:1;color:#4f3240}
+.star.full{color:var(--gold)}
+.star.half{background:linear-gradient(90deg,var(--gold) 50%,#4f3240 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.star button{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;background:none;cursor:pointer}
+.star button:first-of-type{left:0}
+.star button:last-of-type{right:0}
+.star-n{margin-left:10px;color:var(--muted);font-size:14px;white-space:nowrap}
+
+/* Taste starter */
+.gpick{display:flex;flex-wrap:wrap;gap:8px}
+.gchip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid color-mix(in oklab,var(--c) 70%,#000);background:none;font-weight:700;cursor:pointer;white-space:nowrap}
+.gchip.love{background:var(--c);border-color:var(--c);color:#fff}
+.gchip.skip{opacity:.5;text-decoration:line-through;border-style:dashed}
+.panel.starter{margin-top:16px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="#home"><svg class="markey" viewBox="0 0 80 100" width="26" height="32.5" role="img" aria-label="Markey">
+    <ellipse cx="40" cy="96" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+    <path d="M10 66q-8 2-8-6" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M70 66q8 2 8-8" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M18 4h44a8 8 0 0 1 8 8v80L40 74 10 92V12a8 8 0 0 1 8-8z" fill="#e8343e"/>
+    <path d="M52 4h10a8 8 0 0 1 8 8v80L52 81z" fill="#b01e35"/>
+    <path d="M16 8q-3 2-3 8v60" stroke="#ff8a95" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <rect x="22" y="4" width="36" height="9" rx="2" fill="#ffd23f"/>
+    <circle cx="25" cy="47" r="4" fill="#ff7a88" opacity=".7"/><circle cx="55" cy="47" r="4" fill="#ff7a88" opacity=".7"/>
+    <circle cx="31" cy="38" r="4.2" fill="#1b0b10"/><circle cx="49" cy="38" r="4.2" fill="#1b0b10"/><circle cx="32.5" cy="36.5" r="1.4" fill="#fff"/><circle cx="50.5" cy="36.5" r="1.4" fill="#fff"/><path d="M33 48q7 7 14 0" stroke="#1b0b10" stroke-width="2.6" fill="#7a1020" stroke-linecap="round"/>
+  </svg><span>MovieMarkey</span></a>
+    <span id="mode" class="mode"></span>
+    <nav class="tabs" aria-label="Main">
+      <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span><b id="inbox-badge" class="nbadge" hidden></b></a>
+      <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></a>
+      <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/></svg><span>Library</span></a>
+      <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span></a>
+      <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
+    </nav>
+    <button class="link priv" data-action="privacy">What we store</button>
+  </div>
+</header>
+<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
+<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="sheet"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+(() => {
+  // src/logic/catalog.js
+  var GENRES = [
+    "Action",
+    "Adventure",
+    "Animation",
+    "Biography",
+    "Comedy",
+    "Crime",
+    "Documentary",
+    "Drama",
+    "Family",
+    "Fantasy",
+    "History",
+    "Horror",
+    "Musical",
+    "Mystery",
+    "Romance",
+    "Sci-Fi",
+    "Sport",
+    "Thriller",
+    "War",
+    "Western"
+  ];
+  function makeMovieId(title, year) {
+    const slug = String(title).normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+    return year ? `${slug}-${year}` : slug;
+  }
+  function decadeOf(year) {
+    return year ? `${Math.floor(year / 10) * 10}s` : "Unknown";
+  }
+  function norm(s) {
+    return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  }
+  function searchMovies(movies, query, limit = 40) {
+    const q = norm(query).trim();
+    if (!q) return [];
+    const words = q.split(/\s+/);
+    const scored = [];
+    for (const m of movies) {
+      const title = norm(m.title);
+      const hay = `${title} ${norm(m.director)} ${norm(m.genres.join(" "))} ${m.year}`;
+      if (!words.every((w) => hay.includes(w))) continue;
+      let score = 0;
+      if (title === q) score += 100;
+      else if (title.startsWith(q)) score += 60;
+      else if (title.includes(q)) score += 40;
+      if (norm(m.director).includes(q)) score += 20;
+      scored.push({ m, score });
+    }
+    scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
+    return scored.slice(0, limit).map((s) => s.m);
+  }
+  function cleanMovie(raw) {
+    const title = String(raw?.title || "").trim().slice(0, 120);
+    const year = Number.parseInt(raw?.year, 10);
+    if (!title) return null;
+    const okYear = year >= 1880 && year <= 2100 ? year : null;
+    const genres = (Array.isArray(raw?.genres) ? raw.genres : []).map((g) => GENRES.find((x) => x.toLowerCase() === String(g).toLowerCase().trim())).filter(Boolean).slice(0, 3);
+    const runtime = Number.parseInt(raw?.runtime, 10);
+    return {
+      id: makeMovieId(title, okYear),
+      title,
+      year: okYear,
+      genres: genres.length ? genres : ["Drama"],
+      director: String(raw?.director || "Unknown").trim().slice(0, 80),
+      runtime: runtime > 0 && runtime < 600 ? runtime : null,
+      source: "added"
+    };
+  }
+
+  // src/data/movies.js
+  var ROWS = [
+    ["The Godfather", 1972, "Crime|Drama", "Francis Ford Coppola", 175],
+    ["The Godfather Part II", 1974, "Crime|Drama", "Francis Ford Coppola", 202],
+    ["The Shawshank Redemption", 1994, "Drama", "Frank Darabont", 142],
+    ["The Dark Knight", 2008, "Action|Crime|Drama", "Christopher Nolan", 152],
+    ["Pulp Fiction", 1994, "Crime|Drama", "Quentin Tarantino", 154],
+    ["Fight Club", 1999, "Drama|Thriller", "David Fincher", 139],
+    ["Forrest Gump", 1994, "Drama|Romance", "Robert Zemeckis", 142],
+    ["Inception", 2010, "Sci-Fi|Action|Thriller", "Christopher Nolan", 148],
+    ["The Matrix", 1999, "Sci-Fi|Action", "The Wachowskis", 136],
+    ["Goodfellas", 1990, "Crime|Drama", "Martin Scorsese", 146],
+    ["Interstellar", 2014, "Sci-Fi|Drama|Adventure", "Christopher Nolan", 169],
+    ["Se7en", 1995, "Crime|Mystery|Thriller", "David Fincher", 127],
+    ["The Silence of the Lambs", 1991, "Crime|Thriller|Horror", "Jonathan Demme", 118],
+    ["Spirited Away", 2001, "Animation|Fantasy|Family", "Hayao Miyazaki", 125],
+    ["Parasite", 2019, "Thriller|Drama|Comedy", "Bong Joon Ho", 132],
+    ["Whiplash", 2014, "Drama", "Damien Chazelle", 106],
+    ["The Prestige", 2006, "Mystery|Thriller|Drama", "Christopher Nolan", 130],
+    ["The Departed", 2006, "Crime|Thriller", "Martin Scorsese", 151],
+    ["Gladiator", 2e3, "Action|Drama|History", "Ridley Scott", 155],
+    ["The Lion King", 1994, "Animation|Family|Drama", "Roger Allers & Rob Minkoff", 88],
+    ["Back to the Future", 1985, "Sci-Fi|Adventure|Comedy", "Robert Zemeckis", 116],
+    ["Alien", 1979, "Horror|Sci-Fi", "Ridley Scott", 117],
+    ["Aliens", 1986, "Action|Sci-Fi|Horror", "James Cameron", 137],
+    ["Terminator 2: Judgment Day", 1991, "Action|Sci-Fi", "James Cameron", 137],
+    ["Jurassic Park", 1993, "Adventure|Sci-Fi", "Steven Spielberg", 127],
+    ["Saving Private Ryan", 1998, "War|Drama", "Steven Spielberg", 169],
+    ["Schindler's List", 1993, "History|Drama|War", "Steven Spielberg", 195],
+    ["Jaws", 1975, "Thriller|Adventure", "Steven Spielberg", 124],
+    ["Raiders of the Lost Ark", 1981, "Action|Adventure", "Steven Spielberg", 115],
+    ["Catch Me If You Can", 2002, "Biography|Crime|Comedy", "Steven Spielberg", 141],
+    ["Star Wars", 1977, "Sci-Fi|Adventure", "George Lucas", 121],
+    ["The Empire Strikes Back", 1980, "Sci-Fi|Adventure", "Irvin Kershner", 124],
+    ["The Lord of the Rings: The Fellowship of the Ring", 2001, "Fantasy|Adventure", "Peter Jackson", 178],
+    ["The Lord of the Rings: The Return of the King", 2003, "Fantasy|Adventure", "Peter Jackson", 201],
+    ["Spider-Man: Into the Spider-Verse", 2018, "Animation|Action|Adventure", "Persichetti, Ramsey & Rothman", 117],
+    ["Spider-Man: Across the Spider-Verse", 2023, "Animation|Action|Adventure", "Dos Santos, Powers & Thompson", 140],
+    ["Toy Story", 1995, "Animation|Family|Comedy", "John Lasseter", 81],
+    ["WALL\xB7E", 2008, "Animation|Sci-Fi|Family", "Andrew Stanton", 98],
+    ["Up", 2009, "Animation|Adventure|Family", "Pete Docter", 96],
+    ["Inside Out", 2015, "Animation|Comedy|Family", "Pete Docter", 95],
+    ["Coco", 2017, "Animation|Family|Fantasy", "Lee Unkrich", 105],
+    ["Ratatouille", 2007, "Animation|Comedy|Family", "Brad Bird", 111],
+    ["The Incredibles", 2004, "Animation|Action|Family", "Brad Bird", 115],
+    ["The Iron Giant", 1999, "Animation|Family|Sci-Fi", "Brad Bird", 86],
+    ["Shrek", 2001, "Animation|Comedy|Family", "Andrew Adamson & Vicky Jenson", 90],
+    ["Mad Max: Fury Road", 2015, "Action|Adventure|Sci-Fi", "George Miller", 120],
+    ["Blade Runner", 1982, "Sci-Fi|Thriller", "Ridley Scott", 117],
+    ["Blade Runner 2049", 2017, "Sci-Fi|Drama", "Denis Villeneuve", 164],
+    ["Dune", 2021, "Sci-Fi|Adventure", "Denis Villeneuve", 155],
+    ["Dune: Part Two", 2024, "Sci-Fi|Adventure", "Denis Villeneuve", 166],
+    ["Arrival", 2016, "Sci-Fi|Drama", "Denis Villeneuve", 116],
+    ["Prisoners", 2013, "Crime|Thriller", "Denis Villeneuve", 153],
+    ["Sicario", 2015, "Crime|Thriller", "Denis Villeneuve", 121],
+    ["The Martian", 2015, "Sci-Fi|Adventure", "Ridley Scott", 144],
+    ["No Country for Old Men", 2007, "Crime|Thriller", "The Coen Brothers", 122],
+    ["Fargo", 1996, "Crime|Comedy|Thriller", "The Coen Brothers", 98],
+    ["The Big Lebowski", 1998, "Comedy|Crime", "The Coen Brothers", 117],
+    ["There Will Be Blood", 2007, "Drama", "Paul Thomas Anderson", 158],
+    ["Heat", 1995, "Crime|Thriller|Action", "Michael Mann", 170],
+    ["Reservoir Dogs", 1992, "Crime|Thriller", "Quentin Tarantino", 99],
+    ["Kill Bill: Vol. 1", 2003, "Action|Crime", "Quentin Tarantino", 111],
+    ["Django Unchained", 2012, "Western|Drama", "Quentin Tarantino", 165],
+    ["Inglourious Basterds", 2009, "War|Drama|Adventure", "Quentin Tarantino", 153],
+    ["Once Upon a Time in Hollywood", 2019, "Comedy|Drama", "Quentin Tarantino", 161],
+    ["The Social Network", 2010, "Drama|Biography", "David Fincher", 120],
+    ["Gone Girl", 2014, "Mystery|Thriller", "David Fincher", 149],
+    ["Zodiac", 2007, "Crime|Mystery|Thriller", "David Fincher", 157],
+    ["Memento", 2e3, "Mystery|Thriller", "Christopher Nolan", 113],
+    ["Oppenheimer", 2023, "Biography|Drama|History", "Christopher Nolan", 180],
+    ["The Grand Budapest Hotel", 2014, "Comedy|Adventure", "Wes Anderson", 99],
+    ["Fantastic Mr. Fox", 2009, "Animation|Comedy|Family", "Wes Anderson", 87],
+    ["Get Out", 2017, "Horror|Mystery|Thriller", "Jordan Peele", 104],
+    ["Us", 2019, "Horror|Thriller", "Jordan Peele", 116],
+    ["Nope", 2022, "Horror|Sci-Fi", "Jordan Peele", 130],
+    ["Hereditary", 2018, "Horror|Drama", "Ari Aster", 127],
+    ["The Shining", 1980, "Horror", "Stanley Kubrick", 146],
+    ["2001: A Space Odyssey", 1968, "Sci-Fi|Adventure", "Stanley Kubrick", 149],
+    ["A Clockwork Orange", 1971, "Crime|Sci-Fi", "Stanley Kubrick", 136],
+    ["Full Metal Jacket", 1987, "War|Drama", "Stanley Kubrick", 116],
+    ["The Thing", 1982, "Horror|Sci-Fi", "John Carpenter", 109],
+    ["Halloween", 1978, "Horror", "John Carpenter", 91],
+    ["A Quiet Place", 2018, "Horror|Sci-Fi|Thriller", "John Krasinski", 90],
+    ["It Follows", 2014, "Horror", "David Robert Mitchell", 100],
+    ["The Babadook", 2014, "Horror|Drama", "Jennifer Kent", 94],
+    ["Psycho", 1960, "Horror|Thriller", "Alfred Hitchcock", 109],
+    ["Rear Window", 1954, "Mystery|Thriller", "Alfred Hitchcock", 112],
+    ["Vertigo", 1958, "Mystery|Thriller|Romance", "Alfred Hitchcock", 128],
+    ["Casablanca", 1942, "Romance|Drama|War", "Michael Curtiz", 102],
+    ["Citizen Kane", 1941, "Drama|Mystery", "Orson Welles", 119],
+    ["12 Angry Men", 1957, "Drama|Crime", "Sidney Lumet", 96],
+    ["The Good, the Bad and the Ugly", 1966, "Western", "Sergio Leone", 178],
+    ["Seven Samurai", 1954, "Action|Drama", "Akira Kurosawa", 207],
+    ["Princess Mononoke", 1997, "Animation|Fantasy|Adventure", "Hayao Miyazaki", 134],
+    ["My Neighbor Totoro", 1988, "Animation|Family|Fantasy", "Hayao Miyazaki", 86],
+    ["Howl's Moving Castle", 2004, "Animation|Fantasy|Romance", "Hayao Miyazaki", 119],
+    ["Your Name", 2016, "Animation|Romance|Fantasy", "Makoto Shinkai", 106],
+    ["Akira", 1988, "Animation|Sci-Fi|Action", "Katsuhiro Otomo", 124],
+    ["Oldboy", 2003, "Thriller|Mystery|Action", "Park Chan-wook", 120],
+    ["Memories of Murder", 2003, "Crime|Mystery|Thriller", "Bong Joon Ho", 132],
+    ["Everything Everywhere All at Once", 2022, "Sci-Fi|Comedy|Action", "Daniel Kwan & Daniel Scheinert", 139],
+    ["Barbie", 2023, "Comedy|Fantasy", "Greta Gerwig", 114],
+    ["Lady Bird", 2017, "Comedy|Drama", "Greta Gerwig", 94],
+    ["Little Women", 2019, "Drama|Romance", "Greta Gerwig", 135],
+    ["La La Land", 2016, "Musical|Romance|Drama", "Damien Chazelle", 128],
+    ["Moonlight", 2016, "Drama", "Barry Jenkins", 111],
+    ["Her", 2013, "Romance|Sci-Fi|Drama", "Spike Jonze", 126],
+    ["Eternal Sunshine of the Spotless Mind", 2004, "Romance|Sci-Fi|Drama", "Michel Gondry", 108],
+    ["Before Sunrise", 1995, "Romance|Drama", "Richard Linklater", 101],
+    ["Past Lives", 2023, "Romance|Drama", "Celine Song", 105],
+    ["Am\xE9lie", 2001, "Comedy|Romance", "Jean-Pierre Jeunet", 122],
+    ["Pan's Labyrinth", 2006, "Fantasy|Drama|War", "Guillermo del Toro", 118],
+    ["Superbad", 2007, "Comedy", "Greg Mottola", 113],
+    ["Step Brothers", 2008, "Comedy", "Adam McKay", 98],
+    ["Mean Girls", 2004, "Comedy", "Mark Waters", 97],
+    ["Napoleon Dynamite", 2004, "Comedy", "Jared Hess", 96],
+    ["Groundhog Day", 1993, "Comedy|Fantasy|Romance", "Harold Ramis", 101],
+    ["Ferris Bueller's Day Off", 1986, "Comedy", "John Hughes", 103],
+    ["The Breakfast Club", 1985, "Comedy|Drama", "John Hughes", 97],
+    ["The Truman Show", 1998, "Comedy|Drama|Sci-Fi", "Peter Weir", 103],
+    ["Dead Poets Society", 1989, "Drama", "Peter Weir", 128],
+    ["Monty Python and the Holy Grail", 1975, "Comedy|Fantasy", "Terry Gilliam & Terry Jones", 91],
+    ["Shaun of the Dead", 2004, "Comedy|Horror", "Edgar Wright", 99],
+    ["Hot Fuzz", 2007, "Comedy|Action|Crime", "Edgar Wright", 121],
+    ["Scott Pilgrim vs. the World", 2010, "Action|Comedy|Romance", "Edgar Wright", 112],
+    ["Baby Driver", 2017, "Action|Crime", "Edgar Wright", 113],
+    ["John Wick", 2014, "Action|Thriller", "Chad Stahelski", 101],
+    ["Die Hard", 1988, "Action|Thriller", "John McTiernan", 132],
+    ["Top Gun: Maverick", 2022, "Action|Drama", "Joseph Kosinski", 130],
+    ["Edge of Tomorrow", 2014, "Action|Sci-Fi", "Doug Liman", 113],
+    ["The Avengers", 2012, "Action|Sci-Fi|Adventure", "Joss Whedon", 143],
+    ["Avengers: Endgame", 2019, "Action|Sci-Fi|Adventure", "The Russo Brothers", 181],
+    ["Guardians of the Galaxy", 2014, "Action|Sci-Fi|Comedy", "James Gunn", 121],
+    ["Black Panther", 2018, "Action|Adventure|Sci-Fi", "Ryan Coogler", 134],
+    ["Creed", 2015, "Drama|Sport", "Ryan Coogler", 133],
+    ["Sinners", 2025, "Horror|Drama", "Ryan Coogler", 137],
+    ["Rocky", 1976, "Drama|Sport", "John G. Avildsen", 120],
+    ["Ford v Ferrari", 2019, "Drama|Sport|Biography", "James Mangold", 152],
+    ["Logan", 2017, "Action|Drama|Sci-Fi", "James Mangold", 137],
+    ["Titanic", 1997, "Romance|Drama", "James Cameron", 194],
+    ["Avatar", 2009, "Sci-Fi|Action|Adventure", "James Cameron", 162],
+    ["The Wolf of Wall Street", 2013, "Biography|Comedy|Crime", "Martin Scorsese", 180],
+    ["Taxi Driver", 1976, "Crime|Drama", "Martin Scorsese", 114],
+    ["Shutter Island", 2010, "Mystery|Thriller", "Martin Scorsese", 138],
+    ["Killers of the Flower Moon", 2023, "Crime|Drama|History", "Martin Scorsese", 206],
+    ["Joker", 2019, "Crime|Drama|Thriller", "Todd Phillips", 122],
+    ["The Batman", 2022, "Action|Crime|Mystery", "Matt Reeves", 176],
+    ["Knives Out", 2019, "Mystery|Comedy|Crime", "Rian Johnson", 130],
+    ["Drive", 2011, "Crime|Drama|Thriller", "Nicolas Winding Refn", 100],
+    ["Nightcrawler", 2014, "Crime|Thriller", "Dan Gilroy", 117],
+    ["Uncut Gems", 2019, "Crime|Thriller", "The Safdie Brothers", 135],
+    ["Ex Machina", 2014, "Sci-Fi|Thriller", "Alex Garland", 108],
+    ["Children of Men", 2006, "Sci-Fi|Thriller|Drama", "Alfonso Cuar\xF3n", 109],
+    ["Gravity", 2013, "Sci-Fi|Thriller", "Alfonso Cuar\xF3n", 91],
+    ["Harry Potter and the Prisoner of Azkaban", 2004, "Fantasy|Adventure|Family", "Alfonso Cuar\xF3n", 142],
+    ["Pirates of the Caribbean: The Curse of the Black Pearl", 2003, "Action|Adventure|Fantasy", "Gore Verbinski", 143],
+    ["Good Will Hunting", 1997, "Drama|Romance", "Gus Van Sant", 126],
+    ["The Holdovers", 2023, "Comedy|Drama", "Alexander Payne", 133]
+  ];
+  var CATALOG = ROWS.map(([title, year, genres, director, runtime]) => ({
+    id: makeMovieId(title, year),
+    title,
+    year,
+    genres: genres.split("|"),
+    director,
+    runtime,
+    source: "catalog"
+  }));
+  var QUICK_START_IDS = [
+    "the-dark-knight-2008",
+    "inception-2010",
+    "the-matrix-1999",
+    "interstellar-2014",
+    "spider-man-into-the-spider-verse-2018",
+    "toy-story-1995",
+    "shrek-2001",
+    "avengers-endgame-2019",
+    "jurassic-park-1993",
+    "back-to-the-future-1985",
+    "get-out-2017",
+    "superbad-2007",
+    "the-lion-king-1994",
+    "forrest-gump-1994",
+    "titanic-1997",
+    "john-wick-2014",
+    "pulp-fiction-1994",
+    "dune-2021",
+    "barbie-2023",
+    "oppenheimer-2023",
+    "spirited-away-2001",
+    "mean-girls-2004",
+    "top-gun-maverick-2022",
+    "knives-out-2019"
+  ];
+
+  // src/logic/taste.js
+  function rated(entries) {
+    return Object.entries(entries || {}).filter(([, e]) => e && e.s === "watched" && typeof e.r === "number").map(([movieId, e]) => ({ movieId, rating: e.r }));
+  }
+  function average(nums) {
+    return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
+  }
+  var PRIOR = 2;
+  function rankGroups(list, keysOf, overallAvg) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const item of list) {
+      for (const key of keysOf(item)) {
+        const g = groups.get(key) || { name: key, count: 0, sum: 0 };
+        g.count += 1;
+        g.sum += item.rating;
+        groups.set(key, g);
+      }
+    }
+    return [...groups.values()].map((g) => ({
+      name: g.name,
+      count: g.count,
+      avg: g.sum / g.count,
+      score: (g.sum + PRIOR * overallAvg) / (g.count + PRIOR)
+    })).sort((a, b) => b.score - a.score || b.count - a.count);
+  }
+  function criticStyle(avg, spread) {
+    if (avg == null) return { label: "Just getting started", note: "Rate a few movies to see your style." };
+    if (spread >= 1.3) return { label: "All or nothing", note: "You either love it or you don't." };
+    if (avg >= 4) return { label: "Generous critic", note: "You find something to love in most movies." };
+    if (avg <= 2.75) return { label: "Tough critic", note: "A high rating from you means something." };
+    return { label: "Balanced critic", note: "You use the whole scale." };
+  }
+  function computeTaste(entries, moviesById) {
+    const all = Object.entries(entries || {});
+    const watched = all.filter(([, e]) => e?.s === "watched").map(([id]) => id);
+    const want = all.filter(([, e]) => e?.s === "want").map(([id]) => id);
+    const list = rated(entries).map((x) => ({ ...x, movie: moviesById.get(x.movieId) })).filter((x) => x.movie);
+    const ratings = list.map((x) => x.rating);
+    const avg = average(ratings);
+    const spread = ratings.length > 1 ? Math.sqrt(average(ratings.map((r) => (r - avg) ** 2))) : 0;
+    const histogram2 = Array(10).fill(0);
+    for (const r of ratings) histogram2[Math.round(r * 2) - 1] += 1;
+    const base = avg ?? 3;
+    const genres = rankGroups(list, (x) => x.movie.genres, base);
+    const decades = rankGroups(list, (x) => [decadeOf(x.movie.year)], base);
+    const directors = rankGroups(list, (x) => [x.movie.director], base).filter((d) => d.count >= 2);
+    const minutes = watched.reduce((sum, id) => sum + (moviesById.get(id)?.runtime || 0), 0);
+    const favourites = [...list].sort((a, b) => b.rating - a.rating).slice(0, 6).map((x) => ({ id: x.movieId, rating: x.rating }));
+    return {
+      watchedCount: watched.length,
+      wantCount: want.length,
+      ratedCount: ratings.length,
+      avg,
+      spread,
+      histogram: histogram2,
+      style: criticStyle(avg, spread),
+      genres,
+      decades,
+      directors,
+      hours: Math.round(minutes / 60),
+      favourites
+    };
+  }
+  function tasteMatch(entriesA, entriesB) {
+    const a = new Map(rated(entriesA).map((x) => [x.movieId, x.rating]));
+    const shared = rated(entriesB).filter((x) => a.has(x.movieId));
+    if (shared.length < 3) return { score: null, shared: shared.length };
+    const gap = average(shared.map((x) => Math.abs(x.rating - a.get(x.movieId))));
+    const score = Math.max(0, Math.min(100, Math.round(100 - gap * 25)));
+    return { score, shared: shared.length };
+  }
+
+  // src/logic/recommend.js
+  var WEIGHTS = {
+    starterLove: 1,
+    // a genre you said you love counts like one movie rated 1 star above your average
+    starterSkip: -1.5,
+    // a genre you said you skip counts like one movie rated 1.5 stars below
+    starterEra: 0.8,
+    // same idea for "newer movies" or "classics"
+    genre: 0.6,
+    director: 0.8,
+    decade: 0.3,
+    social: 1.2,
+    sentByFriend: 0.5,
+    unknownFriend: 0.25
+    // weight for a friend whose taste match we can't work out yet
+  };
+  var clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+  function affinity(list, keysOf, myAvg, seed = {}) {
+    const acc = /* @__PURE__ */ new Map();
+    for (const [key, amount] of Object.entries(seed)) acc.set(key, { sum: amount, count: 1 });
+    for (const item of list) {
+      for (const key of keysOf(item.movie)) {
+        const a = acc.get(key) || { sum: 0, count: 0 };
+        a.sum += item.rating - myAvg;
+        a.count += 1;
+        acc.set(key, a);
+      }
+    }
+    const out = /* @__PURE__ */ new Map();
+    for (const [key, a] of acc) out.set(key, a.sum / (a.count + 1));
+    return out;
+  }
+  function starterSeeds(starter) {
+    const genres = {};
+    for (const g of starter?.love || []) genres[g] = WEIGHTS.starterLove;
+    for (const g of starter?.skip || []) genres[g] = WEIGHTS.starterSkip;
+    const decades = {};
+    const eras = { new: ["2010s", "2020s"], classic: ["1940s", "1950s", "1960s", "1970s", "1980s"] }[starter?.era] || [];
+    for (const d of eras) decades[d] = WEIGHTS.starterEra;
+    return { genres, decades };
+  }
+  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null }) {
+    const byId = new Map(movies.map((m) => [m.id, m]));
+    const mine = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
+    const myAvg = average(mine.map((x) => x.rating)) ?? 3;
+    const seeds = starterSeeds(starter);
+    const genreAff = affinity(mine, (m) => m.genres, myAvg, seeds.genres);
+    const directorAff = affinity(mine, (m) => [m.director], myAvg);
+    const decadeAff = affinity(mine, (m) => [decadeOf(m.year)], myAvg, seeds.decades);
+    const loved = mine.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
+    const friendData = friends.map((f) => {
+      const fr = rated(f.entries);
+      return {
+        id: f.id,
+        weight: f.match?.score != null ? (f.match.score / 100) ** 2 : WEIGHTS.unknownFriend,
+        avg: average(fr.map((x) => x.rating)) ?? 3,
+        ratings: new Map(fr.map((x) => [x.movieId, x.rating]))
+      };
+    });
+    const sentBy = /* @__PURE__ */ new Map();
+    for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
+    const candidates = movies.filter((m) => {
+      const s = myEntries?.[m.id]?.s;
+      return from === "want" ? s === "want" : s !== "watched" && s !== "want";
+    });
+    const results2 = candidates.map((movie, index) => {
+      const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
+      const d = directorAff.get(movie.director) || 0;
+      const dec = decadeAff.get(decadeOf(movie.year)) || 0;
+      const content = WEIGHTS.genre * g + WEIGHTS.director * d + WEIGHTS.decade * dec;
+      let num = 0;
+      let den = 0;
+      let fan = null;
+      for (const f of friendData) {
+        const r = f.ratings.get(movie.id);
+        if (r == null) continue;
+        num += f.weight * (r - f.avg);
+        den += f.weight;
+        if (r >= 4 && (!fan || f.weight * r > fan.weight * fan.rating)) fan = { who: f.id, rating: r, weight: f.weight };
+      }
+      const social = den ? num / (den + 0.25) : 0;
+      const sender = sentBy.get(movie.id);
+      const score = clamp(myAvg + content + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0), 0.5, 5);
+      return { movie, score, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
+    });
+    results2.sort((a, b) => b.score - a.score || a.index - b.index);
+    return results2.slice(0, limit).map(({ index, ...r }) => r);
+  }
+  function explain({ movie, loved, genreAff, sender, fan, starter }) {
+    const reasons = [];
+    if (sender) reasons.push({ type: "sent", who: sender });
+    const sameDirector = loved.find((x) => x.movie.director === movie.director && x.movie.id !== movie.id);
+    if (sameDirector) reasons.push({ type: "director", movieId: sameDirector.movieId, director: movie.director });
+    if (fan) reasons.push({ type: "friend", who: fan.who, rating: fan.rating });
+    if (!sameDirector) {
+      let best = null;
+      for (const x of loved) {
+        const overlap = x.movie.genres.filter((g) => movie.genres.includes(g)).length;
+        if (overlap >= 2 && (!best || overlap > best.overlap)) best = { movieId: x.movieId, overlap };
+      }
+      if (best) reasons.push({ type: "similar", movieId: best.movieId });
+    }
+    if (!reasons.length) {
+      const said = movie.genres.find((g) => starter?.love?.includes(g));
+      if (said && loved.length < 3) reasons.push({ type: "starter", genre: said });
+    }
+    if (!reasons.length) {
+      const top = [...movie.genres].sort((a, b) => (genreAff.get(b) || 0) - (genreAff.get(a) || 0))[0];
+      if ((genreAff.get(top) || 0) > 0.1) reasons.push({ type: "genre", genre: top });
+    }
+    return reasons.slice(0, 2);
+  }
+
+  // src/logic/limits.js
+  var AI_LIMITS = {
+    perDay: 6,
+    // total Claude requests per person per day
+    picksPerDay: 1,
+    // "Ask Markey" picks per day (results are saved, so reloading is free)
+    summaryEveryDays: 7
+    // taste summary rewrite at most once a week
+  };
+  function today(now = /* @__PURE__ */ new Date()) {
+    const p = (n) => String(n).padStart(2, "0");
+    return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
+  }
+  function canUseAi(usage = {}, kind, now = /* @__PURE__ */ new Date()) {
+    const day = today(now);
+    const used = usage.day === day ? usage.used || 0 : 0;
+    if (used >= AI_LIMITS.perDay) return { ok: false, reason: "Markey's done for today. He'll be back tomorrow." };
+    if (kind === "picks" && usage.picksDay === day) return { ok: false, reason: "You've had today's picks. New ones tomorrow." };
+    if (kind === "summary" && usage.summaryAt) {
+      const days = (now.getTime() - usage.summaryAt) / 864e5;
+      if (days < AI_LIMITS.summaryEveryDays) {
+        const left = Math.ceil(AI_LIMITS.summaryEveryDays - days);
+        return { ok: false, reason: `You can rewrite this in ${left} day${left === 1 ? "" : "s"}.` };
+      }
+    }
+    return { ok: true, left: AI_LIMITS.perDay - used };
+  }
+  function recordAi(usage = {}, kind, now = /* @__PURE__ */ new Date()) {
+    const day = today(now);
+    const next = { ...usage, day, used: (usage.day === day ? usage.used || 0 : 0) + 1 };
+    if (kind === "picks") next.picksDay = day;
+    if (kind === "summary") next.summaryAt = now.getTime();
+    return next;
+  }
+
+  // src/store/db.js
+  var LOCAL_KEY = "moviemarkey:v1";
+  var MAX_PEOPLE = 30;
+  function createStore() {
+    const state = {
+      mode: "loading",
+      // "loading" | "shared" | "local"
+      note: "",
+      // a problem to show the person, if any
+      meId: null,
+      canWrite: true,
+      me: { entries: {}, seen: {}, tasteSummary: "" },
+      myReviews: {},
+      people: /* @__PURE__ */ new Map(),
+      // friendId -> { doc, reviews: {}, sentToMe: [] }
+      added: /* @__PURE__ */ new Map(),
+      // movieId -> movie added by someone
+      details: /* @__PURE__ */ new Map()
+      // movieId -> { overview, cast, tags } (loaded when a movie is opened)
+    };
+    const listeners = /* @__PURE__ */ new Set();
+    const emit = () => listeners.forEach((fn) => fn(state));
+    let db = null;
+    let user = null;
+    let dirty = false;
+    let writing = null;
+    let flushTimer = null;
+    const subscribed = /* @__PURE__ */ new Set();
+    function loadLocal() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || "null");
+        if (saved) {
+          state.me = { ...state.me, ...saved.me };
+          state.myReviews = saved.reviews || {};
+          for (const m of saved.added || []) state.added.set(m.id, m);
+        }
+      } catch {
+      }
+    }
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ me: state.me, reviews: state.myReviews, added: [...state.added.values()] }));
+      } catch {
+      }
+    }
+    function scheduleFlush() {
+      dirty = true;
+      if (state.mode === "local") {
+        saveLocal();
+        dirty = false;
+        return;
+      }
+      clearTimeout(flushTimer);
+      flushTimer = setTimeout(flush, 500);
+    }
+    async function flush() {
+      if (!db || !state.meId || writing) {
+        if (writing) writing.then(() => dirty && flush());
+        return;
+      }
+      dirty = false;
+      const body = JSON.parse(JSON.stringify(state.me));
+      writing = db.doc(`people/${state.meId}`).set(body).catch((e) => fail(e)).finally(() => {
+        writing = null;
+      });
+      await writing;
+      if (dirty) flush();
+    }
+    function fail(e) {
+      if (e?.code === "invalid_argument") {
+        state.canWrite = false;
+        state.note = "You can look around, but this page doesn't let you save. Ask the owner to share it with you as an Editor.";
+      } else if (e?.code === "quota_exceeded") {
+        state.note = "The site's storage is full, so that change wasn't saved.";
+      } else {
+        state.note = "That change didn't save. Check your connection and try again.";
+      }
+      emit();
+    }
+    function watchPerson(id) {
+      if (subscribed.has(id) || subscribed.size >= MAX_PEOPLE) return;
+      subscribed.add(id);
+      const p = state.people.get(id) || { doc: {}, reviews: {}, sentToMe: [] };
+      state.people.set(id, p);
+      const isMe = id === state.meId;
+      db.collection(`people/${id}/reviews`).onSnapshot((snap) => {
+        const reviews = {};
+        for (const d of snap.docs) reviews[d.id] = d.data();
+        if (isMe) {
+          if (!snap.metadata.hasPendingWrites) state.myReviews = { ...reviews, ...pendingReviews };
+        } else p.reviews = reviews;
+        emit();
+      }, () => {
+      });
+      if (!isMe) {
+        db.collection(`people/${id}/sent`).where("to", "==", state.meId).onSnapshot((snap) => {
+          p.sentToMe = snap.docs.map((d) => ({ id: `${id}:${d.id}`, from: id, ...d.data() }));
+          emit();
+        }, () => {
+        });
+      }
+    }
+    const pendingReviews = {};
+    async function connectShared() {
+      state.meId = await user.id();
+      if (!state.meId) return false;
+      const writable = await user.can("data.write");
+      if (writable === false) state.canWrite = false;
+      const timer = setTimeout(() => {
+        if (state.mode === "loading") {
+          state.note = "Can't reach your saved movies yet. Still trying.";
+          emit();
+        }
+      }, 1e4);
+      let first = true;
+      db.collection("people").onSnapshot((snap) => {
+        for (const d of snap.docs) {
+          if (d.id === state.meId) {
+            if (!dirty && !writing) state.me = { entries: {}, seen: {}, tasteSummary: "", ...d.data() };
+          } else {
+            const p = state.people.get(d.id) || { doc: {}, reviews: {}, sentToMe: [] };
+            p.doc = d.data();
+            state.people.set(d.id, p);
+          }
+          watchPerson(d.id);
+        }
+        if (!snap.metadata.fromCache) {
+          clearTimeout(timer);
+          if (state.note.startsWith("Can't reach")) state.note = "";
+        }
+        if (first) {
+          first = false;
+          state.mode = "shared";
+          const exists = snap.docs.some((d) => d.id === state.meId);
+          if (!exists && state.canWrite) {
+            state.me.joinedAt = Date.now();
+            scheduleFlush();
+          }
+          watchPerson(state.meId);
+        }
+        emit();
+      }, (e) => {
+        clearTimeout(timer);
+        state.note = "Saved movies couldn't load. Reload the page to try again.";
+        if (state.mode === "loading") {
+          state.mode = "local";
+          loadLocal();
+        }
+        emit();
+      });
+      db.collection("movies").onSnapshot((snap) => {
+        for (const d of snap.docs) state.added.set(d.id, { ...d.data(), id: d.id });
+        emit();
+      }, () => {
+      });
+      return true;
+    }
+    return {
+      state,
+      subscribe(fn) {
+        listeners.add(fn);
+        return () => listeners.delete(fn);
+      },
+      async start() {
+        const cl = window.claude;
+        const [dbNs, userNs] = cl?.use ? await Promise.all([cl.use("db").catch(() => null), cl.use("user").catch(() => null)]) : [null, null];
+        db = dbNs;
+        user = userNs;
+        if (db && user && await connectShared()) return;
+        state.mode = "local";
+        loadLocal();
+        emit();
+      },
+      // Names are looked up each time the page draws, never saved.
+      async names(ids) {
+        if (!user || !ids.length) return {};
+        return user.profiles(ids);
+      },
+      setStatus(movieId, s) {
+        const entries = { ...state.me.entries };
+        const old = entries[movieId];
+        if (!s) delete entries[movieId];
+        else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
+        state.me = { ...state.me, entries };
+        scheduleFlush();
+        emit();
+      },
+      setRating(movieId, r) {
+        const entries = { ...state.me.entries };
+        const old = entries[movieId];
+        entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
+        state.me = { ...state.me, entries };
+        scheduleFlush();
+        emit();
+      },
+      async setReview(movieId, text) {
+        const clean = String(text || "").trim().slice(0, 4e3);
+        if (clean) state.myReviews = { ...state.myReviews, [movieId]: { text: clean, at: Date.now() } };
+        else {
+          const r = { ...state.myReviews };
+          delete r[movieId];
+          state.myReviews = r;
+        }
+        emit();
+        if (state.mode === "local") {
+          saveLocal();
+          return;
+        }
+        pendingReviews[movieId] = state.myReviews[movieId];
+        const ref = db.doc(`people/${state.meId}/reviews/${movieId}`);
+        try {
+          await (clean ? ref.set({ text: clean, at: Date.now() }) : ref.delete());
+        } catch (e) {
+          fail(e);
+        } finally {
+          delete pendingReviews[movieId];
+        }
+      },
+      setSeen(recId, value) {
+        state.me = { ...state.me, seen: { ...state.me.seen, [recId]: value } };
+        scheduleFlush();
+        emit();
+      },
+      // Small changes to my own record, like AI usage counts or saved Ask Markey picks.
+      patchMe(patch) {
+        state.me = { ...state.me, ...patch };
+        scheduleFlush();
+        emit();
+      },
+      setTasteSummary(text) {
+        state.me = { ...state.me, tasteSummary: String(text || "").slice(0, 600), tasteSummaryAt: Date.now() };
+        scheduleFlush();
+        emit();
+      },
+      async sendRec(to, movieId, note) {
+        if (state.mode !== "shared") return false;
+        try {
+          await db.collection(`people/${state.meId}/sent`).add({ to, movieId, note: String(note || "").slice(0, 280), at: Date.now() });
+          return true;
+        } catch (e) {
+          fail(e);
+          return false;
+        }
+      },
+      async addMovie(movie) {
+        state.added.set(movie.id, movie);
+        emit();
+        if (state.mode === "local") {
+          saveLocal();
+          return;
+        }
+        try {
+          await db.doc(`movies/${movie.id}`).set(movie);
+        } catch (e) {
+          fail(e);
+        }
+      },
+      // Movie details (overview, cast, tags) are read once per movie, not kept live.
+      async getDetails(movieId) {
+        if (state.details.has(movieId)) return state.details.get(movieId);
+        let found = null;
+        if (state.mode === "shared") {
+          try {
+            const snap = await db.doc(`details/${movieId}`).get();
+            if (snap.exists) found = snap.data();
+          } catch {
+          }
+        } else {
+          try {
+            found = JSON.parse(localStorage.getItem(`${LOCAL_KEY}:details:${movieId}`) || "null");
+          } catch {
+          }
+        }
+        if (found) state.details.set(movieId, found);
+        return found;
+      },
+      async saveDetails(movieId, details) {
+        state.details.set(movieId, details);
+        emit();
+        if (state.mode === "shared") {
+          if (state.canWrite) {
+            try {
+              await db.doc(`details/${movieId}`).set(details);
+            } catch {
+            }
+          }
+        } else {
+          try {
+            localStorage.setItem(`${LOCAL_KEY}:details:${movieId}`, JSON.stringify(details));
+          } catch {
+          }
+        }
+      },
+      clearNote() {
+        state.note = "";
+        emit();
+      }
+    };
+  }
+
+  // src/ai/claude.js
+  var samplePromise = null;
+  function getSample() {
+    if (!samplePromise) {
+      samplePromise = window.claude?.use ? window.claude.use("sample").catch(() => null) : Promise.resolve(null);
+    }
+    return samplePromise;
+  }
+  async function askJson(prompt, tier = "quick") {
+    const sample = await getSample();
+    if (!sample) throw { code: "not_granted", message: "Claude isn't available on this page." };
+    try {
+      return await sample.json(prompt, { modelTier: tier });
+    } catch (e) {
+      if (e?.text) {
+        const m = e.text.match(/[[{][\s\S]*[\]}]/);
+        if (m) return JSON.parse(m[0]);
+      }
+      throw e;
+    }
+  }
+  function friendlyError(e) {
+    if (e?.code === "not_granted") return "Claude isn't available here. Open the published page while signed in.";
+    if (e?.code === "rate_limited") return "Claude is busy. Wait a minute and try again.";
+    return "Claude couldn't answer that. Try again.";
+  }
+  async function lookUpMovie(title, yearHint) {
+    const out = await askJson(
+      `Identify this film and give its details.
+Title typed by the user: ${JSON.stringify(title)}${yearHint ? `
+Year hint: ${yearHint}` : ""}
+
+Reply with JSON only: {"found": true|false, "title": official title, "year": number, "genres": 1 to 3 from ${JSON.stringify(GENRES)}, "director": name, "runtime": minutes}.
+If it is not a real released film you are sure about, reply {"found": false}.`
+    );
+    if (!out?.found) return null;
+    return cleanMovie(out);
+  }
+  async function claudePicks({ ratedList, wantTitles, avoidTitles }) {
+    const out = await askJson(
+      `You recommend films. Here is how one person rated films (out of 5):
+` + ratedList.map((x) => `- ${x.title} (${x.year}): ${x.rating}`).join("\n") + `
+
+Already on their want-to-watch list: ${wantTitles.join("; ") || "nothing"}.
+Do NOT suggest anything above or these: ${avoidTitles.slice(0, 150).join("; ")}.
+
+Suggest 6 real released films they'd love, mixing safe picks and a couple of surprises. Reply with JSON only: {"picks": [{"title", "year", "genres": 1 to 3 from ${JSON.stringify(GENRES)}, "director", "runtime", "why": one sentence, under 20 words, that names a film they rated}]}`
+    );
+    return (out?.picks || []).map((p) => ({ movie: cleanMovie(p), why: String(p.why || "").slice(0, 160) })).filter((p) => p.movie);
+  }
+  async function movieDetails(movie) {
+    const out = await askJson(
+      `Film: ${movie.title} (${movie.year || "year unknown"}), directed by ${movie.director}.
+Reply with JSON only: {"overview": 2 sentences, under 45 words, NO spoilers: only the setup, nothing past the first act; "cast": up to 5 main actors as [{"name", "role": character name}]; "tags": 3 or 4 short mood or style tags, 1 to 2 words each, like "Mind-bending", "Feel-good", "Slow burn", "Gory"}.
+If you don't know this film well, use empty values rather than guessing.`
+    );
+    const cast = (Array.isArray(out?.cast) ? out.cast : []).map((c) => ({ name: String(c?.name || "").slice(0, 60), role: String(c?.role || "").slice(0, 60) })).filter((c) => c.name).slice(0, 5);
+    const tags = (Array.isArray(out?.tags) ? out.tags : []).map((t) => String(t).slice(0, 24)).filter(Boolean).slice(0, 4);
+    return { overview: String(out?.overview || "").slice(0, 400), cast, tags, at: Date.now() };
+  }
+  function whereToWatchUrl(movie) {
+    const q = movie.year ? `${movie.title} ${movie.year}` : movie.title;
+    return `https://www.justwatch.com/us/search?q=${encodeURIComponent(q)}`;
+  }
+  async function writeTasteSummary({ taste, favourites, lows }) {
+    const out = await askJson(
+      `Write a fun, specific 2 sentence description of this person's movie taste, speaking to them as "you". No more than 45 words. Mention real patterns, not generic praise.
+Average rating: ${taste.avg?.toFixed(1)} of 5 over ${taste.ratedCount} films. Style: ${taste.style.label}.
+Top genres: ${taste.genres.slice(0, 4).map((g) => `${g.name} (avg ${g.avg.toFixed(1)})`).join(", ")}.
+Favourite decades: ${taste.decades.slice(0, 2).map((d) => d.name).join(", ")}.
+Loved: ${favourites.join("; ")}.
+Disliked: ${lows.join("; ") || "none yet"}.
+Reply with JSON only: {"summary": "..."}`
+    );
+    return String(out?.summary || "").trim();
+  }
+
+  // src/ui/dom.js
+  function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  }
+  var GENRE_COLOURS = {
+    Action: "#e8343e",
+    Adventure: "#f07c1f",
+    Animation: "#16a9c4",
+    Biography: "#8a6fe0",
+    Comedy: "#f2b705",
+    Crime: "#5f7590",
+    Documentary: "#6f9a58",
+    Drama: "#a8395e",
+    Family: "#2fb57a",
+    Fantasy: "#8f4fd8",
+    History: "#9c6b3f",
+    Horror: "#9a1b30",
+    Musical: "#f0569b",
+    Mystery: "#3a5ea0",
+    Romance: "#f0475e",
+    "Sci-Fi": "#2164d4",
+    Sport: "#1f9e5c",
+    Thriller: "#45568c",
+    War: "#767d3e",
+    Western: "#b8652c"
+  };
+  var genreColour = (g) => GENRE_COLOURS[g] || "#6b4a57";
+  function hash(s) {
+    let h = 2166136261;
+    for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return h >>> 0;
+  }
+  function poster(movie, { badge = "", size = "" } = {}) {
+    const h = hash(movie.id);
+    const a = genreColour(movie.genres[0]);
+    const b = genreColour(movie.genres[1] || movie.genres[0]);
+    const len = movie.title.length;
+    const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
+    return `<button class="poster p${h % 3} ${fit} ${size}" data-open="${esc(movie.id)}"
+    style="--a:${a};--b:${b};--x:${20 + h % 60}%;--y:${15 + (h >> 5) % 50}%"
+    aria-label="${esc(movie.title)}">
+    <span class="pt">${esc(movie.title)}</span>
+    <span class="pm">${esc(movie.year || "")}</span>
+    ${badge ? `<span class="pb">${badge}</span>` : ""}
+  </button>`;
+  }
+  function starText(r) {
+    if (typeof r !== "number") return "";
+    return "\u2605".repeat(Math.floor(r)) + (r % 1 ? "\xBD" : "");
+  }
+  function starInput(current, movieId) {
+    let html = `<div class="stars" role="group" aria-label="Your rating">`;
+    for (let i = 1; i <= 5; i++) {
+      const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
+      html += `<span class="star ${fill}">\u2605
+      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
+      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
+    </span>`;
+    }
+    return html + `<span class="star-n">${current ? `${current} / 5` : "Tap to rate"}</span></div>`;
+  }
+  function reasonText(reason, movieTitle, nameOf) {
+    switch (reason.type) {
+      case "sent":
+        return `${nameOf(reason.who)} sent you this`;
+      case "director":
+        return `Because you loved ${movieTitle(reason.movieId)}`;
+      case "similar":
+        return `Like ${movieTitle(reason.movieId)}`;
+      case "friend":
+        return `${nameOf(reason.who)} gave it ${starText(reason.rating)}`;
+      case "genre":
+        return `You rate ${reason.genre} high`;
+      case "starter":
+        return `You said you love ${reason.genre}`;
+      default:
+        return "";
+    }
+  }
+  function timeAgo(ms) {
+    const d = Math.round((Date.now() - ms) / 864e5);
+    if (d < 1) return "today";
+    if (d === 1) return "yesterday";
+    if (d < 30) return `${d} days ago`;
+    return new Date(ms).toLocaleDateString(void 0, { month: "short", day: "numeric", year: "numeric" });
+  }
+  function markey(mood = "happy", size = 72) {
+    const eyes = {
+      happy: `<circle cx="31" cy="38" r="4.2" fill="#1b0b10"/><circle cx="49" cy="38" r="4.2" fill="#1b0b10"/><circle cx="32.5" cy="36.5" r="1.4" fill="#fff"/><circle cx="50.5" cy="36.5" r="1.4" fill="#fff"/>`,
+      think: `<circle cx="32" cy="35" r="4" fill="#1b0b10"/><circle cx="50" cy="35" r="4" fill="#1b0b10"/><circle cx="33.5" cy="33.5" r="1.3" fill="#fff"/><circle cx="51.5" cy="33.5" r="1.3" fill="#fff"/>`,
+      wow: `<circle cx="31" cy="37" r="5" fill="#1b0b10"/><circle cx="49" cy="37" r="5" fill="#1b0b10"/><circle cx="32.8" cy="35.2" r="1.7" fill="#fff"/><circle cx="50.8" cy="35.2" r="1.7" fill="#fff"/>`,
+      sleepy: `<path d="M26.5 39q4.5 3 9 0M44.5 39q4.5 3 9 0" stroke="#1b0b10" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+    }[mood];
+    const mouth = {
+      happy: `<path d="M33 48q7 7 14 0" stroke="#1b0b10" stroke-width="2.6" fill="#7a1020" stroke-linecap="round"/>`,
+      think: `<path d="M36 50h8" stroke="#1b0b10" stroke-width="2.6" stroke-linecap="round"/>`,
+      wow: `<ellipse cx="40" cy="50" rx="4" ry="5" fill="#7a1020" stroke="#1b0b10" stroke-width="2.2"/>`,
+      sleepy: `<path d="M36 50q4 2.5 8 0" stroke="#1b0b10" stroke-width="2.4" fill="none" stroke-linecap="round"/>`
+    }[mood];
+    return `<svg class="markey" viewBox="0 0 80 100" width="${size}" height="${size * 1.25}" role="img" aria-label="Markey">
+    <ellipse cx="40" cy="96" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+    <path d="M10 66q-8 2-8-6" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M70 66q8 2 8-8" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M18 4h44a8 8 0 0 1 8 8v80L40 74 10 92V12a8 8 0 0 1 8-8z" fill="#e8343e"/>
+    <path d="M52 4h10a8 8 0 0 1 8 8v80L52 81z" fill="#b01e35"/>
+    <path d="M16 8q-3 2-3 8v60" stroke="#ff8a95" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <rect x="22" y="4" width="36" height="9" rx="2" fill="#ffd23f"/>
+    <circle cx="25" cy="47" r="4" fill="#ff7a88" opacity=".7"/><circle cx="55" cy="47" r="4" fill="#ff7a88" opacity=".7"/>
+    ${eyes}${mouth}
+  </svg>`;
+  }
+  function markeySays(text, mood = "happy", size = 64) {
+    return `<div class="says">${markey(mood, size)}<p class="bubble">${text}</p></div>`;
+  }
+  var P = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  var ICONS = {
+    home: P('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+    search: P('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+    library: P('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/>'),
+    friends: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/>'),
+    me: P('<path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/>'),
+    lock: P('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
+    send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
+    close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+    spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
+  };
+
+  // src/ui/views/home.js
+  function homeView(ctx) {
+    const { taste } = ctx;
+    const parts = [];
+    const me = ctx.state.me;
+    if (!me.welcomed) parts.push(welcome());
+    if (taste.ratedCount < 3) parts.push(quickStart(ctx, !me.welcomed));
+    else if (!me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
+      parts.push(`<section class="sec">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 56)}
+      <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
+    }
+    if (ctx.inbox.length) parts.push(inboxSection(ctx));
+    if (ctx.recs.length) parts.push(forYou(ctx));
+    parts.push(askMarkey(ctx));
+    if (ctx.upNext.length) {
+      parts.push(`<section class="sec">
+      <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>
+      <p class="sub">Movies you've marked, best guess first.</p>
+      <div class="row" id="row-next">${ctx.upNext.map((r) => card(ctx, r.movie, `About ${starText(Math.round(r.score * 2) / 2)}`)).join("")}</div>
+    </section>`);
+    }
+    return parts.join("");
+  }
+  function card(ctx, movie, caption) {
+    return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p></div>`;
+  }
+  function welcome() {
+    return `<section class="sec welcome">
+    ${markeySays("Hi, I'm <b>Markey</b>! I help you keep track of movies and find new ones. Here's how it works:", "happy", 72)}
+    <ol class="steps">
+      <li><b>Watched</b><span>Rate it from \xBD to 5 stars and write what you thought.</span></li>
+      <li><b>Mark it</b><span>Save a movie to watch later. Your Marked list is your watchlist.</span></li>
+      <li><b>Friends</b><span>See each other's taste. Reviews only unlock once you've seen the movie too, so no spoilers.</span></li>
+    </ol>
+    <div class="btns"><button class="btn pri" data-action="welcome-done">Let's go</button>
+    <button class="btn" data-action="starter-open">Start my taste profile (optional)</button></div>
+  </section>`;
+  }
+  function quickStart(ctx, quiet) {
+    const n = ctx.taste.ratedCount;
+    const movies = QUICK_START_IDS.map((id) => ctx.byId.get(id)).filter(Boolean);
+    const line = n === 0 ? "Hi, I'm Markey! Rate 3 movies you've seen and I'll start finding movies for you." : n === 1 ? "Nice one! Two more and I can get to work." : "One more! Then I'll have picks ready.";
+    return `<section class="sec quick">
+    ${quiet ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
+    <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of 3</span></div>
+    <div class="meter"><span style="width:${Math.min(100, n / 3 * 100)}%"></span></div>
+    <p class="sub">Tap a poster to rate it. Haven't seen it? Skip it.</p>
+    ${ctx.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
+    <div class="grid">${movies.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>
+  </section>`;
+  }
+  function inboxSection(ctx) {
+    return `<section class="sec">
+    <div class="sec-h"><h2>From friends</h2><span class="count">${ctx.inbox.length} new</span></div>
+    <div class="inbox">${ctx.inbox.map((r) => {
+      const m = ctx.byId.get(r.movieId);
+      if (!m) return "";
+      return `<article class="rec">
+        ${poster(m, { size: "sm" })}
+        <div class="rec-b">
+          <p class="rec-who">${esc(ctx.nameOf(r.from))} recommends</p>
+          <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+          ${r.note ? `<p class="note">\u201C${esc(r.note)}\u201D</p>` : ""}
+          <div class="btns">
+            <button class="btn sm pri" data-action="inbox-add" data-rec="${esc(r.id)}" data-id="${esc(m.id)}">Mark it</button>
+            <button class="btn sm" data-action="inbox-dismiss" data-rec="${esc(r.id)}">Dismiss</button>
+          </div>
+        </div>
+      </article>`;
+    }).join("")}</div>
+  </section>`;
+  }
+  function forYou(ctx) {
+    const recs = ctx.recs;
+    if (!recs.length) return "";
+    const title = (id) => ctx.byId.get(id)?.title || "a favourite";
+    return `<section class="sec">
+    <div class="sec-h"><h2>For you</h2></div>
+    ${markeySays(ctx.taste.ratedCount >= 3 && ctx.taste.wantCount === 0 ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later." : ctx.taste.ratedCount < 3 ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper." : ctx.friends.length ? "I picked these from your ratings and from friends with taste like yours." : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
+    <div class="row" id="row-recs">${recs.map((r) => {
+      const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
+      return card(ctx, r.movie, why);
+    }).join("")}</div>
+  </section>`;
+  }
+  function askMarkey(ctx) {
+    const ai = ctx.ui.ai;
+    const enough = ctx.taste.ratedCount >= 3;
+    let body = "";
+    if (ai.loading) body = markeySays("Hmm, let me look through everything you've rated\u2026", "think", 44);
+    else if (ai.error) body = `<p class="sub err">${esc(ai.error)}</p>`;
+    else if (ai.picks.length) {
+      body = `<div class="picks">${ai.picks.map((p) => {
+        const m = ctx.byId.get(p.movie.id) || p.movie;
+        const s = ctx.state.me.entries[m.id]?.s;
+        return `<article class="pick">
+        ${poster(m, { size: "sm" })}
+        <div class="rec-b">
+          <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+          <p class="meta">${esc(m.director)} \xB7 ${esc(m.genres.join(", "))}</p>
+          <p class="note">${esc(p.why)}</p>
+          ${s === "want" ? `<span class="chip on">Marked</span>` : s === "watched" ? `<span class="chip on">Watched</span>` : `<button class="btn sm pri" data-action="pick-add" data-id="${esc(m.id)}">Mark it</button>`}
+        </div>
+      </article>`;
+      }).join("")}</div>`;
+    }
+    return `<section class="sec ask">
+    <div class="sec-h"><h2>Ask Markey</h2></div>
+    <p class="sub">${enough ? "Six picks from outside the usual list, each with a reason." : "Rate at least 3 movies first, so Markey has something to go on."}</p>
+    <button class="btn pri" data-action="ask-markey" ${enough && !ai.loading ? "" : "disabled"}>${ICONS.spark}<span>${ai.picks.length ? "Ask again" : "Get picks"}</span></button>
+    ${body}
+  </section>`;
+  }
+
+  // src/ui/views/search.js
+  function searchView(ctx) {
+    const { ui: ui2 } = ctx;
+    const q = ui2.q.trim();
+    return `<section class="sec">
+    <label class="search" for="q">
+      <span class="sr">Search movies</span>
+      <input id="q" type="search" autocomplete="off" placeholder="Title, director or genre" value="${esc(ui2.q)}">
+    </label>
+    ${q ? results(ctx, q) : browse(ctx)}
+  </section>`;
+  }
+  function row(ctx, m) {
+    const e = ctx.state.me.entries[m.id];
+    const status = e?.s === "watched" ? `<span class="chip on">${e.r ? esc(starText(e.r)) : "Watched"}</span>` : e?.s === "want" ? `<span class="chip">Marked</span>` : "";
+    return `<li><button class="hit" data-open="${esc(m.id)}">
+    ${poster(m, { size: "xs" }).replace("<button", "<span").replace(/<\/button>$/, "</span>")}
+    <span class="hit-b"><strong>${esc(m.title)}</strong>
+      <span class="meta">${esc(m.year || "")} \xB7 ${esc(m.director)}</span>
+      <span class="meta">${esc(m.genres.join(", "))}</span></span>
+    ${status}
+  </button></li>`;
+  }
+  function results(ctx, q) {
+    const found = searchMovies(ctx.movies, q);
+    const add = addBlock(ctx, q, found.length);
+    if (!found.length) return `<p class="sub">No movies match \u201C${esc(q)}\u201D.</p>${add}`;
+    return `<p class="sub">${found.length} match${found.length === 1 ? "" : "es"}</p>
+    <ul class="hits">${found.map((m) => row(ctx, m)).join("")}</ul>${add}`;
+  }
+  function addBlock(ctx, q, foundCount) {
+    const a = ctx.ui.add;
+    if (a.loading) return `<div class="addbox"><p class="pulse">Claude is looking up \u201C${esc(q)}\u201D\u2026</p></div>`;
+    if (a.preview) {
+      const m = a.preview;
+      const dupe = ctx.byId.has(m.id);
+      return `<div class="addbox">
+      <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
+      <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
+        <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+        <p class="meta">${esc(m.director)}${m.runtime ? ` \xB7 ${m.runtime} min` : ""}</p>
+        <p class="meta">${esc(m.genres.join(", "))}</p>
+        <div class="btns">${dupe ? `<button class="btn sm pri" data-open="${esc(m.id)}">Open it</button>` : `<button class="btn sm pri" data-action="add-save">Add movie</button>`}
+          <button class="btn sm" data-action="add-cancel">Cancel</button></div>
+      </div></div>
+    </div>`;
+    }
+    if (a.manual) {
+      return `<form class="addbox form" data-form="add-manual">
+      ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
+      <label>Title<input id="add-title" required maxlength="120" value="${esc(q)}"></label>
+      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1880" max="2100"></label>
+      <label>Main genre<select id="add-genre">${GENRES.map((g) => `<option${g === "Drama" ? " selected" : ""}>${g}</option>`).join("")}</select></label></div>
+      <label>Director<input id="add-director" maxlength="80"></label>
+      <div class="btns"><button class="btn pri" type="submit">Add movie</button><button class="btn" type="button" data-action="add-cancel">Cancel</button></div>
+    </form>`;
+    }
+    return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add \u201C${esc(q)}\u201D:</p>
+    <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
+    <button class="btn" data-action="add-lookup">Markey looks it up</button></div>
+    ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
+  }
+  function browse(ctx) {
+    const g = ctx.ui.genre;
+    const list = (g ? ctx.movies.filter((m) => m.genres.includes(g)) : ctx.movies).slice().sort((a, b) => (b.year || 0) - (a.year || 0));
+    return `<div class="chips scroll" id="genre-chips">
+      <button class="chip ${g ? "" : "on"}" data-genre="">All</button>
+      ${GENRES.filter((x) => ctx.movies.some((m) => m.genres.includes(x))).map((x) => `<button class="chip ${g === x ? "on" : ""}" data-genre="${x}">${x}</button>`).join("")}
+    </div>
+    <p class="sub">${list.length} movies${g ? ` in ${g}` : ""}, newest first</p>
+    <div class="grid">${list.map((m) => poster(m, { badge: ctx.badge(m.id) })).join("")}</div>`;
+  }
+
+  // src/ui/views/library.js
+  var SORTS = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
+  function libraryView(ctx) {
+    const { ui: ui2, state, taste } = ctx;
+    const tab = ui2.lib;
+    let list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx.byId.get(id), e })).filter((x) => x.movie);
+    const by = {
+      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
+      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
+      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
+      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
+    };
+    const sort = tab === "want" && ui2.sort === "rating" ? "recent" : ui2.sort;
+    list.sort(by[sort]);
+    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap Watched.` : `Nothing marked yet. Open any movie and tap Mark it.`;
+    return `<section class="sec">
+    <div class="seg" role="tablist">
+      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
+      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
+    </div>
+    <div class="toolbar">
+      <label for="sort">Sort</label>
+      <select id="sort">${Object.entries(SORTS).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
+    </div>
+    ${list.length ? `<div class="grid">${list.map((x) => {
+      const reviewed = ctx.state.myReviews[x.movie.id] ? "has-review" : "";
+      return `<div class="${reviewed}">${poster(x.movie, { badge: ctx.badge(x.movie.id) })}</div>`;
+    }).join("")}</div>` : `<p class="empty">${esc(empty)}</p>`}
+  </section>`;
+  }
+
+  // src/logic/privacy.js
+  function hasWatched(myEntries, movieId) {
+    return myEntries?.[movieId]?.s === "watched";
+  }
+  function canReadReview(myEntries, movieId) {
+    return hasWatched(myEntries, movieId);
+  }
+  function friendView(friendEntries, friendReviews, myEntries) {
+    const rows = [];
+    for (const [movieId, e] of Object.entries(friendEntries || {})) {
+      if (e?.s !== "watched") continue;
+      const review = friendReviews?.[movieId]?.text || "";
+      const unlocked = canReadReview(myEntries, movieId);
+      rows.push({
+        movieId,
+        rating: typeof e.r === "number" ? e.r : null,
+        at: e.at || 0,
+        hasReview: Boolean(review),
+        locked: Boolean(review) && !unlocked,
+        review: unlocked ? review : null
+      });
+    }
+    rows.sort((a, b) => b.at - a.at);
+    return {
+      rows,
+      readable: rows.filter((r) => r.hasReview && !r.locked).length,
+      locked: rows.filter((r) => r.locked).length
+    };
+  }
+
+  // src/ui/views/profile.js
+  function bars(groups, { colourOf = () => "var(--red)", max = 5, total } = {}) {
+    if (!groups.length) return `<p class="sub">Rate more movies to fill this in.</p>`;
+    const top = groups.slice(0, max);
+    const most = Math.max(...top.map((g) => g.count));
+    return `<ul class="bars">${top.map((g) => `<li>
+    <span class="bl">${esc(g.name)}</span>
+    <span class="bt"><span style="width:${Math.max(6, g.count / most * 100)}%;background:${colourOf(g.name)}"></span></span>
+    <span class="bv">${g.count} \xB7 ${g.avg.toFixed(1)}\u2605</span>
+  </li>`).join("")}</ul>`;
+  }
+  function histogram(h) {
+    const most = Math.max(1, ...h);
+    return `<div class="histo" aria-label="How often each rating is given">${h.map((n, i) => `
+    <span class="hcol" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
+  </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>`;
+  }
+  function tasteBlock(ctx, taste, { summary = "", summaryControl = "" } = {}) {
+    const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+    return `
+    <div class="stats">
+      ${stat(taste.watchedCount, "watched")}
+      ${stat(taste.avg != null ? taste.avg.toFixed(1) : "\u2013", "average \u2605")}
+      ${stat(taste.hours, "hours")}
+      ${stat(taste.wantCount, "marked")}
+    </div>
+    <div class="style-card">
+      <p class="style">${esc(taste.style.label)}</p>
+      <p class="sub">${esc(taste.style.note)}</p>
+      ${summary ? `<p class="summary">${esc(summary)}</p>` : ""}
+      ${summaryControl}
+    </div>
+    <div class="panels">
+      <div class="panel"><h3>Top genres</h3>${bars(taste.genres, { colourOf: genreColour })}</div>
+      <div class="panel"><h3>How they rate</h3>${taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`}</div>
+      <div class="panel"><h3>Favourite decades</h3>${bars(taste.decades, { max: 4 })}</div>
+      <div class="panel"><h3>Go-to directors</h3>${taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" }) : `<p class="sub">Shows up once 2 movies by the same director are rated.</p>`}</div>
+    </div>
+    ${taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
+      <div class="row">${taste.favourites.map((f) => {
+      const m = ctx.byId.get(f.id);
+      return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
+    }).join("")}</div>` : ""}`;
+  }
+  function meView(ctx) {
+    const { taste, state, ui: ui2 } = ctx;
+    const canAsk = taste.ratedCount >= 5;
+    const control = ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
+       ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
+       ${ui2.summaryError ? `<p class="sub err">${esc(ui2.summaryError)}</p>` : ""}`;
+    return `<section class="sec">
+    <div class="sec-h"><h2>Your taste</h2></div>
+    <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
+    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control })}
+    <div class="panel starter">
+      <h3>Your taste starter</h3>
+      ${state.me.starter?.love?.length || state.me.starter?.skip?.length ? `<p class="sub">Loves: ${esc((state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((state.me.starter.skip || []).join(", ") || "none")}.
+           ${state.me.starter.era && state.me.starter.era !== "any" ? `Leans ${state.me.starter.era === "new" ? "newer" : "classic"}.` : ""}</p>
+           <p class="meta">This gives For You a head start and fades out as you rate more.</p>` : `<p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>`}
+      <button class="btn sm" data-action="starter-open">${state.me.starter ? "Edit" : "Start it"}</button>
+    </div>
+  </section>`;
+  }
+
+  // src/ui/views/friends.js
+  function friendsView(ctx) {
+    if (ctx.ui.friend && ctx.state.people.has(ctx.ui.friend)) return friendProfile(ctx, ctx.ui.friend);
+    const { state } = ctx;
+    if (state.mode === "local") {
+      return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
+      <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
+    }
+    const list = ctx.friends;
+    return `<section class="sec">
+    <div class="sec-h"><h2>Friends</h2><span class="count">${list.length}</span></div>
+    ${list.length ? `<ul class="people">${list.map((f) => {
+      const p = ctx.profileOf(f.id);
+      const match = f.match.score != null ? `<b class="match">${f.match.score}%</b><span class="meta">match \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
+      return `<li><button class="person" data-friend="${esc(f.id)}">
+        <img class="av" src="${esc(p.avatarUrl || "")}" alt="">
+        <span class="hit-b"><strong>${esc(p.name)}</strong>
+          <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` \xB7 loves ${esc(f.taste.genres[0].name)}` : ""}</span></span>
+        <span class="mcol">${match}</span>
+      </button></li>`;
+    }).join("")}</ul>` : `<p class="empty">No friends here yet.</p>`}
+    <div class="invite">
+      <h3>Add friends</h3>
+      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in.</p>
+    </div>
+  </section>`;
+  }
+  function friendProfile(ctx, id) {
+    const p = ctx.profileOf(id);
+    const f = ctx.friends.find((x) => x.id === id);
+    const person = ctx.state.people.get(id);
+    const view = friendView(person.doc.entries, person.reviews, ctx.state.me.entries);
+    const shown = ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
+    return `<section class="sec">
+    <button class="back" data-friend="">\u2039 All friends</button>
+    <div class="fhead">
+      <img class="av lg" src="${esc(p.avatarUrl || "")}" alt="">
+      <div><h2>${esc(p.name)}</h2>
+        <p class="meta">${f?.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
+    </div>
+    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "" })}
+    <div class="sec-h"><h3 class="h3">Their movies</h3></div>
+    <div class="seg small">
+      <button aria-selected="${ctx.ui.friendTab !== "reviews"}" data-ftab="all">All watched ${view.rows.length}</button>
+      <button aria-selected="${ctx.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
+    </div>
+    ${view.locked ? `<p class="lockline">${ICONS.lock}<span>${view.locked} review${view.locked === 1 ? " is" : "s are"} locked until you've watched ${view.locked === 1 ? "that movie" : "those movies"} too.</span></p>` : ""}
+    <ul class="reviews">${shown.slice(0, 60).map((r) => {
+      const m = ctx.byId.get(r.movieId);
+      if (!m) return "";
+      return `<li>${poster(m, { size: "xs" })}
+        <div class="rv"><strong>${esc(m.title)}</strong> <span class="gold">${esc(starText(r.rating))}</span>
+          <span class="meta"> ${esc(timeAgo(r.at))}</span>
+          ${r.locked ? `<p class="locked">${ICONS.lock}<span>Watch it to read this review</span></p>` : r.review ? `<p>${esc(r.review)}</p>` : ""}
+        </div></li>`;
+    }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
+  </section>`;
+  }
+
+  // src/ui/sheet.js
+  function sheetView(ctx, id) {
+    const m = ctx.byId.get(id);
+    if (!m) return "";
+    const { state, ui: ui2 } = ctx;
+    const e = state.me.entries[id];
+    const status = e?.s || "";
+    const details = state.details.get(id);
+    const review = ui2.drafts[id] ?? state.myReviews[id]?.text ?? "";
+    const guess = !status || status === "want" ? ctx.guessFor(id) : null;
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <header class="sh-head">
+      ${poster(m, { size: "md" })}
+      <div class="sh-info">
+        <h2 id="sheet-title">${esc(m.title)}</h2>
+        <p class="meta">${esc(m.year || "")}${m.runtime ? ` \xB7 ${m.runtime} min` : ""}</p>
+        <p class="meta">Directed by ${esc(m.director)}</p>
+        <div class="tags">
+          ${m.genres.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}
+          ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
+        </div>
+        ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
+      </div>
+    </header>
+
+    <div class="status">
+      <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
+      <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
+    </div>
+    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ""}
+
+    ${status === "watched" ? `<div class="blk">
+      <h3>Your rating</h3>
+      ${starInput(e.r, id)}
+      <label for="review-${esc(id)}" class="h3">Your review</label>
+      <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
+      <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>
+      ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
+    </div>` : ""}
+
+    <div class="blk">${detailsBlock(ctx, id, details)}</div>
+    ${friendsBlock(ctx, id, status)}
+    ${sendBlock(ctx, id)}
+  </article>`;
+  }
+  function detailsBlock(ctx, id, d) {
+    const ui2 = ctx.ui;
+    if (ui2.detailsLoading === id) return `<p class="sub pulse">Markey is writing a spoiler-free overview\u2026</p>`;
+    if (!d) {
+      return `<h3>About this movie</h3>
+      <button class="btn sm" data-action="get-details" data-id="${esc(id)}">${ICONS.spark}<span>Get overview & cast</span></button>
+      <p class="meta">Spoiler-free. Looked up once, then saved for everyone.</p>
+      ${ui2.detailsError ? `<p class="sub err">${esc(ui2.detailsError)}</p>` : ""}`;
+    }
+    return `<h3>About this movie</h3>
+    ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
+    ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    <p class="meta">Written by AI. It can get details wrong.</p>`;
+  }
+  function friendsBlock(ctx, id, myStatus) {
+    const seen = ctx.friends.map((f) => ({ f, e: ctx.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx.state.people.get(f.id)?.reviews?.[id] })).filter((x) => x.e?.s === "watched");
+    if (!seen.length) return "";
+    const unlocked = canReadReview(ctx.state.me.entries, id);
+    return `<div class="blk"><h3>Friends who've seen it</h3>
+    <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
+      <img class="av" src="${esc(ctx.profileOf(f.id).avatarUrl || "")}" alt="">
+      <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
+        ${rv?.text ? unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
+      </div></li>`).join("")}</ul>
+    ${!unlocked && myStatus !== "watched" && seen.some((x) => x.rv?.text) ? `<p class="meta">Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
+  </div>`;
+  }
+  function sendBlock(ctx, id) {
+    if (ctx.state.mode !== "shared" || !ctx.friends.length) return "";
+    const s = ctx.ui.send;
+    return `<form class="blk form" data-form="send" data-id="${esc(id)}">
+    <h3>Recommend to a friend</h3>
+    <div class="two">
+      <label>Friend<select id="send-to">${ctx.friends.map((f) => `<option value="${esc(f.id)}">${esc(ctx.nameOf(f.id))}</option>`).join("")}</select></label>
+      <label>Note (optional)<input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
+    </div>
+    <div class="btns"><button class="btn sm pri" type="submit" ${s.sending ? "disabled" : ""}>${ICONS.send}<span>${s.sending ? "Sending\u2026" : "Send"}</span></button>
+    ${s.sentFor === id ? `<span class="meta">Sent!</span>` : ""}</div>
+  </form>`;
+  }
+
+  // src/ui/privacy.js
+  function privacyView() {
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <div class="says">${markey("happy", 56)}<h2 id="privacy-title">What we store</h2></div>
+    <p>MovieMarkey only keeps things to do with movies.</p>
+    <h3>Saved about you</h3>
+    <ul class="plain">
+      <li>Movies you mark Watched or Marked, and when</li>
+      <li>Your ratings and reviews</li>
+      <li>Recommendations you send to friends, and which ones you dismissed</li>
+      <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
+      <li>Your taste starter (genres you love or skip), if you fill it in</li>
+      <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
+    </ul>
+    <h3>Shared, not tied to you</h3>
+    <ul class="plain"><li>Movies people add, and overviews and cast that Markey looks up</li></ul>
+    <h3>Never saved</h3>
+    <ul class="plain">
+      <li>No email, phone number or location</li>
+      <li>Your name and photo come from your sign-in each time the page opens. They're never saved.</li>
+      <li>No ads, tracking or analytics</li>
+    </ul>
+    <h3>Who sees what</h3>
+    <ul class="plain">
+      <li>Friends on this page see your taste profile, your ratings and what you've watched.</li>
+      <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
+      <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
+      <li>The page's owner can see everything stored here, like any website owner.</li>
+    </ul>
+  </article>`;
+  }
+
+  // src/ui/starter.js
+  var ERAS = [["any", "Anything"], ["new", "Newer movies"], ["classic", "Classics"]];
+  function starterView(draft) {
+    const state = (g) => draft.love.includes(g) ? "love" : draft.skip.includes(g) ? "skip" : "";
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-label="Taste starter">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    ${markeySays("Give me a head start! Tap a genre <b>once</b> if you love it, <b>twice</b> if you'd rather skip it. This part is optional.", "happy", 56)}
+    <h3>Genres</h3>
+    <div class="gpick">${GENRES.filter((g) => g !== "Documentary").map((g) => {
+      const s = state(g);
+      return `<button class="gchip ${s}" data-sgenre="${g}" style="--c:${genreColour(g)}" aria-pressed="${s === "love"}">
+        ${s === "love" ? "\u2665 " : s === "skip" ? "\u2715 " : ""}${esc(g)}</button>`;
+    }).join("")}</div>
+    <p class="meta">${draft.love.length} loved \xB7 ${draft.skip.length} skipped</p>
+    <h3>Newer or classic?</h3>
+    <div class="seg">${ERAS.map(([k, label]) => `<button data-era="${k}" aria-selected="${(draft.era || "any") === k}">${label}</button>`).join("")}</div>
+    <div class="btns"><button class="btn pri" data-action="starter-save">Save my starter</button>
+      <button class="btn" data-action="close">Skip for now</button></div>
+    <p class="meta">You can change this any time from the Taste tab.</p>
+  </article>`;
+  }
+
+  // src/ui/app.js
+  var TABS = ["home", "search", "library", "friends", "taste"];
+  var store = createStore();
+  var catalogIds = new Set(CATALOG.map((m) => m.id));
+  var ui = {
+    tab: "home",
+    q: "",
+    genre: "",
+    lib: "watched",
+    sort: "recent",
+    friend: null,
+    friendTab: "all",
+    sheet: null,
+    privacy: false,
+    starter: null,
+    // the taste starter being edited: { love, skip, era }
+    drafts: {},
+    ai: { loading: false, error: "" },
+    add: { loading: false, preview: null, manual: false, error: "" },
+    detailsLoading: null,
+    detailsError: "",
+    summaryLoading: false,
+    summaryError: "",
+    send: { sending: false, sentFor: null }
+  };
+  var profiles = /* @__PURE__ */ new Map();
+  var asking = /* @__PURE__ */ new Set();
+  function lookUpNames(ids) {
+    const missing = ids.filter((id) => !profiles.has(id) && !asking.has(id));
+    if (!missing.length) return;
+    missing.forEach((id) => asking.add(id));
+    store.names(missing).then((ps) => {
+      for (const id of missing) {
+        profiles.set(id, ps[id] || {});
+        asking.delete(id);
+      }
+      render();
+    }).catch(() => missing.forEach((id) => asking.delete(id)));
+  }
+  function buildCtx() {
+    const state = store.state;
+    const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id) && Array.isArray(m.genres));
+    const movies = [...CATALOG, ...added];
+    const byId = new Map(movies.map((m) => [m.id, m]));
+    const picks = state.me.picks?.items || [];
+    for (const p of picks) if (p.movie && !byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
+    const taste = computeTaste(state.me.entries, byId);
+    const friends = [...state.people.entries()].filter(([id, p]) => id !== state.meId && p.doc?.joinedAt).map(([id, p]) => {
+      const entries = p.doc.entries || {};
+      return { id, entries, match: tasteMatch(state.me.entries, entries), taste: computeTaste(entries, byId) };
+    }).sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
+    const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen?.[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched").sort((a, b) => (b.at || 0) - (a.at || 0));
+    const starter = state.me.starter || null;
+    const base = { myEntries: state.me.entries, friends, movies, inbox, starter };
+    const unwatched = recommend({ ...base, limit: 1e6 });
+    const upNext = recommend({ ...base, from: "want", limit: 1e6 });
+    const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
+    const nameOf = (id) => profiles.get(id)?.name || "A friend";
+    return {
+      store,
+      state,
+      ui,
+      movies,
+      byId,
+      taste,
+      friends,
+      inbox,
+      starter,
+      recs: taste.ratedCount || starter?.love?.length ? unwatched.slice(0, 12) : [],
+      upNext: upNext.slice(0, 20),
+      // No guesses until Markey has something to go on.
+      guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
+      nameOf,
+      profileOf: (id) => ({ name: nameOf(id), avatarUrl: profiles.get(id)?.avatarUrl || "" }),
+      badge: (id) => {
+        const e = state.me.entries[id];
+        if (e?.s === "watched") return e.r ? starText(e.r) : "\u2713";
+        if (e?.s === "want") return "Marked";
+        return "";
+      }
+    };
+  }
+  var $ = (s) => document.querySelector(s);
+  var queued = false;
+  function render() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      draw();
+    });
+  }
+  function keepFocusAndScroll(container, html) {
+    const active = document.activeElement;
+    const focusId = container.contains(active) ? active.id : null;
+    const sel = focusId && "selectionStart" in active ? [active.selectionStart, active.selectionEnd] : null;
+    const scrolls = [...container.querySelectorAll("[id].row, [id].scroll, .sheet")].map((el) => [el.id || ".sheet", el.scrollLeft, el.scrollTop]);
+    container.innerHTML = html;
+    for (const [id, left, top] of scrolls) {
+      const el = id === ".sheet" ? container.querySelector(".sheet") : document.getElementById(id);
+      if (el) {
+        el.scrollLeft = left;
+        el.scrollTop = top;
+      }
+    }
+    if (focusId) {
+      const el = document.getElementById(focusId);
+      if (el) {
+        el.focus({ preventScroll: true });
+        if (sel) try {
+          el.setSelectionRange(sel[0], sel[1]);
+        } catch {
+        }
+      }
+    }
+  }
+  function draw() {
+    const ctx = buildCtx();
+    const { state } = ctx;
+    lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
+    ctx.ui.ai.picks = state.me.picks?.items || [];
+    $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
+    $("#note").hidden = !state.note;
+    $("#note-text").textContent = state.note;
+    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
+    const badge = $("#inbox-badge");
+    badge.hidden = !ctx.inbox.length;
+    badge.textContent = ctx.inbox.length;
+    const views = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+    keepFocusAndScroll($("#view"), views[ui.tab](ctx));
+    const sheetHtml = ui.privacy ? privacyView() : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+    keepFocusAndScroll($("#sheet"), sheetHtml);
+    document.body.classList.toggle("locked", Boolean(sheetHtml));
+  }
+  function route() {
+    const h = location.hash.slice(1);
+    ui.tab = TABS.includes(h) ? h : "home";
+    render();
+  }
+  var toastTimer;
+  function toast(text) {
+    const t = $("#toast");
+    t.textContent = text;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      t.hidden = true;
+    }, 2200);
+  }
+  function aiAllowed(kind) {
+    const check = canUseAi(store.state.me.ai, kind);
+    return check.ok ? null : check.reason;
+  }
+  function aiUsed(kind, extra = {}) {
+    store.patchMe({ ai: recordAi(store.state.me.ai, kind), ...extra });
+  }
+  async function askMarkey2(ctx) {
+    const stop = aiAllowed("picks");
+    if (stop) {
+      ui.ai.error = stop;
+      render();
+      return;
+    }
+    ui.ai = { loading: true, error: "" };
+    render();
+    const ratedList = Object.entries(store.state.me.entries).filter(([, e]) => e.s === "watched" && e.r).map(([id, e]) => ({ ...ctx.byId.get(id), rating: e.r })).filter((x) => x.title).sort((a, b) => Math.abs(b.rating - 3) - Math.abs(a.rating - 3)).slice(0, 40);
+    const titlesOf = (s) => Object.entries(store.state.me.entries).filter(([, e]) => e.s === s).map(([id]) => ctx.byId.get(id)?.title).filter(Boolean);
+    try {
+      const items = await claudePicks({ ratedList, wantTitles: titlesOf("want").slice(0, 40), avoidTitles: titlesOf("watched") });
+      aiUsed("picks", { picks: { day: today(), items } });
+      ui.ai = { loading: false, error: items.length ? "" : "Markey came back empty. Try again tomorrow." };
+    } catch (e) {
+      ui.ai = { loading: false, error: friendlyError(e) };
+    }
+    render();
+  }
+  async function getDetails(movie) {
+    ui.detailsError = "";
+    ui.detailsLoading = movie.id;
+    render();
+    try {
+      let d = await store.getDetails(movie.id);
+      if (!d) {
+        const stop = aiAllowed("details");
+        if (stop) {
+          ui.detailsError = stop;
+          return;
+        }
+        d = await movieDetails(movie);
+        aiUsed("details");
+        await store.saveDetails(movie.id, d);
+      }
+    } catch (e) {
+      ui.detailsError = friendlyError(e);
+    } finally {
+      ui.detailsLoading = null;
+      render();
+    }
+  }
+  async function writeSummary(ctx) {
+    const stop = aiAllowed("summary");
+    if (stop) {
+      ui.summaryError = stop;
+      render();
+      return;
+    }
+    ui.summaryLoading = true;
+    ui.summaryError = "";
+    render();
+    const ratedSorted = Object.entries(store.state.me.entries).filter(([, e]) => e.s === "watched" && e.r).sort((a, b) => b[1].r - a[1].r).map(([id, e]) => `${ctx.byId.get(id)?.title} (${e.r})`);
+    try {
+      const text = await writeTasteSummary({ taste: ctx.taste, favourites: ratedSorted.slice(0, 8), lows: ratedSorted.slice(-4).filter((x) => /\((0\.5|1|1\.5|2|2\.5)\)$/.test(x)) });
+      aiUsed("summary", { tasteSummary: text.slice(0, 600) });
+    } catch (e) {
+      ui.summaryError = friendlyError(e);
+    }
+    ui.summaryLoading = false;
+    render();
+  }
+  async function lookUp(q) {
+    const stop = aiAllowed("lookup");
+    if (stop) {
+      ui.add = { ...ui.add, manual: true, error: stop };
+      render();
+      return;
+    }
+    ui.add = { loading: true, preview: null, manual: false, error: "" };
+    render();
+    try {
+      const m = await lookUpMovie(q);
+      aiUsed("lookup");
+      ui.add = m ? { loading: false, preview: m, manual: false, error: "" } : { loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
+    } catch (e) {
+      ui.add = { loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
+    }
+    render();
+  }
+  function open(id) {
+    ui.sheet = id;
+    ui.privacy = false;
+    ui.detailsError = "";
+    render();
+  }
+  function closeSheet() {
+    ui.sheet = null;
+    ui.privacy = false;
+    ui.starter = null;
+    render();
+  }
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-genre],[data-friend],[data-ftab],[data-sgenre],[data-era]");
+    if (!t) return;
+    const ctx = buildCtx();
+    const id = t.dataset.id;
+    const d = t.dataset;
+    if (d.open !== void 0) {
+      ev.preventDefault();
+      open(d.open);
+      return;
+    }
+    if (d.status !== void 0) {
+      store.setStatus(id, d.status || null);
+      if (d.status === "want") toast("Marked it!");
+      if (d.status === "watched") toast("Nice. Now rate it.");
+      return;
+    }
+    if (d.rate !== void 0) {
+      const r = Number(d.rate);
+      store.setRating(id, store.state.me.entries[id]?.r === r ? null : r);
+      return;
+    }
+    if (d.lib !== void 0) {
+      ui.lib = d.lib;
+      if (ui.tab !== "library") location.hash = "#library";
+      render();
+      return;
+    }
+    if (d.genre !== void 0) {
+      ui.genre = d.genre;
+      render();
+      return;
+    }
+    if (d.friend !== void 0) {
+      ui.friend = d.friend || null;
+      ui.friendTab = "all";
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
+    if (d.ftab !== void 0) {
+      ui.friendTab = d.ftab;
+      render();
+      return;
+    }
+    if (d.sgenre !== void 0 && ui.starter) {
+      const g = d.sgenre;
+      const { love, skip } = ui.starter;
+      if (love.includes(g)) ui.starter = { ...ui.starter, love: love.filter((x) => x !== g), skip: [...skip, g] };
+      else if (skip.includes(g)) ui.starter = { ...ui.starter, skip: skip.filter((x) => x !== g) };
+      else ui.starter = { ...ui.starter, love: [...love, g] };
+      render();
+      return;
+    }
+    if (d.era !== void 0 && ui.starter) {
+      ui.starter = { ...ui.starter, era: d.era };
+      render();
+      return;
+    }
+    switch (d.action) {
+      case "close":
+        closeSheet();
+        break;
+      case "privacy":
+        ui.privacy = true;
+        ui.sheet = null;
+        render();
+        break;
+      case "dismiss-note":
+        store.clearNote();
+        break;
+      case "save-review": {
+        const text = ui.drafts[id] ?? document.getElementById(`review-${id}`)?.value ?? "";
+        delete ui.drafts[id];
+        store.setReview(id, text).then(() => toast("Review saved"));
+        break;
+      }
+      case "get-details": {
+        const m = ctx.byId.get(id);
+        if (m) getDetails(m);
+        break;
+      }
+      case "ask-markey":
+        askMarkey2(ctx);
+        break;
+      case "pick-add": {
+        const m = ctx.byId.get(id);
+        if (m && !catalogIds.has(m.id) && !store.state.added.has(m.id)) store.addMovie(m);
+        store.setStatus(id, "want");
+        toast("Marked it!");
+        break;
+      }
+      case "inbox-add":
+        store.setStatus(id, "want");
+        store.setSeen(d.rec, "added");
+        toast("Marked it!");
+        break;
+      case "inbox-dismiss":
+        store.setSeen(d.rec, "dismissed");
+        break;
+      case "write-summary":
+        writeSummary(ctx);
+        break;
+      case "welcome-done":
+        store.patchMe({ welcomed: true });
+        break;
+      case "starter-open": {
+        const cur = store.state.me.starter || {};
+        ui.starter = { love: [...cur.love || []], skip: [...cur.skip || []], era: cur.era || "any" };
+        ui.sheet = null;
+        render();
+        break;
+      }
+      case "starter-save":
+        store.patchMe({ starter: ui.starter, welcomed: true });
+        ui.starter = null;
+        toast("Markey's got a head start!");
+        break;
+      case "friend-tip-done":
+        store.patchMe({ friendTipDone: true });
+        break;
+      case "add-lookup":
+        lookUp(ui.q.trim());
+        break;
+      case "add-manual":
+        ui.add = { loading: false, preview: null, manual: true, error: "" };
+        render();
+        break;
+      case "add-cancel":
+        ui.add = { loading: false, preview: null, manual: false, error: "" };
+        render();
+        break;
+      case "add-save": {
+        const m = ui.add.preview;
+        if (m) {
+          store.addMovie(m);
+          ui.add = { loading: false, preview: null, manual: false, error: "" };
+          open(m.id);
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  });
+  document.addEventListener("submit", async (ev) => {
+    const form = ev.target;
+    ev.preventDefault();
+    if (form.dataset.form === "add-manual") {
+      const m = cleanMovie({
+        title: $("#add-title").value,
+        year: $("#add-year").value,
+        genres: [$("#add-genre").value],
+        director: $("#add-director").value || "Unknown"
+      });
+      if (!m) {
+        ui.add.error = "Give the movie a title.";
+        render();
+        return;
+      }
+      store.addMovie(m);
+      ui.add = { loading: false, preview: null, manual: false, error: "" };
+      open(m.id);
+    }
+    if (form.dataset.form === "send") {
+      const id = form.dataset.id;
+      ui.send = { sending: true, sentFor: null };
+      render();
+      const ok = await store.sendRec($("#send-to").value, id, $("#send-note").value);
+      ui.send = { sending: false, sentFor: ok ? id : null };
+      if (ok) toast("Recommendation sent");
+      render();
+    }
+  });
+  document.addEventListener("input", (ev) => {
+    const t = ev.target;
+    if (t.id === "q") {
+      ui.q = t.value;
+      ui.add = { loading: false, preview: null, manual: false, error: "" };
+      render();
+    }
+    if (t.dataset.draft) ui.drafts[t.dataset.draft] = t.value;
+  });
+  document.addEventListener("change", (ev) => {
+    if (ev.target.id === "sort") {
+      ui.sort = ev.target.value;
+      render();
+    }
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter)) closeSheet();
+  });
+  window.addEventListener("hashchange", route);
+  store.subscribe(render);
+  route();
+  store.start();
+})();
+</script>
+</body>
+</html>

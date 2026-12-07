@@ -1,0 +1,19 @@
+{
+  "name": "moviemarkey",
+  "version": "1.0.0",
+  "description": "Movie watchlist, reviews, taste profile and recommendations with friends",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.24.2"
+  },
+  "type": "module"
+}

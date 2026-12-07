@@ -1,0 +1,125 @@
+// Small helpers every view uses: escaping text, posters, stars and icons.
+
+// ALWAYS run text from the database, Claude or other people through esc()
+// before putting it in HTML. Otherwise a movie titled "<script>" could run code.
+export function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+const GENRE_COLOURS = {
+  Action: "#e8343e", Adventure: "#f07c1f", Animation: "#16a9c4", Biography: "#8a6fe0",
+  Comedy: "#f2b705", Crime: "#5f7590", Documentary: "#6f9a58", Drama: "#a8395e",
+  Family: "#2fb57a", Fantasy: "#8f4fd8", History: "#9c6b3f", Horror: "#9a1b30",
+  Musical: "#f0569b", Mystery: "#3a5ea0", Romance: "#f0475e", "Sci-Fi": "#2164d4",
+  Sport: "#1f9e5c", Thriller: "#45568c", War: "#767d3e", Western: "#b8652c",
+};
+export const genreColour = (g) => GENRE_COLOURS[g] || "#6b4a57";
+
+function hash(s) {
+  let h = 2166136261;
+  for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  return h >>> 0;
+}
+
+// A poster drawn from the movie's genres: no images needed.
+export function poster(movie, { badge = "", size = "" } = {}) {
+  const h = hash(movie.id);
+  const a = genreColour(movie.genres[0]);
+  const b = genreColour(movie.genres[1] || movie.genres[0]);
+  const len = movie.title.length;
+  const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
+  return `<button class="poster p${h % 3} ${fit} ${size}" data-open="${esc(movie.id)}"
+    style="--a:${a};--b:${b};--x:${20 + (h % 60)}%;--y:${15 + ((h >> 5) % 50)}%"
+    aria-label="${esc(movie.title)}">
+    <span class="pt">${esc(movie.title)}</span>
+    <span class="pm">${esc(movie.year || "")}</span>
+    ${badge ? `<span class="pb">${badge}</span>` : ""}
+  </button>`;
+}
+
+// 4.5 -> "★★★★½"
+export function starText(r) {
+  if (typeof r !== "number") return "";
+  return "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "");
+}
+
+// Tap the left half of a star for a half star, the right half for a full one.
+export function starInput(current, movieId) {
+  let html = `<div class="stars" role="group" aria-label="Your rating">`;
+  for (let i = 1; i <= 5; i++) {
+    const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
+    html += `<span class="star ${fill}">★
+      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
+      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
+    </span>`;
+  }
+  return html + `<span class="star-n">${current ? `${current} / 5` : "Tap to rate"}</span></div>`;
+}
+
+// Turns a recommendation reason into words.
+export function reasonText(reason, movieTitle, nameOf) {
+  switch (reason.type) {
+    case "sent": return `${nameOf(reason.who)} sent you this`;
+    case "director": return `Because you loved ${movieTitle(reason.movieId)}`;
+    case "similar": return `Like ${movieTitle(reason.movieId)}`;
+    case "friend": return `${nameOf(reason.who)} gave it ${starText(reason.rating)}`;
+    case "genre": return `You rate ${reason.genre} high`;
+    case "starter": return `You said you love ${reason.genre}`;
+    default: return "";
+  }
+}
+
+export function timeAgo(ms) {
+  const d = Math.round((Date.now() - ms) / 86400000);
+  if (d < 1) return "today";
+  if (d === 1) return "yesterday";
+  if (d < 30) return `${d} days ago`;
+  return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+}
+
+// Markey: a little bookmark (a "mark") who gives recommendations and tips.
+// mood: "happy" | "think" | "wow" | "sleepy"
+export function markey(mood = "happy", size = 72) {
+  const eyes = {
+    happy: `<circle cx="31" cy="38" r="4.2" fill="#1b0b10"/><circle cx="49" cy="38" r="4.2" fill="#1b0b10"/><circle cx="32.5" cy="36.5" r="1.4" fill="#fff"/><circle cx="50.5" cy="36.5" r="1.4" fill="#fff"/>`,
+    think: `<circle cx="32" cy="35" r="4" fill="#1b0b10"/><circle cx="50" cy="35" r="4" fill="#1b0b10"/><circle cx="33.5" cy="33.5" r="1.3" fill="#fff"/><circle cx="51.5" cy="33.5" r="1.3" fill="#fff"/>`,
+    wow: `<circle cx="31" cy="37" r="5" fill="#1b0b10"/><circle cx="49" cy="37" r="5" fill="#1b0b10"/><circle cx="32.8" cy="35.2" r="1.7" fill="#fff"/><circle cx="50.8" cy="35.2" r="1.7" fill="#fff"/>`,
+    sleepy: `<path d="M26.5 39q4.5 3 9 0M44.5 39q4.5 3 9 0" stroke="#1b0b10" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+  }[mood];
+  const mouth = {
+    happy: `<path d="M33 48q7 7 14 0" stroke="#1b0b10" stroke-width="2.6" fill="#7a1020" stroke-linecap="round"/>`,
+    think: `<path d="M36 50h8" stroke="#1b0b10" stroke-width="2.6" stroke-linecap="round"/>`,
+    wow: `<ellipse cx="40" cy="50" rx="4" ry="5" fill="#7a1020" stroke="#1b0b10" stroke-width="2.2"/>`,
+    sleepy: `<path d="M36 50q4 2.5 8 0" stroke="#1b0b10" stroke-width="2.4" fill="none" stroke-linecap="round"/>`,
+  }[mood];
+  return `<svg class="markey" viewBox="0 0 80 100" width="${size}" height="${size * 1.25}" role="img" aria-label="Markey">
+    <ellipse cx="40" cy="96" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+    <path d="M10 66q-8 2-8-6" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M70 66q8 2 8-8" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M18 4h44a8 8 0 0 1 8 8v80L40 74 10 92V12a8 8 0 0 1 8-8z" fill="#e8343e"/>
+    <path d="M52 4h10a8 8 0 0 1 8 8v80L52 81z" fill="#b01e35"/>
+    <path d="M16 8q-3 2-3 8v60" stroke="#ff8a95" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <rect x="22" y="4" width="36" height="9" rx="2" fill="#ffd23f"/>
+    <circle cx="25" cy="47" r="4" fill="#ff7a88" opacity=".7"/><circle cx="55" cy="47" r="4" fill="#ff7a88" opacity=".7"/>
+    ${eyes}${mouth}
+  </svg>`;
+}
+
+// Markey with a speech bubble. text is ours or already escaped.
+export function markeySays(text, mood = "happy", size = 64) {
+  return `<div class="says">${markey(mood, size)}<p class="bubble">${text}</p></div>`;
+}
+
+const P = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const ICONS = {
+  home: P('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'),
+  search: P('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),
+  library: P('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/>'),
+  friends: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/>'),
+  me: P('<path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/>'),
+  lock: P('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
+  send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
+  close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
+  spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
+};

@@ -1,0 +1,100 @@
+// The movie sheet: opens over any tab when you tap a poster.
+// Status (Watched / Mark it), rating, review, details, where to watch,
+// recommending to a friend, and friends' reviews (through the privacy gate).
+import { esc, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
+import { canReadReview } from "../logic/privacy.js";
+import { whereToWatchUrl } from "../ai/claude.js";
+
+export function sheetView(ctx, id) {
+  const m = ctx.byId.get(id);
+  if (!m) return "";
+  const { state, ui } = ctx;
+  const e = state.me.entries[id];
+  const status = e?.s || "";
+  const details = state.details.get(id);
+  const review = ui.drafts[id] ?? state.myReviews[id]?.text ?? "";
+  const guess = !status || status === "want" ? ctx.guessFor(id) : null;
+
+  return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <header class="sh-head">
+      ${poster(m, { size: "md" })}
+      <div class="sh-info">
+        <h2 id="sheet-title">${esc(m.title)}</h2>
+        <p class="meta">${esc(m.year || "")}${m.runtime ? ` · ${m.runtime} min` : ""}</p>
+        <p class="meta">Directed by ${esc(m.director)}</p>
+        <div class="tags">
+          ${m.genres.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}
+          ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
+        </div>
+        ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
+      </div>
+    </header>
+
+    <div class="status">
+      <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "✓ Watched" : "Watched"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "✓ Marked" : "Mark it"}</button>
+      <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
+    </div>
+    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ""}
+
+    ${status === "watched" ? `<div class="blk">
+      <h3>Your rating</h3>
+      ${starInput(e.r, id)}
+      <label for="review-${esc(id)}" class="h3">Your review</label>
+      <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
+      <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>
+      ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
+    </div>` : ""}
+
+    <div class="blk">${detailsBlock(ctx, id, details)}</div>
+    ${friendsBlock(ctx, id, status)}
+    ${sendBlock(ctx, id)}
+  </article>`;
+}
+
+function detailsBlock(ctx, id, d) {
+  const ui = ctx.ui;
+  if (ui.detailsLoading === id) return `<p class="sub pulse">Markey is writing a spoiler-free overview…</p>`;
+  if (!d) {
+    return `<h3>About this movie</h3>
+      <button class="btn sm" data-action="get-details" data-id="${esc(id)}">${ICONS.spark}<span>Get overview & cast</span></button>
+      <p class="meta">Spoiler-free. Looked up once, then saved for everyone.</p>
+      ${ui.detailsError ? `<p class="sub err">${esc(ui.detailsError)}</p>` : ""}`;
+  }
+  return `<h3>About this movie</h3>
+    ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
+    ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    <p class="meta">Written by AI. It can get details wrong.</p>`;
+}
+
+function friendsBlock(ctx, id, myStatus) {
+  const seen = ctx.friends
+    .map((f) => ({ f, e: ctx.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx.state.people.get(f.id)?.reviews?.[id] }))
+    .filter((x) => x.e?.s === "watched");
+  if (!seen.length) return "";
+  const unlocked = canReadReview(ctx.state.me.entries, id);
+  return `<div class="blk"><h3>Friends who've seen it</h3>
+    <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
+      <img class="av" src="${esc(ctx.profileOf(f.id).avatarUrl || "")}" alt="">
+      <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
+        ${rv?.text ? (unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>`) : ""}
+      </div></li>`).join("")}</ul>
+    ${!unlocked && myStatus !== "watched" && seen.some((x) => x.rv?.text) ? `<p class="meta">Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
+  </div>`;
+}
+
+function sendBlock(ctx, id) {
+  if (ctx.state.mode !== "shared" || !ctx.friends.length) return "";
+  const s = ctx.ui.send;
+  return `<form class="blk form" data-form="send" data-id="${esc(id)}">
+    <h3>Recommend to a friend</h3>
+    <div class="two">
+      <label>Friend<select id="send-to">${ctx.friends.map((f) => `<option value="${esc(f.id)}">${esc(ctx.nameOf(f.id))}</option>`).join("")}</select></label>
+      <label>Note (optional)<input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
+    </div>
+    <div class="btns"><button class="btn sm pri" type="submit" ${s.sending ? "disabled" : ""}>${ICONS.send}<span>${s.sending ? "Sending…" : "Send"}</span></button>
+    ${s.sentFor === id ? `<span class="meta">Sent!</span>` : ""}</div>
+  </form>`;
+}

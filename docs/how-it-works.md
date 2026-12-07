@@ -1,0 +1,49 @@
+# How MovieMarkey works
+
+## What happens when you tap a poster
+
+1. `ui/app.js` catches the tap (look for `data-open`) and sets `ui.sheet` to that movie's id.
+2. It calls `render()`, which draws `ui/sheet.js` over the page.
+3. Tapping **Watched** calls `store.setStatus(...)` in `store/db.js`.
+4. The store updates your data right away so the screen changes instantly, then saves to the database half a second later. Lots of quick taps become one save.
+
+If you do this: change a status in `db.js` without calling `scheduleFlush()`
+Then this happens: the screen updates, but nothing is saved. A reload loses it.
+
+## Where your data lives
+
+```
+people/<your id>                    your statuses, ratings, starter, AI usage
+people/<your id>/reviews/<movie>    one document per review
+people/<your id>/sent/<auto id>     recommendations you sent
+movies/<movie>                      movies people added (shared)
+details/<movie>                     overview, cast and tags (shared, written once)
+```
+
+Each person can only write inside their own `people/<id>`. That rule is declared when the page is published, not in the code.
+
+## The For You algorithm (`logic/recommend.js`)
+
+For every movie you haven't watched:
+
+```
+guess = your average rating
+      + genre, director and decade bonus (from how you rated similar movies)
+      + friend bonus (friends with high taste match who rated it above their own average)
+      + 0.5 if a friend sent it to you
+```
+
+The taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). Each counts like one rated movie, so after 10 or 20 real ratings it barely matters.
+
+If you do this: raise `WEIGHTS.director` in `recommend.js`
+Then this happens: movies by directors you rate highly jump up the list.
+
+## The privacy gate (`logic/privacy.js`)
+
+A friend's review shows only if your entry for that movie is `watched`. Marked doesn't count.
+This stops spoilers. It runs in the page, so it isn't a lock against someone who reads the raw data.
+
+## AI limits (`logic/limits.js`)
+
+Every AI button calls `canUseAi()` first. 6 requests a day per person, Ask Markey once a day,
+taste summary once a week. Overview and cast are saved in `details/`, so each movie is only looked up once.
