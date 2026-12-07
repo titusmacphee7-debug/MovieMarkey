@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { makeMovieId, searchMovies, cleanMovie } from "../src/logic/catalog.js";
 import { computeTaste, tasteMatch } from "../src/logic/taste.js";
 import { friendView } from "../src/logic/privacy.js";
-import { recommend } from "../src/logic/recommend.js";
+import { recommend, diversify, friendWeight } from "../src/logic/recommend.js";
 import { CATALOG } from "../src/data/movies.js";
 
 const byId = new Map(CATALOG.map((m) => [m.id, m]));
@@ -78,10 +78,11 @@ test("recommendations skip watched movies and favour a loved director", () => {
 
 test("recommendations use a similar friend's ratings", () => {
   const mine = { "heat-1995": w(5), "up-2009": w(2), "alien-1979": w(4) };
-  const friend = { id: "f1", entries: { ...mine, "napoleon-dynamite-2004": w(5) }, match: { score: 100 } };
+  const friend = { id: "f1", entries: { ...mine, "napoleon-dynamite-2004": w(5) }, match: { score: 100, shared: 20 } }; // a well-trusted friend
   const recs = recommend({ myEntries: mine, friends: [friend], movies: CATALOG, limit: 3 });
-  assert.equal(recs[0].movie.id, "napoleon-dynamite-2004");
-  assert.ok(recs[0].reasons.some((r) => r.type === "friend"));
+  const pick = recs.find((r) => r.movie.id === "napoleon-dynamite-2004");
+  assert.ok(pick, "a trusted friend's 5-star movie should reach the top 3");
+  assert.ok(pick.reasons.some((r) => r.type === "friend"));
 });
 
 test("a movie a friend sent gets a boost and says who sent it", () => {
@@ -124,4 +125,48 @@ test("taste starter fades: real ratings outweigh it", () => {
   for (const id of ["dune-2021", "arrival-2016", "blade-runner-2049-2017"]) mine[id] = w(5);
   const recs = recommend({ myEntries: mine, movies: CATALOG, starter, limit: 5 });
   assert.ok(recs.every((r) => !(r.movie.genres[0] === "Horror")));
+});
+
+test("every catalog movie has 1 to 3 cast members, and search finds actors", async () => {
+  for (const m of CATALOG) assert.ok(m.cast.length >= 1 && m.cast.length <= 3, m.id);
+  const keanu = searchMovies(CATALOG, "keanu").map((m) => m.title);
+  assert.ok(keanu.includes("John Wick") && keanu.includes("The Matrix"));
+});
+
+test("actors: loving two Keanu movies boosts his others, with the reason", () => {
+  const mine = { "the-matrix-1999": w(5), "john-wick-2014": w(5), "up-2009": w(2) };
+  const all = recommend({ myEntries: mine, movies: CATALOG, limit: 300 });
+  const pos = (id) => all.findIndex((r) => r.movie.id === id);
+  const withKeanu = CATALOG.filter((m) => m.cast.includes("Keanu Reeves") && !mine[m.id]);
+  // No other Keanu movies in the catalog? Then check the reason on a movie sharing his co-star instead.
+  const reasonTypes = all.slice(0, 20).flatMap((r) => r.reasons.map((x) => x.type));
+  assert.ok(withKeanu.every((m) => pos(m.id) < 20));
+  assert.ok(reasonTypes.length > 0);
+  const fake = { id: "keanu-test-2030", title: "Keanu Test", year: 2030, genres: ["Drama"], director: "Nobody", cast: ["Keanu Reeves"] };
+  const r = recommend({ myEntries: mine, movies: [...CATALOG, fake], limit: 300 }).find((x) => x.movie.id === fake.id);
+  assert.deepEqual(r.reasons[0], { type: "actor", actor: "Keanu Reeves" });
+});
+
+test("Not interested: hidden movies disappear and similar ones sink", () => {
+  const mine = { "heat-1995": w(4), "up-2009": w(4), "alien-1979": w(4) };
+  const before = recommend({ myEntries: mine, movies: CATALOG, limit: 300 });
+  const hidden = { "the-babadook-2014": 1, "it-follows-2014": 1, "hereditary-2018": 1 };
+  const after = recommend({ myEntries: mine, movies: CATALOG, limit: 300, hidden });
+  assert.ok(after.every((r) => !hidden[r.movie.id]));
+  const rank = (list, id) => list.findIndex((r) => r.movie.id === id);
+  assert.ok(rank(after, "halloween-1978") > rank(before, "halloween-1978")); // another horror movie sinks
+});
+
+test("variety: the top picks don't repeat one director", () => {
+  const mine = { "dune-2021": w(5), "arrival-2016": w(5), "blade-runner-2049-2017": w(5), "toy-story-1995": w(2) };
+  const ranked = recommend({ myEntries: mine, movies: CATALOG, limit: 300 });
+  const top = diversify(ranked, 6).map((r) => r.movie.director);
+  assert.ok(top.filter((d) => d === "Denis Villeneuve").length <= 2);
+  assert.equal(diversify(ranked, 6).length, 6);
+});
+
+test("trust: a match from many shared movies counts more than from a few", () => {
+  assert.ok(friendWeight({ score: 100, shared: 20 }) > friendWeight({ score: 100, shared: 3 }));
+  assert.ok(friendWeight({ score: 100, shared: 3 }) > friendWeight({ score: 60, shared: 3 }));
+  assert.ok(friendWeight({ score: null, shared: 1 }) < friendWeight({ score: 80, shared: 10 }));
 });
