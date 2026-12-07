@@ -48,15 +48,21 @@ src/
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends, profile (Taste)
+  v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
+supabase/                 v2 only: the database (migrations/) and server functions (functions/)
+scripts/sync-shared.mjs   v2: copies shared logic into the server functions
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
   validate.test.js        the checkpoint, fed junk and attack text
   store.test.js           saving and loading, with a pretend database
   page.test.js            the real page, with a "friend" whose data is attack text
+  v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
+  sql.test.js             v2 database rules in a real Postgres, as three different people
 docs/
   how-it-works.md         how the pieces fit, in plain words
   security.md             what protects what, and the known limits
   v2-migration.md         the plan for moving to our own website
+  v2-setup.md             the accounts and commands only Titus can do, step by step
 .github/                  tests run on every push; Dependabot watches for updates
 build.mjs                 joins src/ into one page: dist/index.html
 ```

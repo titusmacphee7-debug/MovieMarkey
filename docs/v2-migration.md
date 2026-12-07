@@ -127,12 +127,23 @@ Never put an AI API key in the page: anyone can read the page's code. Instead:
    `validatePerson()` and `validateReview()`, and saves it under their new account.
 3. Movies people added and saved details can be copied over once by the owner.
 
+## What's built already
+
+- `supabase/migrations/0001_init.sql`: every table and rule, including the privacy gate as a
+  database rule and friend requests. Tested in a real Postgres (`tests/sql.test.js`).
+- `src/store/adapters/supabase.js`: the third adapter, tested with the v1 store.
+- `src/v2/markey-server.js` + `supabase/functions/markey`: AI on the server with server-side limits.
+- `src/v2/tmdb.js` + `supabase/functions/movies`: posters and details from TMDB.
+- `src/v2/import-v1.js`: reads Copy my data.
+
+Setup steps that need your accounts: `docs/v2-setup.md`.
+
 ## Checklist
 
-- [ ] Supabase project, tables and policies above
+- [x] Tables and policies written and tested (needs a Supabase project to run on)
 - [ ] Google, Microsoft and Apple sign-in turned on (Apple needs a paid Apple Developer account)
-- [ ] `src/store/adapters/supabase.js` written, passing a copy of `tests/store.test.js`
-- [ ] Server function for AI, with limits checked on the server
+- [x] `src/store/adapters/supabase.js` written and tested with a fake client
+- [x] Server function for AI, with limits checked on the server (logic tested; deploy needs keys)
 - [ ] Privacy policy page (Google and Apple require one)
 - [ ] Hosting (for example Vercel) serving `dist/index.html`
 - [ ] Import from v1
