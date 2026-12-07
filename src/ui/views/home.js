@@ -17,7 +17,7 @@ export function homeView(ctx) {
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
   if (ctx.recs.length) parts.push(forYou(ctx));
-  parts.push(askMarkey(ctx));
+  if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   if (ctx.upNext.length) {
     parts.push(`<section class="sec">
       <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>

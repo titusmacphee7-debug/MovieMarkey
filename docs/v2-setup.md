@@ -4,15 +4,24 @@ The code for v2's database, server functions, TMDB movie data and v1 import alre
 and is tested (`tests/v2.test.js`, `tests/sql.test.js`). What's left needs accounts that only
 you can make. Do these in order. Each step says what you'll have when it's done.
 
-## 1. Accounts (about 30 minutes)
+## The free plan
+
+v2 costs nothing to run. Every service below is on a free tier, and three rules keep it that way:
+
+- **No money, no ads.** TMDB's free API and the free hosting are for non-commercial projects only.
+- **No Apple sign-in.** It needs a paid Apple Developer account (about $99 a year). Google and Microsoft are free.
+- **Markey's AI is off.** On our own site, AI is charged per request. TMDB gives every movie an
+  overview, cast and poster for free, and For You never used AI. The code for AI stays in the
+  repo (`supabase/functions/markey`), switched off, in case you ever want it.
+
+## 1. Free accounts (about 20 minutes)
 
 | Account | What it's for | Cost |
 | --- | --- | --- |
-| [Supabase](https://supabase.com) | Database and sign-in | Free tier |
-| [Vercel](https://vercel.com) | Hosts the website | Free tier |
-| [TMDB](https://www.themoviedb.org/settings/api) | Posters, movie details, cast | Free (non-commercial) |
-| [Anthropic Console](https://console.anthropic.com) | Markey's AI | Pay per use; set a monthly limit |
-| [Apple Developer](https://developer.apple.com) | Sign in with Apple | About $99 a year. Optional: launch with Google and Microsoft first |
+| [Supabase](https://supabase.com) | Database and sign-in | Free plan: 2 projects, 500 MB each |
+| [TMDB](https://www.themoviedb.org/settings/api) | Posters, movie details, cast | Free for non-commercial use, with credit |
+| Google Cloud and Microsoft Entra | The "Sign in with" buttons | Free |
+| GitHub (you have it) | Hosts the website on GitHub Pages | Free |
 
 Done when: you can log in to each.
 
@@ -33,16 +42,16 @@ Then this happens: the file and the real database drift apart, and the tests sto
 
 ## 3. Sign-in providers (20 minutes each)
 
-In Supabase: **Authentication → Providers**. Turn on Google and Azure (Microsoft), and later
-Apple. Each one walks you through making an app on that company's site and pasting two
-values back. Done when: you can sign in to a test page with each.
+In Supabase: **Authentication → Providers**. Turn on Google and Azure (Microsoft). Each one
+walks you through making an app on that company's site and pasting two values back.
+Done when: you can sign in to a test page with each.
 
 ## 4. Secrets for the server functions (5 minutes)
 
 Keys go into Supabase, never into the code or the page:
 
 ```
-supabase secrets set ANTHROPIC_API_KEY=... TMDB_TOKEN=... SITE_URL=https://your-site.vercel.app
+supabase secrets set TMDB_TOKEN=... SITE_URL=https://titusmacphee7-debug.github.io
 ```
 
 `.env.example` lists every name. Never commit a real `.env`: it's in `.gitignore`.
@@ -51,18 +60,27 @@ supabase secrets set ANTHROPIC_API_KEY=... TMDB_TOKEN=... SITE_URL=https://your-
 
 ```
 npm run v2:shared
-supabase functions deploy markey
 supabase functions deploy movies
 ```
+
+Don't deploy `markey`: that's the AI, and it would need a paid key.
 
 `v2:shared` copies the shared logic (prompts, limits, checks) into the functions first.
 Done when: the functions show as Active in the dashboard.
 
-## 6. Still to build (with Claude, in the repo)
+## 6. Keep Supabase awake (2 minutes)
+
+Free Supabase projects pause after a week with little activity. A free GitHub Actions job
+(`.github/workflows/keep-alive.yml`) reads one row twice a week so that never happens. To turn it on,
+in GitHub: **Settings → Secrets and variables → Actions**, add `SUPABASE_URL` and
+`SUPABASE_ANON_KEY` (both are on the Supabase dashboard under Project Settings → API). The anon
+key is safe to store there: it's the same public key the website uses.
+
+## 7. Still to build (with Claude, in the repo)
 
 - [ ] Sign-in screen and `connect.js` picking `createSupabaseAdapter`
-- [ ] `ai/claude.js` calling the `markey` function instead of Claude
+- [ ] Markey's AI buttons hidden (they already hide when no AI is available)
 - [ ] Posters from TMDB on cards, with the TMDB credit and logo in About
 - [ ] "Import from v1" screen using `src/v2/import-v1.js`
 - [ ] Privacy Policy and Terms pages, from the drafts in Claude Docs, with the blanks filled in
-- [ ] Deploy to Vercel
+- [ ] GitHub Pages workflow that builds and publishes the site

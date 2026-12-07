@@ -67,7 +67,7 @@ function addBlock(ctx, q, foundCount) {
   }
   return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add “${esc(q)}”:</p>
     <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
-    <button class="btn" data-action="add-lookup">Markey looks it up</button></div>
+    ${ctx.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
 }
 

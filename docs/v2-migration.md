@@ -1,7 +1,7 @@
 # Moving MovieMarkey to its own website (v2)
 
 v1 runs as a Claude artifact. v2 runs on its own website, so people can sign in with
-Google, Microsoft or Apple. This is the plan, and what's already ready for it.
+Google or Microsoft. It costs nothing: see "The free plan" in `docs/v2-setup.md`.
 
 ## What changes and what doesn't
 
@@ -11,7 +11,7 @@ Google, Microsoft or Apple. This is the plan, and what's already ready for it.
 | Screens | `src/ui/` | **No change**, except removing Claude-only wording |
 | Saving | `src/store/adapters/` | **Add** `supabase.js` (a third adapter) |
 | Picking where to save | `src/store/connect.js` | Pick the new adapter |
-| AI requests | `src/ai/claude.js` | Call your own server instead (below) |
+| AI requests | `src/ai/claude.js` | Off in v2 (free). Optional later: call our own server (below) |
 | AI prompts and answer checks | `src/ai/prompts.js` | **No change** |
 
 If you do this: change `src/logic/` while moving
@@ -43,7 +43,7 @@ Errors are thrown as `{ code }`: `"invalid_argument"` (not allowed), `"quota_exc
 
 ## Database for v2 (Supabase example)
 
-Supabase gives you a Postgres database plus Google, Microsoft (Azure) and Apple sign-in.
+Supabase gives you a Postgres database plus Google and Microsoft (Azure) sign-in, on a free plan.
 Row Level Security (RLS) does the job v1's database rules do: **you write only your own rows**.
 
 ```sql
@@ -108,9 +108,13 @@ create policy "add once" on details for insert to authenticated with check (true
    change the page. In v2 everyone is just a signed-in user, so they can't. Add a
    `friendships` table if you want friends-only instead of everyone-on-the-site.
 
-## AI in v2
+## AI in v2: off, to stay free
 
-Never put an AI API key in the page: anyone can read the page's code. Instead:
+On our own site AI costs money per request, so v2 launches with Markey's AI off. Overviews,
+cast and posters come free from TMDB, and For You never used AI. The AI buttons hide
+themselves when no AI is available.
+
+If you ever turn it on, never put an AI API key in the page: anyone can read the page's code. Instead:
 
 1. Make one server function (for example a Supabase Edge Function) that holds the key.
 2. It checks the person is signed in, checks the limits from `src/logic/limits.js` **on the
@@ -141,10 +145,10 @@ Setup steps that need your accounts: `docs/v2-setup.md`.
 ## Checklist
 
 - [x] Tables and policies written and tested (needs a Supabase project to run on)
-- [ ] Google, Microsoft and Apple sign-in turned on (Apple needs a paid Apple Developer account)
+- [ ] Google and Microsoft sign-in turned on (no Apple: it costs about $99 a year)
 - [x] `src/store/adapters/supabase.js` written and tested with a fake client
-- [x] Server function for AI, with limits checked on the server (logic tested; deploy needs keys)
-- [ ] Privacy policy page (Google and Apple require one)
-- [ ] Hosting (for example Vercel) serving `dist/index.html`
+- [x] Server function for AI, with limits checked on the server (built and tested, but off: it needs a paid key)
+- [ ] Privacy policy page (Google requires one; drafts are in Claude Docs)
+- [ ] GitHub Pages serving the built site (free)
 - [ ] Import from v1
 - [ ] `npm test` green, then tell friends the new address

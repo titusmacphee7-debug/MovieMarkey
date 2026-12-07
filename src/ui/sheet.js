@@ -48,7 +48,7 @@ export function sheetView(ctx, id) {
       ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
     </div>` : ""}
 
-    <div class="blk">${detailsBlock(ctx, id, details)}</div>
+    ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${friendsBlock(ctx, id, status)}
     ${sendBlock(ctx, id)}
   </article>`;

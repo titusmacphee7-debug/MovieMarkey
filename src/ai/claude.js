@@ -13,6 +13,12 @@ function getSample() {
   return samplePromise;
 }
 
+// True when this page can ask Markey's AI. False in a preview, signed out, or in v2
+// (where AI is off to keep the site free). The AI buttons hide themselves when false.
+export async function aiAvailable() {
+  return Boolean(await getSample());
+}
+
 // Every request uses the "quick" tier: the cheapest one.
 async function askJson(prompt) {
   const sample = await getSample();

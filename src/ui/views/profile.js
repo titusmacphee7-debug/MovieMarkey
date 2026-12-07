@@ -52,7 +52,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "" } = {
 export function meView(ctx) {
   const { taste, state, ui } = ctx;
   const canAsk = taste.ratedCount >= 5;
-  const control = ui.summaryLoading
+  const control = !ui.aiReady ? "" : ui.summaryLoading
     ? `<p class="sub pulse">Claude is reading your ratings…</p>`
     : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}

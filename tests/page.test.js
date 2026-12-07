@@ -127,6 +127,7 @@ test("attack text from a friend never runs, and the privacy gate holds", async (
   checkClean("home with inbox");
   assert.ok(doc.querySelector(".inbox"), "the friend's recommendation should be in the inbox");
   assert.ok(checks >= 12);
+  assert.ok(doc.querySelector('[data-action="ask-markey"]'), "AI buttons should show when AI is available");
 
   assert.deepEqual(errors, []);
   window.close();
@@ -142,6 +143,7 @@ test("with no Claude at all, the page still works on this device", async () => {
   const doc = window.document;
   await wait(200);
   assert.equal(doc.querySelector("#mode").textContent, "Saved on this device only");
+  assert.equal(doc.querySelector('[data-action="ask-markey"]'), null, "AI buttons should hide when there's no AI");
   doc.querySelector('[data-action="welcome-done"]').click();
   doc.querySelector('[data-open="the-dark-knight-2008"]').click();
   await wait(50);

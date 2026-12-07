@@ -10,6 +10,7 @@ import { chooseAdapter } from "../store/connect.js";
 import { buildCtx } from "./derive.js";
 import { bindEvents } from "./events.js";
 import { createMarkeyActions } from "./markey-actions.js";
+import { aiAvailable } from "../ai/claude.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
@@ -36,6 +37,7 @@ const ui = {
   starter: null, // the taste starter being edited: { love, skip, era }
   exportText: "",
   drafts: {},
+  aiReady: false, // can Markey's AI be used here? (set once at start)
   ai: { loading: false, error: "" },
   add: { loading: false, preview: null, manual: false, error: "" },
   detailsLoading: null,
@@ -136,4 +138,5 @@ bindEvents({ store, ui, render, toast, markey, getCtx });
 window.addEventListener("hashchange", route);
 store.subscribe(render);
 route();
+aiAvailable().then((ok) => { ui.aiReady = ok; render(); }).catch(() => {});
 store.start().catch((e) => { console.error(e); store.state.note = "MovieMarkey couldn't start. Reload the page."; render(); });

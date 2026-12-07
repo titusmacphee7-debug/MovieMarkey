@@ -1668,6 +1668,9 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return samplePromise;
   }
+  async function aiAvailable() {
+    return Boolean(await getSample());
+  }
   async function askJson(prompt) {
     const sample = await getSample();
     if (!sample) throw { code: "not_granted" };
@@ -1803,7 +1806,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     if (ctx.inbox.length) parts.push(inboxSection(ctx));
     if (ctx.recs.length) parts.push(forYou(ctx));
-    parts.push(askMarkey(ctx));
+    if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
     if (ctx.upNext.length) {
       parts.push(`<section class="sec">
       <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>
@@ -1963,7 +1966,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add \u201C${esc(q2)}\u201D:</p>
     <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
-    <button class="btn" data-action="add-lookup">Markey looks it up</button></div>
+    ${ctx.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
   function browse(ctx) {
@@ -2086,7 +2089,7 @@ Reply with JSON only: {"summary": "..."}`;
   function meView(ctx) {
     const { taste, state, ui: ui2 } = ctx;
     const canAsk = taste.ratedCount >= 5;
-    const control = ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
+    const control = !ui2.aiReady ? "" : ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
        ${ui2.summaryError ? `<p class="sub err">${esc(ui2.summaryError)}</p>` : ""}`;
     return `<section class="sec">
@@ -2214,7 +2217,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
     </div>` : ""}
 
-    <div class="blk">${detailsBlock(ctx, id, details)}</div>
+    ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${friendsBlock(ctx, id, status)}
     ${sendBlock(ctx, id)}
   </article>`;
@@ -2340,6 +2343,8 @@ Reply with JSON only: {"summary": "..."}`;
     // the taste starter being edited: { love, skip, era }
     exportText: "",
     drafts: {},
+    aiReady: false,
+    // can Markey's AI be used here? (set once at start)
     ai: { loading: false, error: "" },
     add: { loading: false, preview: null, manual: false, error: "" },
     detailsLoading: null,
@@ -2443,6 +2448,11 @@ Reply with JSON only: {"summary": "..."}`;
   window.addEventListener("hashchange", route);
   store.subscribe(render);
   route();
+  aiAvailable().then((ok) => {
+    ui.aiReady = ok;
+    render();
+  }).catch(() => {
+  });
   store.start().catch((e) => {
     console.error(e);
     store.state.note = "MovieMarkey couldn't start. Reload the page.";
