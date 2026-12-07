@@ -5,7 +5,8 @@ import { friendView } from "../../logic/privacy.js";
 import { tasteBlock } from "./profile.js";
 
 export function friendsView(ctx) {
-  if (ctx.ui.friend && ctx.state.people.has(ctx.ui.friend)) return friendProfile(ctx, ctx.ui.friend);
+  const open = ctx.ui.friend && ctx.friends.find((f) => f.id === ctx.ui.friend);
+  if (open) return friendProfile(ctx, open);
   const { state } = ctx;
   if (state.mode === "local") {
     return `<section class="sec"><div class="sec-h"><h2>Friends</h2></div>
@@ -29,13 +30,14 @@ export function friendsView(ctx) {
     <div class="invite">
       <h3>Add friends</h3>
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in.</p>
+      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
     </div>
   </section>`;
 }
 
-function friendProfile(ctx, id) {
+function friendProfile(ctx, f) {
+  const id = f.id;
   const p = ctx.profileOf(id);
-  const f = ctx.friends.find((x) => x.id === id);
   const person = ctx.state.people.get(id);
   const view = friendView(person.doc.entries, person.reviews, ctx.state.me.entries);
   const shown = ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
@@ -45,7 +47,7 @@ function friendProfile(ctx, id) {
     <div class="fhead">
       <img class="av lg" src="${esc(p.avatarUrl || "")}" alt="">
       <div><h2>${esc(p.name)}</h2>
-        <p class="meta">${f?.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
+        <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
     </div>
     ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "" })}
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
@@ -64,5 +66,6 @@ function friendProfile(ctx, id) {
             : r.review ? `<p>${esc(r.review)}</p>` : ""}
         </div></li>`;
     }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
+    ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
   </section>`;
 }

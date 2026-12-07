@@ -105,7 +105,8 @@ export function markey(mood = "happy", size = 72) {
   </svg>`;
 }
 
-// Markey with a speech bubble. text is ours or already escaped.
+// Markey with a speech bubble. text is HTML: pass only our own fixed wording,
+// or run anything else through esc() first.
 export function markeySays(text, mood = "happy", size = 64) {
   return `<div class="says">${markey(mood, size)}<p class="bubble">${text}</p></div>`;
 }

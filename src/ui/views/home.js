@@ -128,7 +128,7 @@ function askMarkey(ctx) {
   }
   return `<section class="sec ask">
     <div class="sec-h"><h2>Ask Markey</h2></div>
-    <p class="sub">${enough ? "Six picks from outside the usual list, each with a reason." : "Rate at least 3 movies first, so Markey has something to go on."}</p>
+    <p class="sub">${enough ? "Six picks you haven't seen, each with a reason. Once a day." : "Rate at least 3 movies first, so Markey has something to go on."}</p>
     <button class="btn pri" data-action="ask-markey" ${enough && !ai.loading ? "" : "disabled"}>${ICONS.spark}<span>${ai.picks.length ? "Ask again" : "Get picks"}</span></button>
     ${body}
   </section>`;

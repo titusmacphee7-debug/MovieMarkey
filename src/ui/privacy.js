@@ -1,7 +1,7 @@
 // "What we store": a plain list of everything MovieMarkey saves, and what it doesn't.
-import { ICONS, markey } from "./dom.js";
+import { ICONS, markey, esc } from "./dom.js";
 
-export function privacyView() {
+export function privacyView(ui) {
   return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
@@ -30,6 +30,12 @@ export function privacyView() {
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>
+      <li>Friends are invited as Editors so they can save their own movies. Editors can also change the page itself, so only invite people you trust.</li>
     </ul>
+    <h3>Your copy</h3>
+    <p class="sub">Copy everything saved about you, as text. Useful for keeping a backup, or moving to MovieMarkey's own website later.</p>
+    <button class="btn sm" data-action="export">Copy my data</button>
+    ${ui.exportText ? `<label class="h3" for="export-text">Couldn't copy automatically. Select it all and copy:</label>
+      <textarea id="export-text" rows="8" readonly>${esc(ui.exportText)}</textarea>` : ""}
   </article>`;
 }

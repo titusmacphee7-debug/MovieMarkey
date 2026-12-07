@@ -1,0 +1,156 @@
+// Loads the REAL built page (dist/index.html) in a simulated browser, with a pretend
+// Claude database holding a "friend" whose data is full of attack text. Then it
+// clicks through every tab and checks:
+//   - no attack text ran or became a real HTML element
+//   - the privacy gate locks reviews of movies you haven't watched
+//   - the page never crashed
+// `npm test` builds the page first, so this always tests the latest code.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const ATTACK = '"><img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function fakeClaude() {
+  const rows = {
+    people: [
+      { id: "u_me", data: { joinedAt: 1, welcomed: true, entries: { "heat-1995": { s: "watched", r: 4, at: 2 }, "up-2009": { s: "watched", r: 3, at: 2 }, "alien-1979": { s: "watched", r: 5, at: 2 } } } },
+      { id: "u_evil", data: {
+        joinedAt: 1,
+        tasteSummary: ATTACK,
+        starter: { love: [ATTACK] },
+        entries: {
+          "heat-1995": { s: "watched", r: 4.5, at: 3 },
+          "up-2009": { s: "watched", r: 2, at: 3 },
+          "alien-1979": { s: "watched", r: 5, at: 3 },
+          "evil-1": { s: "watched", r: 5, at: 4 },
+          "nope-2022": { s: "watched", r: 4, at: 5 },
+        },
+      } },
+    ],
+    "people/u_evil/reviews": [
+      { id: "heat-1995", data: { text: `Seen-together review ${ATTACK}`, at: 3 } },
+      { id: "nope-2022", data: { text: "SPOILER: the ending is ...", at: 5 } },
+    ],
+    "people/u_evil/sent": [{ id: "r1", data: { to: "u_me", movieId: "evil-1", note: ATTACK, at: 9 } }],
+    movies: [{ id: "evil-1", data: { title: ATTACK, year: 2020, genres: ["Horror"], director: ATTACK } }],
+  };
+  const snap = (list) => ({ docs: list.map((r) => ({ id: r.id, data: () => r.data, exists: true })), metadata: { fromCache: false, hasPendingWrites: false } });
+  const collection = (path) => ({
+    where() { return this; },
+    onSnapshot(next) { setTimeout(() => next(snap(rows[path] || [])), 0); return () => {}; },
+    add: async () => ({}),
+    doc: (id) => doc(`${path}/${id}`),
+  });
+  const doc = (path) => ({
+    set: async () => {},
+    delete: async () => {},
+    get: async () => (path === "details/heat-1995"
+      ? { exists: true, data: () => ({ overview: ATTACK, cast: [{ name: ATTACK, role: ATTACK }], tags: [ATTACK] }) }
+      : { exists: false, data: () => undefined }),
+  });
+  const user = {
+    id: async () => "u_me",
+    can: async () => true,
+    profiles: async (ids) => Object.fromEntries(ids.map((id) => [id, { id, name: ATTACK, avatarUrl: `javascript:alert(1)${ATTACK}` }])),
+  };
+  const sample = Object.assign(async () => ({ text: "" }), { json: async () => ({}) });
+  return { use: async (name) => ({ db: { collection, doc }, user, sample }[name] ?? null) };
+}
+
+test("attack text from a friend never runs, and the privacy gate holds", async () => {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (!/Could not parse CSS|Not implemented/.test(e.message)) errors.push(e.message); });
+  vc.on("error", (...a) => errors.push(a.join(" ")));
+
+  const dom = new JSDOM(html, {
+    url: "https://moviemarkey.test/#home",
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    virtualConsole: vc,
+    beforeParse(window) { window.claude = fakeClaude(); },
+  });
+  const { window } = dom;
+  const doc = window.document;
+  window.addEventListener("error", (e) => errors.push(String(e.message)));
+  // Checked after EVERY step: each screen is replaced by the next one.
+  let checks = 0;
+  const checkClean = (where) => {
+    checks += 1;
+    assert.equal(window.__pwned, undefined, `attack code ran (${where})`);
+    assert.equal(doc.querySelectorAll("img[onerror], [onload], [onmouseover]").length, 0, `attack became an element (${where})`);
+    assert.equal(doc.querySelectorAll("body script").length, 1, `an extra <script> was injected (${where})`);
+    for (const a of doc.querySelectorAll("a[href]")) assert.match(a.getAttribute("href"), /^(#|https:\/\/)/, `unsafe link (${where})`);
+  };
+  const click = async (sel) => {
+    const el = doc.querySelector(sel);
+    assert.ok(el, `missing ${sel}`);
+    el.click();
+    await wait(80);
+    checkClean(sel);
+  };
+  await wait(300);
+
+  // Visit every tab, open a friend, open movies, open the privacy panel.
+  for (const tab of ["home", "search", "library", "friends", "taste"]) {
+    window.location.hash = `#${tab}`;
+    await wait(80);
+    assert.ok(doc.querySelector("#view section"), `${tab} drew nothing`);
+    checkClean(tab);
+  }
+  window.location.hash = "#friends";
+  await wait(80);
+  await click('[data-friend="u_evil"]');
+  const friendPage = doc.querySelector("#view").textContent;
+
+  // Privacy gate: Heat (both watched) is readable, Nope (only they watched) is locked.
+  assert.ok(friendPage.includes("Seen-together review"), "shared review should be readable");
+  assert.ok(!friendPage.includes("SPOILER"), "review of an unwatched movie leaked");
+  assert.ok(friendPage.includes("Watch it to read this review"));
+
+  // The attack text shows as plain text (it was escaped), never as markup.
+  assert.ok(friendPage.includes("window.__pwned"), "attack text should show as plain text");
+
+  await click('[data-open="evil-1"]');
+  await click('[data-action="get-details"]');
+  await click('[data-action="close"]');
+  await click('[data-open="heat-1995"]');
+  await click('[data-action="get-details"]');
+  assert.ok(doc.querySelector("#sheet").textContent.includes("window.__pwned"), "saved details should show as plain text");
+  await click('[data-action="privacy"]');
+  window.location.hash = "#home";
+  await wait(120);
+  checkClean("home with inbox");
+  assert.ok(doc.querySelector(".inbox"), "the friend's recommendation should be in the inbox");
+  assert.ok(checks >= 12);
+
+  assert.deepEqual(errors, []);
+  window.close();
+});
+
+test("with no Claude at all, the page still works on this device", async () => {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (!/Could not parse CSS|Not implemented/.test(e.message)) errors.push(e.message); });
+  const dom = new JSDOM(html, { url: "https://moviemarkey.test/", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc });
+  const { window } = dom;
+  const doc = window.document;
+  await wait(200);
+  assert.equal(doc.querySelector("#mode").textContent, "Saved on this device only");
+  doc.querySelector('[data-action="welcome-done"]').click();
+  doc.querySelector('[data-open="the-dark-knight-2008"]').click();
+  await wait(50);
+  doc.querySelector('[data-status="watched"]').click();
+  await wait(50);
+  doc.querySelector('[data-rate="4.5"]').click();
+  await wait(700);
+  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  assert.equal(saved.me.entries["the-dark-knight-2008"].r, 4.5);
+  assert.deepEqual(errors, []);
+  window.close();
+});

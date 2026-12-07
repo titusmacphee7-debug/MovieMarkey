@@ -1,0 +1,245 @@
+// The store: holds your data and everyone else's, and saves your changes.
+// It doesn't know WHERE data is saved. That's the adapter's job (store/adapters/).
+// v1 has two adapters: Claude's database and this browser only. Moving to our own
+// website (v2) means writing one more adapter with the same functions.
+//
+// Every piece of data that comes back from an adapter goes through logic/validate.js.
+import { validatePerson, validateMovie, validateReview, validateRec, validateDetails, isSafeId, validRating } from "../logic/validate.js";
+
+const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
+const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
+
+const emptyMe = () => validatePerson({});
+
+export function createStore(chooseAdapter) {
+  const state = {
+    mode: "loading", // "loading" | "shared" | "local"
+    note: "",        // a problem to show the person, if any
+    meId: null,
+    canWrite: true,
+    me: emptyMe(),
+    myReviews: {},
+    people: new Map(),  // friendId -> { doc, reviews: {}, sentToMe: [] }
+    added: new Map(),   // movieId -> movie someone added
+    details: new Map(), // movieId -> { overview, cast, tags }
+  };
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => fn(state));
+  let adapter = null;
+
+  // ---- saving my record: one write at a time, coalesced --------------------
+  let dirty = false;
+  let saving = false;
+  let timer = null;
+  function scheduleSave() {
+    dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(save, SAVE_DELAY);
+  }
+  async function save() {
+    if (saving || !dirty) return;
+    saving = true;
+    dirty = false;
+    try {
+      await retryOnce(() => adapter.saveMe(state.meId, JSON.parse(JSON.stringify(state.me))));
+      if (state.note.startsWith("A change didn't save")) state.note = "";
+    } catch (e) {
+      dirty = e?.code !== "invalid_argument"; // try again with the next change
+      problem(e);
+    } finally {
+      saving = false;
+    }
+    if (dirty) scheduleSave();
+  }
+  async function retryOnce(fn) {
+    try { return await fn(); } catch (e) {
+      if (e?.code !== "unavailable") throw e;
+      await new Promise((r) => setTimeout(r, 400 + Math.random() * 600));
+      return fn();
+    }
+  }
+  function problem(e) {
+    if (e?.code === "invalid_argument") {
+      state.canWrite = false;
+      state.note = "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
+    } else if (e?.code === "quota_exceeded") {
+      state.note = "The site's storage is full, so that change wasn't saved.";
+    } else {
+      state.note = "A change didn't save. Check your connection. It will try again with your next change.";
+    }
+    emit();
+  }
+
+  // Changes are refused while loading (they'd be overwritten by the saved copy)
+  // and when this person can't write.
+  function canChange() {
+    return state.mode !== "loading" && state.canWrite;
+  }
+  function changeMe(patch) {
+    if (!canChange()) return false;
+    state.me = { ...state.me, ...patch };
+    scheduleSave();
+    emit();
+    return true;
+  }
+
+  // ---- reading everyone's data ------------------------------------------
+  const watching = new Set();
+  function person(id) {
+    if (!state.people.has(id)) state.people.set(id, { doc: emptyMe(), reviews: {}, sentToMe: [] });
+    return state.people.get(id);
+  }
+  function watchPerson(id) {
+    if (watching.has(id) || watching.size >= MAX_PEOPLE) return;
+    watching.add(id);
+    const isMe = id === state.meId;
+    adapter.watchReviews(id, (rows) => {
+      const reviews = {};
+      for (const { id: movieId, data } of rows) {
+        const r = isSafeId(movieId) && validateReview(data);
+        if (r) reviews[movieId] = r;
+      }
+      if (isMe) state.myReviews = { ...reviews, ...pendingReviews };
+      else person(id).reviews = reviews;
+      emit();
+    });
+    if (!isMe) {
+      adapter.watchSentTo(id, state.meId, (rows) => {
+        person(id).sentToMe = rows
+          .map(({ id: recId, data }) => validateRec(data, `${id}:${recId}`, id))
+          .filter((r) => r && r.to === state.meId);
+        emit();
+      });
+    }
+  }
+  const pendingReviews = {};
+
+  function onPeople(rows, { confirmed }) {
+    let iExist = false;
+    for (const { id, data } of rows) {
+      if (!isSafeId(id)) continue;
+      if (id === state.meId) {
+        iExist = true;
+        if (!dirty && !saving) state.me = validatePerson(data);
+      } else {
+        person(id).doc = validatePerson(data);
+      }
+      watchPerson(id);
+    }
+    if (state.mode === "loading") {
+      state.mode = adapter.kind;
+      watchPerson(state.meId);
+      if (!iExist && state.canWrite && adapter.kind === "shared") {
+        state.me = { ...state.me, joinedAt: Date.now() }; // join, so friends can see you
+        scheduleSave();
+      }
+    }
+    if (confirmed && state.note.startsWith("Can't reach")) state.note = "";
+    emit();
+  }
+
+  return {
+    state,
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+
+    async start() {
+      adapter = await chooseAdapter();
+      const who = await adapter.connect();
+      state.meId = who.meId;
+      state.canWrite = who.canWrite;
+      if (who.note) state.note = who.note;
+      const slow = setTimeout(() => {
+        if (state.mode === "loading") { state.note = "Can't reach your saved movies yet. Still trying."; emit(); }
+      }, 10000);
+      adapter.watchPeople((rows, meta) => { if (meta.confirmed) clearTimeout(slow); onPeople(rows, meta); }, () => {
+        clearTimeout(slow);
+        state.note = "Saved movies couldn't load. Reload the page to try again.";
+        emit();
+      });
+      adapter.watchMovies((rows) => {
+        for (const { id, data } of rows) {
+          const m = validateMovie(data, id);
+          if (m) state.added.set(id, m);
+        }
+        emit();
+      });
+    },
+
+    names: (ids) => (adapter ? adapter.names(ids) : Promise.resolve({})),
+
+    // Each change returns false if it couldn't be made (still loading, or read-only).
+    setStatus(movieId, s) {
+      if (!isSafeId(movieId) || (s && s !== "watched" && s !== "want")) return false;
+      const entries = { ...state.me.entries };
+      const old = entries[movieId];
+      if (!s) delete entries[movieId];
+      else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
+      return changeMe({ entries });
+    },
+
+    setRating(movieId, r) {
+      if (!isSafeId(movieId) || (r !== null && !validRating(r))) return false;
+      const entries = { ...state.me.entries };
+      const old = entries[movieId];
+      entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
+      return changeMe({ entries });
+    },
+
+    async setReview(movieId, text) {
+      if (!canChange() || !isSafeId(movieId)) return false;
+      const review = validateReview({ text, at: Date.now() });
+      const next = { ...state.myReviews };
+      if (review) next[movieId] = review; else delete next[movieId];
+      state.myReviews = next;
+      pendingReviews[movieId] = review || undefined;
+      emit();
+      try {
+        await retryOnce(() => adapter.saveReview(state.meId, movieId, review));
+        return true;
+      } catch (e) { problem(e); return false; }
+      finally { delete pendingReviews[movieId]; }
+    },
+
+    setSeen(recId, value) { return changeMe({ seen: { ...state.me.seen, [recId]: value } }); },
+    patchMe(patch) { return changeMe(patch); },
+
+    async sendRec(to, movieId, note) {
+      if (!canChange() || state.mode !== "shared" || !isSafeId(movieId) || !state.people.has(to)) return false;
+      try {
+        await retryOnce(() => adapter.sendRec(state.meId, { to, movieId, note: String(note || "").slice(0, 280), at: Date.now() }));
+        return true;
+      } catch (e) { problem(e); return false; }
+    },
+
+    async addMovie(raw) {
+      const movie = validateMovie(raw);
+      if (!movie || !canChange()) return false;
+      state.added.set(movie.id, movie);
+      emit();
+      try { await retryOnce(() => adapter.saveMovie(movie)); return true; } catch (e) { problem(e); return false; }
+    },
+
+    // Movie details are read once per movie, not watched live.
+    async getDetails(movieId) {
+      if (state.details.has(movieId)) return state.details.get(movieId);
+      let found = null;
+      try { found = validateDetails(await adapter.getDetails(movieId)); } catch { /* treat as missing */ }
+      if (found && (found.overview || found.cast.length)) state.details.set(movieId, found);
+      return state.details.get(movieId) || null;
+    },
+    async saveDetails(movieId, raw) {
+      const d = validateDetails(raw);
+      if (!d) return;
+      state.details.set(movieId, d);
+      emit();
+      if (state.canWrite) { try { await adapter.saveDetails(movieId, d); } catch { /* still shown */ } }
+    },
+
+    // Everything saved about you, for "Copy my data" and the move to v2.
+    exportMine() {
+      return { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
+    },
+
+    clearNote() { state.note = ""; emit(); },
+  };
+}

@@ -1,0 +1,144 @@
+// The checkpoint for data we didn't write ourselves.
+//
+// Friends' records, movies people added, saved movie details, Claude's answers and
+// this browser's storage can all hold anything: wrong types, huge strings, odd ids,
+// even text made to look like code. Every one of them goes through a function here
+// ONCE, as it arrives, so the rest of the app can trust the shape it gets.
+//
+// If you do this: skip validate*() when reading a new kind of shared data
+// Then this happens: one bad record from one person can crash the page for everyone.
+import { GENRES } from "../data/genres.js";
+
+const GENRE_SET = new Set(GENRES);
+const STATUSES = new Set(["watched", "want"]);
+
+// Movie and record ids: lowercase letters, digits, dashes, colons, underscores.
+// Blocks ids like "__proto__" or "constructor" that could confuse plain objects.
+const ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/i;
+const BAD_KEYS = new Set(["__proto__", "constructor", "prototype", "hasownproperty", "tostring", "valueof"]);
+export function isSafeId(id) {
+  return typeof id === "string" && ID.test(id) && !BAD_KEYS.has(id.toLowerCase());
+}
+
+export function text(v, max) {
+  return typeof v === "string" ? v.slice(0, max) : "";
+}
+function num(v, lo, hi) {
+  return typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : null;
+}
+function time(v) {
+  return num(v, 0, 8.64e15) ?? 0;
+}
+export function validRating(r) {
+  return typeof r === "number" && r >= 0.5 && r <= 5 && Number.isInteger(r * 2);
+}
+function stringList(v, maxItems, maxLen) {
+  return (Array.isArray(v) ? v : []).filter((x) => typeof x === "string" && x.trim()).map((x) => x.slice(0, maxLen)).slice(0, maxItems);
+}
+
+// A movie record (added by someone, or saved in Ask Markey picks).
+export function validateMovie(raw, id = raw?.id) {
+  if (!raw || typeof raw !== "object" || !isSafeId(id)) return null;
+  const title = text(raw.title, 120).trim();
+  if (!title) return null;
+  const genres = stringList(raw.genres, 3, 20).filter((g) => GENRE_SET.has(g));
+  return {
+    id,
+    title,
+    year: num(raw.year, 1880, 2100),
+    genres: genres.length ? genres : ["Drama"],
+    director: text(raw.director, 80).trim() || "Unknown",
+    runtime: num(raw.runtime, 1, 600),
+    source: "added",
+  };
+}
+
+// One person's movie entries: { movieId: { s, r, at } }. Bad entries are dropped.
+export function validateEntries(raw, limit = 5000) {
+  const out = Object.create(null);
+  if (!raw || typeof raw !== "object") return out;
+  let n = 0;
+  for (const [id, e] of Object.entries(raw)) {
+    if (n >= limit) break;
+    if (!isSafeId(id) || !e || !STATUSES.has(e.s)) continue;
+    out[id] = { s: e.s, r: e.s === "watched" && validRating(e.r) ? e.r : null, at: time(e.at) };
+    n += 1;
+  }
+  return out;
+}
+
+function validateStarter(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const love = stringList(raw.love, 20, 20).filter((g) => GENRE_SET.has(g));
+  const skip = stringList(raw.skip, 20, 20).filter((g) => GENRE_SET.has(g) && !love.includes(g));
+  const era = ["any", "new", "classic"].includes(raw.era) ? raw.era : "any";
+  return { love, skip, era };
+}
+
+function validateUsage(raw) {
+  if (!raw || typeof raw !== "object") return {};
+  return {
+    day: text(raw.day, 10),
+    used: num(raw.used, 0, 1000) ?? 0,
+    picksDay: text(raw.picksDay, 10),
+    summaryAt: time(raw.summaryAt),
+  };
+}
+
+function validatePicks(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const items = (Array.isArray(raw.items) ? raw.items : [])
+    .map((p) => ({ movie: validateMovie(p?.movie), why: text(p?.why, 160) }))
+    .filter((p) => p.movie)
+    .slice(0, 6);
+  return { day: text(raw.day, 10), items };
+}
+
+// A whole person record: people/<id>. Used for friends AND for your own record.
+export function validatePerson(raw) {
+  const r = raw && typeof raw === "object" ? raw : {};
+  const seen = Object.create(null);
+  if (r.seen && typeof r.seen === "object") {
+    for (const [k, v] of Object.entries(r.seen).slice(0, 2000)) {
+      if (typeof k === "string" && k.length <= 260 && (v === "added" || v === "dismissed")) seen[k] = v;
+    }
+  }
+  return {
+    entries: validateEntries(r.entries),
+    seen,
+    tasteSummary: text(r.tasteSummary, 600),
+    tasteSummaryAt: time(r.tasteSummaryAt),
+    starter: validateStarter(r.starter),
+    ai: validateUsage(r.ai),
+    picks: validatePicks(r.picks),
+    welcomed: r.welcomed === true,
+    friendTipDone: r.friendTipDone === true,
+    joinedAt: time(r.joinedAt),
+  };
+}
+
+export function validateReview(raw) {
+  const t = text(raw?.text, 4000).trim();
+  return t ? { text: t, at: time(raw?.at) } : null;
+}
+
+// A recommendation a friend sent: people/<friend>/sent/<id>.
+export function validateRec(raw, id, from) {
+  if (!raw || !isSafeId(raw.movieId) || typeof raw.to !== "string") return null;
+  return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
+}
+
+// Overview, cast and tags, whether from Claude or from the shared details/ record.
+export function validateDetails(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const cast = (Array.isArray(raw.cast) ? raw.cast : [])
+    .map((c) => ({ name: text(c?.name, 60).trim(), role: text(c?.role, 60).trim() }))
+    .filter((c) => c.name)
+    .slice(0, 5);
+  return {
+    overview: text(raw.overview, 400).trim(),
+    cast,
+    tags: stringList(raw.tags, 4, 24),
+    at: time(raw.at),
+  };
+}

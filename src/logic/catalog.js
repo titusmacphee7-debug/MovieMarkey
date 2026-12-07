@@ -1,17 +1,15 @@
 // Pure helpers for movie ids, search and genres. No page or database code here,
 // so these can be tested on their own (see tests/).
 
-export const GENRES = [
-  "Action", "Adventure", "Animation", "Biography", "Comedy", "Crime", "Documentary",
-  "Drama", "Family", "Fantasy", "History", "Horror", "Musical", "Mystery", "Romance",
-  "Sci-Fi", "Sport", "Thriller", "War", "Western",
-];
+export { GENRES } from "../data/genres.js";
+import { GENRES } from "../data/genres.js";
+import { validateMovie } from "./validate.js";
 
 // "Spider-Man: Into the Spider-Verse", 2018 -> "spider-man-into-the-spider-verse-2018"
 export function makeMovieId(title, year) {
   const slug = String(title)
     .normalize("NFKD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
@@ -24,7 +22,7 @@ export function decadeOf(year) {
 }
 
 function norm(s) {
-  return String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
 // Ranks movies for a search box. Title matches beat director or genre matches.
@@ -48,24 +46,19 @@ export function searchMovies(movies, query, limit = 40) {
   return scored.slice(0, limit).map((s) => s.m);
 }
 
-// Cleans up movie info (from Claude or a person) before it is saved.
+// Cleans up movie info typed by a person or sent back by Claude, then runs it
+// through the same checkpoint as shared data (logic/validate.js).
 export function cleanMovie(raw) {
-  const title = String(raw?.title || "").trim().slice(0, 120);
-  const year = Number.parseInt(raw?.year, 10);
+  const title = typeof raw?.title === "string" ? raw.title.trim() : "";
   if (!title) return null;
+  const year = Number.parseInt(raw?.year, 10);
   const okYear = year >= 1880 && year <= 2100 ? year : null;
+  const runtime = Number.parseInt(raw?.runtime, 10);
   const genres = (Array.isArray(raw?.genres) ? raw.genres : [])
     .map((g) => GENRES.find((x) => x.toLowerCase() === String(g).toLowerCase().trim()))
-    .filter(Boolean)
-    .slice(0, 3);
-  const runtime = Number.parseInt(raw?.runtime, 10);
-  return {
-    id: makeMovieId(title, okYear),
-    title,
-    year: okYear,
-    genres: genres.length ? genres : ["Drama"],
-    director: String(raw?.director || "Unknown").trim().slice(0, 80),
-    runtime: runtime > 0 && runtime < 600 ? runtime : null,
-    source: "added",
-  };
+    .filter(Boolean);
+  return validateMovie(
+    { title, year: okYear, genres, director: typeof raw?.director === "string" ? raw.director : "", runtime: Number.isFinite(runtime) ? runtime : null },
+    makeMovieId(title.slice(0, 120), okYear),
+  );
 }

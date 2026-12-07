@@ -17,7 +17,7 @@ export function libraryView(ctx) {
     title: (a, b) => a.movie.title.localeCompare(b.movie.title),
     year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0),
   };
-  const sort = tab === "want" && ui.sort === "rating" ? "recent" : ui.sort;
+  const sort = !Object.hasOwn(by, ui.sort) || (tab === "want" && ui.sort === "rating") ? "recent" : ui.sort;
   list.sort(by[sort]);
 
   const empty = tab === "watched"

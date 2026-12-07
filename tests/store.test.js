@@ -1,0 +1,123 @@
+// The store (src/store/store.js) with a fake adapter, so it runs without a database.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createStore } from "../src/store/store.js";
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// A pretend database. Tests push rows in and read what got saved.
+function fakeAdapter({ me = null, people = [], kind = "shared", canWrite = true, failSaves = 0 } = {}) {
+  const saved = [];
+  let peopleCb = null;
+  let fails = failSaves;
+  return {
+    saved,
+    push(rows, confirmed = true) { peopleCb(rows, { confirmed }); },
+    kind,
+    async connect() { return { meId: "u_me", canWrite }; },
+    watchPeople(cb) { peopleCb = cb; },
+    watchReviews() {},
+    watchSentTo() {},
+    watchMovies(cb) { cb([{ id: "__proto__", data: { title: "x" } }, { id: "my-film-2020", data: { title: "My Film", year: 2020, genres: ["Drama"] } }]); },
+    async saveMe(id, doc) {
+      if (fails > 0) { fails -= 1; throw { code: "network" }; }
+      saved.push({ id, doc });
+    },
+    async saveReview() {},
+    async sendRec() {},
+    async saveMovie() {},
+    async getDetails() { return null; },
+    async saveDetails() {},
+    async names() { return {}; },
+    me, people,
+  };
+}
+
+async function started(opts) {
+  const a = fakeAdapter(opts);
+  const store = createStore(async () => a);
+  await store.start();
+  return { a, store };
+}
+
+test("changes are refused while loading, so the saved copy can't overwrite them", async () => {
+  const { store } = await started();
+  assert.equal(store.state.mode, "loading");
+  assert.equal(store.setStatus("heat-1995", "watched"), false);
+});
+
+test("after loading, your saved record is used and a burst of taps becomes one save", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1, entries: { "up-2009": { s: "want", r: null, at: 1 } } } }]);
+  assert.equal(store.state.mode, "shared");
+  assert.equal(store.state.me.entries["up-2009"].s, "want");
+  store.setStatus("heat-1995", "watched");
+  store.setRating("heat-1995", 4.5);
+  store.setRating("heat-1995", 5);
+  await wait(700);
+  assert.equal(a.saved.length, 1);
+  assert.equal(a.saved[0].doc.entries["heat-1995"].r, 5);
+  assert.equal(a.saved[0].doc.entries["up-2009"].s, "want");
+});
+
+test("a new person joins once so friends can see them", async () => {
+  const { a } = await started();
+  a.push([]);
+  await wait(700);
+  assert.equal(a.saved.length, 1);
+  assert.ok(a.saved[0].doc.joinedAt > 0);
+});
+
+test("bad ratings, statuses and ids are refused", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1 } }]);
+  assert.equal(store.setRating("heat-1995", 7), false);
+  assert.equal(store.setRating("heat-1995", 2.2), false);
+  assert.equal(store.setStatus("heat-1995", "deleted"), false);
+  assert.equal(store.setStatus("__proto__", "want"), false);
+  assert.equal(store.setRating("heat-1995", null), true);
+});
+
+test("friends' junk records and unsafe movie ids are cleaned on the way in", async () => {
+  const { a, store } = await started();
+  a.push([
+    { id: "u_me", data: { joinedAt: 1 } },
+    { id: "u_friend", data: { joinedAt: 2, entries: { "heat-1995": { s: "watched", r: 1e9 } }, tasteSummary: { x: 1 } } },
+    { id: "__proto__", data: { joinedAt: 3 } },
+  ]);
+  const f = store.state.people.get("u_friend").doc;
+  assert.equal(f.entries["heat-1995"].r, null);
+  assert.equal(f.tasteSummary, "");
+  assert.equal(store.state.people.has("__proto__"), false);
+  assert.ok(store.state.added.has("my-film-2020"));
+  assert.equal(store.state.added.has("__proto__"), false);
+});
+
+test("read-only viewers can't change anything", async () => {
+  const { a, store } = await started({ canWrite: false });
+  a.push([]);
+  assert.equal(store.setStatus("heat-1995", "want"), false);
+  await wait(700);
+  assert.equal(a.saved.length, 0);
+});
+
+test("a failed save shows a note and retries with the next change", async () => {
+  const { a, store } = await started({ failSaves: 1 });
+  a.push([{ id: "u_me", data: { joinedAt: 1 } }]);
+  store.setStatus("heat-1995", "want");
+  await wait(700);
+  assert.equal(a.saved.length, 0);
+  assert.match(store.state.note, /didn't save/);
+  store.setStatus("up-2009", "want");
+  await wait(700);
+  assert.equal(a.saved.length, 1);
+  assert.equal(a.saved[0].doc.entries["heat-1995"].s, "want"); // the first change wasn't lost
+  assert.equal(store.state.note, "");
+});
+
+test("export holds only your own data", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1 } }, { id: "u_friend", data: { joinedAt: 2, tasteSummary: "theirs" } }]);
+  const out = JSON.stringify(store.exportMine());
+  assert.ok(!out.includes("theirs"));
+});

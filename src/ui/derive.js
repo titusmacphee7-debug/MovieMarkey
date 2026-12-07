@@ -1,0 +1,58 @@
+// Works out everything the screens need from saved data: your taste, your friends
+// and their taste match, your inbox, For You picks and Markey's star guesses.
+// Called on every draw. It only reads; it never changes anything.
+import { CATALOG } from "../data/movies.js";
+import { computeTaste, tasteMatch } from "../logic/taste.js";
+import { recommend } from "../logic/recommend.js";
+import { starText } from "./dom.js";
+
+const catalogIds = new Set(CATALOG.map((m) => m.id));
+export const isCatalogMovie = (id) => catalogIds.has(id);
+
+export function buildCtx({ store, ui, profiles }) {
+  const state = store.state;
+  const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
+  const movies = [...CATALOG, ...added];
+  const byId = new Map(movies.map((m) => [m.id, m]));
+  // Ask Markey picks can be movies nobody has added yet: findable by id, not in search.
+  for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
+
+  const taste = computeTaste(state.me.entries, byId);
+  const friends = [...state.people.entries()]
+    .filter(([id, p]) => id !== state.meId && p.doc.joinedAt)
+    .map(([id, p]) => ({
+      id,
+      entries: p.doc.entries,
+      match: tasteMatch(state.me.entries, p.doc.entries),
+      taste: computeTaste(p.doc.entries, byId),
+    }))
+    .sort((a, b) => (b.match.score ?? -1) - (a.match.score ?? -1) || b.taste.watchedCount - a.taste.watchedCount);
+
+  const inbox = friends
+    .flatMap((f) => state.people.get(f.id)?.sentToMe || [])
+    .filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched")
+    .sort((a, b) => b.at - a.at);
+
+  const starter = state.me.starter;
+  const base = { myEntries: state.me.entries, friends, movies, inbox, starter };
+  const unwatched = recommend({ ...base, limit: 1e6 });
+  const upNext = recommend({ ...base, from: "want", limit: 1e6 });
+  const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
+
+  const nameOf = (id) => profiles.get(id)?.name || "A friend";
+  return {
+    store, state, ui, movies, byId, taste, friends, inbox, starter,
+    recs: taste.ratedCount || starter?.love?.length ? unwatched.slice(0, 12) : [],
+    upNext: upNext.slice(0, 20),
+    // No guesses until Markey has something to go on.
+    guessFor: (id) => (guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null),
+    nameOf,
+    profileOf: (id) => ({ name: nameOf(id), avatarUrl: profiles.get(id)?.avatarUrl || "" }),
+    badge: (id) => {
+      const e = state.me.entries[id];
+      if (e?.s === "watched") return e.r ? starText(e.r) : "✓";
+      if (e?.s === "want") return "Marked";
+      return "";
+    },
+  };
+}

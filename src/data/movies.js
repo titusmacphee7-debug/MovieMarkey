@@ -1,6 +1,6 @@
 // Starter catalog: well-known movies so search works right away.
 // Format per row: [title, year, "Genre|Genre", director, runtime in minutes]
-// Movies people add themselves live in the shared database (see store/db.js).
+// Movies people add themselves live in the shared database (see store/store.js).
 import { makeMovieId } from "../logic/catalog.js";
 
 const ROWS = [

@@ -3,7 +3,7 @@
 // recommending to a friend, and friends' reviews (through the privacy gate).
 import { esc, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
 import { canReadReview } from "../logic/privacy.js";
-import { whereToWatchUrl } from "../ai/claude.js";
+import { whereToWatchUrl } from "../logic/links.js";
 
 export function sheetView(ctx, id) {
   const m = ctx.byId.get(id);
