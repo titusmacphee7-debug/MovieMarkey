@@ -28,7 +28,7 @@ export function friendsView(ctx) {
     ${ctx.state.platform === "web" ? `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Send someone your friend link. When they open it and sign in, you'll show up with an <b>Add friend</b> button. You're friends once you've both added each other.</p>
-      <button class="btn sm pri" data-action="copy-friend-link">Copy my friend link</button>
+      <button class="btn sm pri" data-action="copy-friend-link">${typeof navigator !== "undefined" && navigator.share ? "Share my friend link" : "Copy my friend link"}</button>
       ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
     </div>` : `<div class="invite">
       <h3>Invite people</h3>

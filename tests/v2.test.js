@@ -350,3 +350,33 @@ test("trailers: the main official English trailer wins, anything else is skipped
     credits: { cast: [{ name: "Al Pacino", order: 0 }], crew: [{ job: "Director", name: "Michael Mann" }] }, videos });
   assert.equal(out.details.trailer, "mainTrailer");
 });
+
+test("friend links: who invited you survives the sign-in trip, and odd ids are ignored", async () => {
+  const { friendLinkFor, rememberFriend, takeFriend } = await import("../src/v2/friend-link.js");
+  const SITE = "https://titusmacphee7-debug.github.io/MovieMarkey/#library";
+  const store = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), size: () => m.size }; };
+
+  const link = friendLinkFor(SAM, SITE);
+  assert.equal(link, `https://titusmacphee7-debug.github.io/MovieMarkey/?friend=${SAM}#friends`);
+  assert.equal(friendLinkFor("not-an-id", SITE), null);
+
+  // Opened the link, signed in, and Google sent them back WITHOUT ?friend=.
+  const tab = store();
+  rememberFriend(link, tab);
+  assert.equal(takeFriend("https://titusmacphee7-debug.github.io/MovieMarkey/", tab), SAM);
+  assert.equal(tab.size(), 0, "read once, then forgotten");
+  assert.equal(takeFriend("https://titusmacphee7-debug.github.io/MovieMarkey/", tab), null);
+
+  // Still in the address: that wins.
+  assert.equal(takeFriend(link, store()), SAM);
+  // Junk in ?friend= is never remembered or used.
+  const junk = store();
+  rememberFriend("https://x.test/?friend=__proto__", junk);
+  assert.equal(junk.size(), 0);
+  assert.equal(takeFriend('https://x.test/?friend="><script>', junk), null);
+  // Storage blocked: no crash.
+  const blocked = { getItem() { throw new Error("blocked"); }, setItem() { throw new Error("blocked"); }, removeItem() {} };
+  rememberFriend(link, blocked);
+  assert.equal(takeFriend(link, blocked), SAM);
+  assert.equal(takeFriend("https://x.test/", blocked), null);
+});

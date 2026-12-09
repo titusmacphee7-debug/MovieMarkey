@@ -6,6 +6,12 @@
 // where MovieMarkey keeps the tab you're on, and the two fight.
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../v2/config.js";
+import { rememberFriend } from "../v2/friend-link.js";
+
+// This tab's storage, or null where the browser blocks it.
+export function tabStorage() {
+  try { return window.sessionStorage; } catch { return null; }
+}
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
@@ -23,6 +29,7 @@ export const auth = {
   available: true,
   // provider: "google" (on) or "azure" (Microsoft: not switched on yet)
   async signIn(provider = "google") {
+    rememberFriend(location.href, tabStorage());
     const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: backHere() } });
     if (error) throw error;
   },

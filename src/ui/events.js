@@ -10,6 +10,7 @@ import { popcorn } from "./confetti.js";
 import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
+import { friendLinkFor } from "../v2/friend-link.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -135,11 +136,15 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       catch { ui.signingIn = false; ui.signInError = "Couldn't open Google sign-in. Try again."; render(); }
     },
     "copy-friend-link": async () => {
-      const u = new URL(location.href);
-      u.hash = "friends";
-      u.search = `?friend=${store.state.meId}`;
-      try { await navigator.clipboard.writeText(u.toString()); toast("Friend link copied"); }
-      catch { ui.friendLink = u.toString(); render(); }
+      const link = friendLinkFor(store.state.meId, location.href);
+      if (!link) return;
+      // Phones: the share sheet (Messages, Snapchat, ...). Elsewhere: copy it.
+      if (navigator.share) {
+        try { await navigator.share({ title: "MovieMarkey", text: "Add me on MovieMarkey", url: link }); return; }
+        catch (e) { if (e?.name === "AbortError") return; } // closed the sheet: nothing to do
+      }
+      try { await navigator.clipboard.writeText(link); toast("Friend link copied"); }
+      catch { ui.friendLink = link; render(); }
     },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
