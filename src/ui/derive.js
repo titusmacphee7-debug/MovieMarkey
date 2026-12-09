@@ -7,6 +7,7 @@ import { recommend, diversify } from "../logic/recommend.js";
 import { starText } from "./dom.js";
 import { relationships } from "../logic/friends.js";
 import { isExcluded } from "../logic/exclude.js";
+import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
@@ -56,9 +57,12 @@ export function buildCtx({ store, ui, profiles }) {
   const upNext = recommend({ ...base, from: "want", limit: 1e6 });
   const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
 
+  // Your achievements, with progress on each (logic/achievements.js).
+  const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
+
   const nameOf = (id) => profiles.get(id)?.name || "A friend";
   return {
-    store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings,
+    store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings, achievements,
     movies: settings.excludeInSearch ? allowed : movies,
     allMovies: movies,
     isExcluded: (m) => isExcluded(m, settings),

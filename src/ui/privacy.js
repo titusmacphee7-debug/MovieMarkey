@@ -31,11 +31,11 @@ export function privacyView(ui, web = false) {
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>

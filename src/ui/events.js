@@ -29,7 +29,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     cancelClose();
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
-    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null });
+    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
     // v2: overview and cast are already saved for every catalog movie, so just read them.
     if (store.state.platform === "web") {
       store.getDetails(id).then((d) => { if (d) render(); });
@@ -39,7 +39,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     render();
   };
   const reallyClose = () => {
-    Object.assign(ui, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "" });
+    Object.assign(ui, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
     render();
   };
   // Closing plays a short slide-out first, unless animations are off.
@@ -105,6 +105,48 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
     "friend-tip-done": () => did(store.patchMe({ friendTipDone: true })),
+    // ---- your taste page ----
+    "profile-edit": () => {
+      const p = store.state.me.profile;
+      cancelClose();
+      Object.assign(ui, {
+        profileEdit: { tagline: p.tagline, bio: p.bio, favs: [...p.favs], hide: [...p.hide], accent: p.accent, favQuery: "" },
+        sheet: null, starter: null, settings: false, privacy: false, justOpened: true,
+      });
+      render();
+    },
+    "pe-accent": (d) => { if (ui.profileEdit) { ui.profileEdit.accent = d.id; render(); } },
+    "pe-fav-add": (d) => {
+      const p = ui.profileEdit;
+      if (p && p.favs.length < 4 && !p.favs.includes(d.id)) { p.favs = [...p.favs, d.id]; p.favQuery = ""; render(); }
+    },
+    "pe-fav-remove": (d) => { if (ui.profileEdit) { ui.profileEdit.favs = ui.profileEdit.favs.filter((x) => x !== d.id); render(); } },
+    "pe-section": (d) => {
+      const p = ui.profileEdit;
+      if (!p) return;
+      p.hide = p.hide.includes(d.id) ? p.hide.filter((x) => x !== d.id) : [...p.hide, d.id];
+      render();
+    },
+    "pe-save": () => {
+      const p = ui.profileEdit;
+      if (!p) return;
+      const profile = { ...store.state.me.profile, tagline: p.tagline, bio: p.bio, favs: p.favs, hide: p.hide, accent: p.accent };
+      if (did(store.patchMe({ profile }), "Your taste page is updated")) { ui.profileEdit = null; render(); }
+    },
+    "badge-pin": (d) => {
+      const profile = store.state.me.profile;
+      const pinned = profile.showcase.includes(d.id);
+      if (!pinned && profile.showcase.length >= 3) { toast("You can pin 3. Unpin one first."); return; }
+      const showcase = pinned ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
+      did(store.patchMe({ profile: { ...profile, showcase } }), pinned ? "Unpinned" : "Pinned to your profile");
+    },
+    "ach-filter": (d) => { ui.achFilter = d.id; render(); },
+    "ach-group": (d) => {
+      const open = new Set(ui.achOpen);
+      if (open.has(d.id)) open.delete(d.id); else open.add(d.id);
+      ui.achOpen = open;
+      render();
+    },
     "starter-open": () => {
       const cur = store.state.me.starter || {};
       Object.assign(ui, { starter: { love: [...(cur.love || [])], skip: [...(cur.skip || [])], era: cur.era || "any" }, sheet: null });
@@ -287,6 +329,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     const t = ev.target;
     if (t.id === "q") { ui.q = t.value; ui.add = RESET_ADD(); render(); }
     if (t.dataset.draft) ui.drafts[t.dataset.draft] = t.value;
+    // Customize: typing updates the draft without redrawing (so the cursor stays put).
+    if (ui.profileEdit && t.id === "pe-tagline") ui.profileEdit.tagline = t.value;
+    if (ui.profileEdit && t.id === "pe-bio") {
+      ui.profileEdit.bio = t.value;
+      const n = document.getElementById("pe-bio-count");
+      if (n) n.textContent = String(t.value.length);
+    }
+    if (ui.profileEdit && t.id === "pe-favq") { ui.profileEdit.favQuery = t.value; render(); }
   });
   document.addEventListener("change", (ev) => {
     if (ev.target.id === "sort") { ui.sort = ev.target.value; render(); }
@@ -300,7 +350,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter || ui.settings)) close();
+    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter || ui.settings || ui.profileEdit)) close();
   });
   // Closing from inside the sidebar (the ✕ and the backdrop) goes through the same close.
   document.addEventListener("click", (ev) => {

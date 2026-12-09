@@ -55,7 +55,8 @@ export function validateMovie(raw, id = raw?.id) {
   };
 }
 
-// One person's movie entries: { movieId: { s, r, at } }. Bad entries are dropped.
+// One person's movie entries: { movieId: { s, r, at, l? } }. Bad entries are dropped.
+// l: true on a watched movie means it was on your list (marked) before you watched it.
 export function validateEntries(raw, limit = 5000) {
   const out = Object.create(null);
   if (!raw || typeof raw !== "object") return out;
@@ -64,6 +65,7 @@ export function validateEntries(raw, limit = 5000) {
     if (n >= limit) break;
     if (!isSafeId(id) || !e || !STATUSES.has(e.s)) continue;
     out[id] = { s: e.s, r: e.s === "watched" && validRating(e.r) ? e.r : null, at: time(e.at) };
+    if (e.s === "watched" && e.l === true) out[id].l = true;
     n += 1;
   }
   return out;
@@ -125,6 +127,34 @@ function idMap(raw, limit) {
   return out;
 }
 
+// Your Taste page, your way: a short line, a few paragraphs about you, four favourite
+// movies, up to three pinned achievements, sections to hide and an accent colour.
+export const PROFILE_SECTIONS = ["stats", "style", "genres", "ratings", "hours", "decades", "directors", "actors", "favourites", "achievements"];
+export const ACCENTS = ["red", "gold", "orange", "green", "teal", "blue", "purple", "pink"];
+export const BIO_MAX = 1000;
+const BADGE_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
+export function validateProfile(raw) {
+  const p = raw && typeof raw === "object" ? raw : {};
+  const bio = text(p.bio, BIO_MAX * 2).replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, BIO_MAX);
+  const showcase = [...new Set((Array.isArray(p.showcase) ? p.showcase : []).filter((x) => typeof x === "string" && BADGE_ID.test(x)))].slice(0, 3);
+  return {
+    tagline: text(p.tagline, 200).replace(/\s+/g, " ").trim().slice(0, 60),
+    bio,
+    favs: idList(p.favs, 4),
+    showcase,
+    hide: [...new Set(stringList(p.hide, 20, 20).filter((s) => PROFILE_SECTIONS.includes(s)))],
+    accent: ACCENTS.includes(p.accent) ? p.accent : "red",
+  };
+}
+
+// Earned achievements: { achievementId: when }.
+function validateBadges(raw) {
+  const out = Object.create(null);
+  if (!raw || typeof raw !== "object") return out;
+  for (const [id, at] of Object.entries(raw).slice(0, 500)) if (BADGE_ID.test(id)) out[id] = time(at);
+  return out;
+}
+
 // A whole person record: people/<id>. Used for friends AND for your own record.
 export function validatePerson(raw) {
   const r = raw && typeof raw === "object" ? raw : {};
@@ -149,6 +179,9 @@ export function validatePerson(raw) {
     welcomed: r.welcomed === true,
     friendTipDone: r.friendTipDone === true,
     joinedAt: time(r.joinedAt),
+    profile: validateProfile(r.profile),
+    badges: validateBadges(r.badges),
+    badgesSince: time(r.badgesSince), // 0 until achievements were first checked for you
   };
 }
 

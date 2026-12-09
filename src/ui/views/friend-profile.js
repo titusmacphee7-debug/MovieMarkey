@@ -3,7 +3,7 @@
 import { esc, avatar, poster, starText, timeAgo, ICONS } from "../dom.js";
 import { friendView } from "../../logic/privacy.js";
 import { watchTogether, youVsThem } from "../../logic/friends.js";
-import { tasteBlock } from "./profile.js";
+import { tasteBlock, ACCENT_COLOURS } from "./profile.js";
 
 export function friendProfile(ctx, f) {
   const id = f.id;
@@ -15,7 +15,8 @@ export function friendProfile(ctx, f) {
   const vs = youVsThem(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden });
   const name = p.name;
 
-  return `<section class="sec">
+  const profile = person.doc.profile || {};
+  return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     <button class="back" data-friend="">‹ All friends</button>
     <div class="fhead">
       ${avatar(p, true)}
@@ -35,7 +36,7 @@ export function friendProfile(ctx, f) {
       ${vsList(ctx, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
     </div>
 
-    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "" })}
+    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {} })}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">

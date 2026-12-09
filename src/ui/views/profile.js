@@ -1,15 +1,34 @@
-// "Me" tab: your taste profile. tasteBlock() is also used for a friend's profile.
+// "Taste" tab: your taste profile, your way. tasteBlock() is also used for a friend's profile.
+// What's on it: a header you write yourself (a short line, a few paragraphs, an accent
+// colour), your favourite four, then the numbers, each section of which you can hide,
+// and your achievements (views/achievements.js).
 import { esc, poster, starText, genreColour, ICONS } from "../dom.js";
+import { achievementsBlock } from "./achievements.js";
 
-function bars(groups, { colourOf = () => "var(--red)", max = 5, total } = {}) {
-  if (!groups.length) return `<p class="sub">Rate more movies to fill this in.</p>`;
+export const ACCENT_COLOURS = {
+  red: "#e0313f", gold: "#f5b83d", orange: "#ff8a3d", green: "#3ecf7a",
+  teal: "#2bc4c4", blue: "#4f8cff", purple: "#9b6bff", pink: "#ff5fa2",
+};
+
+const SECTION_LABELS = {
+  stats: "Numbers", style: "Critic style", genres: "Top genres", ratings: "How they rate", hours: "Hours by genre",
+  decades: "Favourite decades", directors: "Go-to directors", actors: "Favourite actors", favourites: "Highest rated",
+  achievements: "Achievements",
+};
+export const sectionLabel = (key) => SECTION_LABELS[key] || key;
+
+function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel } = {}) {
+  if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
   const top = groups.slice(0, max);
-  const most = Math.max(...top.map((g) => g.count));
+  const most = Math.max(...top.map(value), 1);
   return `<ul class="bars">${top.map((g) => `<li>
     <span class="bl">${esc(g.name)}</span>
-    <span class="bt"><span style="width:${Math.max(6, (g.count / most) * 100)}%;background:${colourOf(g.name)}"></span></span>
-    <span class="bv">${g.count} · ${g.avg.toFixed(1)}★</span>
+    <span class="bt"><span style="width:${Math.max(6, (value(g) / most) * 100)}%;background:${colourOf(g.name)}"></span></span>
+    <span class="bv">${esc(label(g))}</span>
   </li>`).join("")}</ul>`;
+}
+function defaultLabel(g) {
+  return g.avg != null ? `${g.count} · ${g.avg.toFixed(1)}★` : `${g.count} watched`;
 }
 
 function histogram(h) {
@@ -19,48 +38,83 @@ function histogram(h) {
   </div><div class="hax"><span>½★</span><span>5★</span></div>`;
 }
 
-export function tasteBlock(ctx, taste, { summary = "", summaryControl = "" } = {}) {
+// The part you write: tagline, about, taste words.
+function header(profile, taste) {
+  const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  if (!profile.tagline && !paras.length && !taste.tags.length) return "";
+  return `<div class="about">
+    ${profile.tagline ? `<p class="tagline">${esc(profile.tagline)}</p>` : ""}
+    ${paras.map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
+    ${taste.tags.length ? `<div class="tags">${taste.tags.map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+function favouriteFour(ctx, profile) {
+  const movies = (profile.favs || []).map((id) => ctx.byId.get(id)).filter(Boolean);
+  if (!movies.length) return "";
+  return `<h3 class="h3">Favourite four</h3>
+    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}</div>`;
+}
+
+// profile: their validated profile. earned: { badgeId: when }. evaluated: your own
+// achievements with progress (only on your page). isMe: show the edit controls.
+export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false } = {}) {
+  const hide = new Set(profile.hide || []);
+  const show = (key) => !hide.has(key);
   const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  const panel = (key, body) => (show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
+  const panels = [
+    panel("genres", bars(taste.genres, { colourOf: genreColour })),
+    panel("ratings", taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`),
+    panel("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
+    panel("decades", bars(taste.decades, { max: 4 })),
+    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" })
+      : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
+    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)" })
+      : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`),
+  ].join("");
+
   return `
-    <div class="stats">
+    ${header(profile, taste)}
+    ${favouriteFour(ctx, profile)}
+    ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
-      ${stat(taste.avg != null ? taste.avg.toFixed(1) : "–", "average ★")}
       ${stat(taste.hours, "hours")}
+      ${stat(taste.hoursThisYear, "hours this year")}
+      ${stat(taste.avg != null ? taste.avg.toFixed(1) : "–", "average ★")}
       ${stat(taste.wantCount, "marked")}
-    </div>
-    <div class="style-card">
+    </div>` : ""}
+    ${show("style") ? `<div class="style-card">
       <p class="style">${esc(taste.style.label)}</p>
       <p class="sub">${esc(taste.style.note)}</p>
       ${summary ? `<p class="summary">${esc(summary)}</p>` : ""}
       ${summaryControl}
-    </div>
-    <div class="panels">
-      <div class="panel"><h3>Top genres</h3>${bars(taste.genres, { colourOf: genreColour })}</div>
-      <div class="panel"><h3>How they rate</h3>${taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`}</div>
-      <div class="panel"><h3>Favourite decades</h3>${bars(taste.decades, { max: 4 })}</div>
-      <div class="panel"><h3>Go-to directors</h3>${taste.directors.length
-        ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" })
-        : `<p class="sub">Shows up once 2 movies by the same director are rated.</p>`}</div>
-    </div>
-    ${taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
+    </div>` : ""}
+    ${panels ? `<div class="panels">${panels}</div>` : ""}
+    ${show("favourites") && taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
       <div class="row">${taste.favourites.map((f) => {
         const m = ctx.byId.get(f.id);
         return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
-      }).join("")}</div>` : ""}`;
+      }).join("")}</div>` : ""}
+    ${show("achievements") ? achievementsBlock(ctx, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
 }
 
 export function meView(ctx) {
   const { taste, state, ui } = ctx;
+  const profile = state.me.profile;
   const canAsk = taste.ratedCount >= 5;
   const control = !ui.aiReady ? "" : ui.summaryLoading
     ? `<p class="sub pulse">Claude is reading your ratings…</p>`
     : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
        ${ui.summaryError ? `<p class="sub err">${esc(ui.summaryError)}</p>` : ""}`;
-  return `<section class="sec">
-    <div class="sec-h"><h2>Your taste</h2></div>
+  return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
+    <div class="sec-h"><h2>Your taste</h2>
+      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
-    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control })}
+    ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
+      <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
+    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true })}
     <div class="panel starter">
       <h3>Your taste starter</h3>
       ${state.me.starter?.love?.length || state.me.starter?.skip?.length

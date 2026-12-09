@@ -180,3 +180,51 @@ test("trust: a match from many shared movies counts more than from a few", () =>
   assert.ok(friendWeight({ score: 100, shared: 3 }) > friendWeight({ score: 60, shared: 3 }));
   assert.ok(friendWeight({ score: null, shared: 1 }) < friendWeight({ score: 80, shared: 10 }));
 });
+
+test("taste: recent ratings count more than old ones, and what you keep watching counts too", async () => {
+  const { computeTaste, recencyWeight } = await import("../src/logic/taste.js");
+  const NOW = Date.parse("2026-12-09T12:00:00Z");
+  const YEAR = 365 * 864e5;
+  assert.equal(recencyWeight(NOW, NOW), 1);
+  assert.ok(Math.abs(recencyWeight(NOW - YEAR, NOW) - 0.5) < 1e-9);
+  assert.equal(recencyWeight(NOW - 10 * YEAR, NOW), 0.35, "never below the floor");
+
+  // A tiny catalog where every genre is equally common, so only ratings and watching matter.
+  const mk = (id, genre, extra = {}) => ({ id, title: id, year: 2000, genres: [genre], director: `Dir ${id}`, runtime: 100, cast: [`Actor ${id}`], ...extra });
+  const movies = [];
+  for (const g of ["Comedy", "Horror", "Drama", "Western"]) for (let i = 0; i < 10; i++) movies.push(mk(`${g.toLowerCase()}-${i}`, g));
+  const byId = new Map(movies.map((m) => [m.id, m]));
+  const e = (r, at) => ({ s: "watched", r, at });
+
+  // Same 5-star ratings, but Horror's are recent and Comedy's are 3 years old.
+  // (Without recency they'd tie, and the tie goes to Comedy alphabetically.)
+  const recency = {
+    "horror-0": e(5, NOW), "horror-1": e(5, NOW), "horror-2": e(5, NOW),
+    "comedy-0": e(5, NOW - 3 * YEAR), "comedy-1": e(5, NOW - 3 * YEAR), "comedy-2": e(5, NOW - 3 * YEAR),
+    "drama-0": e(1, NOW), "drama-1": e(1, NOW), "drama-2": e(1, NOW),
+  };
+  const t = computeTaste(recency, byId, NOW);
+  assert.deepEqual(t.genres.map((g) => g.name), ["Horror", "Comedy", "Drama"]);
+
+  // Westerns watched again and again without rating beat a single well-rated Drama.
+  const volume = { "drama-0": e(4, NOW) };
+  for (let i = 0; i < 6; i++) volume[`western-${i}`] = e(null, NOW);
+  assert.equal(computeTaste(volume, byId, NOW).genres[0].name, "Western");
+  assert.equal(computeTaste(volume, byId, NOW).genres[0].avg, null, "no ratings: no average shown");
+});
+
+test("taste: actors, hours by genre, this year's hours and taste words", async () => {
+  const { computeTaste } = await import("../src/logic/taste.js");
+  const NOW = Date.parse("2026-12-09T12:00:00Z");
+  const lastYear = Date.parse("2025-06-01T00:00:00Z");
+  const t = computeTaste({
+    "hereditary-2018": w(5), "us-2019": w(4), "nope-2022": w(4.5), "it-follows-2014": w(4),
+    "the-babadook-2014": w(4), "john-wick-2014": { s: "watched", r: 4, at: lastYear }, "the-matrix-1999": { s: "watched", r: 5, at: lastYear },
+  }, byId, NOW);
+  assert.ok(t.actors.some((a) => a.name === "Keanu Reeves" && a.count === 2));
+  assert.equal(t.hoursByGenre[0].name, "Horror");
+  assert.ok(t.hoursByGenre[0].hours > 8 && t.hoursByGenre[0].hours < 11);
+  assert.ok(t.hoursThisYear < t.hours, "last year's watches don't count toward this year");
+  assert.ok(t.tags.includes("Horror hound"), t.tags.join(", "));
+  assert.deepEqual(computeTaste({ "heat-1995": w(5) }, byId, NOW).tags, [], "too few movies for taste words");
+});

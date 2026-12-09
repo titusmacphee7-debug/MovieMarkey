@@ -349,6 +349,47 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .trig-more{margin-top:12px}
 .trig-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
 .trig .credit{margin-top:16px}
+/* Taste page: your header, favourite four, accent colour */
+.taste-page{--accent:var(--red)}
+.taste-page .sec-h .btn svg{width:16px;height:16px}
+.about{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:14px;padding:14px 16px;margin:12px 0}
+.about .tagline{font:800 20px/1.25 var(--disp);color:var(--accent);margin:0 0 8px}
+.about p{margin:0 0 8px;line-height:1.5}
+.about .tags{margin-top:8px}
+.hint-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--surface);border:1px dashed var(--accent);border-radius:14px;padding:14px 16px;margin:12px 0;cursor:pointer}
+.hint-card b{color:var(--accent)}
+.fav4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+.taste-page .stats .stat b{color:var(--accent)}
+/* Customize sheet */
+.pe h3,.pe .h3{display:block;margin:18px 0 6px}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;background:var(--c);cursor:pointer}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 2px var(--c)}
+.fav-picked{margin:6px 0 10px;padding-left:22px}
+.fav-picked li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pick-list{list-style:none;margin:8px 0 0;padding:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.pick-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}
+.btn.xs{min-height:32px;padding:4px 10px;font-size:13px;border-radius:9px}
+.btn.xs.on{background:var(--accent,var(--gold));border-color:var(--accent,var(--gold));color:#1b0b10}
+/* Achievements */
+.achs{margin-top:22px}
+.ach-total{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.ach-total span{display:block;height:100%;background:linear-gradient(90deg,var(--accent,var(--red)),var(--gold))}
+.achs h4{margin:14px 0 4px}
+.ach-list{list-style:none;margin:6px 0 0;padding:0}
+.ach{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ach-b{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.ach-medal{flex:none;width:34px;height:34px;border-radius:50%;background:var(--m);box-shadow:inset 0 -3px 0 #0004,0 0 0 2px #fff2;position:relative}
+.ach-medal::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#1b0b10;font-size:15px}
+.ach.bronze{--m:#c8834d}.ach.silver{--m:#c9ced6}.ach.gold{--m:#f5b83d}.ach.platinum{--m:#8fe3e0}.ach.diamond{--m:linear-gradient(135deg,#9bd2ff,#e5b3ff)}
+.ach.locked .ach-medal{filter:grayscale(1);opacity:.35}
+.ach.locked strong{color:var(--muted)}
+.ach-bar{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px;max-width:220px}
+.ach-bar span{display:block;height:100%;background:var(--m)}
+.ach-list.pins .ach{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+.ach-group{border-bottom:1px solid var(--line)}
+.ach-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:8px 2px;background:none;border:0;font-weight:700;cursor:pointer;text-align:left}
+@media (max-width:520px){.fav4{grid-template-columns:repeat(4,1fr);gap:6px}}
 </style>
 </head>
 <body>
@@ -490,6 +531,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (n >= limit) break;
       if (!isSafeId(id) || !e || !STATUSES.has(e.s)) continue;
       out[id] = { s: e.s, r: e.s === "watched" && validRating(e.r) ? e.r : null, at: time(e.at) };
+      if (e.s === "watched" && e.l === true) out[id].l = true;
       n += 1;
     }
     return out;
@@ -540,6 +582,29 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     for (const [id, at] of Object.entries(raw).slice(0, limit)) if (isSafeId(id)) out[id] = time(at);
     return out;
   }
+  var PROFILE_SECTIONS = ["stats", "style", "genres", "ratings", "hours", "decades", "directors", "actors", "favourites", "achievements"];
+  var ACCENTS = ["red", "gold", "orange", "green", "teal", "blue", "purple", "pink"];
+  var BIO_MAX = 1e3;
+  var BADGE_ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
+  function validateProfile(raw) {
+    const p = raw && typeof raw === "object" ? raw : {};
+    const bio = text(p.bio, BIO_MAX * 2).replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, BIO_MAX);
+    const showcase = [...new Set((Array.isArray(p.showcase) ? p.showcase : []).filter((x) => typeof x === "string" && BADGE_ID.test(x)))].slice(0, 3);
+    return {
+      tagline: text(p.tagline, 200).replace(/\s+/g, " ").trim().slice(0, 60),
+      bio,
+      favs: idList(p.favs, 4),
+      showcase,
+      hide: [...new Set(stringList(p.hide, 20, 20).filter((s) => PROFILE_SECTIONS.includes(s)))],
+      accent: ACCENTS.includes(p.accent) ? p.accent : "red"
+    };
+  }
+  function validateBadges(raw) {
+    const out = /* @__PURE__ */ Object.create(null);
+    if (!raw || typeof raw !== "object") return out;
+    for (const [id, at] of Object.entries(raw).slice(0, 500)) if (BADGE_ID.test(id)) out[id] = time(at);
+    return out;
+  }
   function validatePerson(raw) {
     const r = raw && typeof raw === "object" ? raw : {};
     const seen = /* @__PURE__ */ Object.create(null);
@@ -562,7 +627,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       ignored: idList(r.ignored, 500),
       welcomed: r.welcomed === true,
       friendTipDone: r.friendTipDone === true,
-      joinedAt: time(r.joinedAt)
+      joinedAt: time(r.joinedAt),
+      profile: validateProfile(r.profile),
+      badges: validateBadges(r.badges),
+      badgesSince: time(r.badgesSince)
+      // 0 until achievements were first checked for you
     };
   }
   function validateReview(raw) {
@@ -800,6 +869,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         const old = entries[movieId];
         if (!s) delete entries[movieId];
         else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
+        if (s === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
         return changeMe({ entries });
       },
       setRating(movieId, r) {
@@ -807,6 +877,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         const entries = { ...state.me.entries };
         const old = entries[movieId];
         entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
+        if (old?.s === "want" || old?.l) entries[movieId].l = true;
         return changeMe({ entries });
       },
       async setReview(movieId, text2) {
@@ -11907,53 +11978,140 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   ];
 
   // src/logic/taste.js
+  var PRIOR = 2;
+  var HALF_LIFE_DAYS = 365;
+  var MIN_WEIGHT = 0.35;
+  var VOLUME_WEIGHT = 0.35;
+  var DAY = 864e5;
   function rated(entries) {
-    return Object.entries(entries || {}).filter(([, e]) => e && e.s === "watched" && typeof e.r === "number").map(([movieId, e]) => ({ movieId, rating: e.r }));
+    return Object.entries(entries || {}).filter(([, e]) => e && e.s === "watched" && typeof e.r === "number").map(([movieId, e]) => ({ movieId, rating: e.r, at: e.at || 0 }));
   }
   function average(nums) {
     return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : null;
   }
-  var PRIOR = 2;
-  function rankGroups(list, keysOf, overallAvg) {
+  var median = (nums) => {
+    if (!nums.length) return null;
+    const s = [...nums].sort((a, b) => a - b);
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+  };
+  function recencyWeight(at, now = Date.now()) {
+    if (!at) return MIN_WEIGHT;
+    const days = Math.max(0, (now - at) / DAY);
+    return Math.max(MIN_WEIGHT, 0.5 ** (days / HALF_LIFE_DAYS));
+  }
+  var baseCache = /* @__PURE__ */ new WeakMap();
+  function catalogShares(moviesById) {
+    if (baseCache.has(moviesById)) return baseCache.get(moviesById);
+    const genre = /* @__PURE__ */ new Map();
+    const decade = /* @__PURE__ */ new Map();
+    let n = 0;
+    for (const m of moviesById.values()) {
+      n += 1;
+      for (const g of m.genres || []) genre.set(g, (genre.get(g) || 0) + 1);
+      const d = decadeOf(m.year);
+      decade.set(d, (decade.get(d) || 0) + 1);
+    }
+    const share = (map) => new Map([...map].map(([k, v]) => [k, v / Math.max(1, n)]));
+    const out = { genre: share(genre), decade: share(decade) };
+    baseCache.set(moviesById, out);
+    return out;
+  }
+  function rankGroups(watched, keysOf, { avg, now, base = null, totalWatched }) {
     const groups = /* @__PURE__ */ new Map();
-    for (const item of list) {
+    for (const item of watched) {
       for (const key of keysOf(item)) {
-        const g = groups.get(key) || { name: key, count: 0, sum: 0 };
+        if (!key) continue;
+        const g = groups.get(key) || { name: key, count: 0, rated: 0, sum: 0, wsum: 0, wtotal: 0, minutes: 0 };
         g.count += 1;
-        g.sum += item.rating;
+        g.minutes += item.movie.runtime || 0;
+        if (typeof item.rating === "number") {
+          const w = recencyWeight(item.at, now);
+          g.rated += 1;
+          g.sum += item.rating;
+          g.wsum += w * item.rating;
+          g.wtotal += w;
+        }
         groups.set(key, g);
       }
     }
-    return [...groups.values()].map((g) => ({
-      name: g.name,
-      count: g.count,
-      avg: g.sum / g.count,
-      score: (g.sum + PRIOR * overallAvg) / (g.count + PRIOR)
-    })).sort((a, b) => b.score - a.score || b.count - a.count);
+    return [...groups.values()].map((g) => {
+      const shrunk = (g.wsum + PRIOR * avg) / (g.wtotal + PRIOR);
+      let volume = 0;
+      if (base && totalWatched) {
+        const over = Math.log2((g.count / totalWatched + 0.01) / ((base.get(g.name) || 0) + 0.01));
+        volume = Math.max(-1, Math.min(2, over)) * Math.min(1, g.count / 5);
+      }
+      return {
+        name: g.name,
+        count: g.count,
+        rated: g.rated,
+        avg: g.rated ? g.sum / g.rated : null,
+        minutes: g.minutes,
+        score: shrunk - avg + VOLUME_WEIGHT * volume
+      };
+    }).sort((a, b) => b.score - a.score || b.count - a.count || a.name.localeCompare(b.name));
   }
-  function criticStyle(avg, spread) {
-    if (avg == null) return { label: "Just getting started", note: "Rate a few movies to see your style." };
+  function criticStyle(avg, spread, ratedCount = 10) {
+    if (avg == null || ratedCount < 3) return { label: "Just getting started", note: "Rate a few movies to see your style." };
     if (spread >= 1.3) return { label: "All or nothing", note: "You either love it or you don't." };
     if (avg >= 4) return { label: "Generous critic", note: "You find something to love in most movies." };
     if (avg <= 2.75) return { label: "Tough critic", note: "A high rating from you means something." };
     return { label: "Balanced critic", note: "You use the whole scale." };
   }
-  function computeTaste(entries, moviesById) {
+  var GENRE_WORD = {
+    Action: "Action junkie",
+    Adventure: "Adventurer",
+    Animation: "Animation fan",
+    Biography: "True-story fan",
+    Comedy: "Comedy lover",
+    Crime: "Crime buff",
+    Documentary: "Doc nerd",
+    Drama: "Drama devotee",
+    Family: "Family-night pro",
+    Fantasy: "Fantasy dreamer",
+    History: "History buff",
+    Horror: "Horror hound",
+    Musical: "Musical lover",
+    Mystery: "Mystery solver",
+    Romance: "Romantic",
+    "Sci-Fi": "Sci-fi head",
+    Sport: "Sports-movie fan",
+    Thriller: "Thrill seeker",
+    War: "War-film buff",
+    Western: "Western rider"
+  };
+  function tasteTags({ genres, runtime, year, watchedCount }) {
+    if (watchedCount < 5) return [];
+    const tags = genres.filter((g) => g.count >= 3 && g.score > 0).slice(0, 2).map((g) => GENRE_WORD[g.name] || `${g.name} fan`);
+    if (year != null && year < 1985) tags.push("Classic soul");
+    else if (year != null && year >= 2015) tags.push("Up to date");
+    if (runtime != null && runtime >= 135) tags.push("Epic lover");
+    else if (runtime != null && runtime < 95) tags.push("Short and sweet");
+    return tags;
+  }
+  function computeTaste(entries, moviesById, now = Date.now()) {
     const all = Object.entries(entries || {});
-    const watched = all.filter(([, e]) => e?.s === "watched").map(([id]) => id);
+    const watched = all.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ movieId: id, rating: typeof e.r === "number" ? e.r : null, at: e.at || 0, movie: moviesById.get(id) })).filter((x) => x.movie);
     const want = all.filter(([, e]) => e?.s === "want").map(([id]) => id);
-    const list = rated(entries).map((x) => ({ ...x, movie: moviesById.get(x.movieId) })).filter((x) => x.movie);
-    const ratings = list.map((x) => x.rating);
+    const ratings = watched.filter((x) => x.rating != null).map((x) => x.rating);
     const avg = average(ratings);
     const spread = ratings.length > 1 ? Math.sqrt(average(ratings.map((r) => (r - avg) ** 2))) : 0;
     const histogram2 = Array(10).fill(0);
     for (const r of ratings) histogram2[Math.round(r * 2) - 1] += 1;
-    const base = avg ?? 3;
-    const genres = rankGroups(list, (x) => x.movie.genres, base);
-    const decades = rankGroups(list, (x) => [decadeOf(x.movie.year)], base);
-    const directors = rankGroups(list, (x) => [x.movie.director], base).filter((d) => d.count >= 2);
-    const minutes = watched.reduce((sum, id) => sum + (moviesById.get(id)?.runtime || 0), 0);
-    const favourites = [...list].sort((a, b) => b.rating - a.rating).slice(0, 6).map((x) => ({ id: x.movieId, rating: x.rating }));
+    const shares = catalogShares(moviesById);
+    const opts = { avg: avg ?? 3, now, totalWatched: watched.length };
+    const genres = rankGroups(watched, (x) => x.movie.genres, { ...opts, base: shares.genre });
+    const decades = rankGroups(watched, (x) => [decadeOf(x.movie.year)], { ...opts, base: shares.decade });
+    const directors = rankGroups(watched, (x) => [x.movie.director], opts).filter((d) => d.count >= 2 && d.name !== "Unknown");
+    const actors = rankGroups(watched, (x) => (x.movie.cast || []).slice(0, 3), opts).filter((d) => d.count >= 2);
+    const minutes = watched.reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
+    const yearStart = new Date(new Date(now).getFullYear(), 0, 1).getTime();
+    const minutesThisYear = watched.filter((x) => x.at >= yearStart).reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
+    const hoursByGenre = [...genres].filter((g) => g.minutes).sort((a, b) => b.minutes - a.minutes).map((g) => ({ name: g.name, hours: Math.round(g.minutes / 6) / 10 }));
+    const runtime = median(watched.map((x) => x.movie.runtime).filter(Boolean));
+    const year = median(watched.map((x) => x.movie.year).filter(Boolean));
+    const favourites = watched.filter((x) => x.rating != null).sort((a, b) => b.rating - a.rating || b.at - a.at).slice(0, 6).map((x) => ({ id: x.movieId, rating: x.rating }));
     return {
       watchedCount: watched.length,
       wantCount: want.length,
@@ -11961,11 +12119,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       avg,
       spread,
       histogram: histogram2,
-      style: criticStyle(avg, spread),
+      style: criticStyle(avg, spread, ratings.length),
       genres,
       decades,
       directors,
+      actors,
       hours: Math.round(minutes / 60),
+      hoursThisYear: Math.round(minutesThisYear / 60),
+      hoursByGenre,
+      runtime,
+      year,
+      tags: tasteTags({ genres, runtime, year, watchedCount: watched.length }),
       favourites
     };
   }
@@ -12451,6 +12615,329 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
   var isExcluded = (movie, settings) => excludedBecause(movie, settings) !== null;
 
+  // src/logic/achievements.js
+  var TIERS = ["bronze", "silver", "gold", "platinum", "diamond"];
+  var GROUPS = [
+    ["watching", "Watching", "\u{1F3AC}"],
+    ["list", "Your list", "\u{1F516}"],
+    ["critic", "Rating and reviews", "\u2B50"],
+    ["genres", "Genres", "\u{1F3AD}"],
+    ["decades", "Through the decades", "\u{1F4C5}"],
+    ["explorer", "Explorer", "\u{1F9ED}"],
+    ["habits", "Habits", "\u{1F37F}"],
+    ["social", "Friends and profile", "\u{1F91D}"]
+  ];
+  var defs = [];
+  function ladder(group, idBase, metric, unit, goals, describe) {
+    goals.forEach(([goal, name], i) => {
+      const tier = TIERS[Math.min(TIERS.length - 1, Math.round(i / Math.max(1, goals.length - 1) * (TIERS.length - 1)))];
+      defs.push({ id: `${idBase}-${goal}`, group, name, desc: describe(goal), goal, metric, unit, tier });
+    });
+  }
+  var plural = (n, one, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+  ladder("watching", "hours", (s) => s.hours, "hours", [
+    [1, "First Hour"],
+    [5, "Popcorn Break"],
+    [10, "Ten-Hour Tour"],
+    [24, "A Whole Day"],
+    [50, "Fifty Hours"],
+    [100, "Century Club"],
+    [168, "A Week of Movies"],
+    [250, "Screen Time"],
+    [500, "Film Fanatic"],
+    [750, "Projectionist"],
+    [1e3, "Thousand-Hour Legend"],
+    [2e3, "Lives at the Movies"]
+  ], (n) => `Watch ${plural(n, "hour")} of movies`);
+  ladder("watching", "watched", (s) => s.watched, "movies", [
+    [1, "Opening Night"],
+    [5, "Getting Started"],
+    [10, "Double Digits"],
+    [25, "Regular"],
+    [50, "Half Century"],
+    [75, "Three Quarters"],
+    [100, "Centurion"],
+    [150, "Cinephile"],
+    [200, "Double Century"],
+    [300, "Unstoppable"],
+    [500, "Film Scholar"],
+    [750, "Archivist"],
+    [1e3, "The Thousand"]
+  ], (n) => `Watch ${plural(n, "movie")}`);
+  ladder("list", "marked", (s) => s.marked, "movies", [
+    [1, "Noted"],
+    [10, "Wishlist"],
+    [25, "Big Plans"],
+    [50, "Never Bored"],
+    [100, "Endless Queue"],
+    [250, "Collector"],
+    [500, "The Vault"]
+  ], (n) => `Mark ${plural(n, "movie")} to watch`);
+  ladder("list", "from-list", (s) => s.fromList, "movies", [
+    [1, "Follow Through"],
+    [5, "Promise Keeper"],
+    [10, "List Crusher"],
+    [25, "Checked Off"],
+    [50, "Backlog Buster"],
+    [100, "Queue Conqueror"],
+    [250, "Clean Slate"]
+  ], (n) => `Watch ${plural(n, "movie")} you'd marked`);
+  ladder("critic", "rated", (s) => s.rated, "ratings", [
+    [1, "First Verdict"],
+    [10, "Critic in Training"],
+    [25, "Opinionated"],
+    [50, "Reviewer's Eye"],
+    [100, "Seasoned Critic"],
+    [250, "Chief Critic"],
+    [500, "Rating Machine"]
+  ], (n) => `Rate ${plural(n, "movie")}`);
+  ladder("critic", "reviews", (s) => s.reviews, "reviews", [
+    [1, "First Words"],
+    [5, "Storyteller"],
+    [10, "Columnist"],
+    [25, "Essayist"],
+    [50, "Film Writer"],
+    [100, "Published Critic"]
+  ], (n) => `Write ${plural(n, "review")}`);
+  ladder(
+    "critic",
+    "five-stars",
+    (s) => s.fiveStars,
+    "5\u2605 ratings",
+    [[1, "Perfect Score"], [10, "Easy to Please"], [50, "Five-Star Fan"]],
+    (n) => `Give ${n === 1 ? "a movie" : `${n} movies`} 5 stars`
+  );
+  ladder("critic", "half-star", (s) => s.halfStars, "\xBD\u2605 ratings", [[1, "Ouch"]], () => "Give a movie half a star");
+  ladder("critic", "full-range", (s) => s.ratingValues, "different ratings", [[10, "Full Range"]], () => "Use every rating from \xBD to 5 stars");
+  var GENRE_TITLES = ["Rookie", "Fan", "Buff", "Expert", "Legend"];
+  var GENRE_GOALS = [5, 10, 25, 50, 100];
+  var SMALL_GENRES = /* @__PURE__ */ new Set(["Biography", "Sport"]);
+  for (const g of GENRES) {
+    const slug = g.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    const goals = GENRE_GOALS.filter((n) => !(SMALL_GENRES.has(g) && n > 50));
+    ladder(
+      "genres",
+      `genre-${slug}`,
+      (s) => s.genres[g] || 0,
+      `${g} movies`,
+      goals.map((n, i) => [n, `${g} ${GENRE_TITLES[i]}`]),
+      (n) => `Watch ${n} ${g} movies`
+    );
+  }
+  ladder(
+    "genres",
+    "genres-tried",
+    (s) => s.genresTried,
+    "genres",
+    [[5, "Sampler"], [10, "Genre Hopper"], [15, "Explorer"], [20, "Omnivore"]],
+    (n) => `Watch movies from ${n} different genres`
+  );
+  var DECADE_GOALS = [[1, "Visitor"], [10, "Regular"], [25, "Local"]];
+  for (let d = 1920; d <= 2020; d += 10) {
+    const name = `${d}s`;
+    const goals = d === 1920 ? DECADE_GOALS.slice(0, 2) : DECADE_GOALS;
+    ladder(
+      "decades",
+      `decade-${name}`,
+      (s) => s.decades[name] || 0,
+      `${name} movies`,
+      goals.map(([n, t]) => [n, `${name} ${t}`]),
+      (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} from the ${name}`
+    );
+  }
+  ladder(
+    "decades",
+    "decades-tried",
+    (s) => s.decadesTried,
+    "decades",
+    [[5, "Time Traveller"], [8, "Century Surfer"], [10, "All of Film History"]],
+    (n) => `Watch movies from ${n} different decades`
+  );
+  ladder(
+    "explorer",
+    "director",
+    (s) => s.topDirector,
+    "by one director",
+    [[3, "Director's Fan"], [5, "Auteur Follower"], [10, "Completionist"]],
+    (n) => `Watch ${n} movies by the same director`
+  );
+  ladder(
+    "explorer",
+    "actor",
+    (s) => s.topActor,
+    "with one actor",
+    [[5, "Familiar Face"], [10, "Superfan"], [20, "Number One Fan"]],
+    (n) => `Watch ${n} movies with the same actor`
+  );
+  ladder(
+    "explorer",
+    "classics",
+    (s) => s.classics,
+    "pre-1970 movies",
+    [[1, "Old Soul"], [10, "Golden Age"], [25, "Film History"], [50, "Classic Collector"]],
+    (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} made before 1970`
+  );
+  ladder(
+    "explorer",
+    "new",
+    (s) => s.fresh,
+    "new movies",
+    [[5, "Fresh"], [10, "In the Know"], [25, "Opening Weekend"]],
+    (n) => `Watch ${n} movies from this year or last`
+  );
+  ladder(
+    "explorer",
+    "epic",
+    (s) => s.epics,
+    "3-hour movies",
+    [[1, "Long Haul"], [5, "Marathoner"], [10, "Endurance"]],
+    (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} 3 hours or longer`
+  );
+  ladder(
+    "explorer",
+    "short",
+    (s) => s.shorts,
+    "short movies",
+    [[10, "Quick Bite"], [25, "Snack Pack"], [50, "Short and Sweet"]],
+    (n) => `Watch ${n} movies under 90 minutes`
+  );
+  ladder(
+    "explorer",
+    "hidden-gem",
+    (s) => s.lovedUnknown,
+    "loved unknowns",
+    [[1, "Hidden Gem"], [5, "Gem Hunter"]],
+    (n) => `Give 4.5\u2605 or more to ${n === 1 ? "a movie" : `${n} movies`} none of your friends have seen`
+  );
+  ladder(
+    "habits",
+    "same-day",
+    (s) => s.bestDay,
+    "in one day",
+    [[2, "Double Feature"], [3, "Triple Feature"], [5, "Marathon Day"]],
+    (n) => `Watch ${n} movies in one day`
+  );
+  ladder(
+    "habits",
+    "streak",
+    (s) => s.streak,
+    "days in a row",
+    [[3, "On a Roll"], [7, "Week Streak"], [14, "Fortnight"], [30, "Every Single Day"]],
+    (n) => `Watch a movie ${n} days in a row`
+  );
+  ladder(
+    "habits",
+    "weekend",
+    (s) => s.weekendDays,
+    "weekend days",
+    [[5, "Weekend Warrior"], [20, "Saturday Night Regular"]],
+    (n) => `Watch movies on ${n} different weekend days`
+  );
+  ladder(
+    "social",
+    "friends",
+    (s) => s.friends,
+    "friends",
+    [[1, "Plus One"], [3, "Movie Crew"], [5, "Squad"], [10, "Film Club"]],
+    (n) => `Have ${plural(n, "friend")} on MovieMarkey`
+  );
+  ladder(
+    "social",
+    "match",
+    (s) => s.bestMatch,
+    "% match",
+    [[80, "Same Wavelength"], [90, "Kindred Spirits"]],
+    (n) => `Reach a ${n}% taste match with a friend`
+  );
+  ladder("social", "bio", (s) => s.bio, "", [[1, "About Me"]], () => "Write something about yourself on your Taste page");
+  ladder("social", "favs", (s) => s.favs, "favourites", [[4, "Favourite Four"]], () => "Pick your four favourite movies");
+  ladder("social", "showcase", (s) => s.showcase, "pinned", [[1, "Show Off"]], () => "Pin an achievement to your profile");
+  var ACHIEVEMENTS = Object.freeze(defs);
+  var ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));
+  var byAchievementId = new Map(defs.map((d) => [d.id, d]));
+  var dayKey = (at) => {
+    const d = new Date(at);
+    return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  };
+  function achievementStats(me, moviesById, { reviews = 0, friends = [], now = Date.now() } = {}) {
+    const entries = Object.entries(me?.entries || {});
+    const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
+    const known = watched.filter((x) => x.m);
+    const ratings = watched.map((x) => x.e.r).filter((r) => typeof r === "number");
+    const count2 = (list, keyOf) => {
+      const map = {};
+      for (const x of list) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
+      return map;
+    };
+    const genres = count2(known, (x) => x.m.genres || []);
+    const decades = count2(known.filter((x) => x.m.year), (x) => [decadeOf(x.m.year)]);
+    const most = (map) => Math.max(0, ...Object.values(map));
+    const thisYear = new Date(now).getFullYear();
+    const days = /* @__PURE__ */ new Map();
+    for (const x of watched) if (x.e.at) {
+      const k = dayKey(x.e.at);
+      days.set(k, (days.get(k) || 0) + 1);
+    }
+    let streak = 0;
+    for (const k of days.keys()) {
+      const [y, mo, d] = k.split("-").map(Number);
+      const prev = dayKey(new Date(y, mo - 1, d - 1).getTime());
+      if (days.has(prev)) continue;
+      let run = 1;
+      for (let i = 1; days.has(dayKey(new Date(y, mo - 1, d + i).getTime())); i++) run += 1;
+      streak = Math.max(streak, run);
+    }
+    const weekendDays = [...days.keys()].filter((k) => {
+      const [y, mo, d] = k.split("-").map(Number);
+      const wd = new Date(y, mo - 1, d).getDay();
+      return wd === 0 || wd === 6;
+    }).length;
+    const friendsSeen = new Set(friends.flatMap((f) => Object.entries(f.entries || {}).filter(([, e]) => e?.s === "watched").map(([id]) => id)));
+    const profile = me?.profile || {};
+    return {
+      hours: Math.floor(known.reduce((sum, x) => sum + (x.m.runtime || 0), 0) / 60),
+      watched: watched.length,
+      marked: entries.filter(([, e]) => e?.s === "want").length + watched.filter((x) => x.e.l).length,
+      fromList: watched.filter((x) => x.e.l).length,
+      rated: ratings.length,
+      reviews,
+      fiveStars: ratings.filter((r) => r === 5).length,
+      halfStars: ratings.filter((r) => r === 0.5).length,
+      ratingValues: new Set(ratings).size,
+      genres,
+      genresTried: Object.keys(genres).length,
+      decades,
+      decadesTried: Object.keys(decades).length,
+      topDirector: most(count2(known, (x) => x.m.director && x.m.director !== "Unknown" ? [x.m.director] : [])),
+      topActor: most(count2(known, (x) => (x.m.cast || []).slice(0, 3))),
+      classics: known.filter((x) => x.m.year && x.m.year < 1970).length,
+      fresh: known.filter((x) => x.m.year && x.m.year >= thisYear - 1).length,
+      epics: known.filter((x) => (x.m.runtime || 0) >= 180).length,
+      shorts: known.filter((x) => x.m.runtime && x.m.runtime < 90).length,
+      lovedUnknown: friends.length ? watched.filter((x) => typeof x.e.r === "number" && x.e.r >= 4.5 && !friendsSeen.has(x.id)).length : 0,
+      bestDay: most(Object.fromEntries(days)),
+      streak,
+      weekendDays,
+      friends: friends.length,
+      bestMatch: Math.max(0, ...friends.map((f) => f.match?.score ?? 0)),
+      bio: profile.bio ? 1 : 0,
+      favs: (profile.favs || []).length,
+      showcase: (profile.showcase || []).length
+    };
+  }
+  function evaluateAchievements(stats) {
+    return ACHIEVEMENTS.map((d) => {
+      const value = Math.max(0, Number(d.metric(stats)) || 0);
+      return { ...d, value, done: value >= d.goal, progress: Math.min(1, value / d.goal) };
+    });
+  }
+  function upNext(evaluated, n = 4) {
+    return evaluated.filter((a) => !a.done && a.value > 0).sort((a, b) => b.progress - a.progress || a.goal - b.goal).slice(0, n);
+  }
+  function newlyEarned(evaluated, saved = {}) {
+    return evaluated.filter((a) => a.done && !(a.id in saved));
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var isCatalogMovie = (id) => catalogIds.has(id);
@@ -12478,8 +12965,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const starter = state.me.starter;
     const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
     const unwatched = recommend({ ...base, limit: 1e6 });
-    const upNext = recommend({ ...base, from: "want", limit: 1e6 });
-    const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
+    const upNext2 = recommend({ ...base, from: "want", limit: 1e6 });
+    const guesses = new Map([...unwatched, ...upNext2].map((r) => [r.movie.id, r.score]));
+    const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
     const nameOf = (id) => profiles2.get(id)?.name || "A friend";
     return {
       store: store2,
@@ -12493,11 +12981,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       rel,
       publicPeople,
       settings,
+      achievements,
       movies: settings.excludeInSearch ? allowed : movies,
       allMovies: movies,
       isExcluded: (m) => isExcluded(m, settings),
       recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
-      upNext: upNext.slice(0, 20),
+      upNext: upNext2.slice(0, 20),
       // No guesses until Markey has something to go on.
       guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
       nameOf,
@@ -13060,7 +13549,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       cancelClose();
       const r = from?.getBoundingClientRect?.();
       ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
-      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null });
+      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
       if (store2.state.platform === "web") {
         store2.getDetails(id).then((d) => {
           if (d) render2();
@@ -13071,7 +13560,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       render2();
     };
     const reallyClose = () => {
-      Object.assign(ui2, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "" });
+      Object.assign(ui2, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
       render2();
     };
     let closeTimer = null;
@@ -13180,6 +13669,76 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       },
       "welcome-done": () => did(store2.patchMe({ welcomed: true })),
       "friend-tip-done": () => did(store2.patchMe({ friendTipDone: true })),
+      // ---- your taste page ----
+      "profile-edit": () => {
+        const p = store2.state.me.profile;
+        cancelClose();
+        Object.assign(ui2, {
+          profileEdit: { tagline: p.tagline, bio: p.bio, favs: [...p.favs], hide: [...p.hide], accent: p.accent, favQuery: "" },
+          sheet: null,
+          starter: null,
+          settings: false,
+          privacy: false,
+          justOpened: true
+        });
+        render2();
+      },
+      "pe-accent": (d) => {
+        if (ui2.profileEdit) {
+          ui2.profileEdit.accent = d.id;
+          render2();
+        }
+      },
+      "pe-fav-add": (d) => {
+        const p = ui2.profileEdit;
+        if (p && p.favs.length < 4 && !p.favs.includes(d.id)) {
+          p.favs = [...p.favs, d.id];
+          p.favQuery = "";
+          render2();
+        }
+      },
+      "pe-fav-remove": (d) => {
+        if (ui2.profileEdit) {
+          ui2.profileEdit.favs = ui2.profileEdit.favs.filter((x) => x !== d.id);
+          render2();
+        }
+      },
+      "pe-section": (d) => {
+        const p = ui2.profileEdit;
+        if (!p) return;
+        p.hide = p.hide.includes(d.id) ? p.hide.filter((x) => x !== d.id) : [...p.hide, d.id];
+        render2();
+      },
+      "pe-save": () => {
+        const p = ui2.profileEdit;
+        if (!p) return;
+        const profile = { ...store2.state.me.profile, tagline: p.tagline, bio: p.bio, favs: p.favs, hide: p.hide, accent: p.accent };
+        if (did(store2.patchMe({ profile }), "Your taste page is updated")) {
+          ui2.profileEdit = null;
+          render2();
+        }
+      },
+      "badge-pin": (d) => {
+        const profile = store2.state.me.profile;
+        const pinned = profile.showcase.includes(d.id);
+        if (!pinned && profile.showcase.length >= 3) {
+          toast2("You can pin 3. Unpin one first.");
+          return;
+        }
+        const showcase = pinned ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
+        did(store2.patchMe({ profile: { ...profile, showcase } }), pinned ? "Unpinned" : "Pinned to your profile");
+      },
+      "ach-filter": (d) => {
+        ui2.achFilter = d.id;
+        render2();
+      },
+      "ach-group": (d) => {
+        const open2 = new Set(ui2.achOpen);
+        if (open2.has(d.id)) open2.delete(d.id);
+        else open2.add(d.id);
+        ui2.achOpen = open2;
+        render2();
+      },
       "starter-open": () => {
         const cur = store2.state.me.starter || {};
         Object.assign(ui2, { starter: { love: [...cur.love || []], skip: [...cur.skip || []], era: cur.era || "any" }, sheet: null });
@@ -13444,6 +14003,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         render2();
       }
       if (t.dataset.draft) ui2.drafts[t.dataset.draft] = t.value;
+      if (ui2.profileEdit && t.id === "pe-tagline") ui2.profileEdit.tagline = t.value;
+      if (ui2.profileEdit && t.id === "pe-bio") {
+        ui2.profileEdit.bio = t.value;
+        const n = document.getElementById("pe-bio-count");
+        if (n) n.textContent = String(t.value.length);
+      }
+      if (ui2.profileEdit && t.id === "pe-favq") {
+        ui2.profileEdit.favQuery = t.value;
+        render2();
+      }
     });
     document.addEventListener("change", (ev) => {
       if (ev.target.id === "sort") {
@@ -13465,7 +14034,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }
     });
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && (ui2.sheet || ui2.privacy || ui2.starter || ui2.settings)) close();
+      if (ev.key === "Escape" && (ui2.sheet || ui2.privacy || ui2.starter || ui2.settings || ui2.profileEdit)) close();
     });
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side [data-action='close']")) close();
@@ -13950,16 +14519,88 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
 
+  // src/ui/views/achievements.js
+  var FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
+  function tile(a, { isMe, pinned, earnedAt }) {
+    const done = earnedAt != null || a.done;
+    return `<li class="ach ${a.tier} ${done ? "done" : "locked"}">
+    <span class="ach-medal" aria-hidden="true"></span>
+    <span class="ach-b"><strong>${esc(a.name)}</strong>
+      <span class="meta">${esc(a.desc)}</span>
+      ${done ? `<span class="meta">${earnedAt ? `Earned ${esc(timeAgo(earnedAt))}` : "Earned"}</span>` : a.value != null ? `<span class="ach-bar" aria-label="${a.value} of ${a.goal}"><span style="width:${Math.round(a.progress * 100)}%"></span></span>
+          <span class="meta">${a.value.toLocaleString("en-US")} / ${a.goal.toLocaleString("en-US")}</span>` : ""}
+    </span>
+    ${isMe && done ? `<button class="btn xs${pinned ? " on" : ""}" data-action="badge-pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? "Pinned" : "Pin"}</button>` : ""}
+  </li>`;
+  }
+  function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
+    const ui2 = ctx2.ui;
+    const list = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
+    const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list.length;
+    const total = ACHIEVEMENTS.length;
+    const pins = showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned);
+    const filter = ui2.achFilter || "all";
+    const shown = list.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
+    const next = evaluated ? upNext(evaluated, 4) : [];
+    const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
+    return `<div class="achs">
+    <div class="sec-h"><h3 class="h3">Achievements</h3><span class="count">${earnedCount} of ${total}</span></div>
+    <span class="ach-total" aria-hidden="true"><span style="width:${Math.round(earnedCount / total * 100)}%"></span></span>
+    ${pins.length ? `<ul class="ach-list pins">${pins.map((a) => tile({ ...a, done: true }, opts(a))).join("")}</ul>` : isMe && earnedCount ? `<p class="meta">Pin up to 3 earned achievements to show them at the top of your profile.</p>` : ""}
+    ${next.length ? `<h4>Up next</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
+    ${evaluated ? `<div class="seg small">${FILTERS.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
+    ${GROUPS.map(([g, label, icon]) => {
+      const items = shown.filter((a) => a.group === g);
+      if (!items.length) return "";
+      const open = ui2.achOpen?.has(g);
+      const doneHere = list.filter((a) => a.group === g && a.done).length;
+      const allHere = evaluated ? list.filter((a) => a.group === g).length : null;
+      return `<div class="ach-group">
+        <button class="ach-head" data-action="ach-group" data-id="${g}" aria-expanded="${Boolean(open)}">
+          <span>${icon} ${esc(label)}</span><span class="meta">${doneHere}${allHere != null ? ` / ${allHere}` : ""} ${open ? "\u25B2" : "\u25BC"}</span></button>
+        ${open ? `<ul class="ach-list">${items.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
+      </div>`;
+    }).join("")}
+    ${!evaluated && !earnedCount ? `<p class="sub">No achievements yet.</p>` : ""}
+  </div>`;
+  }
+
   // src/ui/views/profile.js
-  function bars(groups, { colourOf = () => "var(--red)", max = 5, total } = {}) {
-    if (!groups.length) return `<p class="sub">Rate more movies to fill this in.</p>`;
+  var ACCENT_COLOURS = {
+    red: "#e0313f",
+    gold: "#f5b83d",
+    orange: "#ff8a3d",
+    green: "#3ecf7a",
+    teal: "#2bc4c4",
+    blue: "#4f8cff",
+    purple: "#9b6bff",
+    pink: "#ff5fa2"
+  };
+  var SECTION_LABELS = {
+    stats: "Numbers",
+    style: "Critic style",
+    genres: "Top genres",
+    ratings: "How they rate",
+    hours: "Hours by genre",
+    decades: "Favourite decades",
+    directors: "Go-to directors",
+    actors: "Favourite actors",
+    favourites: "Highest rated",
+    achievements: "Achievements"
+  };
+  var sectionLabel = (key) => SECTION_LABELS[key] || key;
+  function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel } = {}) {
+    if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
     const top = groups.slice(0, max);
-    const most = Math.max(...top.map((g) => g.count));
+    const most = Math.max(...top.map(value), 1);
     return `<ul class="bars">${top.map((g) => `<li>
     <span class="bl">${esc(g.name)}</span>
-    <span class="bt"><span style="width:${Math.max(6, g.count / most * 100)}%;background:${colourOf(g.name)}"></span></span>
-    <span class="bv">${g.count} \xB7 ${g.avg.toFixed(1)}\u2605</span>
+    <span class="bt"><span style="width:${Math.max(6, value(g) / most * 100)}%;background:${colourOf(g.name)}"></span></span>
+    <span class="bv">${esc(label(g))}</span>
   </li>`).join("")}</ul>`;
+  }
+  function defaultLabel(g) {
+    return g.avg != null ? `${g.count} \xB7 ${g.avg.toFixed(1)}\u2605` : `${g.count} watched`;
   }
   function histogram(h) {
     const most = Math.max(1, ...h);
@@ -13967,43 +14608,72 @@ Reply with JSON only: {"summary": "..."}`;
     <span class="hcol" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>`;
   }
-  function tasteBlock(ctx2, taste, { summary = "", summaryControl = "" } = {}) {
+  function header(profile, taste) {
+    const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+    if (!profile.tagline && !paras.length && !taste.tags.length) return "";
+    return `<div class="about">
+    ${profile.tagline ? `<p class="tagline">${esc(profile.tagline)}</p>` : ""}
+    ${paras.map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")}
+    ${taste.tags.length ? `<div class="tags">${taste.tags.map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}</div>` : ""}
+  </div>`;
+  }
+  function favouriteFour(ctx2, profile) {
+    const movies = (profile.favs || []).map((id) => ctx2.byId.get(id)).filter(Boolean);
+    if (!movies.length) return "";
+    return `<h3 class="h3">Favourite four</h3>
+    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}</div>`;
+  }
+  function tasteBlock(ctx2, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false } = {}) {
+    const hide = new Set(profile.hide || []);
+    const show = (key) => !hide.has(key);
     const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+    const panel2 = (key, body) => show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "";
+    const panels = [
+      panel2("genres", bars(taste.genres, { colourOf: genreColour })),
+      panel2("ratings", taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`),
+      panel2("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
+      panel2("decades", bars(taste.decades, { max: 4 })),
+      panel2("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" }) : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
+      panel2("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)" }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
+    ].join("");
     return `
-    <div class="stats">
+    ${header(profile, taste)}
+    ${favouriteFour(ctx2, profile)}
+    ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
-      ${stat(taste.avg != null ? taste.avg.toFixed(1) : "\u2013", "average \u2605")}
       ${stat(taste.hours, "hours")}
+      ${stat(taste.hoursThisYear, "hours this year")}
+      ${stat(taste.avg != null ? taste.avg.toFixed(1) : "\u2013", "average \u2605")}
       ${stat(taste.wantCount, "marked")}
-    </div>
-    <div class="style-card">
+    </div>` : ""}
+    ${show("style") ? `<div class="style-card">
       <p class="style">${esc(taste.style.label)}</p>
       <p class="sub">${esc(taste.style.note)}</p>
       ${summary ? `<p class="summary">${esc(summary)}</p>` : ""}
       ${summaryControl}
-    </div>
-    <div class="panels">
-      <div class="panel"><h3>Top genres</h3>${bars(taste.genres, { colourOf: genreColour })}</div>
-      <div class="panel"><h3>How they rate</h3>${taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`}</div>
-      <div class="panel"><h3>Favourite decades</h3>${bars(taste.decades, { max: 4 })}</div>
-      <div class="panel"><h3>Go-to directors</h3>${taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" }) : `<p class="sub">Shows up once 2 movies by the same director are rated.</p>`}</div>
-    </div>
-    ${taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
+    </div>` : ""}
+    ${panels ? `<div class="panels">${panels}</div>` : ""}
+    ${show("favourites") && taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
       <div class="row">${taste.favourites.map((f) => {
       const m = ctx2.byId.get(f.id);
       return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
-    }).join("")}</div>` : ""}`;
+    }).join("")}</div>` : ""}
+    ${show("achievements") ? achievementsBlock(ctx2, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
   }
   function meView(ctx2) {
     const { taste, state, ui: ui2 } = ctx2;
+    const profile = state.me.profile;
     const canAsk = taste.ratedCount >= 5;
     const control = !ui2.aiReady ? "" : ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
        ${ui2.summaryError ? `<p class="sub err">${esc(ui2.summaryError)}</p>` : ""}`;
-    return `<section class="sec">
-    <div class="sec-h"><h2>Your taste</h2></div>
+    return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
+    <div class="sec-h"><h2>Your taste</h2>
+      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
-    ${tasteBlock(ctx2, taste, { summary: state.me.tasteSummary, summaryControl: control })}
+    ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
+      <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
+    ${tasteBlock(ctx2, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx2.achievements, isMe: true })}
     <div class="panel starter">
       <h3>Your taste starter</h3>
       ${state.me.starter?.love?.length || state.me.starter?.skip?.length ? `<p class="sub">Loves: ${esc((state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((state.me.starter.skip || []).join(", ") || "none")}.
@@ -14027,7 +14697,8 @@ Reply with JSON only: {"summary": "..."}`;
     const together = watchTogether(ctx2.state.me.entries, person.doc.entries).filter((m) => ctx2.byId.has(m));
     const vs = youVsThem(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden });
     const name = p.name;
-    return `<section class="sec">
+    const profile = person.doc.profile || {};
+    return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     <button class="back" data-friend="">\u2039 All friends</button>
     <div class="fhead">
       ${avatar(p, true)}
@@ -14046,7 +14717,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${vsList(ctx2, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
     </div>
 
-    ${tasteBlock(ctx2, f.taste, { summary: person.doc.tasteSummary || "" })}
+    ${tasteBlock(ctx2, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {} })}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">
@@ -14335,11 +15006,11 @@ Reply with JSON only: {"summary": "..."}`;
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>
@@ -14374,6 +15045,73 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="btn" data-action="close">Skip for now</button></div>
     <p class="meta">You can change this any time from the Taste tab.</p>
   </article>`;
+  }
+
+  // src/ui/profile-edit.js
+  var PICKS_SHOWN = 24;
+  function favouriteChoices(ctx2, draft) {
+    const q2 = (draft.favQuery || "").trim().toLowerCase();
+    return Object.entries(ctx2.state.me.entries).filter(([id, e]) => e?.s === "watched" && ctx2.byId.has(id) && !draft.favs.includes(id)).map(([id, e]) => ({ m: ctx2.byId.get(id), r: e.r ?? 0, at: e.at || 0 })).filter((x) => !q2 || x.m.title.toLowerCase().includes(q2)).sort((a, b) => b.r - a.r || b.at - a.at).slice(0, PICKS_SHOWN);
+  }
+  function profileEditView(ctx2, draft) {
+    const choices = favouriteChoices(ctx2, draft);
+    const favs = draft.favs.map((id) => ctx2.byId.get(id)).filter(Boolean);
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet pe" role="dialog" aria-modal="true" aria-labelledby="pe-title" style="--accent:${ACCENT_COLOURS[draft.accent]}">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <h2 id="pe-title">Customize your taste page</h2>
+    <p class="sub">Friends see this. So does everyone, if you've made your profile public in Settings.</p>
+
+    <label class="h3" for="pe-tagline">Your line</label>
+    <input id="pe-tagline" maxlength="60" value="${esc(draft.tagline)}" placeholder="e.g. Horror at night, cartoons in the morning">
+
+    <label class="h3" for="pe-bio">About your taste</label>
+    <textarea id="pe-bio" rows="6" maxlength="${BIO_MAX}" placeholder="What do you love in a movie? What do you always skip? Leave a blank line between paragraphs.">${esc(draft.bio)}</textarea>
+    <p class="meta"><span id="pe-bio-count">${draft.bio.length}</span> / ${BIO_MAX}</p>
+
+    <h3>Accent colour</h3>
+    <div class="swatches">${ACCENTS.map((a) => `<button class="swatch${draft.accent === a ? " on" : ""}" data-action="pe-accent" data-id="${a}" style="--c:${ACCENT_COLOURS[a]}" aria-label="${a}" aria-pressed="${draft.accent === a}"></button>`).join("")}</div>
+
+    <h3>Favourite four</h3>
+    ${favs.length ? `<ol class="fav-picked">${favs.map((m) => `<li><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
+      <button class="btn xs" data-action="pe-fav-remove" data-id="${esc(m.id)}">Remove</button></li>`).join("")}</ol>` : `<p class="sub">Pick up to four from the movies you've watched.</p>`}
+    ${favs.length < 4 ? `<input id="pe-favq" value="${esc(draft.favQuery || "")}" placeholder="Find one of your watched movies" aria-label="Find one of your watched movies">
+      ${choices.length ? `<ul class="pick-list">${choices.map(({ m, r }) => `<li>
+        <button class="pick-row" data-action="pe-fav-add" data-id="${esc(m.id)}"><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
+          <span class="meta">${r ? `${r}\u2605` : ""} Add</span></button></li>`).join("")}</ul>` : `<p class="meta">${Object.values(ctx2.state.me.entries).some((e) => e?.s === "watched") ? "No watched movie matches that." : "Mark some movies Watched first."}</p>`}` : ""}
+
+    <h3>What your page shows</h3>
+    <p class="meta">Tap to hide or show a section.</p>
+    <div class="gpick">${PROFILE_SECTIONS.map((s) => {
+      const on = !draft.hide.includes(s);
+      return `<button class="chip${on ? " on" : ""}" data-action="pe-section" data-id="${s}" aria-pressed="${on}">${on ? "\u2713 " : ""}${esc(sectionLabel(s))}</button>`;
+    }).join("")}</div>
+
+    <div class="btns"><button class="btn pri" data-action="pe-save">Save</button>
+      <button class="btn" data-action="close">Cancel</button></div>
+  </article>`;
+  }
+
+  // src/ui/achievement-sync.js
+  var pending = false;
+  function checkAchievements({ store: store2, ctx: ctx2, toast: toast2 }) {
+    const state = store2.state;
+    if (pending || state.mode !== "shared" && state.mode !== "local" || !state.canWrite) return;
+    const fresh = newlyEarned(ctx2.achievements, state.me.badges);
+    const firstTime = !state.me.badgesSince;
+    if (!fresh.length && !firstTime) return;
+    const now = Date.now();
+    const badges = { ...state.me.badges };
+    for (const a of fresh) badges[a.id] = now;
+    pending = true;
+    queueMicrotask(() => {
+      pending = false;
+      if (store2.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh.length) return;
+      const best = fresh[fresh.length - 1];
+      toast2(fresh.length === 1 ? `Achievement unlocked: ${best.name}` : `${fresh.length} achievements unlocked, including ${best.name}`);
+      play("mark");
+      if (!motionOff()) popcorn();
+    });
   }
 
   // src/ui/settings.js
@@ -14510,6 +15248,12 @@ Reply with JSON only: {"summary": "..."}`;
     // movie id whose Mark it button just flipped
     starter: null,
     // the taste starter being edited: { love, skip, era }
+    profileEdit: null,
+    // your taste page being customized (ui/profile-edit.js)
+    achFilter: "all",
+    // achievements shown: all / earned / locked
+    achOpen: /* @__PURE__ */ new Set(),
+    // achievement groups opened on the Taste page
     exportText: "",
     drafts: {},
     aiReady: false,
@@ -14620,7 +15364,7 @@ Reply with JSON only: {"summary": "..."}`;
     lastViewKey = key;
     let sheet = "";
     try {
-      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui, ctx2.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
+      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui, ctx2.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx2, ui.profileEdit) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
     } catch (e) {
       console.error(e);
       ui.sheet = null;
@@ -14639,6 +15383,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     ui.justOpened = false;
     if (store.state.platform === "web") watchPosters();
+    checkAchievements({ store, ctx: ctx2, toast });
     ui.pop = null;
     ui.flip = null;
   }

@@ -20,6 +20,8 @@ import { meView } from "./views/profile.js";
 import { sheetView } from "./sheet.js";
 import { privacyView } from "./privacy.js";
 import { starterView } from "./starter.js";
+import { profileEditView } from "./profile-edit.js";
+import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
 import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
@@ -50,6 +52,9 @@ const ui = {
   pop: null,            // { id, r }: stars to pop after a rating
   flip: null,           // movie id whose Mark it button just flipped
   starter: null, // the taste starter being edited: { love, skip, era }
+  profileEdit: null, // your taste page being customized (ui/profile-edit.js)
+  achFilter: "all", // achievements shown: all / earned / locked
+  achOpen: new Set(), // achievement groups opened on the Taste page
   exportText: "",
   drafts: {},
   aiReady: false, // can Markey's AI be used here? (set once at start)
@@ -153,7 +158,7 @@ function draw() {
 
   let sheet = "";
   try {
-    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx, ui.profileEdit) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
   } catch (e) { console.error(e); ui.sheet = null; ui.settings = false; }
   const slot = $("#sheet");
   if (!ui.justOpened) slot.classList.remove("in"); // the open animation plays once, not on every redraw
@@ -168,6 +173,7 @@ function draw() {
   }
   ui.justOpened = false;
   if (store.state.platform === "web") watchPosters();
+  checkAchievements({ store, ctx, toast });
   // One-shot effects: shown in this draw only.
   ui.pop = null;
   ui.flip = null;

@@ -211,6 +211,7 @@ export function createStore(chooseAdapter) {
       const old = entries[movieId];
       if (!s) delete entries[movieId];
       else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
+      if (s === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
       return changeMe({ entries });
     },
 
@@ -219,6 +220,7 @@ export function createStore(chooseAdapter) {
       const entries = { ...state.me.entries };
       const old = entries[movieId];
       entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
+      if (old?.s === "want" || old?.l) entries[movieId].l = true;
       return changeMe({ entries });
     },
 

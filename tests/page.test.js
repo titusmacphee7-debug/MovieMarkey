@@ -210,3 +210,75 @@ test("settings: excluding an actor removes their movies from For You", async () 
   assert.deepEqual(errors, []);
   window.close();
 });
+
+test("taste page: achievements unlock with a toast, and the page can be customized safely", async () => {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (!/Could not parse CSS|Not implemented/.test(e.message)) errors.push(e.message); });
+  const dom = new JSDOM(html, { url: "https://moviemarkey.test/#home", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc });
+  const { window } = dom;
+  const doc = window.document;
+  const $ = (s) => doc.querySelector(s);
+  const ATTACK = '<img src=x onerror="window.__pwned=1">';
+  await wait(200);
+  $('[data-action="welcome-done"]').click();
+  await wait(50);
+
+  // Watching a first movie earns "Opening Night" (the very first check saved quietly).
+  $('[data-open="the-dark-knight-2008"]').click();
+  await wait(50);
+  $('[data-status="watched"]').click();
+  await wait(120);
+  assert.match($("#toast").textContent, /Achievement unlocked|achievements unlocked/);
+  await wait(700);
+  let saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  assert.ok(saved.me.badges["watched-1"] > 0, "earned badge is saved");
+  assert.ok(saved.me.badgesSince > 0);
+
+  // Customize: line, about, a favourite, hide a section, accent.
+  $('[data-action="close"]').click();
+  window.location.hash = "#taste";
+  await wait(250);
+  assert.match($(".achs .count").textContent, /^\d+ of \d+$/);
+  $('[data-action="profile-edit"]').click();
+  await wait(50);
+  const line = $("#pe-tagline");
+  line.value = ATTACK;
+  line.dispatchEvent(new window.Event("input", { bubbles: true }));
+  const bio = $("#pe-bio");
+  bio.value = `First paragraph ${ATTACK}\n\n\n\nSecond paragraph`;
+  bio.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.equal($("#pe-bio-count").textContent, String(bio.value.length));
+  $('[data-action="pe-fav-add"][data-id="the-dark-knight-2008"]').click();
+  await wait(50);
+  $('[data-action="pe-section"][data-id="genres"]').click();
+  await wait(50);
+  $('[data-action="pe-accent"][data-id="teal"]').click();
+  await wait(50);
+  $('[data-action="pe-save"]').click();
+  await wait(800);
+
+  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  assert.deepEqual(saved.me.profile.favs, ["the-dark-knight-2008"]);
+  assert.deepEqual(saved.me.profile.hide, ["genres"]);
+  assert.equal(saved.me.profile.accent, "teal");
+  assert.equal(window.__pwned, undefined);
+  assert.equal(doc.querySelectorAll("img[onerror]").length, 0, "what you write stays plain text");
+  const about = $(".about");
+  assert.equal(about.querySelectorAll("p").length, 3, "line + two paragraphs");
+  assert.ok(about.textContent.includes("First paragraph <img"));
+  assert.ok(!$(".panels")?.textContent.includes("Top genres"), "hidden section is gone");
+  assert.ok($(".fav4 [data-open='the-dark-knight-2008']"));
+
+  // Pin an earned achievement.
+  $('[data-action="ach-group"][data-id="watching"]').click();
+  await wait(50);
+  $('[data-action="badge-pin"][data-id="watched-1"]').click();
+  await wait(700);
+  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  assert.deepEqual(saved.me.profile.showcase, ["watched-1"]);
+  assert.ok($(".ach-list.pins"));
+  assert.deepEqual(errors, []);
+  window.close();
+});

@@ -132,3 +132,18 @@ test("delete my data erases everything of mine and stops pending saves", async (
   assert.deepEqual(a.saved, [{ id: "u_me", deleted: true }]); // the pending save never ran
   assert.deepEqual(Object.keys(store.state.me.entries), []);
 });
+
+test("watching or rating a marked movie remembers it came from your list", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1, entries: { "heat-1995": { s: "want", r: null, at: 1 }, "up-2009": { s: "want", r: null, at: 1 } } } }]);
+  store.setStatus("heat-1995", "watched");
+  store.setRating("up-2009", 4);
+  store.setStatus("alien-1979", "watched");
+  assert.equal(store.state.me.entries["heat-1995"].l, true);
+  assert.equal(store.state.me.entries["up-2009"].l, true);
+  assert.equal(store.state.me.entries["alien-1979"].l, undefined, "never marked: not from the list");
+  store.setRating("heat-1995", 5);
+  assert.equal(store.state.me.entries["heat-1995"].l, true, "rating it later keeps the flag");
+  await wait(700);
+  assert.equal(a.saved.at(-1).doc.entries["heat-1995"].l, true);
+});
