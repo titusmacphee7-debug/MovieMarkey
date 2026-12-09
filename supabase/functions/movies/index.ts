@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
       return reply(200, { results: fromTmdbSearch(raw) });
     }
     if (Number.isInteger(body.tmdbId) && (body.tmdbId as number) > 0) {
-      const raw = await tmdb(`/movie/${body.tmdbId}`, { append_to_response: "credits" });
+      const raw = await tmdb(`/movie/${body.tmdbId}`, { append_to_response: "credits,videos" });
       const out = fromTmdbMovie(raw);
       if (!out) return reply(404, { error: "Not found" });
       const admin = createClient(SUPABASE_URL, secretKey());

@@ -163,7 +163,13 @@ export function validateRec(raw, id, from) {
   return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
 }
 
-// Overview, cast and tags, whether from Claude or from the shared details/ record.
+// A YouTube video id (the part after watch?v=). Anything else is not a trailer.
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+export function youtubeId(v) {
+  return typeof v === "string" && YOUTUBE_ID.test(v) ? v : "";
+}
+
+// Overview, cast, tags and (from TMDB) a trailer, whether from Claude or the shared details/ record.
 export function validateDetails(raw) {
   if (!raw || typeof raw !== "object") return null;
   const cast = (Array.isArray(raw.cast) ? raw.cast : [])
@@ -175,5 +181,6 @@ export function validateDetails(raw) {
     cast,
     tags: stringList(raw.tags, 4, 24),
     at: time(raw.at),
+    ...(youtubeId(raw.trailer) ? { trailer: raw.trailer } : {}),
   };
 }

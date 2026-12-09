@@ -75,6 +75,7 @@ function detailsBlock(ctx, id, d) {
   }
   return `<h3>About this movie</h3>
     ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
+    ${d.trailer ? `<p><a class="btn sm" href="https://www.youtube.com/watch?v=${esc(d.trailer)}" target="_blank" rel="noopener noreferrer">${ICONS.play}<span>Watch trailer</span></a></p>` : ""}
     ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
     <p class="meta">${ctx.state.platform === "web" ? "From TMDB." : "Written by AI. It can get details wrong."}</p>`;
 }

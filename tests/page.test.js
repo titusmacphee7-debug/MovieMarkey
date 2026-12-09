@@ -50,8 +50,10 @@ function fakeClaude() {
     set: async () => {},
     delete: async () => {},
     get: async () => (path === "details/heat-1995"
-      ? { exists: true, data: () => ({ overview: ATTACK, cast: [{ name: ATTACK, role: ATTACK }], tags: [ATTACK] }) }
-      : { exists: false, data: () => undefined }),
+      ? { exists: true, data: () => ({ overview: ATTACK, cast: [{ name: ATTACK, role: ATTACK }], tags: [ATTACK], trailer: "Ab_c-12345Z" }) }
+      : path === "details/evil-1"
+        ? { exists: true, data: () => ({ overview: "Evil.", cast: [], tags: [], trailer: `x" onmouseover="${ATTACK}` }) }
+        : { exists: false, data: () => undefined }),
   });
   const user = {
     id: async () => "u_me",
@@ -121,10 +123,14 @@ test("attack text from a friend never runs, and the privacy gate holds", async (
 
   await click('[data-open="evil-1"]');
   await click('[data-action="get-details"]');
+  assert.equal(doc.querySelectorAll('#sheet a[href*="youtube"]').length, 0, "a trailer that isn't a YouTube id must not become a link");
   await click('[data-action="close"]');
   await click('[data-open="heat-1995"]');
   await click('[data-action="get-details"]');
   assert.ok(doc.querySelector("#sheet").textContent.includes("window.__pwned"), "saved details should show as plain text");
+  const trailer = doc.querySelector('#sheet a[href*="youtube"]');
+  assert.equal(trailer?.getAttribute("href"), "https://www.youtube.com/watch?v=Ab_c-12345Z", "the trailer button should open that video");
+  assert.equal(trailer.getAttribute("target"), "_blank");
   await click('[data-action="settings-open"]');
   assert.ok(doc.querySelector(".side #exclude-input"), "settings should open");
   await click('.side [data-action="privacy"]');

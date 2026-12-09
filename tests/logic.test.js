@@ -152,7 +152,7 @@ test("actors: loving two Keanu movies boosts his others, with the reason", () =>
   const inTop = withKeanu.filter((m) => pos(all, m.id) < 10).length;
   assert.ok(inTop >= Math.min(6, withKeanu.length / 2), `only ${inTop} Keanu movies in the top 10`);
   const fake = { id: "keanu-test-2030", title: "Keanu Test", year: 2030, genres: ["Drama"], director: "Nobody", cast: ["Keanu Reeves"] };
-  const r = recommend({ myEntries: mine, movies: [...CATALOG, fake], limit: 300 }).find((x) => x.movie.id === fake.id);
+  const r = recommend({ myEntries: mine, movies: [...CATALOG, fake], limit: Infinity }).find((x) => x.movie.id === fake.id);
   assert.deepEqual(r.reasons[0], { type: "actor", actor: "Keanu Reeves" });
 });
 

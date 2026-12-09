@@ -70,7 +70,7 @@ scrolls past them, but they get no overview or cast until the fill runs.
 
 ## Big waves from TMDB
 
-For hundreds of movies at once (waves 23-42 were made this way), the movie details come
+For hundreds of movies at once (waves 23-69 were made this way), the movie details come
 straight from TMDB instead of being typed by hand. The server function `catalog-import`
 does it. It's **switched off** between runs: the live copy is the stub in
 `supabase/functions/catalog-import/off.ts`, which answers every request with "off".
@@ -83,13 +83,19 @@ does it. It's **switched off** between runs: the live copy is the stub in
 4. Write waves of 100 to `waves/` and add them the normal way (`movies:check`, `movies:add`).
 5. Save posters and details: `POST {"page": N, "keep": [ids]}` (up to 20 ids per call, only
    movies on that page). Then check posters and details both count the same as the catalog.
-6. Deploy `off.ts` over it again.
+6. Trailers: `POST {"trailers": true}` checks 100 movies a call for a YouTube trailer and
+   says how many are `left`. Run it until that's 0. A movie with no trailer on TMDB is marked
+   checked (an empty trailer) so it isn't asked about again.
+7. Deploy `off.ts` over it again.
 
-If you do this: forget step 6
+If you do this: forget step 7
 Then this happens: anyone who finds the address can make TMDB requests on MovieMarkey's key.
 It can't change any data except posters and details of movies on TMDB's list, but turn it off.
 
-The import skips NC-17 movies and a few explicit ones on purpose, so the catalog stays a
+TMDB's most-voted list stops at 10,000 movies (500 pages), and the catalog already holds
+nearly all of them. Going further means obscure films and a much heavier page.
+
+The import skips NC-17 movies and a few explicit or extreme ones on purpose, so the catalog stays a
 place friends can browse without surprises.
 
 ## Linear template: Movie wave

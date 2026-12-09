@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleMarkey, fromRow } from "../src/v2/markey-server.js";
-import { fromTmdbMovie, fromTmdbSearch, posterUrl, cleanPosterAsks, pickPoster, pickMatch, candidates, fillFromTmdb, tmdbPage, sameDirector, shortOverview } from "../src/v2/tmdb.js";
+import { fromTmdbMovie, fromTmdbSearch, posterUrl, cleanPosterAsks, pickPoster, pickMatch, candidates, fillFromTmdb, tmdbPage, sameDirector, shortOverview, pickTrailer } from "../src/v2/tmdb.js";
 import { parseV1Export } from "../src/v2/import-v1.js";
 import { createSupabaseAdapter, friendLists, friendChanges } from "../src/store/adapters/supabase.js";
 import { createStore } from "../src/store/store.js";
@@ -326,4 +326,27 @@ test("posters: a list past 1,000 rows comes back whole (the web API sends 1,000 
   assert.equal(Object.keys(posters).length, 2345);
   assert.equal(posters["movie-2344"], "/p2344.jpg");
   assert.equal(tmdbIds["movie-1500"], 1501);
+});
+
+test("trailers: the main official English trailer wins, anything else is skipped", () => {
+  const v = (key, extra) => ({ site: "YouTube", key, type: "Trailer", official: true, iso_639_1: "en", published_at: "2020-01-01T00:00:00Z", ...extra });
+  const videos = { results: [
+    v("clipclipcli", { type: "Clip" }),
+    v("teaserteas1", { type: "Teaser" }),
+    v("fanmadetrai", { official: false }),
+    v("frenchtrail", { iso_639_1: "fr" }),
+    v("vimeovimeo1", { site: "Vimeo" }),
+    v("rerelease4k", { published_at: "2024-05-01T00:00:00Z" }),
+    v("mainTrailer", { published_at: "2019-06-01T00:00:00Z" }),
+    v("bad key!!!!", {}),
+  ] };
+  assert.equal(pickTrailer(videos), "mainTrailer");
+  assert.equal(pickTrailer({ results: [v("teaserteas1", { type: "Teaser" }), v("clipclipcli", { type: "Clip" })] }), "teaserteas1");
+  assert.equal(pickTrailer({ results: [v("clipclipcli", { type: "Clip" })] }), "");
+  assert.equal(pickTrailer(null), "");
+  assert.equal(pickTrailer({ results: [v('x" onerror=', {})] }), "");
+  // and a movie looked up with its videos keeps the trailer in its details
+  const out = fromTmdbMovie({ id: 1, title: "Heat", release_date: "1995-12-15", runtime: 170, genres: [{ name: "Crime" }],
+    credits: { cast: [{ name: "Al Pacino", order: 0 }], crew: [{ job: "Director", name: "Michael Mann" }] }, videos });
+  assert.equal(out.details.trailer, "mainTrailer");
 });

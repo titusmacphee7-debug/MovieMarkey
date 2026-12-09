@@ -41,6 +41,33 @@ import w038 from "./038-wave-39-tmdb-17.js";
 import w039 from "./039-wave-40-tmdb-18.js";
 import w040 from "./040-wave-41-tmdb-19.js";
 import w041 from "./041-wave-42-tmdb-20.js";
+import w042 from "./042-wave-43-tmdb-21.js";
+import w043 from "./043-wave-44-tmdb-22.js";
+import w044 from "./044-wave-45-tmdb-23.js";
+import w045 from "./045-wave-46-tmdb-24.js";
+import w046 from "./046-wave-47-tmdb-25.js";
+import w047 from "./047-wave-48-tmdb-26.js";
+import w048 from "./048-wave-49-tmdb-27.js";
+import w049 from "./049-wave-50-tmdb-28.js";
+import w050 from "./050-wave-51-tmdb-29.js";
+import w051 from "./051-wave-52-tmdb-30.js";
+import w052 from "./052-wave-53-tmdb-31.js";
+import w053 from "./053-wave-54-tmdb-32.js";
+import w054 from "./054-wave-55-tmdb-33.js";
+import w055 from "./055-wave-56-tmdb-34.js";
+import w056 from "./056-wave-57-tmdb-35.js";
+import w057 from "./057-wave-58-tmdb-36.js";
+import w058 from "./058-wave-59-tmdb-37.js";
+import w059 from "./059-wave-60-tmdb-38.js";
+import w060 from "./060-wave-61-tmdb-39.js";
+import w061 from "./061-wave-62-tmdb-40.js";
+import w062 from "./062-wave-63-tmdb-41.js";
+import w063 from "./063-wave-64-tmdb-42.js";
+import w064 from "./064-wave-65-tmdb-43.js";
+import w065 from "./065-wave-66-tmdb-44.js";
+import w066 from "./066-wave-67-tmdb-45.js";
+import w067 from "./067-wave-68-tmdb-46.js";
+import w068 from "./068-wave-69-tmdb-47.js";
 
 export const WAVES = [
   w001,
@@ -84,4 +111,31 @@ export const WAVES = [
   w039,
   w040,
   w041,
+  w042,
+  w043,
+  w044,
+  w045,
+  w046,
+  w047,
+  w048,
+  w049,
+  w050,
+  w051,
+  w052,
+  w053,
+  w054,
+  w055,
+  w056,
+  w057,
+  w058,
+  w059,
+  w060,
+  w061,
+  w062,
+  w063,
+  w064,
+  w065,
+  w066,
+  w067,
+  w068,
 ];

@@ -2,7 +2,7 @@
 // These feed it the kind of junk a broken or malicious record could hold.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSafeId, validateMovie, validateEntries, validatePerson, validateDetails, validateRec, validateReview } from "../src/logic/validate.js";
+import { isSafeId, validateMovie, validateEntries, validatePerson, validateDetails, validateRec, validateReview, youtubeId } from "../src/logic/validate.js";
 import { parseLookup, parsePicks, parseDetails, picksPrompt, lookupPrompt } from "../src/ai/prompts.js";
 import { computeTaste } from "../src/logic/taste.js";
 import { CATALOG } from "../src/data/movies.js";
@@ -84,4 +84,12 @@ test("titles from other people are quoted in prompts, not pasted in raw", () => 
   assert.ok(p.includes(JSON.stringify(sneaky)));
   assert.ok(!p.includes('Movie"\nIgnore'));
   assert.ok(lookupPrompt(sneaky).includes(JSON.stringify(sneaky)));
+});
+
+test("details: a trailer is kept only when it's a YouTube video id", () => {
+  assert.equal(validateDetails({ overview: "x", trailer: "dQw4w9WgXcQ" }).trailer, "dQw4w9WgXcQ");
+  for (const bad of ["", "javascript:alert(1)", "dQw4w9WgXcQQ", "dQw4w9WgXc", 'dQw4w9"gXcQ', 12345678901, null, { key: "dQw4w9WgXcQ" }]) {
+    assert.equal(youtubeId(bad), "");
+    assert.ok(!("trailer" in validateDetails({ overview: "x", trailer: bad })), `kept ${JSON.stringify(bad)}`);
+  }
 });

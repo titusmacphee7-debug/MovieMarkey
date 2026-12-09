@@ -1,0 +1,4085 @@
+[
+  {
+    "title": "Red Rock West",
+    "year": 1993,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "John Dahl",
+    "runtime": 98,
+    "cast": [
+      "Nicolas Cage",
+      "Dennis Hopper",
+      "Lara Flynn Boyle"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Beautiful Girls",
+    "year": 1996,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Ted Demme",
+    "runtime": 112,
+    "cast": [
+      "Timothy Hutton",
+      "Matt Dillon",
+      "Noah Emmerich"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Calendar Girls",
+    "year": 2003,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Nigel Cole",
+    "runtime": 108,
+    "cast": [
+      "Helen Mirren",
+      "Julie Walters",
+      "John Alderton"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Jules",
+    "year": 2023,
+    "genres": [
+      "Comedy",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Marc Turtletaub",
+    "runtime": 87,
+    "cast": [
+      "Ben Kingsley",
+      "Harriet Sansom Harris",
+      "Jane Curtin"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Skinamarink",
+    "year": 2023,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Kyle Edward Ball",
+    "runtime": 100,
+    "cast": [
+      "Lucas Paul",
+      "Dali Rose Tetreault",
+      "Ross Paul"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Paper Lives",
+    "year": 2021,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Can Ulkay",
+    "runtime": 96,
+    "cast": [
+      "Çağatay Ulusoy",
+      "Emir Ali Doğrul",
+      "Ersin Arıcı"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Given",
+    "year": 2020,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Musical"
+    ],
+    "director": "Hikaru Yamaguchi",
+    "runtime": 60,
+    "cast": [
+      "Takuya Eguchi",
+      "Masatomo Nakazawa",
+      "Shogo Yano"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Christmas Wedding Planner",
+    "year": 2017,
+    "genres": [
+      "Romance",
+      "Family"
+    ],
+    "director": "Justin G. Dyck",
+    "runtime": 86,
+    "cast": [
+      "Jocelyn Hudon",
+      "Stephen Huszar",
+      "Kelly Rutherford"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Flowers in the Attic",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Deborah Chow",
+    "runtime": 90,
+    "cast": [
+      "Heather Graham",
+      "Kiernan Shipka",
+      "Mason Dye"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "I Am Love",
+    "year": 2010,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Luca Guadagnino",
+    "runtime": 120,
+    "cast": [
+      "Tilda Swinton",
+      "Flavio Parenti",
+      "Edoardo Gabbriellini"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Fun Is Beautiful",
+    "year": 1980,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Carlo Verdone",
+    "runtime": 97,
+    "cast": [
+      "Carlo Verdone",
+      "Verónica Miriel",
+      "Mario Brega"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Amityville II: The Possession",
+    "year": 1982,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Damiano Damiani",
+    "runtime": 104,
+    "cast": [
+      "James Olson",
+      "Burt Young",
+      "Rutanya Alda"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Winchester '73",
+    "year": 1950,
+    "genres": [
+      "Western"
+    ],
+    "director": "Anthony Mann",
+    "runtime": 92,
+    "cast": [
+      "James Stewart",
+      "Shelley Winters",
+      "Dan Duryea"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Fullmetal Alchemist the Movie: Conqueror of Shamballa",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Animation"
+    ],
+    "director": "Seiji Mizushima",
+    "runtime": 105,
+    "cast": [
+      "Romi Park",
+      "Rie Kugimiya",
+      "Toru Okawa"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Biker Boyz",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Drama"
+    ],
+    "director": "Reggie Rock Bythewood",
+    "runtime": 110,
+    "cast": [
+      "Laurence Fishburne",
+      "Derek Luke",
+      "Orlando Jones"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Bounce",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Don Roos",
+    "runtime": 107,
+    "cast": [
+      "Ben Affleck",
+      "Gwyneth Paltrow",
+      "Natasha Henstridge"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Patriot",
+    "year": 1998,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Dean Semler",
+    "runtime": 90,
+    "cast": [
+      "Steven Seagal",
+      "Gailard Sartain",
+      "Silas Weir Mitchell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Paris, 13th District",
+    "year": 2021,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Jacques Audiard",
+    "runtime": 106,
+    "cast": [
+      "Lucie Zhang",
+      "Makita Samba",
+      "Noémie Merlant"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hello World",
+    "year": 2019,
+    "genres": [
+      "Animation",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "director": "Tomohiko Ito",
+    "runtime": 98,
+    "cast": [
+      "Takumi Kitamura",
+      "Tori Matsuzaka",
+      "Minami Hamabe"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Paul, Apostle of Christ",
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Andrew Hyatt",
+    "runtime": 108,
+    "cast": [
+      "Jim Caviezel",
+      "James Faulkner",
+      "Olivier Martinez"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Wasp Network",
+    "year": 2020,
+    "genres": [
+      "Drama",
+      "History",
+      "Thriller"
+    ],
+    "director": "Olivier Assayas",
+    "runtime": 128,
+    "cast": [
+      "Penélope Cruz",
+      "Edgar Ramírez",
+      "Gael García Bernal"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "All Cheerleaders Die",
+    "year": 2013,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Comedy"
+    ],
+    "director": "Lucky McKee & Chris Sivertson",
+    "runtime": 89,
+    "cast": [
+      "Caitlin Stasey",
+      "Sianoa Smit-McPhee",
+      "Brooke Serene Butler"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "EVA",
+    "year": 2011,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Kike Maíllo",
+    "runtime": 94,
+    "cast": [
+      "Daniel Brühl",
+      "Marta Etura",
+      "Alberto Ammann"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Women on the 6th Floor",
+    "year": 2011,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Philippe Le Guay",
+    "runtime": 106,
+    "cast": [
+      "Fabrice Luchini",
+      "Sandrine Kiberlain",
+      "Natalia Verbeke"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Jeanne Dielman, 23, quai du Commerce, 1080 Bruxelles",
+    "year": 1976,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Chantal Akerman",
+    "runtime": 202,
+    "cast": [
+      "Delphine Seyrig",
+      "Jan Decorte",
+      "Henri Storck"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Prey",
+    "year": 2007,
+    "genres": [
+      "Adventure",
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Darrell James Roodt",
+    "runtime": 92,
+    "cast": [
+      "Bridget Moynahan",
+      "Peter Weller",
+      "Carly Schroeder"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Air I Breathe",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Jieho Lee",
+    "runtime": 95,
+    "cast": [
+      "Brendan Fraser",
+      "Andy Garcia",
+      "Kevin Bacon"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Evil",
+    "year": 2003,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Mikael Håfström",
+    "runtime": 113,
+    "cast": [
+      "Andreas Wilson",
+      "Henrik Lundström",
+      "Gustaf Skarsgård"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Drop Dead Fred",
+    "year": 1991,
+    "genres": [
+      "Comedy",
+      "Fantasy",
+      "Family"
+    ],
+    "director": "Ate de Jong",
+    "runtime": 99,
+    "cast": [
+      "Phoebe Cates",
+      "Rik Mayall",
+      "Marsha Mason"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Phantoms",
+    "year": 1998,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Joe Chappelle",
+    "runtime": 96,
+    "cast": [
+      "Ben Affleck",
+      "Peter O'Toole",
+      "Rose McGowan"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Poison Ivy",
+    "year": 1992,
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Katt Shea",
+    "runtime": 92,
+    "cast": [
+      "Drew Barrymore",
+      "Tom Skerritt",
+      "Sara Gilbert"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Jakob the Liar",
+    "year": 1999,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "History"
+    ],
+    "director": "Peter Kassovitz",
+    "runtime": 120,
+    "cast": [
+      "Robin Williams",
+      "Liev Schreiber",
+      "Hannah Taylor-Gordon"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Dirty Angels",
+    "year": 2024,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "War"
+    ],
+    "director": "Martin Campbell",
+    "runtime": 104,
+    "cast": [
+      "Eva Green",
+      "Maria Bakalova",
+      "Ruby Rose"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "South Park: Post COVID",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Comedy"
+    ],
+    "director": "Trey Parker",
+    "runtime": 59,
+    "cast": [
+      "Trey Parker",
+      "Matt Stone",
+      "April Stewart"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Diary of a Wimpy Kid",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Swinton O. Scott III",
+    "runtime": 58,
+    "cast": [
+      "Brady Noon",
+      "Ethan William Childress",
+      "Hunter Dillon"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Phineas and Ferb the Movie: Candace Against the Universe",
+    "year": 2020,
+    "genres": [
+      "Family",
+      "Animation",
+      "Sci-Fi"
+    ],
+    "director": "Dan Povenmire & Bob Bowen",
+    "runtime": 86,
+    "cast": [
+      "Ashley French",
+      "Vincent Martella",
+      "David Errigo Jr."
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Bingo: The King of the Mornings",
+    "year": 2017,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Daniel Rezende",
+    "runtime": 114,
+    "cast": [
+      "Vladimir Brichta",
+      "Leandra Leal",
+      "Tainá Müller"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Minimalism: A Documentary About the Important Things",
+    "year": 2015,
+    "genres": [
+      "Documentary"
+    ],
+    "director": "Matt D'Avella",
+    "runtime": 79,
+    "cast": [
+      "Joshua Fields Millburn",
+      "Ryan Nicodemus",
+      "Dan Harris"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Misfits Club",
+    "year": 2014,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Carlos Sedes",
+    "runtime": 105,
+    "cast": [
+      "Charlotte Vega",
+      "Àlex Maruny",
+      "Jorge Clemente"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Night of the Demons",
+    "year": 1988,
+    "genres": [
+      "Horror",
+      "Comedy"
+    ],
+    "director": "Kevin Tenney",
+    "runtime": 90,
+    "cast": [
+      "Cathy Podewell",
+      "Alvin Alexis",
+      "Amelia Kinkade"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ms .45",
+    "year": 1981,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Action"
+    ],
+    "director": "Abel Ferrara",
+    "runtime": 81,
+    "cast": [
+      "Zoë Lund",
+      "Albert Sinkys",
+      "Darlene Stuto"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Brighter Summer Day",
+    "year": 1991,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Edward Yang",
+    "runtime": 237,
+    "cast": [
+      "Chang Chen",
+      "Lisa Yang",
+      "Chang Kuo-chu"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Jump In!",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Paul Hoen",
+    "runtime": 84,
+    "cast": [
+      "Corbin Bleu",
+      "Keke Palmer",
+      "David Reivers"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Senseless",
+    "year": 1998,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "director": "Penelope Spheeris",
+    "runtime": 93,
+    "cast": [
+      "Marlon Wayans",
+      "David Spade",
+      "Matthew Lillard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "New York Stories",
+    "year": 1989,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Francis Ford Coppola, Woody Allen & others",
+    "runtime": 124,
+    "cast": [
+      "Nick Nolte",
+      "Rosanna Arquette",
+      "Patrick O'Neal"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "La Cérémonie",
+    "year": 1995,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Claude Chabrol",
+    "runtime": 112,
+    "cast": [
+      "Sandrine Bonnaire",
+      "Isabelle Huppert",
+      "Jean-Pierre Cassel"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Brazen",
+    "year": 2022,
+    "genres": [
+      "Thriller",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "Monika Mitchell",
+    "runtime": 94,
+    "cast": [
+      "Alyssa Milano",
+      "Sam Page",
+      "Malachi Weir"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Vigilante",
+    "year": 2019,
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Sarah Daggar-Nickson",
+    "runtime": 92,
+    "cast": [
+      "Olivia Wilde",
+      "Morgan Spector",
+      "Tonye Patano"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sharknado 4: The 4th Awakens",
+    "year": 2016,
+    "genres": [
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Anthony C. Ferrante",
+    "runtime": 90,
+    "cast": [
+      "Ian Ziering",
+      "Ryan Whitney",
+      "Tara Reid"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "6 Bullets",
+    "year": 2012,
+    "genres": [
+      "Thriller",
+      "Action",
+      "Crime"
+    ],
+    "director": "Ernie Barbarash",
+    "runtime": 115,
+    "cast": [
+      "Jean-Claude Van Damme",
+      "Joe Flanigan",
+      "Kris Van Damme"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ducoboo",
+    "year": 2011,
+    "genres": [
+      "Comedy",
+      "Family"
+    ],
+    "director": "Philippe de Chauveron",
+    "runtime": 96,
+    "cast": [
+      "Élie Semoun",
+      "Joséphine de Meaux",
+      "Vincent Claude"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Dog Pound",
+    "year": 2010,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Kim Chapiron",
+    "runtime": 91,
+    "cast": [
+      "Adam Butcher",
+      "Shane Kippel",
+      "Mateo Morales"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Hatchet II",
+    "year": 2010,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Thriller"
+    ],
+    "director": "Adam Green",
+    "runtime": 85,
+    "cast": [
+      "Danielle Harris",
+      "Kane Hodder",
+      "Tony Todd"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Cheetah Girls 2",
+    "year": 2006,
+    "genres": [
+      "Family",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Kenny Ortega",
+    "runtime": 96,
+    "cast": [
+      "Raven-Symoné",
+      "Adrienne Bailon-Houghton",
+      "Sabrina Bryan"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Would I Lie to You? 2",
+    "year": 2001,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Thomas Gilou",
+    "runtime": 105,
+    "cast": [
+      "Richard Anconina",
+      "José Garcia",
+      "Gad Elmaleh"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Inspector Gadget 2",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "director": "Alex Zamm",
+    "runtime": 89,
+    "cast": [
+      "French Stewart",
+      "Elaine Hendrix",
+      "Tony Martin"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Piglet's Big Movie",
+    "year": 2003,
+    "genres": [
+      "Animation",
+      "Family"
+    ],
+    "director": "Francis Glebas",
+    "runtime": 79,
+    "cast": [
+      "John Fiedler",
+      "Jim Cummings",
+      "Nikita Hopkins"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "American Me",
+    "year": 1992,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Edward James Olmos",
+    "runtime": 125,
+    "cast": [
+      "Edward James Olmos",
+      "William Forsythe",
+      "Pepe Serna"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Crow: Salvation",
+    "year": 2000,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Fantasy"
+    ],
+    "director": "Bharat Nalluri",
+    "runtime": 101,
+    "cast": [
+      "Eric Mabius",
+      "Kirsten Dunst",
+      "Jodi Lyn O'Keefe"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Days of Glory",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "History",
+      "War"
+    ],
+    "director": "Rachid Bouchareb",
+    "runtime": 128,
+    "cast": [
+      "Jamel Debbouze",
+      "Samy Naceri",
+      "Roschdy Zem"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Manderlay",
+    "year": 2005,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Lars von Trier",
+    "runtime": 138,
+    "cast": [
+      "Bryce Dallas Howard",
+      "Isaach de Bankolé",
+      "Danny Glover"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Flee",
+    "year": 2021,
+    "genres": [
+      "Documentary",
+      "Animation"
+    ],
+    "director": "Jonas Poher Rasmussen",
+    "runtime": 89,
+    "cast": [
+      "Amin Nawabi",
+      "Daniel Karimyar",
+      "Fardin Mijdzadeh"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Acrimony",
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Tyler Perry",
+    "runtime": 120,
+    "cast": [
+      "Taraji P. Henson",
+      "Lyriq Bent",
+      "Crystle Stewart"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Satanic",
+    "year": 2016,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Jeffrey G. Hunt",
+    "runtime": 84,
+    "cast": [
+      "Sarah Hyland",
+      "Clara Mamet",
+      "Steven Krueger"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Extraction",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Steven C. Miller",
+    "runtime": 92,
+    "cast": [
+      "Bruce Willis",
+      "Gina Carano",
+      "Kellan Lutz"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Beyond the Reach",
+    "year": 2014,
+    "genres": [
+      "Thriller"
+    ],
+    "director": "Jean-Baptiste Léonetti",
+    "runtime": 95,
+    "cast": [
+      "Michael Douglas",
+      "Jeremy Irvine",
+      "Hanna Mangan Lawrence"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Bride & Prejudice",
+    "year": 2004,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Gurinder Chadha",
+    "runtime": 112,
+    "cast": [
+      "Aishwarya Rai Bachchan",
+      "Martin Henderson",
+      "Naveen Andrews"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Largo Winch II",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Jérôme Salle",
+    "runtime": 119,
+    "cast": [
+      "Tomer Sisley",
+      "Sharon Stone",
+      "Ulrich Tukur"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Land Before Time III: The Time of the Great Giving",
+    "year": 1995,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Family"
+    ],
+    "director": "Roy Allen Smith",
+    "runtime": 70,
+    "cast": [
+      "Scott McAfee",
+      "Candace Hutson",
+      "Heather Hogan"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Nothing but Trouble",
+    "year": 1991,
+    "genres": [
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Dan Aykroyd",
+    "runtime": 94,
+    "cast": [
+      "Chevy Chase",
+      "Dan Aykroyd",
+      "John Candy"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Spirit of the Beehive",
+    "year": 1973,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Víctor Erice",
+    "runtime": 99,
+    "cast": [
+      "Ana Torrent",
+      "Fernando Fernán Gómez",
+      "Teresa Gimpera"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Alarum",
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Michael Polish",
+    "runtime": 95,
+    "cast": [
+      "Scott Eastwood",
+      "Sylvester Stallone",
+      "Willa Fitzgerald"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Strangers: Chapter 2",
+    "year": 2025,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Renny Harlin",
+    "runtime": 98,
+    "cast": [
+      "Madelaine Petsch",
+      "Froy Gutierrez",
+      "Gabriel Basso"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "An Egg Rescue",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Rodolfo Riva Palacio Alatriste & Gabriel Riva Palacio Alatriste",
+    "runtime": 89,
+    "cast": [
+      "Bruno Bichir",
+      "Maite Perroni",
+      "Carlos Espejel"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Backtrack",
+    "year": 2015,
+    "genres": [
+      "Mystery",
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Michael Petroni",
+    "runtime": 90,
+    "cast": [
+      "Adrien Brody",
+      "Sam Neill",
+      "Malcolm Kennard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ma che bella sorpresa",
+    "year": 2015,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Alessandro Genovesi",
+    "runtime": 91,
+    "cast": [
+      "Claudio Bisio",
+      "Frank Matano",
+      "Valentina Lodovini"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Madame Bovary",
+    "year": 2015,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Sophie Barthes",
+    "runtime": 118,
+    "cast": [
+      "Mia Wasikowska",
+      "Rhys Ifans",
+      "Ezra Miller"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Road Within",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Gren Wells",
+    "runtime": 100,
+    "cast": [
+      "Robert Sheehan",
+      "Dev Patel",
+      "Zoë Kravitz"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Chennai Express",
+    "year": 2013,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Action"
+    ],
+    "director": "Rohit Shetty",
+    "runtime": 141,
+    "cast": [
+      "Shah Rukh Khan",
+      "Deepika Padukone",
+      "Nikitin Dheer"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "A Letter to Momo",
+    "year": 2012,
+    "genres": [
+      "Comedy",
+      "Fantasy",
+      "Animation"
+    ],
+    "director": "Hiroyuki Okiura",
+    "runtime": 120,
+    "cast": [
+      "Karen Miyama",
+      "Yûka",
+      "Toshiyuki Nishida"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Beauty & the Briefcase",
+    "year": 2010,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Gil Junger",
+    "runtime": 83,
+    "cast": [
+      "Hilary Duff",
+      "Michael McMillian",
+      "Amanda Walsh"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Country Boy",
+    "year": 1984,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Castellano & Pipolo",
+    "runtime": 92,
+    "cast": [
+      "Renato Pozzetto",
+      "Massimo Boldi",
+      "Donna Osterbuhr"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Dark Angel",
+    "year": 1990,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Craig R. Baxley",
+    "runtime": 91,
+    "cast": [
+      "Dolph Lundgren",
+      "Brian Benben",
+      "Betsy Brantley"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Emperor's Club",
+    "year": 2002,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Michael Hoffman",
+    "runtime": 108,
+    "cast": [
+      "Kevin Kline",
+      "Emile Hirsch",
+      "Jesse Eisenberg"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "College Road Trip",
+    "year": 2008,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Action"
+    ],
+    "director": "Roger Kumble",
+    "runtime": 83,
+    "cast": [
+      "Martin Lawrence",
+      "Raven-Symoné",
+      "Kym Whitley"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Suspect Zero",
+    "year": 2004,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "E. Elias Merhige",
+    "runtime": 99,
+    "cast": [
+      "Aaron Eckhart",
+      "Ben Kingsley",
+      "Carrie-Anne Moss"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Jamon Jamon",
+    "year": 1992,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Bigas Luna",
+    "runtime": 94,
+    "cast": [
+      "Stefania Sandrelli",
+      "Anna Galiena",
+      "Juan Diego"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Lady Eve",
+    "year": 1941,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Preston Sturges",
+    "runtime": 97,
+    "cast": [
+      "Barbara Stanwyck",
+      "Henry Fonda",
+      "Charles Coburn"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Office Romance",
+    "year": 2026,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Ol Parker",
+    "runtime": 115,
+    "cast": [
+      "Jennifer Lopez",
+      "Brett Goldstein",
+      "Betty Gilpin"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Souleymane's Story",
+    "year": 2024,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Boris Lojkine",
+    "runtime": 94,
+    "cast": [
+      "Abou Sangare",
+      "Nina Meurisse",
+      "Alpha Oumar Sow"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "14 Peaks: Nothing Is Impossible",
+    "year": 2021,
+    "genres": [
+      "Documentary"
+    ],
+    "director": "Torquil Jones",
+    "runtime": 101,
+    "cast": [
+      "Nirmal Purja",
+      "Jimmy Chin",
+      "Reinhold Messner"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "30 Days Max",
+    "year": 2020,
+    "genres": [
+      "Comedy",
+      "Action"
+    ],
+    "director": "Tarek Boudali",
+    "runtime": 87,
+    "cast": [
+      "Tarek Boudali",
+      "Philippe Lacheau",
+      "Julien Arruti"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Memoir of a Murderer",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Won Shin-yun",
+    "runtime": 128,
+    "cast": [
+      "Sul Kyung-gu",
+      "Kim Nam-gil",
+      "Kim Seol-hyun"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Christine",
+    "year": 2016,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Antonio Campos",
+    "runtime": 123,
+    "cast": [
+      "Rebecca Hall",
+      "Michael C. Hall",
+      "Tracy Letts"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Patient Zero",
+    "year": 2018,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Action"
+    ],
+    "director": "Stefan Ruzowitzky",
+    "runtime": 87,
+    "cast": [
+      "Matt Smith",
+      "Natalie Dormer",
+      "Clive Standen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Still Life",
+    "year": 2013,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Uberto Pasolini",
+    "runtime": 92,
+    "cast": [
+      "Eddie Marsan",
+      "Joanne Froggatt",
+      "Karen Drury"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "I Don't Know How She Does It",
+    "year": 2011,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Douglas McGrath",
+    "runtime": 89,
+    "cast": [
+      "Sarah Jessica Parker",
+      "Pierce Brosnan",
+      "Greg Kinnear"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "S.W.A.T.: Firefight",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Benny Boom",
+    "runtime": 89,
+    "cast": [
+      "Gabriel Macht",
+      "Robert Patrick",
+      "Carly Pope"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Mr. Deeds Goes to Town",
+    "year": 1936,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Frank Capra",
+    "runtime": 115,
+    "cast": [
+      "Gary Cooper",
+      "Jean Arthur",
+      "George Bancroft"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Lion in Winter",
+    "year": 1968,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Anthony Harvey",
+    "runtime": 134,
+    "cast": [
+      "Peter O'Toole",
+      "Katharine Hepburn",
+      "Anthony Hopkins"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Dead Weight",
+    "year": 2002,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Frédéric Forestier & Alain Berbérian",
+    "runtime": 107,
+    "cast": [
+      "Benoît Poelvoorde",
+      "Gérard Lanvin",
+      "José Garcia"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Brokedown Palace",
+    "year": 1999,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Jonathan Kaplan",
+    "runtime": 100,
+    "cast": [
+      "Claire Danes",
+      "Kate Beckinsale",
+      "Bill Pullman"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Shrooms",
+    "year": 2007,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Paddy Breathnach",
+    "runtime": 84,
+    "cast": [
+      "Lindsey Haun",
+      "Jack Huston",
+      "Max Kasch"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Raising Cain",
+    "year": 1992,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Horror"
+    ],
+    "director": "Brian De Palma",
+    "runtime": 92,
+    "cast": [
+      "John Lithgow",
+      "Lolita Davidovich",
+      "Steven Bauer"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Alamo",
+    "year": 1960,
+    "genres": [
+      "War",
+      "Adventure",
+      "History"
+    ],
+    "director": "John Wayne",
+    "runtime": 202,
+    "cast": [
+      "John Wayne",
+      "Richard Widmark",
+      "Laurence Harvey"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Short Film About Killing",
+    "year": 1988,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Krzysztof Kieślowski",
+    "runtime": 85,
+    "cast": [
+      "Mirosław Baka",
+      "Krzysztof Globisz",
+      "Jan Tesarz"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Kraken",
+    "year": 2026,
+    "genres": [
+      "Horror",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Pål Øie",
+    "runtime": 94,
+    "cast": [
+      "Sara Khorami",
+      "Mikkel Bratt Silset",
+      "Ingvild Holthe Bygdnes"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Advent Calendar",
+    "year": 2021,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Patrick Ridremont",
+    "runtime": 104,
+    "cast": [
+      "Eugénie Derouand",
+      "Honorine Magnier",
+      "Clément Olivieri"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Godzilla: City on the Edge of Battle",
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Sci-Fi"
+    ],
+    "director": "Hiroyuki Seshita & Kobun Shizuno",
+    "runtime": 101,
+    "cast": [
+      "Mamoru Miyano",
+      "Yuki Kaji",
+      "Tomokazu Sugita"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Blackway",
+    "year": 2015,
+    "genres": [
+      "Thriller",
+      "Mystery",
+      "Crime"
+    ],
+    "director": "Daniel Alfredson",
+    "runtime": 90,
+    "cast": [
+      "Anthony Hopkins",
+      "Julia Stiles",
+      "Alexander Ludwig"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Revolt",
+    "year": 2017,
+    "genres": [
+      "Sci-Fi",
+      "Action"
+    ],
+    "director": "Joe Miale",
+    "runtime": 87,
+    "cast": [
+      "Lee Pace",
+      "Bérénice Marlohe",
+      "Jason Flemyng"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Alien Abduction",
+    "year": 2014,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Matty Beckerman",
+    "runtime": 85,
+    "cast": [
+      "Katherine Sigismund",
+      "Corey Eid",
+      "Riley Polanski"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Infinitely Polar Bear",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Maya Forbes",
+    "runtime": 87,
+    "cast": [
+      "Mark Ruffalo",
+      "Zoe Saldaña",
+      "Imogene Wolodarsky"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Steins;Gate: The Movie - Load Region of Déjà Vu",
+    "year": 2013,
+    "genres": [
+      "Sci-Fi",
+      "Animation",
+      "Drama"
+    ],
+    "director": "Takuya Sato, Hiroshi Hamasaki & others",
+    "runtime": 90,
+    "cast": [
+      "Mamoru Miyano",
+      "Asami Imai",
+      "Tomokazu Seki"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Trophy Wife",
+    "year": 2010,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "François Ozon",
+    "runtime": 103,
+    "cast": [
+      "Catherine Deneuve",
+      "Gérard Depardieu",
+      "Fabrice Luchini"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Corsican File",
+    "year": 2004,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Alain Berbérian",
+    "runtime": 92,
+    "cast": [
+      "Christian Clavier",
+      "Jean Reno",
+      "Caterina Murino"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Knock Off",
+    "year": 1998,
+    "genres": [
+      "Action",
+      "Crime",
+      "Comedy"
+    ],
+    "director": "Tsui Hark",
+    "runtime": 91,
+    "cast": [
+      "Jean-Claude Van Damme",
+      "Rob Schneider",
+      "Lela Rochon"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "And Soon the Darkness",
+    "year": 2010,
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Marcos Efron",
+    "runtime": 91,
+    "cast": [
+      "Amber Heard",
+      "Odette Annable",
+      "Karl Urban"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "For Love and Gold",
+    "year": 1966,
+    "genres": [
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Mario Monicelli",
+    "runtime": 120,
+    "cast": [
+      "Vittorio Gassman",
+      "Catherine Spaak",
+      "Folco Lulli"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Doghouse",
+    "year": 2009,
+    "genres": [
+      "Comedy",
+      "Horror"
+    ],
+    "director": "Jake West",
+    "runtime": 89,
+    "cast": [
+      "Stephen Graham",
+      "Danny Dyer",
+      "Noel Clarke"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The King and I",
+    "year": 1956,
+    "genres": [
+      "Romance",
+      "History",
+      "Drama"
+    ],
+    "director": "Walter Lang",
+    "runtime": 133,
+    "cast": [
+      "Deborah Kerr",
+      "Yul Brynner",
+      "Rita Moreno"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Human Traffic",
+    "year": 1999,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Justin Kerrigan",
+    "runtime": 100,
+    "cast": [
+      "John Simm",
+      "Shaun Parkes",
+      "Nicola Reynolds"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Red Corner",
+    "year": 1997,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Jon Avnet",
+    "runtime": 122,
+    "cast": [
+      "Richard Gere",
+      "Bai Ling",
+      "Bradley Whitford"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Godzilla: The Planet Eater",
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Sci-Fi",
+      "Action"
+    ],
+    "director": "Hiroyuki Seshita & Kobun Shizuno",
+    "runtime": 91,
+    "cast": [
+      "Mamoru Miyano",
+      "Takahiro Sakurai",
+      "Kana Hanazawa"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Berberian Sound Studio",
+    "year": 2012,
+    "genres": [
+      "Horror",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Peter Strickland",
+    "runtime": 92,
+    "cast": [
+      "Toby Jones",
+      "Tonia Sotiropoulou",
+      "Cosimo Fusco"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Honey 2",
+    "year": 2011,
+    "genres": [
+      "Musical",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Bille Woodruff",
+    "runtime": 111,
+    "cast": [
+      "Kat Graham",
+      "Randy Wayne",
+      "Seychelle Gabriel"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Compagni di scuola",
+    "year": 1988,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Carlo Verdone",
+    "runtime": 118,
+    "cast": [
+      "Carlo Verdone",
+      "Alessandro Benvenuti",
+      "Angelo Bernabucci"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "One Piece Film: Strong World",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Adventure"
+    ],
+    "director": "Munehisa Sakai",
+    "runtime": 116,
+    "cast": [
+      "Mayumi Tanaka",
+      "Kazuya Nakai",
+      "Akemi Okamura"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Woman Is a Woman",
+    "year": 1961,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Jean-Luc Godard",
+    "runtime": 83,
+    "cast": [
+      "Anna Karina",
+      "Jean-Claude Brialy",
+      "Jean-Paul Belmondo"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Shadows and Fog",
+    "year": 1991,
+    "genres": [
+      "Comedy",
+      "Mystery",
+      "Crime"
+    ],
+    "director": "Woody Allen",
+    "runtime": 85,
+    "cast": [
+      "Woody Allen",
+      "Mia Farrow",
+      "John Malkovich"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Swades",
+    "year": 2004,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Ashutosh Gowariker",
+    "runtime": 195,
+    "cast": [
+      "Shah Rukh Khan",
+      "Gayatri Joshi",
+      "Kishori Ballal"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "My Man Godfrey",
+    "year": 1936,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Gregory La Cava",
+    "runtime": 95,
+    "cast": [
+      "William Powell",
+      "Carole Lombard",
+      "Alice Brady"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Mutiny on the Bounty",
+    "year": 1935,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "History"
+    ],
+    "director": "Frank Lloyd",
+    "runtime": 132,
+    "cast": [
+      "Charles Laughton",
+      "Clark Gable",
+      "Franchot Tone"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Nixon",
+    "year": 1995,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Oliver Stone",
+    "runtime": 192,
+    "cast": [
+      "Anthony Hopkins",
+      "Joan Allen",
+      "Powers Boothe"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "My Brother Is an Only Child",
+    "year": 2007,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "History"
+    ],
+    "director": "Daniele Luchetti",
+    "runtime": 108,
+    "cast": [
+      "Elio Germano",
+      "Riccardo Scamarcio",
+      "Angela Finocchiaro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Set It Off",
+    "year": 1996,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "F. Gary Gray",
+    "runtime": 123,
+    "cast": [
+      "Jada Pinkett Smith",
+      "Queen Latifah",
+      "Vivica A. Fox"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Jane Austen Book Club",
+    "year": 2007,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Robin Swicord",
+    "runtime": 106,
+    "cast": [
+      "Kathy Baker",
+      "Maria Bello",
+      "Emily Blunt"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Code 46",
+    "year": 2003,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Michael Winterbottom",
+    "runtime": 93,
+    "cast": [
+      "Tim Robbins",
+      "Samantha Morton",
+      "Nabil Elouahabi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Kalashnikov AK-47",
+    "year": 2020,
+    "genres": [
+      "War",
+      "History",
+      "Drama"
+    ],
+    "director": "Konstantin Buslov",
+    "runtime": 105,
+    "cast": [
+      "Yura Borisov",
+      "Olga Lerman",
+      "Artur Smolyaninov"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Kiss and Cry",
+    "year": 2017,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Musical"
+    ],
+    "director": "Sean Cisterna",
+    "runtime": 95,
+    "cast": [
+      "Sarah Fisher",
+      "Luke Bilyk",
+      "Chantal Kreviazuk"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "I'm Still Here",
+    "year": 2010,
+    "genres": [
+      "Musical",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Casey Affleck",
+    "runtime": 107,
+    "cast": [
+      "Joaquin Phoenix",
+      "Antony Langdon",
+      "Carey Perloff"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Alligator",
+    "year": 1980,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Lewis Teague",
+    "runtime": 91,
+    "cast": [
+      "Robert Forster",
+      "Robin Riker",
+      "Michael V. Gazzo"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "City Island",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Raymond De Felitta",
+    "runtime": 104,
+    "cast": [
+      "Andy Garcia",
+      "Julianna Margulies",
+      "Steven Strait"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Puppetmaster",
+    "year": 1989,
+    "genres": [
+      "Horror"
+    ],
+    "director": "David Schmoeller",
+    "runtime": 88,
+    "cast": [
+      "Paul Le Mat",
+      "William Hickey",
+      "Irene Miracle"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Phantasm II",
+    "year": 1988,
+    "genres": [
+      "Action",
+      "Horror",
+      "Sci-Fi"
+    ],
+    "director": "Don Coscarelli",
+    "runtime": 97,
+    "cast": [
+      "James Le Gros",
+      "Reggie Bannister",
+      "Angus Scrimm"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Appleseed",
+    "year": 2004,
+    "genres": [
+      "Animation",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Shinji Aramaki",
+    "runtime": 105,
+    "cast": [
+      "Ai Kobayashi",
+      "Asumi Miwa",
+      "Jurota Kosugi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Naked Weapon",
+    "year": 2002,
+    "genres": [
+      "Action",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Tony Ching Siu-tung",
+    "runtime": 90,
+    "cast": [
+      "Maggie Q",
+      "Anya",
+      "Daniel Wu"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Fast Food Nation",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Richard Linklater",
+    "runtime": 116,
+    "cast": [
+      "Greg Kinnear",
+      "Bobby Cannavale",
+      "Paul Dano"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Postal",
+    "year": 2007,
+    "genres": [
+      "Comedy",
+      "Action"
+    ],
+    "director": "Uwe Boll",
+    "runtime": 100,
+    "cast": [
+      "Zack Ward",
+      "Dave Foley",
+      "Chris Coppola"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Straight Outta Nowhere: Scooby-Doo! Meets Courage the Cowardly Dog",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Mystery"
+    ],
+    "director": "Cecilia Aranovich",
+    "runtime": 72,
+    "cast": [
+      "Matthew Lillard",
+      "Thea White",
+      "Grey DeLisle"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Noel Diary",
+    "year": 2022,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Charles Shyer",
+    "runtime": 99,
+    "cast": [
+      "Justin Hartley",
+      "Barrett Doss",
+      "Bonnie Bedelia"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "F the Prom",
+    "year": 2017,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Benny Fine",
+    "runtime": 92,
+    "cast": [
+      "Danielle Campbell",
+      "Joel Courtney",
+      "Meg DeLacy"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Scenes from a Marriage",
+    "year": 1974,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Ingmar Bergman",
+    "runtime": 169,
+    "cast": [
+      "Liv Ullmann",
+      "Erland Josephson",
+      "Bibi Andersson"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Steamboat Bill, Jr.",
+    "year": 1928,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Charles Reisner",
+    "runtime": 70,
+    "cast": [
+      "Buster Keaton",
+      "Tom McGuire",
+      "Ernest Torrence"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ultimate Avengers: The Movie",
+    "year": 2006,
+    "genres": [
+      "Action",
+      "Animation",
+      "Family"
+    ],
+    "director": "Curt Geda, Steven E. Gordon & others",
+    "runtime": 72,
+    "cast": [
+      "Justin Gross",
+      "Grey DeLisle",
+      "Nolan North"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Incoming",
+    "year": 2024,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Dave Chernin & John Chernin",
+    "runtime": 92,
+    "cast": [
+      "Mason Thames",
+      "Ramon Reed",
+      "Raphael Alejandro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dual",
+    "year": 2022,
+    "genres": [
+      "Sci-Fi",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Riley Stearns",
+    "runtime": 95,
+    "cast": [
+      "Karen Gillan",
+      "Aaron Paul",
+      "Beulah Koale"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Ash Lad: In the Hall of the Mountain King",
+    "year": 2017,
+    "genres": [
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Mikkel Brænne Sandemose",
+    "runtime": 100,
+    "cast": [
+      "Vebjørn Enger",
+      "Mads Sjøgård Pettersen",
+      "Elias Holmen Sørensen"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Rezort",
+    "year": 2015,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Steve Barker",
+    "runtime": 87,
+    "cast": [
+      "Dougray Scott",
+      "Jessica De Gouw",
+      "Martin McCann"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Aspirante vedovo",
+    "year": 2013,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Massimo Venier",
+    "runtime": 84,
+    "cast": [
+      "Fabio De Luigi",
+      "Luciana Littizzetto",
+      "Ale"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ashes of Time",
+    "year": 1994,
+    "genres": [
+      "Drama",
+      "Action"
+    ],
+    "director": "Wong Kar-wai",
+    "runtime": 98,
+    "cast": [
+      "Leslie Cheung Kwok-wing",
+      "Brigitte Lin Ching-hsia",
+      "Tony Leung Ka-fai"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Frankenhooker",
+    "year": 1990,
+    "genres": [
+      "Comedy",
+      "Horror",
+      "Sci-Fi"
+    ],
+    "director": "Frank Henenlotter",
+    "runtime": 85,
+    "cast": [
+      "James Lorinz",
+      "Patty Mullen",
+      "Joseph Gonzalez"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Rookie of the Year",
+    "year": 1993,
+    "genres": [
+      "Family",
+      "Comedy"
+    ],
+    "director": "Daniel Stern",
+    "runtime": 103,
+    "cast": [
+      "Thomas Ian Nicholas",
+      "Gary Busey",
+      "Albert Hall"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Beyond Re-Animator",
+    "year": 2003,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Brian Yuzna",
+    "runtime": 95,
+    "cast": [
+      "Jeffrey Combs",
+      "Jason Barry",
+      "Elsa Pataky"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Club Dread",
+    "year": 2004,
+    "genres": [
+      "Comedy",
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Jay Chandrasekhar",
+    "runtime": 104,
+    "cast": [
+      "Kevin Heffernan",
+      "Jay Chandrasekhar",
+      "Brittany Daniel"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Death and Life of Bobby Z",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Action",
+      "Thriller"
+    ],
+    "director": "John Herzfeld",
+    "runtime": 97,
+    "cast": [
+      "Paul Walker",
+      "Laurence Fishburne",
+      "Olivia Wilde"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Last Kiss",
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Tony Goldwyn",
+    "runtime": 115,
+    "cast": [
+      "Zach Braff",
+      "Jacinda Barrett",
+      "Casey Affleck"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Baki Hanma VS Kengan Ashura",
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Toshiki Hirano",
+    "runtime": 60,
+    "cast": [
+      "Nobunaga Shimazaki",
+      "Tatsuhisa Suzuki",
+      "Akio Otsuka"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Influencer",
+    "year": 2023,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Kurtis David Harder",
+    "runtime": 92,
+    "cast": [
+      "Cassandra Naud",
+      "Emily Tennant",
+      "Rory J. Saper"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ultraman: Rising",
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Sci-Fi",
+      "Family"
+    ],
+    "director": "Shannon Tindle",
+    "runtime": 117,
+    "cast": [
+      "Christopher Sean",
+      "Gedde Watanabe",
+      "Tamlyn Tomita"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Inside Man: Most Wanted",
+    "year": 2019,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "MJ Bassett",
+    "runtime": 105,
+    "cast": [
+      "Aml Ameen",
+      "Rhea Seehorn",
+      "Roxanne McKee"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Bouncer",
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Julien Leclercq",
+    "runtime": 84,
+    "cast": [
+      "Jean-Claude Van Damme",
+      "Sami Bouajila",
+      "Sveva Alviti"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Correspondence",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Giuseppe Tornatore",
+    "runtime": 122,
+    "cast": [
+      "Jeremy Irons",
+      "Olga Kurylenko",
+      "Simon Johns"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Maggie's Plan",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Rebecca Miller",
+    "runtime": 99,
+    "cast": [
+      "Greta Gerwig",
+      "Ethan Hawke",
+      "Julianne Moore"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Falling in Love",
+    "year": 1984,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Ulu Grosbard",
+    "runtime": 106,
+    "cast": [
+      "Robert De Niro",
+      "Meryl Streep",
+      "Harvey Keitel"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Me & Marilyn",
+    "year": 2009,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Leonardo Pieraccioni",
+    "runtime": 96,
+    "cast": [
+      "Leonardo Pieraccioni",
+      "Suzie Kennedy",
+      "Biagio Izzo"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "One Piece: The Movie",
+    "year": 2000,
+    "genres": [
+      "Action",
+      "Animation",
+      "Adventure"
+    ],
+    "director": "Junji Shimizu",
+    "runtime": 51,
+    "cast": [
+      "Mayumi Tanaka",
+      "Kazuya Nakai",
+      "Akemi Okamura"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Bianca",
+    "year": 1984,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Mystery"
+    ],
+    "director": "Nanni Moretti",
+    "runtime": 96,
+    "cast": [
+      "Nanni Moretti",
+      "Laura Morante",
+      "Roberto Vezzosi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "For Love or Money",
+    "year": 1993,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Barry Sonnenfeld",
+    "runtime": 94,
+    "cast": [
+      "Michael J. Fox",
+      "Gabrielle Anwar",
+      "Anthony Higgins"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Getaway",
+    "year": 1994,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Crime"
+    ],
+    "director": "Roger Donaldson",
+    "runtime": 116,
+    "cast": [
+      "Alec Baldwin",
+      "Kim Basinger",
+      "Michael Madsen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Junkyard Dog",
+    "year": 2023,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Jean-Baptiste Durand",
+    "runtime": 93,
+    "cast": [
+      "Anthony Bajon",
+      "Raphaël Quenard",
+      "Galatea Bellugi"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Love in the Villa",
+    "year": 2022,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Mark Steven Johnson",
+    "runtime": 114,
+    "cast": [
+      "Kat Graham",
+      "Tom Hopper",
+      "Raymond Ablack"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Hero",
+    "year": 2021,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Asghar Farhadi",
+    "runtime": 127,
+    "cast": [
+      "Amir Jadidi",
+      "Mohsen Tanabandeh",
+      "Sahar Goldoost"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Crisis",
+    "year": 2021,
+    "genres": [
+      "Thriller",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Nicholas Jarecki",
+    "runtime": 118,
+    "cast": [
+      "Gary Oldman",
+      "Armie Hammer",
+      "Evangeline Lilly"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "SuperFly",
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "director": "Director X.",
+    "runtime": 107,
+    "cast": [
+      "Trevor Jackson",
+      "Jason Mitchell",
+      "Michael Kenneth Williams"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Omicidio all'italiana",
+    "year": 2017,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Maccio Capatonda",
+    "runtime": 99,
+    "cast": [
+      "Maccio Capatonda",
+      "Herbert Ballerina",
+      "Sabrina Ferilli"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Nile Hilton Incident",
+    "year": 2017,
+    "genres": [
+      "Thriller",
+      "Drama",
+      "Crime"
+    ],
+    "director": "Tarik Saleh",
+    "runtime": 111,
+    "cast": [
+      "Fares Fares",
+      "Mari Malek",
+      "Yasser Ali Maher"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "After the Storm",
+    "year": 2016,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Hirokazu Kore-eda",
+    "runtime": 117,
+    "cast": [
+      "Hiroshi Abe",
+      "Kirin Kiki",
+      "Yoko Maki"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "David Brent: Life on the Road",
+    "year": 2016,
+    "genres": [
+      "Comedy",
+      "Musical"
+    ],
+    "director": "Ricky Gervais",
+    "runtime": 96,
+    "cast": [
+      "Ricky Gervais",
+      "Ben Bailey Smith",
+      "Rebecca Gethings"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Take This Waltz",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Sarah Polley",
+    "runtime": 116,
+    "cast": [
+      "Michelle Williams",
+      "Seth Rogen",
+      "Luke Kirby"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Princess for Christmas",
+    "year": 2011,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Romance"
+    ],
+    "director": "Michael Damian",
+    "runtime": 91,
+    "cast": [
+      "Katie McGrath",
+      "Sam Heughan",
+      "Miles Richardson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "A Gang Story",
+    "year": 2011,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Olivier Marchal",
+    "runtime": 102,
+    "cast": [
+      "Gérard Lanvin",
+      "Tchéky Karyo",
+      "Daniel Duval"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Pit and the Pendulum",
+    "year": 1961,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "Roger Corman",
+    "runtime": 80,
+    "cast": [
+      "Vincent Price",
+      "John Kerr",
+      "Barbara Steele"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "House of Wax",
+    "year": 1953,
+    "genres": [
+      "Horror",
+      "Crime"
+    ],
+    "director": "André de Toth",
+    "runtime": 88,
+    "cast": [
+      "Vincent Price",
+      "Frank Lovejoy",
+      "Phyllis Kirk"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Barfly",
+    "year": 1987,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Barbet Schroeder",
+    "runtime": 100,
+    "cast": [
+      "Mickey Rourke",
+      "Faye Dunaway",
+      "Alice Krige"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Crazy/Beautiful",
+    "year": 2001,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "John Stockwell",
+    "runtime": 99,
+    "cast": [
+      "Kirsten Dunst",
+      "Jay Hernandez",
+      "Bruce Davison"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Half Past Dead",
+    "year": 2002,
+    "genres": [
+      "Crime",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Don Michael Paul",
+    "runtime": 98,
+    "cast": [
+      "Steven Seagal",
+      "Morris Chestnut",
+      "Ja Rule"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Knockaround Guys",
+    "year": 2001,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "David Levien & Brian Koppelman",
+    "runtime": 92,
+    "cast": [
+      "Barry Pepper",
+      "Andy Davoli",
+      "Dennis Hopper"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Goliath",
+    "year": 2022,
+    "genres": [
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Frédéric Tellier",
+    "runtime": 121,
+    "cast": [
+      "Gilles Lellouche",
+      "Pierre Niney",
+      "Emmanuelle Bercot"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Week Away",
+    "year": 2021,
+    "genres": [
+      "Drama",
+      "Musical",
+      "Romance"
+    ],
+    "director": "Roman White",
+    "runtime": 95,
+    "cast": [
+      "Bailee Madison",
+      "Kevin G. Quinn",
+      "Sherri Shepherd"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Trauma Center",
+    "year": 2019,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Matt Eskandari",
+    "runtime": 87,
+    "cast": [
+      "Nicky Whelan",
+      "Bruce Willis",
+      "Steve Guttenberg"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ayla: The Daughter of War",
+    "year": 2017,
+    "genres": [
+      "Drama",
+      "War",
+      "History"
+    ],
+    "director": "Can Ulkay",
+    "runtime": 124,
+    "cast": [
+      "İsmail Hacıoğlu",
+      "Kim Seol",
+      "Çetin Tekindor"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Bronze",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Bryan Buckley",
+    "runtime": 108,
+    "cast": [
+      "Melissa Rauch",
+      "Gary Cole",
+      "Thomas Middleditch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "How to Build a Better Boy",
+    "year": 2014,
+    "genres": [
+      "Family",
+      "Sci-Fi"
+    ],
+    "director": "Paul Hoen",
+    "runtime": 90,
+    "cast": [
+      "China Anne McClain",
+      "Kelli Berglund",
+      "Marshall Williams"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Forger",
+    "year": 2014,
+    "genres": [
+      "Thriller",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Philip Martin",
+    "runtime": 95,
+    "cast": [
+      "John Travolta",
+      "Christopher Plummer",
+      "Tye Sheridan"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "G.B.F.",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Darren Stein",
+    "runtime": 93,
+    "cast": [
+      "Michael J. Willett",
+      "Paul Iacono",
+      "Sasha Pieterse"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "StreetDance 2",
+    "year": 2012,
+    "genres": [
+      "Musical",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Max Giwa & Dania Pasquini",
+    "runtime": 85,
+    "cast": [
+      "Falk Hentschel",
+      "Sofia Boutella",
+      "George Sampson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Bullhead",
+    "year": 2011,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Michaël R. Roskam",
+    "runtime": 129,
+    "cast": [
+      "Matthias Schoenaerts",
+      "Jeroen Perceval",
+      "Jeanne Dandoy"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Body Bags",
+    "year": 1993,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "John Carpenter, Tobe Hooper & others",
+    "runtime": 95,
+    "cast": [
+      "John Carpenter",
+      "Tom Arnold",
+      "Tobe Hooper"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hellraiser: Hellworld",
+    "year": 2005,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Rick Bota",
+    "runtime": 95,
+    "cast": [
+      "Katheryn Winnick",
+      "Christopher Jacot",
+      "Henry Cavill"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ballistic: Ecks vs. Sever",
+    "year": 2002,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Wych Kaosayananda",
+    "runtime": 91,
+    "cast": [
+      "Antonio Banderas",
+      "Lucy Liu",
+      "Gregg Henry"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "From Dusk Till Dawn 3: The Hangman's Daughter",
+    "year": 2000,
+    "genres": [
+      "Western",
+      "Horror",
+      "Thriller"
+    ],
+    "director": "P.J. Pesce",
+    "runtime": 94,
+    "cast": [
+      "Marco Leonardi",
+      "Michael Parks",
+      "Rebecca Gayheart"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sgt. Bilko",
+    "year": 1996,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Jonathan Lynn",
+    "runtime": 90,
+    "cast": [
+      "Steve Martin",
+      "Dan Aykroyd",
+      "Phil Hartman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Star Trek: Section 31",
+    "year": 2025,
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Action"
+    ],
+    "director": "Olatunde Osunsanmi",
+    "runtime": 96,
+    "cast": [
+      "Michelle Yeoh",
+      "Omari Hardwick",
+      "Sam Richardson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "In the Earth",
+    "year": 2021,
+    "genres": [
+      "Horror",
+      "Sci-Fi"
+    ],
+    "director": "Ben Wheatley",
+    "runtime": 107,
+    "cast": [
+      "Joel Fry",
+      "Ellora Torchia",
+      "Hayley Squires"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "System Crasher",
+    "year": 2019,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Nora Fingscheidt",
+    "runtime": 118,
+    "cast": [
+      "Helena Zengel",
+      "Albrecht Schuch",
+      "Gabriela Maria Schmeide"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Babyteeth",
+    "year": 2020,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Shannon Murphy",
+    "runtime": 118,
+    "cast": [
+      "Eliza Scanlen",
+      "Toby Wallace",
+      "Essie Davis"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Our Happy Holiday",
+    "year": 2018,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Patrick Cassir",
+    "runtime": 102,
+    "cast": [
+      "Camille Chamoux",
+      "Jonathan Cohen",
+      "Camille Cottin"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "S.W.A.T.: Under Siege",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Tony Giglio",
+    "runtime": 89,
+    "cast": [
+      "Adrianne Palicki",
+      "Michael Jai White",
+      "Ty Olsson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Infini",
+    "year": 2015,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Shane Abbess",
+    "runtime": 110,
+    "cast": [
+      "Daniel MacPherson",
+      "Grace Huang",
+      "Luke Hemsworth"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Moonwalkers",
+    "year": 2015,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Antoine Bardou-Jacquet",
+    "runtime": 107,
+    "cast": [
+      "Rupert Grint",
+      "Ron Perlman",
+      "Robert Sheehan"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Girlhood",
+    "year": 2014,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Céline Sciamma",
+    "runtime": 112,
+    "cast": [
+      "Karidja Touré",
+      "Assa Sylla",
+      "Lindsay Karamoh"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Stalingrad",
+    "year": 2013,
+    "genres": [
+      "War",
+      "Action",
+      "Drama"
+    ],
+    "director": "Fyodor Bondarchuk",
+    "runtime": 131,
+    "cast": [
+      "Mariya Smolnikova",
+      "Yanina Studilina",
+      "Pyotr Fyodorov"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Monsters: Dark Continent",
+    "year": 2014,
+    "genres": [
+      "Thriller",
+      "Drama",
+      "Sci-Fi"
+    ],
+    "director": "Tom Green",
+    "runtime": 119,
+    "cast": [
+      "Johnny Harris",
+      "Sam Keeley",
+      "Joe Dempsie"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Absentia",
+    "year": 2011,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Mike Flanagan",
+    "runtime": 91,
+    "cast": [
+      "Katie Parker",
+      "Courtney Bell",
+      "Morgan Peter Brown"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Ledge",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Matthew Chapman",
+    "runtime": 101,
+    "cast": [
+      "Charlie Hunnam",
+      "Liv Tyler",
+      "Terrence Howard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ra.One",
+    "year": 2011,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Anubhav Sinha",
+    "runtime": 156,
+    "cast": [
+      "Shah Rukh Khan",
+      "Arjun Rampal",
+      "Kareena Kapoor Khan"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Adventures of Rocky & Bullwinkle",
+    "year": 2000,
+    "genres": [
+      "Adventure",
+      "Animation",
+      "Comedy"
+    ],
+    "director": "Des McAnuff",
+    "runtime": 92,
+    "cast": [
+      "June Foray",
+      "Keith Scott",
+      "Rene Russo"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Crows Zero",
+    "year": 2007,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Takashi Miike",
+    "runtime": 130,
+    "cast": [
+      "Shun Oguri",
+      "Kyosuke Yabe",
+      "Meisa Kuroki"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Fire Down Below",
+    "year": 1997,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Félix Alcalá",
+    "runtime": 104,
+    "cast": [
+      "Steven Seagal",
+      "Marg Helgenberger",
+      "Stephen Lang"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "My Father and My Son",
+    "year": 2005,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Çağan Irmak",
+    "runtime": 112,
+    "cast": [
+      "Fikret Kuşkan",
+      "Ege Tanman",
+      "Çetin Tekindor"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Tightrope",
+    "year": 1984,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Richard Tuggle",
+    "runtime": 115,
+    "cast": [
+      "Clint Eastwood",
+      "Geneviève Bujold",
+      "Dan Hedaya"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Chase",
+    "year": 1994,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Action"
+    ],
+    "director": "Adam Rifkin",
+    "runtime": 89,
+    "cast": [
+      "Charlie Sheen",
+      "Kristy Swanson",
+      "Henry Rollins"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Orlando",
+    "year": 1992,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Sally Potter",
+    "runtime": 94,
+    "cast": [
+      "Tilda Swinton",
+      "Billy Zane",
+      "Lothaire Bluteau"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "A Boy and His Dog",
+    "year": 1975,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Comedy"
+    ],
+    "director": "L.Q. Jones",
+    "runtime": 91,
+    "cast": [
+      "Don Johnson",
+      "Susanne Benton",
+      "Jason Robards"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dog Man",
+    "year": 2025,
+    "genres": [
+      "Family",
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Peter Hastings",
+    "runtime": 89,
+    "cast": [
+      "Peter Hastings",
+      "Pete Davidson",
+      "Lil Rel Howery"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Hammamet",
+    "year": 2020,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Gianni Amelio",
+    "runtime": 127,
+    "cast": [
+      "Pierfrancesco Favino",
+      "Livia Rossi",
+      "Luca Filippi"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Wendell & Wild",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Fantasy"
+    ],
+    "director": "Henry Selick",
+    "runtime": 105,
+    "cast": [
+      "Lyric Ross",
+      "Keegan-Michael Key",
+      "Jordan Peele"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Abducted in Plain Sight",
+    "year": 2017,
+    "genres": [
+      "Documentary",
+      "Crime"
+    ],
+    "director": "Skye Borgman",
+    "runtime": 91,
+    "cast": [
+      "Jan Broberg Felt",
+      "Mary Ann Broberg",
+      "Bob Broberg"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Humanity Bureau",
+    "year": 2017,
+    "genres": [
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Rob W. King",
+    "runtime": 94,
+    "cast": [
+      "Nicolas Cage",
+      "Sarah Lind",
+      "Jakob Davies"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Truman",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Cesc Gay",
+    "runtime": 105,
+    "cast": [
+      "Ricardo Darín",
+      "Javier Cámara",
+      "Dolores Fonzi"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Survivalist",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Stephen Fingleton",
+    "runtime": 104,
+    "cast": [
+      "Martin McCann",
+      "Mia Goth",
+      "Olwen Fouéré"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Parallels",
+    "year": 2015,
+    "genres": [
+      "Sci-Fi"
+    ],
+    "director": "Christopher Leone",
+    "runtime": 83,
+    "cast": [
+      "Mark Hapka",
+      "Jessica Rothe",
+      "Eric Jungmann"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Death Note Relight 1: Visions of a God",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Tetsuro Araki",
+    "runtime": 131,
+    "cast": [
+      "Mamoru Miyano",
+      "Shidou Nakamura",
+      "Kappei Yamaguchi"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Dragon Ball: The Path to Power",
+    "year": 1996,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Shigeyasu Yamauchi",
+    "runtime": 80,
+    "cast": [
+      "Masako Nozawa",
+      "Hiromi Tsuru",
+      "Toru Furuya"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Company of Wolves",
+    "year": 1984,
+    "genres": [
+      "Horror",
+      "Fantasy"
+    ],
+    "director": "Neil Jordan",
+    "runtime": 95,
+    "cast": [
+      "Sarah Patterson",
+      "Angela Lansbury",
+      "David Warner"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ned Kelly",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Gregor Jordan",
+    "runtime": 110,
+    "cast": [
+      "Heath Ledger",
+      "Orlando Bloom",
+      "Geoffrey Rush"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "When a Man Loves a Woman",
+    "year": 1994,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Luis Mandoki",
+    "runtime": 126,
+    "cast": [
+      "Andy Garcia",
+      "Meg Ryan",
+      "Ellen Burstyn"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Rabbit-Proof Fence",
+    "year": 2002,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "History"
+    ],
+    "director": "Phillip Noyce",
+    "runtime": 94,
+    "cast": [
+      "Everlyn Sampi",
+      "Tianna Sansbury",
+      "Laura Monaghan"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Franklyn",
+    "year": 2008,
+    "genres": [
+      "Fantasy",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Gerald McMorrow",
+    "runtime": 98,
+    "cast": [
+      "Eva Green",
+      "Ryan Phillippe",
+      "Bernard Hill"
+    ],
+    "rating": "R"
+  }
+]

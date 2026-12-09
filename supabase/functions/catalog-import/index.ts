@@ -5,6 +5,8 @@
 //   POST { "page": 7 }                      -> { movies: [wave entries], pages: total }
 //   POST { "page": 7, "keep": ["id", ...] } -> also saves poster + details for those movies
 //   POST { "fix": true }                    -> re-saves poster + details for the movies in FIXES
+//   POST { "trailers": true }               -> finds the trailer for up to 100 movies not checked yet;
+//                                              run it until "left" is 0 ("" = checked, none found)
 //
 // It only ever reads one fixed list (most voted first, pages 1-500: the movies most people
 // know; "top rated" puts brand-new films with a handful of votes first) and can only save TMDB's own
@@ -16,12 +18,13 @@ import { SUPABASE_URL, secretKey } from "../_lib/keys.ts";
 import { makeMovieId } from "../_shared/src/logic/catalog.js";
 import { validateDetails } from "../_shared/src/logic/validate.js";
 import { GENRES } from "../_shared/src/data/genres.js";
-import { posterUrl, shortOverview } from "../_shared/src/v2/tmdb.js";
+import { posterUrl, shortOverview, pickTrailer } from "../_shared/src/v2/tmdb.js";
 
 const AT_ONCE = 5;
 const GENRE_MAP: Record<string, string> = { "Science Fiction": "Sci-Fi", Music: "Musical" };
 const RATINGS = ["G", "PG", "PG-13", "R", "NC-17"];
 const ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
+const TRAILER_BATCH = 100;
 
 // Catalog movies the poster fill matched to the wrong TMDB film (their release year differs
 // by country, so a same-year film with the same title came first). Fixed by TMDB number.
@@ -80,8 +83,41 @@ function toEntry(raw: any) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "POST only" });
-  let body: { page?: unknown; keep?: unknown; fix?: unknown };
+  let body: { page?: unknown; keep?: unknown; fix?: unknown; trailers?: unknown };
   try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
+  if (body.trailers === true) {
+    try {
+      const admin = createClient(SUPABASE_URL, secretKey());
+      const { data: rows, error } = await admin.from("details").select("movie_id, doc").is("doc->trailer", null).order("movie_id").limit(TRAILER_BATCH);
+      if (error) throw error;
+      const ids = (rows ?? []).map((r) => r.movie_id);
+      const tmdbOf = new Map<string, number>();
+      if (ids.length) {
+        const { data: ps, error: pe } = await admin.from("posters").select("movie_id, tmdb_id").in("movie_id", ids);
+        if (pe) throw pe;
+        for (const p of ps ?? []) if (Number.isInteger(p.tmdb_id)) tmdbOf.set(p.movie_id, p.tmdb_id);
+      }
+      let found = 0, skipped = 0;
+      for (let i = 0; i < ids.length; i += 10) {
+        await Promise.all((rows ?? []).slice(i, i + 10).map(async (r) => {
+          const t = tmdbOf.get(r.movie_id);
+          let key = "";
+          if (t) {
+            try { key = pickTrailer(await tmdb(`/movie/${t}/videos`, {})); }
+            catch { skipped += 1; return; } // TMDB hiccup: left unchecked, tried again next run
+          }
+          const u = await admin.from("details").update({ doc: { ...r.doc, trailer: key } }).eq("movie_id", r.movie_id);
+          if (u.error) throw u.error;
+          if (key) found += 1;
+        }));
+      }
+      const { count, error: ce } = await admin.from("details").select("movie_id", { count: "exact", head: true }).is("doc->trailer", null);
+      if (ce) throw ce;
+      return json(200, { checked: ids.length - skipped, found, left: count });
+    } catch {
+      return json(502, { error: "TMDB or the database isn't reachable right now." });
+    }
+  }
   if (body.fix === true) {
     try {
       const admin = createClient(SUPABASE_URL, secretKey());

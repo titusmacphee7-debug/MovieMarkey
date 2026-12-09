@@ -2,7 +2,7 @@
 // Runs on the server (supabase/functions/movies) so the TMDB key never reaches the page.
 // Required credit, shown in the site's About/Credits: TMDB_CREDIT below, with an approved TMDB logo.
 import { cleanMovie } from "../logic/catalog.js";
-import { validateDetails } from "../logic/validate.js";
+import { validateDetails, youtubeId } from "../logic/validate.js";
 
 export const TMDB_CREDIT = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
 
@@ -27,7 +27,20 @@ export function shortOverview(text, max = 400) {
   return `${cut.slice(0, cut.lastIndexOf(" ", max - 1))}…`;
 }
 
-// A /movie/{id}?append_to_response=credits answer -> { movie, details, posterPath, tmdbId }
+// A /movie/{id}/videos answer (or the "videos" part of a /movie/{id} answer) -> the YouTube id
+// of its main trailer, or "" when it has none. Trailers beat teasers, official beats fan-made,
+// English beats other languages; among equals the first one released is the main trailer
+// (later ones are often re-release or anniversary trailers).
+export function pickTrailer(videos) {
+  const list = (Array.isArray(videos?.results) ? videos.results : [])
+    .filter((v) => v?.site === "YouTube" && youtubeId(v?.key) && (v?.type === "Trailer" || v?.type === "Teaser"));
+  const score = (v) => (v.type === "Trailer" ? 4 : 0) + (v.official ? 2 : 0) + (v.iso_639_1 === "en" ? 1 : 0);
+  const when = (v) => Date.parse(v?.published_at) || Infinity;
+  list.sort((a, b) => score(b) - score(a) || when(a) - when(b));
+  return list[0]?.key ?? "";
+}
+
+// A /movie/{id}?append_to_response=credits,videos answer -> { movie, details, posterPath, tmdbId }
 export function fromTmdbMovie(raw) {
   if (!raw || typeof raw !== "object") return null;
   const year = Number.parseInt(String(raw.release_date || "").slice(0, 4), 10);
@@ -46,7 +59,7 @@ export function fromTmdbMovie(raw) {
     .map((c) => ({ name: c?.name, role: c?.character }));
   return {
     movie: { ...movie, cast: cast.map((c) => c.name).filter((n) => typeof n === "string").slice(0, 3) },
-    details: validateDetails({ overview: shortOverview(raw.overview), cast, tags: [], at: Date.now() }),
+    details: validateDetails({ overview: shortOverview(raw.overview), cast, tags: [], at: Date.now(), trailer: pickTrailer(raw.videos) }),
     posterPath: posterUrl(raw.poster_path) ? raw.poster_path : null,
     tmdbId: Number.isInteger(raw.id) ? raw.id : null,
   };
