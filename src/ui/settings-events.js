@@ -3,6 +3,8 @@ import { GENRES } from "../logic/catalog.js";
 import { peopleIndex } from "../logic/filter.js";
 import { getPrefs, setPrefs } from "./prefs.js";
 import { play } from "./sound.js";
+import { auth } from "../store/auth.js";
+import { parseV1Export } from "../v2/import-v1.js";
 
 export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
@@ -23,6 +25,31 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   }
 
   const actions = {
+    // ---- v2 only ----
+    "sign-out": () => auth.signOut(),
+    "delete-account": async () => {
+      ui.confirmDelete = false;
+      try { await auth.deleteAccount(); location.reload(); }
+      catch { toast("Your account wasn't deleted. Try again."); render(); }
+    },
+    "import-check": () => {
+      ui.importText = document.querySelector("#import-text")?.value || "";
+      try { ui.importPreview = parseV1Export(ui.importText); ui.importError = ""; }
+      catch (e) { ui.importPreview = null; ui.importError = e.message; }
+      render();
+    },
+    "import-cancel": () => { Object.assign(ui, { importText: "", importPreview: null, importError: "" }); render(); },
+    "import-go": async () => {
+      const p = ui.importPreview;
+      if (!p) return;
+      const out = await store.importV1(p);
+      if (!did(out.ok)) return;
+      Object.assign(ui, { importText: "", importPreview: null, importError: "" });
+      toast(`Brought over ${p.counts.movies} movies and ${out.reviews} reviews`);
+      play("mark");
+      render();
+    },
+
     "delete-ask": () => { ui.confirmDelete = true; render(); },
     "delete-cancel": () => { ui.confirmDelete = false; render(); },
     "delete-mine": async () => {

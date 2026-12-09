@@ -2,9 +2,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handleMarkey, fromRow } from "../src/v2/markey-server.js";
-import { fromTmdbMovie, fromTmdbSearch, posterUrl } from "../src/v2/tmdb.js";
+import { fromTmdbMovie, fromTmdbSearch, posterUrl, cleanPosterAsks, pickPoster, pickMatch, candidates, fillFromTmdb, tmdbPage, sameDirector, shortOverview } from "../src/v2/tmdb.js";
 import { parseV1Export } from "../src/v2/import-v1.js";
-import { createSupabaseAdapter } from "../src/store/adapters/supabase.js";
+import { createSupabaseAdapter, friendLists, friendChanges } from "../src/store/adapters/supabase.js";
 import { createStore } from "../src/store/store.js";
 
 const NOW = new Date("2026-12-07T15:00:00Z");
@@ -109,6 +109,7 @@ function fakeSupabase(tables, { userId = "u_me", failUpdate = null } = {}) {
     writes,
     auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null }, error: null }) },
     from: builder,
+    functions: { invoke: async (name, { body }) => { writes.push({ fn: name, body }); return { data: { posters: Object.fromEntries((body.posters || []).map((a) => [a.id, `/${a.id.replace(/[^a-z0-9]/g, "")}.jpg`])), tmdbIds: Object.fromEntries((body.posters || []).map((a, i) => [a.id, 100 + i])) }, error: null }; } },
     channel: () => ({ on() { return this; }, subscribe() { return this; } }),
   };
 }
@@ -141,4 +142,176 @@ test("supabase adapter: a database refusal becomes read-only, not a crash", asyn
   store.setStatus("up-2009", "want");
   await new Promise((r) => setTimeout(r, 700));
   assert.equal(store.state.canWrite, false);
+});
+
+// ---- v2 build: friends, posters, import ----------------------------------
+const ME = "00000000-0000-4000-8000-000000000001";
+const SAM = "00000000-0000-4000-8000-000000000002";
+const ALI = "00000000-0000-4000-8000-000000000003";
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test("friendships: rows mean the same as v1's 'who I added' lists", () => {
+  const links = [
+    { requester: ME, addressee: SAM, status: "accepted" },
+    { requester: ALI, addressee: ME, status: "pending" },
+  ];
+  const { iAdded, addedMe } = friendLists(links, ME);
+  assert.deepEqual([...iAdded], [SAM]);           // Ali's request isn't accepted, so I haven't added Ali
+  assert.deepEqual([...addedMe].sort(), [SAM, ALI].sort());
+});
+
+test("friendships: Add sends or accepts, Remove deletes, Ignore leaves the request alone", () => {
+  const links = [{ requester: ALI, addressee: ME, status: "pending" }, { requester: ME, addressee: SAM, status: "accepted" }];
+  const accept = friendChanges(links, ME, [SAM, ALI]);
+  assert.deepEqual(accept.accept, [ALI]);
+  assert.deepEqual(accept.send, []);
+  const remove = friendChanges(links, ME, []);
+  assert.deepEqual(remove.remove.map((l) => l.addressee), [SAM]); // Ali's request stays (Ignore hides it)
+  const add = friendChanges([], ME, [SAM, "not-a-uuid", ME]);
+  assert.deepEqual(add.send, [SAM]);                // junk ids and myself are never sent
+});
+
+test("supabase adapter: friends come from the friendships table, not old records", async () => {
+  const sb = fakeSupabase({
+    people: [
+      { id: ME, doc: { joinedAt: 1, friends: [ALI] } },              // stale list saved inside my record
+      { id: SAM, doc: { joinedAt: 2, friends: [] } },
+    ],
+    friendships: [{ requester: ME, addressee: SAM, status: "accepted" }, { requester: ALI, addressee: ME, status: "pending" }],
+  }, { userId: ME });
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  await wait(250);
+  assert.deepEqual(store.state.me.friends, [SAM]);
+  assert.deepEqual(store.state.people.get(SAM).doc.friends, [ME]);
+  // Ali's record isn't readable yet (not friends), but the request still shows.
+  assert.deepEqual(store.state.people.get(ALI).doc.friends, [ME]);
+  assert.equal(store.state.platform, "web");
+});
+
+test("supabase adapter: adding a friend becomes a request; record and visibility save separately", async () => {
+  const sb = fakeSupabase({ people: [{ id: ME, doc: { joinedAt: 1 } }], friendships: [] }, { userId: ME });
+  const store = createStore(async () => createSupabaseAdapter(sb, { extraIds: [SAM] }));
+  await store.start();
+  await wait(250);
+  assert.ok(store.state.people.has(SAM));          // a friend link shows that person
+  store.patchMe({ friends: [SAM], settings: { ...store.state.me.settings, profileVisibility: "everyone" } });
+  await wait(800);
+  const req = sb.writes.find((w) => w.table === "friendships" && w.op === "insert");
+  assert.deepEqual(req.payload, { requester: ME, addressee: SAM });
+  const rec = sb.writes.find((w) => w.table === "people" && w.op === "update");
+  assert.equal(rec.payload.doc.friends, undefined); // the friends list lives in friendships only
+  const vis = sb.writes.find((w) => w.table === "profiles" && w.op === "update");
+  assert.equal(vis.payload.profile_visibility, "everyone");
+});
+
+test("supabase adapter: a brand-new person joins and saves", async () => {
+  const sb = fakeSupabase({ people: [{ id: ME, doc: {} }] }, { userId: ME });
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  await wait(800);
+  const save = sb.writes.find((w) => w.table === "people" && w.op === "update");
+  assert.ok(save.payload.doc.joinedAt > 1);
+});
+
+test("posters: the page can only ask for 20 tidy lookups", () => {
+  const many = Array.from({ length: 30 }, (_, i) => ({ id: `m-${i}`, title: `Movie ${i}`, year: 2000 }));
+  assert.equal(cleanPosterAsks(many).length, 20);
+  const junk = cleanPosterAsks([{ id: "../etc", title: "x" }, { id: "ok-1", title: "" }, { id: "ok-2", title: "Up", year: 99999 }, { id: "ok-2", title: "Dupe" }, null]);
+  assert.deepEqual(junk, [{ id: "ok-2", title: "Up", year: null }]);
+  assert.deepEqual(cleanPosterAsks("nope"), []);
+});
+
+test("posters: the right year wins, odd paths never get through", () => {
+  const raw = { results: [
+    { id: 1, title: "Dune", release_date: "1984-12-14", poster_path: "/old.jpg" },
+    { id: 2, title: "Dune", release_date: "2021-09-15", poster_path: "/new.jpg" },
+    { id: 3, title: "Dune", release_date: "2021-01-01", poster_path: "javascript:alert(1)" },
+  ] };
+  assert.equal(pickPoster(raw, 2021), "/new.jpg");
+  assert.equal(pickPoster(raw, null), "/old.jpg");
+  assert.equal(pickPoster({ results: [{ id: 3, title: "X", poster_path: "https://evil/x.jpg" }] }), null);
+});
+
+test("posters: looked up once, only after the shared list loads, and never twice", async () => {
+  const sb = fakeSupabase({ people: [{ id: ME, doc: { joinedAt: 1 } }], posters: [{ movie_id: "heat-1995", path: "/heat.jpg", tmdb_id: 949 }] }, { userId: ME });
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  store.askPosters([{ id: "up-2009", title: "Up", year: 2009 }]);      // before the list loads: waits
+  assert.equal(sb.writes.filter((w) => w.fn).length, 0);
+  await store.loadPosters();
+  await wait(50);
+  assert.equal(store.state.posters.get("heat-1995"), "/heat.jpg");
+  assert.equal(store.state.tmdbIds.get("heat-1995"), 949);
+  assert.equal(store.state.posters.get("up-2009"), "/up2009.jpg");
+  assert.equal(store.state.tmdbIds.get("up-2009"), 100);
+  store.askPosters([{ id: "up-2009", title: "Up", year: 2009 }, { id: "heat-1995", title: "Heat", year: 1995 }]);
+  await wait(50);
+  const calls = sb.writes.filter((w) => w.fn === "movies");
+  assert.equal(calls.length, 1);                                        // known ones are never asked again
+  assert.deepEqual(calls[0].body.posters.map((a) => a.id), ["up-2009"]);
+});
+
+test("import from v1 into the store: old movies come in, newer ones here win", async () => {
+  const sb = fakeSupabase({ people: [{ id: ME, doc: { joinedAt: 1, entries: { "up-2009": { s: "watched", r: 5, at: 9 } } } }] }, { userId: ME });
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  await wait(250);
+  const parsed = parseV1Export(JSON.stringify({ me: { entries: { "up-2009": { s: "want", at: 1 }, "heat-1995": { s: "watched", r: 4.5, at: 2 } } }, reviews: { "heat-1995": { text: "Diner scene!", at: 3 } } }));
+  const out = await store.importV1(parsed);
+  assert.equal(out.reviews, 1);
+  assert.equal(store.state.me.entries["up-2009"].s, "watched");        // kept what was already here
+  assert.equal(store.state.me.entries["heat-1995"].r, 4.5);
+  await wait(700);
+  assert.ok(sb.writes.some((w) => w.table === "reviews" && w.payload?.text === "Diner scene!"));
+});
+
+test("catalog fill: matches the right movie, allowing a year off for release dates", () => {
+  const raw = { results: [
+    { id: 10, title: "Heat", release_date: "1986-03-14", poster_path: "/1986.jpg" },
+    { id: 949, title: "Heat", release_date: "1995-12-15", poster_path: "/1995.jpg" },
+  ] };
+  assert.deepEqual(pickMatch(raw, 1995), { tmdbId: 949, posterPath: "/1995.jpg" });
+  assert.equal(pickMatch({ results: [{ id: 5, title: "Parasite", release_date: "2020-01-01", poster_path: "/p.jpg" }] }, 2019).tmdbId, 5);
+  assert.equal(pickMatch({ results: [] }, 2000), null);
+});
+
+test("catalog fill: keeps only poster, overview and cast, and checks the director", () => {
+  const raw = { results: [
+    { id: 10, title: "Heat", release_date: "1986-03-14", poster_path: "/1986.jpg" },
+    { id: 949, title: "Heat", release_date: "1995-12-15", poster_path: "/1995.jpg" },
+  ] };
+  assert.deepEqual(candidates(raw, 1995).map((c) => c.tmdbId), [949, 10]);
+  const got = fillFromTmdb({
+    id: 949, title: "Heat", release_date: "1995-12-15", poster_path: "/1995.jpg", overview: "Thieves and a cop.",
+    budget: 60000000, tagline: "A Los Angeles crime saga", // extra TMDB fields are dropped
+    credits: { cast: [{ name: "Al Pacino", character: "Vincent Hanna", order: 0 }], crew: [{ job: "Director", name: "Michael Mann" }] },
+  }, "Michael Mann");
+  assert.equal(got.posterPath, "/1995.jpg");
+  assert.equal(got.tmdbId, 949);
+  assert.equal(tmdbPage(949), "https://www.themoviedb.org/movie/949");
+  assert.equal(tmdbPage("949/../../evil"), null);
+  assert.equal(got.directorMatches, true);
+  assert.deepEqual(Object.keys(got.details).sort(), ["at", "cast", "overview", "tags"]);
+  assert.equal(fillFromTmdb({ id: 1, title: "Heat", credits: { crew: [{ job: "Director", name: "Dick Richards" }] } }, "Michael Mann").directorMatches, false);
+});
+
+test("catalog fill: director check copes with pairs and accents", () => {
+  assert.ok(sameDirector("Joel Coen", "The Coen Brothers"));
+  assert.ok(sameDirector("Lana Wachowski", "The Wachowskis"));
+  assert.ok(sameDirector("Alfonso Cuarón", "Alfonso Cuarón"));
+  assert.ok(sameDirector("Roger Allers", "Roger Allers & Rob Minkoff"));
+  assert.ok(!sameDirector("Dick Richards", "Michael Mann"));
+  assert.ok(!sameDirector("", "Michael Mann"));
+});
+
+test("overviews end at a full sentence, never mid-word", () => {
+  const long = "Paul Atreides is born into a great destiny. " + "He must travel to the most dangerous planet in the universe. ".repeat(10);
+  const out = shortOverview(long);
+  assert.ok(out.length <= 400);
+  assert.ok(out.endsWith("."));
+  const noStops = "word ".repeat(120);
+  assert.ok(shortOverview(noStops).endsWith("…"));
+  assert.ok(shortOverview(noStops).length <= 401);
+  assert.equal(shortOverview("Short one."), "Short one.");
 });

@@ -1,8 +1,18 @@
-// Adapter: Supabase (v2, MovieMarkey's own website). NOT used by v1 yet.
-// Same functions as claude-db.js; tables are in supabase/migrations/0001_init.sql.
+// Adapter: Supabase (v2, MovieMarkey's own website).
+// Same functions as claude-db.js; tables are in supabase/migrations/.
 // `supabase` is a client from @supabase/supabase-js, passed in so tests can use a fake.
 //
 // Data handed to callbacks is RAW: store/store.js validates it, same as v1.
+//
+// Friends: v1 keeps them in each person's record (`friends`: who I added). v2 keeps them
+// in the friendships table, which the database uses to decide who can see what. This
+// adapter translates both ways, so logic/friends.js and the Friends tab don't change:
+//   reading: `friends` in every record is rebuilt from friendships
+//   saving:  changes to my `friends` list become requests, accepts and removals
+//
+// If you do this: trust the `friends` list saved inside a person's record
+// Then this happens: a friend who removed you still looks like a friend, because only
+// the friendships table is real.
 const toRows = (data, idKey, map) => (data || []).map((r) => ({ id: r[idKey], data: map(r) }));
 
 // Supabase errors -> the codes the store understands.
@@ -14,20 +24,85 @@ function fail(error) {
   throw { code: "unavailable", message: error.message };
 }
 
-// Re-reads a query whenever its table changes (realtime), and once now.
-function live(supabase, name, table, filter, read) {
+// Re-reads a query whenever one of its tables changes (realtime), and once now.
+function live(supabase, name, tables, filter, read) {
   let timer = null;
   const refresh = () => { clearTimeout(timer); timer = setTimeout(read, 150); };
   read();
-  const opts = { event: "*", schema: "public", table, ...(filter ? { filter } : {}) };
-  supabase.channel(`${name}`).on("postgres_changes", opts, refresh).subscribe();
+  for (const table of [].concat(tables)) {
+    const opts = { event: "*", schema: "public", table, ...(filter ? { filter } : {}) };
+    supabase.channel(`${name}:${table}`).on("postgres_changes", opts, refresh).subscribe();
+  }
+  return refresh;
 }
 
-export function createSupabaseAdapter(supabase) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const otherOf = (link, me) => (link.requester === me ? link.addressee : link.requester);
+
+// Who counts as "added" on each side, from my friendship rows. Same meaning as v1:
+// friends when both have added each other; one side only is a request.
+export function friendLists(links, me) {
+  const iAdded = new Set();
+  const addedMe = new Set();
+  for (const l of links) {
+    const other = otherOf(l, me);
+    if (l.requester === me || l.status === "accepted") iAdded.add(other);
+    if (l.addressee === me || l.status === "accepted") addedMe.add(other);
+  }
+  return { iAdded, addedMe };
+}
+
+// What to send to the friendships table so it matches my new `friends` list.
+export function friendChanges(links, me, wanted) {
+  const want = new Set(wanted);
+  const out = { send: [], accept: [], remove: [] };
+  const linked = new Map(links.map((l) => [otherOf(l, me), l]));
+  for (const id of want) {
+    if (id === me || !UUID.test(id)) continue;
+    const l = linked.get(id);
+    if (!l) out.send.push(id);
+    else if (l.addressee === me && l.status === "pending") out.accept.push(id);
+  }
+  for (const [id, l] of linked) {
+    if (want.has(id)) continue;
+    // A request someone sent me stays (Ignore hides it); anything else I've stopped wanting goes.
+    if (l.requester === me || l.status === "accepted") out.remove.push(l);
+  }
+  return out;
+}
+
+// `extraIds`: people to show even though we're not linked yet (someone's friend link).
+export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
   let meId = null;
+  let links = [];
+  let refreshPeople = () => {};
+  let visibility = null; // last "who can see my profile" sent to the profiles table
+
+  async function readLinks() {
+    const [out, inc] = await Promise.all([
+      supabase.from("friendships").select("requester, addressee, status").eq("requester", meId),
+      supabase.from("friendships").select("requester, addressee, status").eq("addressee", meId),
+    ]);
+    if (!out.error && !inc.error) links = [...(out.data || []), ...(inc.data || [])];
+  }
+
+  async function syncFriends(wanted) {
+    const c = friendChanges(links, meId, wanted);
+    const jobs = [
+      ...c.send.map((id) => supabase.from("friendships").insert({ requester: meId, addressee: id })),
+      ...c.accept.map((id) => supabase.from("friendships").update({ status: "accepted" }).eq("requester", id).eq("addressee", meId)),
+      ...c.remove.map((l) => supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee)),
+    ];
+    if (!jobs.length) return;
+    // A failed request (say, that person deleted their account) must not stop your movies
+    // saving, so it's logged, not thrown.
+    for (const r of await Promise.all(jobs)) if (r?.error) console.warn("Friend change not saved:", r.error.message);
+    refreshPeople();
+  }
 
   return {
     kind: "shared",
+    platform: "web",
 
     async connect() {
       const { data, error } = await supabase.auth.getUser();
@@ -36,11 +111,30 @@ export function createSupabaseAdapter(supabase) {
       return { meId, canWrite: true };
     },
 
+    // Everyone I can see (the database decides: me, friends, open profiles), plus anyone
+    // I'm linked to by a request, plus friend-link visitors. Records I can't read yet
+    // become an empty "joined" record so requests still show.
     watchPeople(cb, onError) {
-      live(supabase, "people", "people", null, async () => {
-        const { data, error } = await supabase.from("people").select("id, doc");
+      refreshPeople = live(supabase, "people", ["people", "friendships"], null, async () => {
+        const [{ data, error }] = await Promise.all([supabase.from("people").select("id, doc"), readLinks()]);
         if (error) { onError?.(error); return; }
-        cb(toRows(data, "id", (r) => r.doc), { confirmed: true });
+        const { iAdded, addedMe } = friendLists(links, meId);
+        const docs = new Map();
+        for (const r of data || []) docs.set(r.id, r.doc && typeof r.doc === "object" ? { ...r.doc } : {});
+        for (const id of [...iAdded, ...addedMe, ...extraIds.filter((x) => UUID.test(x))]) {
+          if (id !== meId && !docs.has(id)) docs.set(id, { joinedAt: 1 });
+        }
+        const rows = [];
+        for (const [id, doc] of docs) {
+          if (id === meId) {
+            if (!doc.joinedAt) continue; // brand new: the store joins you and saves
+            doc.friends = [...iAdded];
+          } else {
+            doc.friends = addedMe.has(id) ? [meId] : [];
+          }
+          rows.push({ id, data: doc });
+        }
+        cb(rows, { confirmed: true });
       });
     },
 
@@ -66,8 +160,17 @@ export function createSupabaseAdapter(supabase) {
     },
 
     async saveMe(id, doc) {
-      const { error } = await supabase.from("people").update({ doc, updated_at: new Date().toISOString() }).eq("id", id);
+      const { friends = [], ...rest } = doc;
+      const { error } = await supabase.from("people").update({ doc: rest, updated_at: new Date().toISOString() }).eq("id", id);
       fail(error);
+      // The database decides who can read your record from profiles.profile_visibility,
+      // not from your settings, so a change there is copied across.
+      const want = rest.settings?.profileVisibility === "everyone" ? "everyone" : "friends";
+      if (want !== visibility) {
+        const r = await supabase.from("profiles").update({ profile_visibility: want }).eq("id", id);
+        if (!r?.error) visibility = want;
+      }
+      await syncFriends(friends);
     },
 
     async saveReview(id, movieId, review) {
@@ -99,9 +202,29 @@ export function createSupabaseAdapter(supabase) {
       fail((await supabase.from("reviews").delete().eq("person_id", id)).error);
       fail((await supabase.from("recs").delete().eq("from_id", id)).error);
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
+      for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
+      links = [];
     },
 
-    // In v2 the server writes details (supabase/functions/markey), so this does nothing.
+    // Posters: a shared table everyone reads, filled in by the movies server function.
+    // Both return { posters: { movieId: path or null }, tmdbIds: { movieId: TMDB number } }.
+    async getPosters() {
+      const { data, error } = await supabase.from("posters").select("movie_id, path, tmdb_id");
+      if (error) return { posters: {}, tmdbIds: {} };
+      return {
+        posters: Object.fromEntries((data || []).map((r) => [r.movie_id, r.path ?? null])),
+        tmdbIds: Object.fromEntries((data || []).filter((r) => r.tmdb_id).map((r) => [r.movie_id, r.tmdb_id])),
+      };
+    },
+    // asks: [{ id, title, year }], up to 20.
+    async findPosters(asks) {
+      const { data, error } = await supabase.functions.invoke("movies", { body: { posters: asks } });
+      if (error) throw { code: "unavailable" };
+      const obj = (v) => (v && typeof v === "object" ? v : {});
+      return { posters: obj(data?.posters), tmdbIds: obj(data?.tmdbIds) };
+    },
+
+    // In v2 the server writes details (supabase/functions/movies), so this does nothing.
     async saveDetails() {},
 
     async names(ids) {

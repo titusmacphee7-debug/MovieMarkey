@@ -1,0 +1,14 @@
+/* Privacy Policy and Terms: plain, readable pages in MovieMarkey's colours. */
+:root{color-scheme:dark;--bg:#140a0e;--surface:#21121a;--text:#f4ece8;--muted:#c4b2ad;--red:#e8323e;--gold:#f2c14e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "DM Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--gold)}
+h1{font:900 34px/1.1 "Big Shoulders Display",system-ui,sans-serif;text-transform:uppercase;margin:12px 0 4px}
+h2{font-size:20px;margin:32px 0 8px}
+.meta{color:var(--muted);font-size:14px}
+.back{font-size:14px}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #ffffff1a}
+th{color:var(--muted);font-weight:500}
+.short{background:var(--surface);border-radius:12px;padding:4px 18px}

@@ -1,0 +1,40 @@
+// v2: signing in with Google (and later Microsoft), through Supabase.
+// The build uses this file in place of auth.js for the website (build.mjs).
+//
+// If you do this: switch flowType back to "implicit"
+// Then this happens: the sign-in answer comes back in the #part of the address, which is
+// where MovieMarkey keeps the tab you're on, and the two fight.
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../v2/config.js";
+
+export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+});
+
+// Where Google sends you back: this page, keeping ?friend= if you came from a friend link.
+function backHere() {
+  const u = new URL(location.href);
+  u.hash = "";
+  u.searchParams.delete("code");
+  return u.toString();
+}
+
+export const auth = {
+  available: true,
+  // provider: "google" (on) or "azure" (Microsoft: not switched on yet)
+  async signIn(provider = "google") {
+    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: backHere() } });
+    if (error) throw error;
+  },
+  async signOut() {
+    await supabase.auth.signOut();
+    location.reload();
+  },
+  // Deletes your sign-in account on the server. The database then deletes everything
+  // that belongs to it (every table points at your account with "on delete cascade").
+  async deleteAccount() {
+    const { error } = await supabase.functions.invoke("movies", { body: { deleteAccount: true } });
+    if (error) throw error;
+    await supabase.auth.signOut();
+  },
+};

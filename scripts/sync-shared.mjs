@@ -1,7 +1,7 @@
 // v2: copies the shared logic the server functions need into supabase/functions/_shared,
 // keeping the same folder layout so relative imports still work.
 // Run with: npm run v2:shared   (before deploying a function)
-import { cp, rm, mkdir } from "node:fs/promises";
+import { cp, rm, mkdir, writeFile } from "node:fs/promises";
 
 const FILES = [
   "src/data/genres.js",
@@ -16,8 +16,17 @@ const OUT = "supabase/functions/_shared";
 
 await rm(OUT, { recursive: true, force: true });
 for (const f of FILES) {
-  const dest = `${OUT}/${f}`;
+  const dest = `${OUT}/${f}`.replace(/\/$/, "");
   await mkdir(dest.slice(0, dest.lastIndexOf("/")), { recursive: true });
-  await cp(f, dest);
+  await cp(f, dest, { recursive: f.endsWith("/") });
 }
 console.log(`Copied ${FILES.length} files to ${OUT}`);
+
+// The catalog-fill function needs each movie's id, title and year to search TMDB, and the
+// director to check it found the right movie. Nothing else.
+const { CATALOG } = await import("../src/data/movies.js");
+const list = CATALOG.map((m) => [m.id, m.title, m.year, m.director]);
+await writeFile("supabase/functions/catalog-fill/catalog.js",
+  `// MADE BY scripts/sync-shared.mjs from src/data/movies.js. Don't edit: run npm run v2:shared.\n` +
+  `// [id, title, year, director] for every built-in movie.\nexport const CATALOG = ${JSON.stringify(list)}.map(([id, title, year, director]) => ({ id, title, year, director }));\n`);
+console.log(`Wrote ${list.length} movies to supabase/functions/catalog-fill/catalog.js`);

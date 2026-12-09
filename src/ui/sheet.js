@@ -4,6 +4,10 @@
 import { esc, avatar, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
+import { tmdbPage } from "../v2/tmdb.js";
+import TMDB_LOGO from "../assets/tmdb-logo.svg";
+import { titleStyle } from "../logic/look.js";
+import { lookOf } from "./look.js";
 
 export function sheetView(ctx, id) {
   const m = ctx.byId.get(id);
@@ -15,8 +19,11 @@ export function sheetView(ctx, id) {
   const review = ui.drafts[id] ?? state.myReviews[id]?.text ?? "";
   const guess = !status || status === "want" ? ctx.guessFor(id) : null;
 
+  // The card takes on the movie's look: title style from its genre, colours from its poster (v2).
+  const look = lookOf(id);
+  const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
   return `<div class="sheet-bg" data-action="close"></div>
-  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     <header class="sh-head">
       ${poster(m, { size: "md" })}
@@ -28,6 +35,7 @@ export function sheetView(ctx, id) {
           ${m.genres.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
+        ${tmdbLink(ctx, id)}
         ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
       </div>
     </header>
@@ -68,7 +76,13 @@ function detailsBlock(ctx, id, d) {
   return `<h3>About this movie</h3>
     ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
     ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
-    <p class="meta">Written by AI. It can get details wrong.</p>`;
+    <p class="meta">${ctx.state.platform === "web" ? "From TMDB." : "Written by AI. It can get details wrong."}</p>`;
+}
+
+// v2: the TMDB logo, linking to this movie's page on themoviedb.org.
+function tmdbLink(ctx, id) {
+  const url = ctx.state.platform === "web" ? tmdbPage(ctx.state.tmdbIds.get(id)) : null;
+  return url ? `<a class="tmdb-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See this movie on TMDB">${TMDB_LOGO}</a>` : "";
 }
 
 function friendsBlock(ctx, id, myStatus) {

@@ -14,6 +14,7 @@ const emptyMe = () => validatePerson({});
 export function createStore(chooseAdapter) {
   const state = {
     mode: "loading", // "loading" | "shared" | "local"
+    platform: "claude", // "claude" (v1, a Claude artifact) | "web" (v2, our own website)
     note: "",        // a problem to show the person, if any
     meId: null,
     canWrite: true,
@@ -22,6 +23,8 @@ export function createStore(chooseAdapter) {
     people: new Map(),  // friendId -> { doc, reviews: {}, sentToMe: [] }
     added: new Map(),   // movieId -> movie someone added
     details: new Map(), // movieId -> { overview, cast, tags }
+    posters: new Map(), // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
+    tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
   };
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => fn(state));
@@ -61,7 +64,9 @@ export function createStore(chooseAdapter) {
   function problem(e) {
     if (e?.code === "invalid_argument") {
       state.canWrite = false;
-      state.note = "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
+      state.note = state.platform === "web"
+        ? "MovieMarkey isn't letting you save right now. Sign out and back in, then try again."
+        : "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
     } else if (e?.code === "quota_exceeded") {
       state.note = "The site's storage is full, so that change wasn't saved.";
     } else {
@@ -114,6 +119,35 @@ export function createStore(chooseAdapter) {
   }
   const pendingReviews = {};
 
+  // ---- posters (v2) ------------------------------------------------------
+  let postersReady = false;   // the shared list has been read
+  let posterBusy = false;
+  const posterQueue = [];
+  const posterAsked = new Set(); // asked this visit, so a redraw doesn't ask twice
+  function takePosters({ posters = {}, tmdbIds = {} } = {}) {
+    for (const [id, path] of Object.entries(posters)) if (isSafeId(id)) state.posters.set(id, path);
+    for (const [id, n] of Object.entries(tmdbIds)) if (isSafeId(id) && Number.isInteger(n) && n > 0) state.tmdbIds.set(id, n);
+  }
+  async function askPosters(asks) {
+    for (const a of asks) {
+      if (posterAsked.has(a.id) || state.posters.has(a.id)) continue;
+      posterAsked.add(a.id);
+      posterQueue.push(a);
+    }
+    if (posterBusy || !postersReady || !adapter?.findPosters) return;
+    posterBusy = true;
+    try {
+      while (posterQueue.length) {
+        const batch = posterQueue.splice(0, 20).filter((a) => !state.posters.has(a.id));
+        if (!batch.length) continue;
+        let found;
+        try { found = await adapter.findPosters(batch); } catch { break; } // try again next visit
+        takePosters(found);
+        emit();
+      }
+    } finally { posterBusy = false; }
+  }
+
   function onPeople(rows, { confirmed }) {
     let iExist = false;
     for (const { id, data } of rows) {
@@ -144,6 +178,7 @@ export function createStore(chooseAdapter) {
 
     async start() {
       adapter = await chooseAdapter();
+      state.platform = adapter.platform || "claude";
       const who = await adapter.connect();
       state.meId = who.meId;
       state.canWrite = who.canWrite;
@@ -254,6 +289,43 @@ export function createStore(chooseAdapter) {
     exportMine() {
       return { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
     },
+
+    // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).
+    // Anything you've already done here wins over the old copy.
+    async importV1({ me, reviews }) {
+      if (!canChange()) return { ok: false, reviews: 0 };
+      const entries = { ...me.entries, ...state.me.entries };
+      changeMe({
+        entries,
+        tasteSummary: state.me.tasteSummary || me.tasteSummary,
+        starter: state.me.starter || me.starter,
+      });
+      let saved = 0;
+      for (const { movieId, review } of reviews) {
+        if (state.myReviews[movieId]) continue;
+        state.myReviews = { ...state.myReviews, [movieId]: review };
+        try { await retryOnce(() => adapter.saveReview(state.meId, movieId, review)); saved += 1; } catch (e) { problem(e); break; }
+      }
+      emit();
+      return { ok: true, reviews: saved };
+    },
+
+    // v2: real movie posters, shared by everyone.
+    // loadPosters() reads every poster anyone has looked up, once, when the page opens.
+    // askPosters() is called with the movies just drawn on screen that have none yet: the
+    // server looks those up on TMDB (20 at a time) and saves them, so the first person to
+    // see a movie fetches its poster and everyone after gets it straight from the table.
+    async loadPosters() {
+      if (!adapter?.getPosters) return false;
+      try {
+        takePosters(await adapter.getPosters());
+      } catch { return false; }
+      postersReady = true;
+      emit();
+      if (posterQueue.length) askPosters([]);
+      return true;
+    },
+    askPosters: (asks) => askPosters(asks),
 
     clearNote() { state.note = ""; emit(); },
   };

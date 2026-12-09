@@ -21,16 +21,34 @@ function hash(s) {
   return h >>> 0;
 }
 
-// A poster drawn from the movie's genres: no images needed.
+// v2: real posters from TMDB, keyed by movie id (filled in by store.loadPosters).
+// v1 never fills it, so v1 keeps its drawn posters.
+let posterPaths = null;
+const wanted = new Map(); // drawn movies with no poster looked up yet: id -> { id, title, year }
+export function usePosters(map) { posterPaths = map; }
+// What the server needs to look up this movie's poster, if it still needs one.
+export function posterAsk(id) {
+  if (posterPaths?.has(id)) { wanted.delete(id); return null; }
+  return wanted.get(id) || null;
+}
+const TMDB_IMG = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
+
+// A poster drawn from the movie's genres: no images needed. With a real poster (v2),
+// the picture covers the drawing; the drawing stays underneath while it loads.
 export function poster(movie, { badge = "", size = "" } = {}) {
+  const path = posterPaths?.get(movie.id);
+  if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
+  const img = typeof path === "string" && TMDB_IMG.test(path)
+    ? `<img src="https://image.tmdb.org/t/p/${size === "xs" ? "w92" : "w342"}${path}" alt="" loading="lazy" decoding="async">`
+    : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);
   const b = genreColour(movie.genres[1] || movie.genres[0]);
   const len = movie.title.length;
   const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
-  return `<button class="poster p${h % 3} ${fit} ${size}" data-open="${esc(movie.id)}"
+  return `<button class="poster p${h % 3} ${fit} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + (h % 60)}%;--y:${15 + ((h >> 5) % 50)}%"
-    aria-label="${esc(movie.title)}">
+    aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>
     <span class="pm">${esc(movie.year || "")}</span>
     ${badge ? `<span class="pb">${badge}</span>` : ""}

@@ -63,12 +63,16 @@ for each one (the value goes straight into the Supabase dashboard, Claude never 
 | Name | Value |
 | --- | --- |
 | `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
-| `SITE_URL` | `https://titusmacphee7-debug.github.io` |
+| `SITE_URL` | `https://titusmacphee7-debug.github.io` (saved; functions also default to it) |
 
-## 5. Server functions: `movies` done
+## 5. Server functions: done (Dec 8, 2026)
 
-`movies` is deployed (search and details from TMDB). It works once `TMDB_TOKEN` and `SITE_URL`
-are set. To redeploy after a change: `npm run v2:shared`, then ask Claude to deploy it.
+| Function | Does |
+| --- | --- |
+| `movies` | For signed-in people only: poster lookups for movies people add, TMDB search, and **Delete my account** |
+| `catalog-fill` | Fills poster, overview, cast and TMDB number for every catalog movie, ahead of time. Takes no input, skips what's done. All 209 filled on Dec 8, 2026 |
+
+To redeploy after a change: `npm run v2:shared`, then ask Claude to deploy it.
 
 Don't deploy `markey`: that's the AI, and it would need a paid key.
 
@@ -88,11 +92,21 @@ it on, in GitHub: **Settings → Secrets and variables → Actions**, add two se
 
 Both are public (the website uses them too), so they're fine to copy from the repo.
 
-## 7. Still to build (with Claude, in the repo)
+## 7. Built (Dec 8, 2026)
 
-- [ ] Sign-in screen and `connect.js` picking `createSupabaseAdapter`
-- [ ] Markey's AI buttons hidden (they already hide when no AI is available)
-- [ ] Posters from TMDB on cards, with the TMDB credit and logo in About
-- [ ] "Import from v1" screen using `src/v2/import-v1.js`
-- [ ] Privacy Policy and Terms pages, from the drafts in Claude Docs, with the blanks filled in
-- [ ] GitHub Pages workflow that builds and publishes the site
+- [x] Sign-in screen (Google), and the v2 build swapping in `connect-v2.js` and `auth-v2.js`
+- [x] Markey's AI buttons hidden (they hide when no AI is available)
+- [x] Posters from TMDB on cards, the TMDB logo on each movie's card linking to its TMDB page,
+      and the TMDB credit and logo in Settings → About
+- [x] "Bring your v1 movies" in Settings, using `src/v2/import-v1.js`
+- [x] Privacy Policy and Terms pages (`site/`), run by NodeWell, North Carolina law
+- [x] GitHub Pages workflow: builds, tests, then publishes
+
+## 8. Before friends join (you)
+
+- [ ] Google Cloud → Google Auth Platform → Audience → **Publish app** (right now only test users can sign in)
+- [ ] Google Cloud → Branding: add the Privacy Policy and Terms links
+      (`https://titusmacphee7-debug.github.io/MovieMarkey/privacy.html` and `/terms.html`)
+- [ ] GitHub → Settings → Pages → Source is **GitHub Actions** (if the site still shows "coming soon")
+- [ ] Step 6 above (keep Supabase awake)
+- [ ] Use it yourself for a bit, then send friends your friend link (Friends tab)

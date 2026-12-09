@@ -19,17 +19,22 @@ export function friendsView(ctx) {
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
     ${activity(ctx)}
     ${ctx.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>`
-      : `<p class="empty">No friends yet. Add someone below, or invite people to this page.</p>`}
+      : `<p class="empty">No friends yet. ${ctx.state.platform === "web" ? "Send someone your friend link below." : "Add someone below, or invite people to this page."}</p>`}
     ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx, id, `
       ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
       <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
-    <div class="invite">
+    ${ctx.state.platform === "web" ? `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Send someone your friend link. When they open it and sign in, you'll show up with an <b>Add friend</b> button. You're friends once you've both added each other.</p>
+      <button class="btn sm pri" data-action="copy-friend-link">Copy my friend link</button>
+      ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
+    </div>` : `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, add them as a friend.</p>
       <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
-    </div>
+    </div>`}
   </section>`;
 }
 

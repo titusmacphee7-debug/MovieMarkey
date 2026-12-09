@@ -1,5 +1,7 @@
 // Every tap, form and keypress. Buttons say what they do with data-* attributes
 // (data-open, data-status, data-action, ...); this file reads them and acts.
+import { loadLook } from "./look.js";
+import { auth } from "../store/auth.js";
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
 import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
@@ -27,6 +29,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
     Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+    // v2: overview and cast are already saved for every catalog movie, so just read them.
+    if (store.state.platform === "web") {
+      store.getDetails(id).then((d) => { if (d) render(); });
+      loadLook(id, store.state.posters.get(id), render); // colour the card from its poster
+    }
     play("whoosh");
     render();
   };
@@ -121,6 +128,19 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       }
     },
     "feed-more": () => { ui.feedAll = true; render(); },
+    // ---- v2 only ----
+    "sign-in": async (d) => {
+      ui.signingIn = true; ui.signInError = ""; render();
+      try { await auth.signIn(d.provider || "google"); } // the page leaves for Google here
+      catch { ui.signingIn = false; ui.signInError = "Couldn't open Google sign-in. Try again."; render(); }
+    },
+    "copy-friend-link": async () => {
+      const u = new URL(location.href);
+      u.hash = "friends";
+      u.search = `?friend=${store.state.meId}`;
+      try { await navigator.clipboard.writeText(u.toString()); toast("Friend link copied"); }
+      catch { ui.friendLink = u.toString(); render(); }
+    },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
     export: async () => {

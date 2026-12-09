@@ -146,10 +146,23 @@ Setup steps that need your accounts: `docs/v2-setup.md`.
 ## Checklist
 
 - [x] Tables and policies written and tested (needs a Supabase project to run on)
-- [ ] Google and Microsoft sign-in turned on (no Apple: it costs about $99 a year)
+- [x] Google sign-in turned on (Microsoft later; no Apple: it costs about $99 a year)
 - [x] `src/store/adapters/supabase.js` written and tested with a fake client
 - [x] Server function for AI, with limits checked on the server (built and tested, but off: it needs a paid key)
-- [ ] Privacy policy page (Google requires one; drafts are in Claude Docs)
-- [ ] GitHub Pages serving the built site (free)
-- [ ] Import from v1
-- [ ] `npm test` green, then tell friends the new address
+- [x] Privacy policy and Terms pages (`site/`)
+- [x] GitHub Pages serving the built site (free)
+- [x] Import from v1 (Settings → Bring your v1 movies)
+- [x] `npm test` green
+- [ ] Tell friends the new address (after the "Before friends join" list in `docs/v2-setup.md`)
+
+## How v2 differs from v1, in the code
+
+- **Two builds, one codebase.** `npm run build` makes v1, `npm run build:v2` makes the website.
+  The v2 build swaps `store/connect.js` and `store/auth.js` for their `-v2` versions (`build.mjs`).
+- **Friends** live in the `friendships` table. `adapters/supabase.js` translates them to and from
+  v1's `friends` lists, so the Friends screens didn't change.
+- **Who can see my profile** is copied from your settings to `profiles.profile_visibility`, which
+  is what the database checks.
+- **Posters and details** come from TMDB, filled ahead of time by `catalog-fill`. Movies people
+  add get their poster the first time someone scrolls past them (`movies` function).
+- **Delete my account** deletes the sign-in account itself; the database removes the rest.

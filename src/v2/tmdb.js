@@ -16,6 +16,17 @@ export function posterUrl(path, size = "w342") {
   return `https://image.tmdb.org/t/p/${size}${path}`;
 }
 
+// Overviews are kept to 400 characters. Cut at the last full sentence that fits, so it
+// never stops mid-word; with no sentence end in reach, cut at a word and add "…".
+export function shortOverview(text, max = 400) {
+  const t = typeof text === "string" ? text.replace(/\s+/g, " ").trim() : "";
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+  if (end > max * 0.4) return cut.slice(0, end + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ", max - 1))}…`;
+}
+
 // A /movie/{id}?append_to_response=credits answer -> { movie, details, posterPath, tmdbId }
 export function fromTmdbMovie(raw) {
   if (!raw || typeof raw !== "object") return null;
@@ -35,7 +46,7 @@ export function fromTmdbMovie(raw) {
     .map((c) => ({ name: c?.name, role: c?.character }));
   return {
     movie: { ...movie, cast: cast.map((c) => c.name).filter((n) => typeof n === "string").slice(0, 3) },
-    details: validateDetails({ overview: raw.overview, cast, tags: [], at: Date.now() }),
+    details: validateDetails({ overview: shortOverview(raw.overview), cast, tags: [], at: Date.now() }),
     posterPath: posterUrl(raw.poster_path) ? raw.poster_path : null,
     tmdbId: Number.isInteger(raw.id) ? raw.id : null,
   };
@@ -52,4 +63,79 @@ export function fromTmdbSearch(raw, limit = 10) {
       year: Number.parseInt(String(r.release_date || "").slice(0, 4), 10) || null,
       posterPath: posterUrl(r.poster_path) ? r.poster_path : null,
     }));
+}
+
+// ---- posters for movies we already have (the built-in catalog, movies people added) ----
+
+// What the page may ask for: up to 20 { id, title, year }. Anything odd is dropped,
+// so a visitor can't use the server to run any search they like at volume.
+export function cleanPosterAsks(list, max = 20) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const a of list) {
+    if (out.length >= max) break;
+    if (!a || typeof a.id !== "string" || !/^[a-z0-9][a-z0-9:_-]{0,119}$/.test(a.id) || seen.has(a.id)) continue;
+    const title = typeof a.title === "string" ? a.title.trim().slice(0, 120) : "";
+    if (!title) continue;
+    const year = Number.isInteger(a.year) && a.year >= 1880 && a.year <= 2100 ? a.year : null;
+    seen.add(a.id);
+    out.push({ id: a.id, title, year });
+  }
+  return out;
+}
+
+// Which TMDB movie a /search/movie answer means: the first result from the right year
+// (a year off is allowed: release dates differ by country), else the first result.
+// Returns { tmdbId, posterPath } or null.
+export function pickMatch(raw, year = null) {
+  const results = fromTmdbSearch(raw, 20);
+  const best = (year && (results.find((r) => r.year === year) || results.find((r) => r.year && Math.abs(r.year - year) === 1))) || results[0];
+  return best ? { tmdbId: best.tmdbId, posterPath: best.posterPath } : null;
+}
+
+// The best match that has a poster: { tmdbId, posterPath }, or null.
+export function posterMatch(raw, year = null) {
+  const withPosters = { results: (Array.isArray(raw?.results) ? raw.results : []).filter((r) => posterUrl(r?.poster_path)) };
+  return pickMatch(withPosters, year);
+}
+// Just the poster path. null when TMDB has nothing usable.
+export const pickPoster = (raw, year = null) => posterMatch(raw, year)?.posterPath ?? null;
+
+// A movie's page on TMDB, from its number. Anything odd -> null.
+export function tmdbPage(id) {
+  return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;
+}
+
+// ---- the catalog fill (supabase/functions/catalog-fill) ----
+// Our catalog already has title, year, genres, director, runtime and age rating. TMDB adds
+// only what the movie screen still needs: the poster, a short overview, and top cast with roles.
+
+// TMDB's likely matches for a catalog movie, best first: right year, then a year off
+// (release dates differ by country), then the rest. Up to 3.
+export function candidates(raw, year = null) {
+  const all = fromTmdbSearch(raw, 20);
+  const rank = (r) => (!year || !r.year ? 2 : r.year === year ? 0 : Math.abs(r.year - year) === 1 ? 1 : 3);
+  return all.map((r, i) => ({ r, i })).sort((a, b) => rank(a.r) - rank(b.r) || a.i - b.i).slice(0, 3).map((x) => x.r);
+}
+
+// TMDB's director against ours, by last name, so "Joel Coen" matches "The Coen Brothers"
+// and "Lana Wachowski" matches "The Wachowskis".
+const letters = (s) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, "");
+export function sameDirector(tmdbName, ours) {
+  const last = letters(tmdbName).trim().split(/\s+/).pop();
+  return Boolean(last) && last.length > 1 && letters(ours).replace(/ /g, "").includes(last);
+}
+
+// One TMDB /movie/{id}?append_to_response=credits answer -> just what we keep:
+// { tmdbId, posterPath, details: { overview, cast: [{ name, role }] }, directorMatches }.
+export function fillFromTmdb(raw, catalogDirector = "") {
+  const full = fromTmdbMovie(raw);
+  if (!full) return null;
+  return {
+    tmdbId: full.tmdbId,
+    posterPath: full.posterPath,
+    details: full.details,
+    directorMatches: !catalogDirector || sameDirector(full.movie.director, catalogDirector),
+  };
 }

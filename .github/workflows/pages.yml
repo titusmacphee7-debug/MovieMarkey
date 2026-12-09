@@ -1,13 +1,13 @@
-# Publishes the website to GitHub Pages: https://titusmacphee7-debug.github.io/MovieMarkey/
-# For now it's the "coming soon" page in site/. When v2 is ready, this job builds the real
-# site instead (docs/v2-setup.md, step 7).
+# Publishes the website (v2) to GitHub Pages: https://titusmacphee7-debug.github.io/MovieMarkey/
+# Builds dist/v2/index.html, adds the Privacy Policy and Terms from site/, runs the tests,
+# then publishes. A failing test stops the publish, so a broken site never goes live.
 # One-time setup in GitHub: Settings -> Pages -> Source: "GitHub Actions".
 name: Publish website
 
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["src/**", "site/**", "build.mjs", "package.json", "package-lock.json", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -30,9 +30,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test # builds both versions first (pretest)
+      - name: Put the site together
+        run: |
+          mkdir -p public
+          cp dist/v2/index.html public/index.html
+          cp site/privacy.html site/terms.html site/legal.css public/
+          touch public/.nojekyll
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: site
+          path: public
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

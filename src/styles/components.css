@@ -34,6 +34,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .poster.xl .pt{font-size:clamp(7px,9.5cqw,19px)}
 .pm{position:relative;z-index:1;font-size:clamp(8px,9cqw,13px);opacity:.85;margin-top:3%}
 .pb{position:absolute;z-index:2;top:6px;right:6px;background:#0d0609d9;color:var(--gold);font-size:clamp(9px,10cqw,13px);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+/* v2: a real TMDB poster covers the drawn one. The title is already on the poster art,
+   so the drawn title hides (screen readers still get the button's label). */
+.poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent}
+.poster.img .pt,.poster.img .pm,.poster.img::after{display:none}
+/* v2 sign-in screen */
+body.signed-out .tabs,body.signed-out .gear{display:none}
+.signin{display:grid;place-items:center;min-height:70vh}
+.signin-card{max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
+.signin-card h1{font:900 40px/1 var(--disp);text-transform:uppercase;margin:0}
+.btn.big{padding:12px 20px;font-size:16px}
+.btn.google{display:inline-flex;align-items:center;gap:10px;background:#fff;border-color:#fff;color:#1f1f1f}
+.btn.google:hover{background:#f1f1f1}
+.err{color:#ff7a83}
+.field{width:100%;margin-top:8px}
+.credit{display:grid;gap:6px;margin-top:6px}
+.credit svg{width:140px;height:auto}
+.tmdb-link{display:inline-block;margin-top:10px;padding:4px 0;line-height:0;opacity:.9;transition:opacity .15s}
+.tmdb-link:hover{opacity:1}
+.tmdb-link svg{width:112px;height:auto}
 .poster.xs{width:48px;flex:none;padding:5px;border-radius:6px}
 .poster.xs .pm,.poster.xs .pb{display:none}
 .poster.sm{width:76px;flex:none}
@@ -89,7 +108,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .rv{flex:1}
 .rv p{margin:6px 0 0;white-space:pre-wrap}
 .locked,.lockline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-.locked svg,.lockline svg{width:16px;height:16px;flex:none}
+/* :not(body): the page itself gets class "locked" while a sheet is open, and that must not
+   shrink every icon in the sheet to lock-icon size. */
+.locked:not(body) svg,.lockline svg{width:16px;height:16px;flex:none}
 .cast li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .plain li{position:relative;padding:4px 0 4px 18px}
 .plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -134,6 +155,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
 .sh-info h2{font-size:30px}
+/* The card's look (logic/look.js). Title style from the main genre: */
+.t-tall .sh-info h2{font:900 36px/.92 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.t-serif .sh-info h2{font:italic 700 32px/1.05 "Playfair Display",Georgia,serif;letter-spacing:0}
+.t-wide .sh-info h2{font:800 26px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.14em}
+.t-round .sh-info h2{font:700 30px/1.05 "DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
+/* ...and colours from the poster (v2). The background is always dark, so text stays readable. */
+.sheet.themed{background:radial-gradient(120% 60% at 20% 0%,var(--mm-glow),transparent 70%),var(--mm-bg);transition:background .4s}
+.sheet.themed .sh-info h2{color:color-mix(in oklab,var(--mm-accent) 35%,#fff)}
+.sheet.themed .btn.pri{background:var(--mm-accent);border-color:var(--mm-accent);color:var(--mm-on)}
+.sheet.themed .btn.pri:hover{filter:brightness(1.08)}
+.sheet.themed .x{background:color-mix(in oklab,var(--mm-glow) 60%,#0000)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
 .tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}

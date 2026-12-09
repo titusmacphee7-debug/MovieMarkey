@@ -4,6 +4,8 @@ import { esc, ICONS, markey } from "./dom.js";
 import { getPrefs } from "./prefs.js";
 import { GENRES } from "../logic/catalog.js";
 import { peopleIndex } from "../logic/filter.js";
+import { TMDB_CREDIT } from "../v2/tmdb.js";
+import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
 
@@ -17,6 +19,7 @@ export function settingsView(ctx) {
   const ex = s.exclude;
   const shared = ctx.state.mode === "shared";
   const ui = ctx.ui;
+  const web = ctx.state.platform === "web";
   const movieName = (id) => ctx.byId.get(id) ? `${ctx.byId.get(id).title} (${ctx.byId.get(id).year || "?"})` : id;
 
   return `<div class="sheet-bg" data-action="close"></div>
@@ -58,7 +61,7 @@ export function settingsView(ctx) {
     <h3>Privacy</h3>
     <div class="seg small" role="group" aria-label="Who sees your taste profile">
       <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
-      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">Everyone on the page</button>
+      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
@@ -68,9 +71,36 @@ export function settingsView(ctx) {
       <button class="btn sm" data-action="privacy">What we store</button>
     </div>
     ${ui.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui.exportText)}</textarea>` : ""}
-    ${ui.confirmDelete
+    ${web ? importBlock(ui) : ""}
+    ${web ? webDelete(ui) : ui.confirmDelete
       ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>`
       : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+    ${web ? `<h3>Account</h3>
+    <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
+    <h3>About</h3>
+    <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
+    <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB">${TMDB_LOGO}</a>
+      <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>` : ""}
   </aside>`;
+}
+
+// v2: bring your movies over from the Claude version (its Settings → Copy my data).
+function importBlock(ui) {
+  const p = ui.importPreview;
+  return `<h3>Bring your v1 movies</h3>
+    <p class="meta">In the old MovieMarkey, open Settings and tap Copy my data. Paste it here.</p>
+    <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui.importText)}</textarea>
+    ${ui.importError ? `<p class="err">${esc(ui.importError)}</p>` : ""}
+    ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
+      <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>`
+      : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
+}
+
+// v2: deleting removes your whole account, not just your movies.
+function webDelete(ui) {
+  return ui.confirmDelete
+    ? `<div class="danger"><p><b>Delete your account?</b> Your movies, ratings, reviews, friends and settings are erased, and you're signed out. This can't be undone. Copy your data first if you want a backup.</p>
+       <div class="btns"><button class="btn sm danger-btn" data-action="delete-account">Yes, delete my account</button><button class="btn sm" data-action="delete-cancel">Keep my account</button></div></div>`
+    : `<button class="link" data-action="delete-ask">Delete my account</button>`;
 }

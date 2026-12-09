@@ -7,7 +7,7 @@
 <meta name="claude:search" content="MovieMarkey is a movie tracker and review site for friends. Mark movies to watch, log what you've watched with half-star ratings and reviews, see a taste profile, and get recommendations from Markey, a small red bookmark mascot. Dark cinema look with genre-coloured posters, like a shared Letterboxd-style watchlist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Playfair+Display:ital,wght@1,700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
 <style>
 /* VOICE   everyday hobby, playful but tidy
    IDEA    a cinema at night: marquee lights, a wall of posters, a ticket-red bookmark (Markey)
@@ -113,6 +113,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .poster.xl .pt{font-size:clamp(7px,9.5cqw,19px)}
 .pm{position:relative;z-index:1;font-size:clamp(8px,9cqw,13px);opacity:.85;margin-top:3%}
 .pb{position:absolute;z-index:2;top:6px;right:6px;background:#0d0609d9;color:var(--gold);font-size:clamp(9px,10cqw,13px);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+/* v2: a real TMDB poster covers the drawn one. The title is already on the poster art,
+   so the drawn title hides (screen readers still get the button's label). */
+.poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent}
+.poster.img .pt,.poster.img .pm,.poster.img::after{display:none}
+/* v2 sign-in screen */
+body.signed-out .tabs,body.signed-out .gear{display:none}
+.signin{display:grid;place-items:center;min-height:70vh}
+.signin-card{max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
+.signin-card h1{font:900 40px/1 var(--disp);text-transform:uppercase;margin:0}
+.btn.big{padding:12px 20px;font-size:16px}
+.btn.google{display:inline-flex;align-items:center;gap:10px;background:#fff;border-color:#fff;color:#1f1f1f}
+.btn.google:hover{background:#f1f1f1}
+.err{color:#ff7a83}
+.field{width:100%;margin-top:8px}
+.credit{display:grid;gap:6px;margin-top:6px}
+.credit svg{width:140px;height:auto}
+.tmdb-link{display:inline-block;margin-top:10px;padding:4px 0;line-height:0;opacity:.9;transition:opacity .15s}
+.tmdb-link:hover{opacity:1}
+.tmdb-link svg{width:112px;height:auto}
 .poster.xs{width:48px;flex:none;padding:5px;border-radius:6px}
 .poster.xs .pm,.poster.xs .pb{display:none}
 .poster.sm{width:76px;flex:none}
@@ -168,7 +187,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .rv{flex:1}
 .rv p{margin:6px 0 0;white-space:pre-wrap}
 .locked,.lockline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-.locked svg,.lockline svg{width:16px;height:16px;flex:none}
+/* :not(body): the page itself gets class "locked" while a sheet is open, and that must not
+   shrink every icon in the sheet to lock-icon size. */
+.locked:not(body) svg,.lockline svg{width:16px;height:16px;flex:none}
 .cast li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .plain li{position:relative;padding:4px 0 4px 18px}
 .plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -213,6 +234,17 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
 .sh-info h2{font-size:30px}
+/* The card's look (logic/look.js). Title style from the main genre: */
+.t-tall .sh-info h2{font:900 36px/.92 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.t-serif .sh-info h2{font:italic 700 32px/1.05 "Playfair Display",Georgia,serif;letter-spacing:0}
+.t-wide .sh-info h2{font:800 26px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.14em}
+.t-round .sh-info h2{font:700 30px/1.05 "DM Sans",system-ui,sans-serif;letter-spacing:-.02em}
+/* ...and colours from the poster (v2). The background is always dark, so text stays readable. */
+.sheet.themed{background:radial-gradient(120% 60% at 20% 0%,var(--mm-glow),transparent 70%),var(--mm-bg);transition:background .4s}
+.sheet.themed .sh-info h2{color:color-mix(in oklab,var(--mm-accent) 35%,#fff)}
+.sheet.themed .btn.pri{background:var(--mm-accent);border-color:var(--mm-accent);color:var(--mm-on)}
+.sheet.themed .btn.pri:hover{filter:brightness(1.08)}
+.sheet.themed .x{background:color-mix(in oklab,var(--mm-glow) 60%,#0000)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
 .tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
@@ -513,6 +545,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     const state = {
       mode: "loading",
       // "loading" | "shared" | "local"
+      platform: "claude",
+      // "claude" (v1, a Claude artifact) | "web" (v2, our own website)
       note: "",
       // a problem to show the person, if any
       meId: null,
@@ -523,8 +557,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       // friendId -> { doc, reviews: {}, sentToMe: [] }
       added: /* @__PURE__ */ new Map(),
       // movieId -> movie someone added
-      details: /* @__PURE__ */ new Map()
+      details: /* @__PURE__ */ new Map(),
       // movieId -> { overview, cast, tags }
+      posters: /* @__PURE__ */ new Map(),
+      // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
+      tmdbIds: /* @__PURE__ */ new Map()
+      // movieId -> its TMDB number, for the link on its card (v2 only)
     };
     const listeners = /* @__PURE__ */ new Set();
     const emit = () => listeners.forEach((fn) => fn(state));
@@ -564,7 +602,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     function problem(e) {
       if (e?.code === "invalid_argument") {
         state.canWrite = false;
-        state.note = "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
+        state.note = state.platform === "web" ? "MovieMarkey isn't letting you save right now. Sign out and back in, then try again." : "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
       } else if (e?.code === "quota_exceeded") {
         state.note = "The site's storage is full, so that change wasn't saved.";
       } else {
@@ -609,6 +647,39 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       }
     }
     const pendingReviews = {};
+    let postersReady = false;
+    let posterBusy = false;
+    const posterQueue = [];
+    const posterAsked = /* @__PURE__ */ new Set();
+    function takePosters({ posters = {}, tmdbIds = {} } = {}) {
+      for (const [id, path] of Object.entries(posters)) if (isSafeId(id)) state.posters.set(id, path);
+      for (const [id, n] of Object.entries(tmdbIds)) if (isSafeId(id) && Number.isInteger(n) && n > 0) state.tmdbIds.set(id, n);
+    }
+    async function askPosters(asks) {
+      for (const a of asks) {
+        if (posterAsked.has(a.id) || state.posters.has(a.id)) continue;
+        posterAsked.add(a.id);
+        posterQueue.push(a);
+      }
+      if (posterBusy || !postersReady || !adapter?.findPosters) return;
+      posterBusy = true;
+      try {
+        while (posterQueue.length) {
+          const batch = posterQueue.splice(0, 20).filter((a) => !state.posters.has(a.id));
+          if (!batch.length) continue;
+          let found;
+          try {
+            found = await adapter.findPosters(batch);
+          } catch {
+            break;
+          }
+          takePosters(found);
+          emit();
+        }
+      } finally {
+        posterBusy = false;
+      }
+    }
     function onPeople(rows, { confirmed }) {
       let iExist = false;
       for (const { id, data } of rows) {
@@ -640,6 +711,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       },
       async start() {
         adapter = await chooseAdapter2();
+        state.platform = adapter.platform || "claude";
         const who = await adapter.connect();
         state.meId = who.meId;
         state.canWrite = who.canWrite;
@@ -775,6 +847,49 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       exportMine() {
         return { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), me: state.me, reviews: state.myReviews };
       },
+      // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).
+      // Anything you've already done here wins over the old copy.
+      async importV1({ me, reviews }) {
+        if (!canChange()) return { ok: false, reviews: 0 };
+        const entries = { ...me.entries, ...state.me.entries };
+        changeMe({
+          entries,
+          tasteSummary: state.me.tasteSummary || me.tasteSummary,
+          starter: state.me.starter || me.starter
+        });
+        let saved = 0;
+        for (const { movieId, review } of reviews) {
+          if (state.myReviews[movieId]) continue;
+          state.myReviews = { ...state.myReviews, [movieId]: review };
+          try {
+            await retryOnce(() => adapter.saveReview(state.meId, movieId, review));
+            saved += 1;
+          } catch (e) {
+            problem(e);
+            break;
+          }
+        }
+        emit();
+        return { ok: true, reviews: saved };
+      },
+      // v2: real movie posters, shared by everyone.
+      // loadPosters() reads every poster anyone has looked up, once, when the page opens.
+      // askPosters() is called with the movies just drawn on screen that have none yet: the
+      // server looks those up on TMDB (20 at a time) and saves them, so the first person to
+      // see a movie fetches its poster and everyone after gets it straight from the table.
+      async loadPosters() {
+        if (!adapter?.getPosters) return false;
+        try {
+          takePosters(await adapter.getPosters());
+        } catch {
+          return false;
+        }
+        postersReady = true;
+        emit();
+        if (posterQueue.length) askPosters([]);
+        return true;
+      },
+      askPosters: (asks) => askPosters(asks),
       clearNote() {
         state.note = "";
         emit();
@@ -1807,15 +1922,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     return h >>> 0;
   }
+  var posterPaths = null;
+  var wanted = /* @__PURE__ */ new Map();
+  function posterAsk(id) {
+    if (posterPaths?.has(id)) {
+      wanted.delete(id);
+      return null;
+    }
+    return wanted.get(id) || null;
+  }
+  var TMDB_IMG = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
   function poster(movie, { badge = "", size = "" } = {}) {
+    const path = posterPaths?.get(movie.id);
+    if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
+    const img = typeof path === "string" && TMDB_IMG.test(path) ? `<img src="https://image.tmdb.org/t/p/${size === "xs" ? "w92" : "w342"}${path}" alt="" loading="lazy" decoding="async">` : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
     const b = genreColour(movie.genres[1] || movie.genres[0]);
     const len = movie.title.length;
     const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
-    return `<button class="poster p${h % 3} ${fit} ${size}" data-open="${esc(movie.id)}"
+    return `<button class="poster p${h % 3} ${fit} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + h % 60}%;--y:${15 + (h >> 5) % 50}%"
-    aria-label="${esc(movie.title)}">
+    aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>
     <span class="pm">${esc(movie.year || "")}</span>
     ${badge ? `<span class="pb">${badge}</span>` : ""}
@@ -2135,6 +2263,120 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     };
   }
 
+  // src/logic/look.js
+  var clamp2 = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  function toHsl(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return { h: 0, s: 0, l };
+    const d = max - min;
+    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: h * 60, s, l };
+  }
+  var hsl = ({ h, s, l }) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+  function paletteFromPixels(pixels) {
+    if (!pixels || pixels.length < 4) return null;
+    const buckets = /* @__PURE__ */ new Map();
+    let total = 0, sumH = 0, sumS = 0, sumL = 0, weightH = 0;
+    for (let i = 0; i + 3 < pixels.length; i += 4) {
+      if (pixels[i + 3] < 128) continue;
+      const c = toHsl(pixels[i], pixels[i + 1], pixels[i + 2]);
+      total += 1;
+      sumS += c.s;
+      sumL += c.l;
+      sumH += c.h * c.s;
+      weightH += c.s;
+      const key = `${Math.round(c.h / 20)}:${Math.round(c.s * 4)}:${Math.round(c.l * 4)}`;
+      const b = buckets.get(key) || { n: 0, h: 0, s: 0, l: 0 };
+      b.n += 1;
+      b.h += c.h;
+      b.s += c.s;
+      b.l += c.l;
+      buckets.set(key, b);
+    }
+    if (!total) return null;
+    const avg = { h: weightH ? sumH / weightH : 0, s: sumS / total, l: sumL / total };
+    const fams = /* @__PURE__ */ new Map();
+    for (const bk of buckets.values()) {
+      const c = { h: bk.h / bk.n, s: bk.s / bk.n, l: bk.l / bk.n };
+      if (c.l < 0.12 || c.l > 0.92 || c.s < 0.18) continue;
+      const f = Math.round(c.h / 30) % 12;
+      const w = bk.n * c.s;
+      const fam = fams.get(f) || { w: 0, h: 0, s: 0, l: 0 };
+      fam.w += w;
+      fam.h += c.h * w;
+      fam.s += c.s * w;
+      fam.l += c.l * w;
+      fams.set(f, fam);
+    }
+    let best = null;
+    for (const fam of fams.values()) if (!best || fam.w > best.w) best = fam;
+    if (best) best = { h: best.h / best.w, s: best.s / best.w, l: best.l / best.w, w: best.w };
+    const grey = !best || best.w < total * 0.04;
+    const accent = grey ? { h: 355, s: 0.78, l: 0.56 } : { h: best.h, s: clamp2(best.s, 0.45, 0.85), l: clamp2(best.l, 0.52, 0.66) };
+    const bg = { h: grey ? accent.h : avg.h, s: clamp2(avg.s * 0.6, 0.12, 0.38), l: 0.11 };
+    const glow = { h: accent.h, s: clamp2(accent.s * 0.8, 0.3, 0.7), l: 0.28 };
+    const lum = accent.l + (accent.h > 40 && accent.h < 200 ? 0.12 : 0);
+    return { bg: hsl(bg), glow: hsl(glow), accent: hsl(accent), onAccent: lum > 0.62 ? "#160b10" : "#ffffff" };
+  }
+  var STYLES = {
+    tall: ["Horror", "Thriller", "Crime", "Mystery"],
+    serif: ["Romance", "Drama", "History", "Biography", "Musical", "War", "Western"],
+    wide: ["Sci-Fi", "Action", "Adventure", "Fantasy", "Sport"],
+    round: ["Comedy", "Animation", "Family", "Documentary"]
+  };
+  function titleStyle(genres) {
+    const first = Array.isArray(genres) ? genres[0] : null;
+    for (const [style, list] of Object.entries(STYLES)) if (list.includes(first)) return style;
+    return "tall";
+  }
+
+  // src/ui/look.js
+  var looks = /* @__PURE__ */ new Map();
+  var loading = /* @__PURE__ */ new Set();
+  var lookOf = (id) => looks.get(id) || null;
+  function loadLook(id, posterPath, done) {
+    if (looks.has(id) || loading.has(id) || typeof posterPath !== "string" || !/^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(posterPath)) return;
+    loading.add(id);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const c = document.createElement("canvas");
+        c.width = 24;
+        c.height = 36;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.drawImage(img, 0, 0, 24, 36);
+        looks.set(id, paletteFromPixels(g.getImageData(0, 0, 24, 36).data));
+      } catch {
+        looks.set(id, null);
+      }
+      loading.delete(id);
+      done?.();
+    };
+    img.onerror = () => {
+      looks.set(id, null);
+      loading.delete(id);
+    };
+    img.src = `https://image.tmdb.org/t/p/w92${posterPath}`;
+  }
+
+  // src/store/auth.js
+  var auth = {
+    available: false,
+    signIn: async () => {
+    },
+    signOut: async () => {
+    },
+    deleteAccount: async () => {
+    }
+  };
+
   // src/logic/movie-check.js
   var GENRE_SET2 = new Set(GENRES);
   var THIS_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
@@ -2369,6 +2611,24 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
     requestAnimationFrame(frame);
   }
 
+  // src/v2/import-v1.js
+  var MAX_BYTES = 2e6;
+  function parseV1Export(textIn) {
+    if (typeof textIn !== "string" || !textIn.trim()) throw new Error("Paste the text from Copy my data.");
+    if (textIn.length > MAX_BYTES) throw new Error("That's too big to be a MovieMarkey export.");
+    let raw;
+    try {
+      raw = JSON.parse(textIn);
+    } catch {
+      throw new Error("That doesn't look like a MovieMarkey export. Copy it again.");
+    }
+    if (!raw || typeof raw !== "object" || !raw.me) throw new Error("That doesn't look like a MovieMarkey export.");
+    const me = validatePerson(raw.me);
+    const keep = { entries: me.entries, seen: {}, tasteSummary: me.tasteSummary, starter: me.starter, welcomed: true, joinedAt: me.joinedAt || Date.now() };
+    const reviews = Object.entries(raw.reviews && typeof raw.reviews === "object" ? raw.reviews : {}).filter(([id]) => isSafeId(id)).map(([movieId, r]) => ({ movieId, review: validateReview(r) })).filter((x) => x.review);
+    return { me: keep, reviews, counts: { movies: Object.keys(keep.entries).length, reviews: reviews.length } };
+  }
+
   // src/ui/settings-events.js
   function bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
@@ -2386,6 +2646,43 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       return null;
     }
     const actions = {
+      // ---- v2 only ----
+      "sign-out": () => auth.signOut(),
+      "delete-account": async () => {
+        ui2.confirmDelete = false;
+        try {
+          await auth.deleteAccount();
+          location.reload();
+        } catch {
+          toast2("Your account wasn't deleted. Try again.");
+          render2();
+        }
+      },
+      "import-check": () => {
+        ui2.importText = document.querySelector("#import-text")?.value || "";
+        try {
+          ui2.importPreview = parseV1Export(ui2.importText);
+          ui2.importError = "";
+        } catch (e) {
+          ui2.importPreview = null;
+          ui2.importError = e.message;
+        }
+        render2();
+      },
+      "import-cancel": () => {
+        Object.assign(ui2, { importText: "", importPreview: null, importError: "" });
+        render2();
+      },
+      "import-go": async () => {
+        const p = ui2.importPreview;
+        if (!p) return;
+        const out = await store2.importV1(p);
+        if (!did(out.ok)) return;
+        Object.assign(ui2, { importText: "", importPreview: null, importError: "" });
+        toast2(`Brought over ${p.counts.movies} movies and ${out.reviews} reviews`);
+        play("mark");
+        render2();
+      },
       "delete-ask": () => {
         ui2.confirmDelete = true;
         render2();
@@ -2505,6 +2802,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       const r = from?.getBoundingClientRect?.();
       ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
       Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+      if (store2.state.platform === "web") {
+        store2.getDetails(id).then((d) => {
+          if (d) render2();
+        });
+        loadLook(id, store2.state.posters.get(id), render2);
+      }
       play("whoosh");
       render2();
     };
@@ -2641,6 +2944,31 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
       "feed-more": () => {
         ui2.feedAll = true;
         render2();
+      },
+      // ---- v2 only ----
+      "sign-in": async (d) => {
+        ui2.signingIn = true;
+        ui2.signInError = "";
+        render2();
+        try {
+          await auth.signIn(d.provider || "google");
+        } catch {
+          ui2.signingIn = false;
+          ui2.signInError = "Couldn't open Google sign-in. Try again.";
+          render2();
+        }
+      },
+      "copy-friend-link": async () => {
+        const u = new URL(location.href);
+        u.hash = "friends";
+        u.search = `?friend=${store2.state.meId}`;
+        try {
+          await navigator.clipboard.writeText(u.toString());
+          toast2("Friend link copied");
+        } catch {
+          ui2.friendLink = u.toString();
+          render2();
+        }
       },
       "filters-toggle": () => {
         ui2.filtersOpen = !ui2.filtersOpen;
@@ -3474,17 +3802,22 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
     ${activity(ctx2)}
-    ${ctx2.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>` : `<p class="empty">No friends yet. Add someone below, or invite people to this page.</p>`}
+    ${ctx2.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>` : `<p class="empty">No friends yet. ${ctx2.state.platform === "web" ? "Send someone your friend link below." : "Add someone below, or invite people to this page."}</p>`}
     ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx2, id, `
       ${ctx2.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
       <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
-    <div class="invite">
+    ${ctx2.state.platform === "web" ? `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Send someone your friend link. When they open it and sign in, you'll show up with an <b>Add friend</b> button. You're friends once you've both added each other.</p>
+      <button class="btn sm pri" data-action="copy-friend-link">Copy my friend link</button>
+      ${ctx2.ui.friendLink ? `<input class="field" readonly value="${esc(ctx2.ui.friendLink)}" aria-label="Your friend link">` : ""}
+    </div>` : `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, add them as a friend.</p>
       <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
-    </div>
+    </div>`}
   </section>`;
   }
   function personRow(ctx2, id, buttons, note) {
@@ -3526,6 +3859,15 @@ Reply with JSON only: {"summary": "..."}`;
     return `https://www.justwatch.com/us/search?q=${encodeURIComponent(q2)}`;
   }
 
+  // src/v2/tmdb.js
+  var TMDB_CREDIT = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
+  function tmdbPage(id) {
+    return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;
+  }
+
+  // src/assets/tmdb-logo.svg
+  var tmdb_logo_default = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 273.42 35.52"><defs><style>.cls-1{fill:url(#linear-gradient);}</style><linearGradient id="linear-gradient" y1="17.76" x2="273.42" y2="17.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><title>Asset 3</title><g id="Layer_2" data-name="Layer 2"><g id="Layer_1-2" data-name="Layer 1"><path class="cls-1" d="M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z"/></g></g></svg>';
+
   // src/ui/sheet.js
   function sheetView(ctx2, id) {
     const m = ctx2.byId.get(id);
@@ -3536,8 +3878,10 @@ Reply with JSON only: {"summary": "..."}`;
     const details = state.details.get(id);
     const review = ui2.drafts[id] ?? state.myReviews[id]?.text ?? "";
     const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
+    const look = lookOf(id);
+    const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
     return `<div class="sheet-bg" data-action="close"></div>
-  <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     <header class="sh-head">
       ${poster(m, { size: "md" })}
@@ -3549,6 +3893,7 @@ Reply with JSON only: {"summary": "..."}`;
           ${m.genres.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
+        ${tmdbLink(ctx2, id)}
         ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
       </div>
     </header>
@@ -3586,7 +3931,11 @@ Reply with JSON only: {"summary": "..."}`;
     return `<h3>About this movie</h3>
     ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
     ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
-    <p class="meta">Written by AI. It can get details wrong.</p>`;
+    <p class="meta">${ctx2.state.platform === "web" ? "From TMDB." : "Written by AI. It can get details wrong."}</p>`;
+  }
+  function tmdbLink(ctx2, id) {
+    const url = ctx2.state.platform === "web" ? tmdbPage(ctx2.state.tmdbIds.get(id)) : null;
+    return url ? `<a class="tmdb-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See this movie on TMDB">${tmdb_logo_default}</a>` : "";
   }
   function friendsBlock(ctx2, id, myStatus) {
     const seen = ctx2.friends.map((f) => ({ f, e: ctx2.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx2.state.people.get(f.id)?.reviews?.[id] })).filter((x) => x.e?.s === "watched");
@@ -3616,7 +3965,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/privacy.js
-  function privacyView(ui2) {
+  function privacyView(ui2, web = false) {
     return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
@@ -3631,28 +3980,33 @@ Reply with JSON only: {"summary": "..."}`;
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
-      <li>Which tips you've closed, and how many times you used Markey today (for the daily limit)</li>
+      <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
+      ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
-    <ul class="plain"><li>Movies people add, and overviews and cast that Markey looks up</li></ul>
+    <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
     <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
     <h3>Never saved</h3>
     <ul class="plain">
-      <li>No email, phone number or location</li>
-      <li>Your name and photo come from your sign-in each time the page opens. They're never saved.</li>
+      ${web ? "<li>No phone number, birthday or location</li>" : `<li>No email, phone number or location</li>
+      <li>Your name and photo come from your sign-in each time the page opens. They're never saved.</li>`}
       <li>No ads, tracking or analytics</li>
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      <li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
+      <li>Nothing is sent to any AI.</li>
+      <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste profile, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>
-      <li>Friends are invited as Editors so they can save their own movies. Editors can also change the page itself, so only invite people you trust.</li>
+      <li>Friends are invited as Editors so they can save their own movies. Editors can also change the page itself, so only invite people you trust.</li>`}
     </ul>
     <h3>Your copy</h3>
-    <p class="sub">Copy everything saved about you, as text. Useful for keeping a backup, or moving to MovieMarkey's own website later.</p>
+    <p class="sub">${web ? "Copy everything saved about you, as text. Useful for keeping a backup." : "Copy everything saved about you, as text. Useful for keeping a backup, or moving to MovieMarkey's own website later."}</p>
     <button class="btn sm" data-action="export">Copy my data</button>
     ${ui2.exportText ? `<label class="h3" for="export-text">Couldn't copy automatically. Select it all and copy:</label>
       <textarea id="export-text" rows="8" readonly>${esc(ui2.exportText)}</textarea>` : ""}
@@ -3693,6 +4047,7 @@ Reply with JSON only: {"summary": "..."}`;
     const ex = s.exclude;
     const shared = ctx2.state.mode === "shared";
     const ui2 = ctx2.ui;
+    const web = ctx2.state.platform === "web";
     const movieName = (id) => ctx2.byId.get(id) ? `${ctx2.byId.get(id).title} (${ctx2.byId.get(id).year || "?"})` : id;
     return `<div class="sheet-bg" data-action="close"></div>
   <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
@@ -3733,7 +4088,7 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>Privacy</h3>
     <div class="seg small" role="group" aria-label="Who sees your taste profile">
       <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
-      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">Everyone on the page</button>
+      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
@@ -3743,9 +4098,46 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="btn sm" data-action="privacy">What we store</button>
     </div>
     ${ui2.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui2.exportText)}</textarea>` : ""}
-    ${ui2.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
+    ${web ? importBlock(ui2) : ""}
+    ${web ? webDelete(ui2) : ui2.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+    ${web ? `<h3>Account</h3>
+    <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
+    <h3>About</h3>
+    <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
+    <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB">${tmdb_logo_default}</a>
+      <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>` : ""}
   </aside>`;
+  }
+  function importBlock(ui2) {
+    const p = ui2.importPreview;
+    return `<h3>Bring your v1 movies</h3>
+    <p class="meta">In the old MovieMarkey, open Settings and tap Copy my data. Paste it here.</p>
+    <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui2.importText)}</textarea>
+    ${ui2.importError ? `<p class="err">${esc(ui2.importError)}</p>` : ""}
+    ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
+      <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>` : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
+  }
+  function webDelete(ui2) {
+    return ui2.confirmDelete ? `<div class="danger"><p><b>Delete your account?</b> Your movies, ratings, reviews, friends and settings are erased, and you're signed out. This can't be undone. Copy your data first if you want a backup.</p>
+       <div class="btns"><button class="btn sm danger-btn" data-action="delete-account">Yes, delete my account</button><button class="btn sm" data-action="delete-cancel">Keep my account</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my account</button>`;
+  }
+
+  // src/ui/signin.js
+  var GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
+  function signInView(ui2) {
+    return `<section class="sec signin">
+    <div class="signin-card">
+      ${markey("happy", 96)}
+      <h1>MovieMarkey</h1>
+      <p class="sub">Track what you've watched, mark what you want to see, and swap picks with friends.</p>
+      <button class="btn pri big google" data-action="sign-in" data-provider="google"${ui2.signingIn ? " disabled" : ""}>
+        ${GOOGLE_G}<span>${ui2.signingIn ? "Opening Google\u2026" : "Continue with Google"}</span></button>
+      ${ui2.signInError ? `<p class="err">${esc(ui2.signInError)}</p>` : ""}
+      <p class="meta">We keep your name, photo and your movies. No ads, no tracking.<br>
+        By continuing you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+    </div>
+  </section>`;
   }
 
   // src/ui/app.js
@@ -3788,7 +4180,15 @@ Reply with JSON only: {"summary": "..."}`;
     detailsError: "",
     summaryLoading: false,
     summaryError: "",
-    send: { sending: false, sentFor: null }
+    send: { sending: false, sentFor: null },
+    signIn: false,
+    // v2: not signed in, so show the sign-in screen
+    signingIn: false,
+    signInError: "",
+    importText: "",
+    // v2: Import from v1
+    importPreview: null,
+    importError: ""
   };
   var profiles = /* @__PURE__ */ new Map();
   var asking = /* @__PURE__ */ new Set();
@@ -3805,6 +4205,8 @@ Reply with JSON only: {"summary": "..."}`;
   var $ = (s) => document.querySelector(s);
   var getCtx = () => buildCtx({ store, ui, profiles });
   var queued = false;
+  var postersAsked = false;
+  if (false) usePosters(store.state.posters);
   var lastViewKey = null;
   function render() {
     if (queued) return;
@@ -3837,7 +4239,16 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function draw() {
+    if (ui.signIn) {
+      document.body.classList.add("signed-out");
+      replaceKeeping($("#view"), signInView(ui));
+      return;
+    }
     const ctx2 = getCtx();
+    if (ctx2.state.mode === "shared" && !postersAsked) {
+      postersAsked = true;
+      store.loadPosters();
+    }
     const { state } = ctx2;
     lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
     ui.ai.picks = state.me.picks?.items || [];
@@ -3869,7 +4280,7 @@ Reply with JSON only: {"summary": "..."}`;
     lastViewKey = key;
     let sheet = "";
     try {
-      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui) : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
+      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui, ctx2.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
     } catch (e) {
       console.error(e);
       ui.sheet = null;
@@ -3887,8 +4298,33 @@ Reply with JSON only: {"summary": "..."}`;
       slot.classList.add("in");
     }
     ui.justOpened = false;
+    if (store.state.platform === "web") watchPosters();
     ui.pop = null;
     ui.flip = null;
+  }
+  var posterSeen = null;
+  var posterBatch = [];
+  var posterTimer = null;
+  function watchPosters() {
+    if (!("IntersectionObserver" in window)) return;
+    posterSeen?.disconnect();
+    posterSeen = new IntersectionObserver((hits) => {
+      for (const h of hits) {
+        if (!h.isIntersecting) continue;
+        posterSeen.unobserve(h.target);
+        const ask = posterAsk(h.target.dataset.open);
+        if (ask) posterBatch.push(ask);
+      }
+      clearTimeout(posterTimer);
+      posterTimer = setTimeout(() => {
+        const b = posterBatch;
+        posterBatch = [];
+        if (b.length) store.askPosters(b);
+      }, 150);
+    }, { rootMargin: "200px" });
+    for (const el of document.querySelectorAll(".poster:not(.img)[data-open]")) {
+      if (posterAsk(el.dataset.open)) posterSeen.observe(el);
+    }
   }
   function route() {
     const h = location.hash.slice(1);
@@ -3917,6 +4353,11 @@ Reply with JSON only: {"summary": "..."}`;
   }).catch(() => {
   });
   store.start().catch((e) => {
+    if (e?.code === "not_signed_in") {
+      ui.signIn = true;
+      render();
+      return;
+    }
     console.error(e);
     store.state.note = "MovieMarkey couldn't start. Reload the page.";
     render();

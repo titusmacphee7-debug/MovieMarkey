@@ -1,16 +1,35 @@
-// Joins everything in src/ into one page: dist/index.html.
-// Run with: npm run build
+// Joins everything in src/ into one page.
+//   npm run build      -> dist/index.html     v1, the Claude artifact
+//   npm run build:v2   -> dist/v2/index.html  v2, MovieMarkey's own website (GitHub Pages)
+//
+// The two differ in two files: v2 swaps store/connect.js and store/auth.js for their
+// -v2 versions, so v1 never carries the Supabase code and v2 never asks Claude.
 import { build } from "esbuild";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { markey, ICONS } from "./src/ui/dom.js";
 
+const V2 = process.argv.includes("--v2");
+const SWAPS = { "../store/connect.js": "connect-v2.js", "../store/auth.js": "auth-v2.js" };
+const swapForV2 = {
+  name: "v2-swap",
+  setup(b) {
+    b.onResolve({ filter: /^\.\.\/store\/(connect|auth)\.js$/ }, (args) => ({
+      path: new URL(`./src/store/${SWAPS[args.path]}`, import.meta.url).pathname,
+    }));
+  },
+};
+
 const result = await build({
   entryPoints: ["src/ui/app.js"],
+  plugins: V2 ? [swapForV2] : [],
+  define: { __V2__: String(V2) },
+  loader: { ".svg": "text" },
   bundle: true,
   format: "iife",
   target: "es2020",
   write: false,
   legalComments: "none",
+  minify: V2, // the website: smaller page, faster load. v1 stays readable.
 });
 // "</script" inside the code would end the <script> tag early, so it's escaped.
 const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
@@ -24,6 +43,7 @@ html = html
   .replace("<!--MARKEY-->", () => markey("happy", 26))
   .replace(/<!--I:(\w+)-->/g, (_, name) => ICONS[name]);
 
-await mkdir("dist", { recursive: true });
-await writeFile("dist/index.html", html);
-console.log(`Built dist/index.html (${Math.round(html.length / 1024)} KB)`);
+const out = V2 ? "dist/v2" : "dist";
+await mkdir(out, { recursive: true });
+await writeFile(`${out}/index.html`, html);
+console.log(`Built ${out}/index.html (${Math.round(html.length / 1024)} KB)`);

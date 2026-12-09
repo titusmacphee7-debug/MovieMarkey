@@ -1,0 +1,68 @@
+// v2 server function: fills in what the movie screen needs from TMDB (poster, overview,
+// top cast with roles) for every movie in the built-in catalog (listed in ./catalog.js),
+// ahead of time, so nobody visiting the site waits on TMDB. Also saves each movie's TMDB
+// number, for the TMDB link on its card. Run it after adding a wave (docs/adding-movies.md):
+//   npm run v2:shared, redeploy this function, then POST to it until "left" is 0.
+//
+// It takes no input: it only ever works through the fixed catalog bundled with it, and
+// skips movies already done. So it's safe to leave open (verify_jwt off): calling it
+// again just finds nothing to do.
+// Secrets: TMDB_TOKEN.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { SUPABASE_URL, secretKey } from "../_lib/keys.ts";
+import { CATALOG } from "./catalog.js";
+import { candidates, fillFromTmdb } from "../_shared/src/v2/tmdb.js";
+
+const PER_CALL = 30; // movies per call: keeps each call well inside the time limit
+const AT_ONCE = 5;   // TMDB requests in flight at a time
+
+async function tmdb(path: string, params: Record<string, string>) {
+  const url = new URL(`https://api.themoviedb.org/3${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${Deno.env.get("TMDB_TOKEN")}` }, redirect: "error" });
+  if (!res.ok) throw new Error(`TMDB ${res.status}`);
+  return res.json();
+}
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json(405, { error: "POST only" });
+  const admin = createClient(SUPABASE_URL, secretKey());
+  const { data: done, error } = await admin.from("posters").select("movie_id");
+  if (error) return json(500, { error: "Database not reachable" });
+  const have = new Set((done ?? []).map((r) => r.movie_id));
+  const todo = CATALOG.filter((m) => !have.has(m.id));
+  const batch = todo.slice(0, PER_CALL);
+
+  let filled = 0, noPoster = 0, failed = 0;
+  for (let i = 0; i < batch.length; i += AT_ONCE) {
+    await Promise.all(batch.slice(i, i + AT_ONCE).map(async (m) => {
+      try {
+        const search = (withYear: boolean) => tmdb("/search/movie", { query: m.title, include_adult: "false", ...(withYear && m.year ? { year: String(m.year) } : {}) });
+        let options = candidates(await search(true), m.year);
+        if (!options.length) options = candidates(await search(false), m.year); // year filter too strict
+        // Try the likely matches; keep the first whose director matches ours, else the first.
+        let pick = null;
+        for (const o of options) {
+          const got = fillFromTmdb(await tmdb(`/movie/${o.tmdbId}`, { append_to_response: "credits" }), m.director);
+          if (!got) continue;
+          if (!pick) pick = got;
+          if (got.directorMatches) { pick = got; break; }
+        }
+        if (pick?.details) {
+          const d = await admin.from("details").upsert({ movie_id: m.id, doc: pick.details }, { onConflict: "movie_id", ignoreDuplicates: true });
+          if (d.error) throw d.error;
+        }
+        // Saved last: a movie only counts as done once its details are in.
+        const path = pick?.posterPath ?? null;
+        const saved = await admin.from("posters").upsert({ movie_id: m.id, path, tmdb_id: pick?.tmdbId ?? null }, { onConflict: "movie_id", ignoreDuplicates: true });
+        if (saved.error) throw saved.error;
+        if (path) filled += 1; else noPoster += 1;
+      } catch {
+        failed += 1; // not saved, so the next call tries it again
+      }
+    }));
+  }
+  return json(200, { filled, noPoster, failed, left: todo.length - filled - noPoster });
+});
