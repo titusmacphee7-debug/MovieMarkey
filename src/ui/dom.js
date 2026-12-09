@@ -32,15 +32,19 @@ export function posterAsk(id) {
   return wanted.get(id) || null;
 }
 const TMDB_IMG = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
+// The real poster's address at a TMDB size (w92, w342, w500, w780), or "" when there isn't one (v1).
+export function posterUrl(id, size = "w342") {
+  const path = posterPaths?.get(id);
+  return typeof path === "string" && TMDB_IMG.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : "";
+}
 
 // A poster drawn from the movie's genres: no images needed. With a real poster (v2),
 // the picture covers the drawing; the drawing stays underneath while it loads.
 export function poster(movie, { badge = "", size = "" } = {}) {
   const path = posterPaths?.get(movie.id);
   if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
-  const img = typeof path === "string" && TMDB_IMG.test(path)
-    ? `<img src="https://image.tmdb.org/t/p/${size === "xs" ? "w92" : "w342"}${path}" alt="" loading="lazy" decoding="async">`
-    : "";
+  const src = posterUrl(movie.id, size === "xs" ? "w92" : size === "feat" ? "w500" : "w342");
+  const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);
   const b = genreColour(movie.genres[1] || movie.genres[0]);
@@ -52,6 +56,7 @@ export function poster(movie, { badge = "", size = "" } = {}) {
     <span class="pt">${esc(movie.title)}</span>
     <span class="pm">${esc(movie.year || "")}</span>
     ${badge ? `<span class="pb">${badge}</span>` : ""}
+    ${img ? `<span class="po" aria-hidden="true"><b>${esc(movie.title)}</b>${movie.year ? ` <span>${esc(movie.year)}</span>` : ""}</span>` : ""}
   </button>`;
 }
 
@@ -81,10 +86,10 @@ export function reasonText(reason, movieTitle, nameOf) {
   switch (reason.type) {
     case "sent": return `${nameOf(reason.who)} sent you this`;
     case "director": return `Because you loved ${movieTitle(reason.movieId)}`;
-    case "similar": return `Like ${movieTitle(reason.movieId)}`;
+    case "similar": return `If you liked ${movieTitle(reason.movieId)}`;
     case "friend": return `${nameOf(reason.who)} gave it ${starText(reason.rating)}`;
-    case "genre": return `You rate ${reason.genre} high`;
-    case "starter": return `You said you love ${reason.genre}`;
+    case "genre": return `You rate ${reason.genre} highly`;
+    case "starter": return `Because you love ${reason.genre}`;
     case "actor": return `Because you like ${reason.actor}`;
     default: return "";
   }
@@ -153,5 +158,11 @@ export const ICONS = {
   send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
   close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
   gear: P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  plus: P('<path d="M12 5v14M5 12h14"/>'),
+  check: P('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+  info: P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'),
+  nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
+  left: P('<path d="M15 5l-7 7 7 7"/>'),
+  right: P('<path d="M9 5l7 7-7 7"/>'),
   spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
 };

@@ -29,6 +29,7 @@ src/
     taste.js              taste profile math and taste match %
     privacy.js            the review privacy gate
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
+    rows.js               Home's extra rows: "Because you loved X", "Your top Thriller picks"
     filter.js             the Search tab's filters
     friends.js            friend requests, Watch together, You vs them, activity feed
     movie-check.js        the checker every new movie passes (waves and the Add form)
@@ -50,9 +51,11 @@ src/
     markey-actions.js     every Markey (AI) button, with limits checked first
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
     sheet.js              the movie sheet (opens when you tap a poster)
+    rails.js              the sideways rows on Home: arrows, no scrollbar
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
+                          home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
 scripts/
@@ -61,6 +64,7 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
+  rows.test.js            Home's "Because you loved" and genre rows
   validate.test.js        the checkpoint, fed junk and attack text
   store.test.js           saving and loading, with a pretend database
   page.test.js            the real page, with a "friend" whose data is attack text

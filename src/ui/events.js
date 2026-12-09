@@ -11,6 +11,7 @@ import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
 import { friendLinkFor } from "../v2/friend-link.js";
+import { scrollRail } from "./rails.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -216,10 +217,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
+    if (d.scroll !== undefined) { scrollRail(d.row, Number(d.scroll) || 1); return; }
     if (d.addgenre !== undefined) {
       const g = ui.add.genres;
       ui.add = { ...ui.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };

@@ -8,6 +8,7 @@ import { starText } from "./dom.js";
 import { relationships } from "../logic/friends.js";
 import { isExcluded } from "../logic/exclude.js";
 import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
+import { becauseRows, genreRows } from "../logic/rows.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
@@ -60,13 +61,33 @@ export function buildCtx({ store, ui, profiles }) {
   // Your achievements, with progress on each (logic/achievements.js).
   const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
 
+  // For you: 1 big pick at the top of Home (the hero) + a row of 14 more.
+  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
+
+  // Home's extra rows, worked out only when Home asks (the other tabs don't need them).
+  // Each row skips movies already shown above it, so nothing repeats down the page.
+  const homeRows = () => {
+    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
+    const used = new Set(recs.map((r) => r.movie.id));
+    const loved = Object.entries(state.me.entries)
+      .filter(([, e]) => e.s === "watched" && e.r)
+      .map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at }))
+      .filter((x) => x.movie);
+    const because = becauseRows({ loved, ranked: unwatched, used });
+    const friendsLoved = unwatched.filter((r) => !used.has(r.movie.id) && r.reasons.some((x) => x.type === "friend")).slice(0, 14);
+    friendsLoved.forEach((r) => used.add(r.movie.id));
+    const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
+    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
+  };
+
   const nameOf = (id) => profiles.get(id)?.name || "A friend";
   return {
     store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings, achievements,
     movies: settings.excludeInSearch ? allowed : movies,
     allMovies: movies,
     isExcluded: (m) => isExcluded(m, settings),
-    recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
+    recs,
+    homeRows,
     upNext: upNext.slice(0, 20),
     // No guesses until Markey has something to go on.
     guessFor: (id) => (guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null),

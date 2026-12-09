@@ -1,36 +1,130 @@
-// Home tab: Markey's quick start for new people, recommendations from friends,
-// the For You row, Ask Markey, and Up next from your Marked list.
-import { esc, poster, reasonText, starText, markeySays, ICONS } from "../dom.js";
+// Home tab, laid out like a streaming site:
+//   the hero        Markey's #1 pick, big, with Mark it / More info / Not interested
+//   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks
+//   onboarding      new people see a welcome and "rate 3 movies" instead of the hero
+// Rows are built by shelf() and scroll sideways with arrows (ui/rails.js).
+import { esc, poster, posterUrl, reasonText, starText, markey, markeySays, genreColour, ICONS } from "../dom.js";
+import { bestReason } from "../../logic/rows.js";
 import { QUICK_START_IDS } from "../../data/movies.js";
+
+const half = (x) => Math.round(x * 2) / 2;
 
 export function homeView(ctx) {
   const { taste } = ctx;
   const parts = [];
-
-  // Onboarding: welcome, rate 3, mark a few, invite friends. Each step disappears once done.
   const me = ctx.state.me;
+  const ready = taste.ratedCount >= 3;
+  const title = (id) => ctx.byId.get(id)?.title || "a favourite";
+  const why = (r) => { const b = bestReason(r.reasons); return b ? reasonText(b, title, ctx.nameOf) : ""; };
+
+  // Onboarding: welcome, rate 3, then a tip about friends. Each step disappears once done.
   if (!me.welcomed) parts.push(welcome());
-  if (taste.ratedCount < 3) parts.push(quickStart(ctx, !me.welcomed));
-  else if (!me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
-    parts.push(`<section class="sec">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 56)}
+  if (!ready) parts.push(quickStart(ctx, !me.welcomed));
+
+  const [top, ...rest] = ctx.recs;
+  if (ready && top) parts.push(hero(ctx, top, why(top)));
+  else if (!ready && ctx.recs.length) {
+    parts.push(`<section class="sec">${markeySays("Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
+  }
+  if (ready && !me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
+    parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
-  if (ctx.recs.length) parts.push(forYou(ctx));
-  if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
-  if (ctx.upNext.length) {
-    parts.push(`<section class="sec">
-      <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>
-      <p class="sub">Movies you've marked, best guess first.</p>
-      <div class="row" id="row-next">${ctx.upNext.map((r) => card(ctx, r.movie, `About ${starText(Math.round(r.score * 2) / 2)}`)).join("")}</div>
-    </section>`);
+
+  const picks = ready ? rest : ctx.recs;
+  if (picks.length) {
+    // The same reason 5 times in a row says nothing, so after twice it shows Markey's guess instead.
+    const said = new Map();
+    const caption = (r) => {
+      const w = why(r);
+      const n = (said.get(w) || 0) + 1;
+      said.set(w, n);
+      return w && n <= 2 ? esc(w) : fit(r.score);
+    };
+    parts.push(shelf({ id: "row-recs", title: "Top picks for you", recs: true,
+      cards: picks.map((r) => card(ctx, r.movie, caption(r), { quick: true })) }));
   }
+  if (ctx.upNext.length) {
+    parts.push(shelf({ id: "row-next", title: "Up next from your list", more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
+      cards: ctx.upNext.map((r) => card(ctx, r.movie, `${fit(r.score)} <span>Markey's guess</span>`)) }));
+  }
+  const rows = ctx.homeRows();
+  rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, title: `Because you loved <em>${esc(row.seed.title)}</em>`,
+    cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
+  if (rows.friendsLoved.length) {
+    parts.push(shelf({ id: "row-friends", title: "Your friends loved these",
+      cards: rows.friendsLoved.map((r) => card(ctx, r.movie, esc(why(r)), { quick: true })) }));
+  }
+  rows.genres.forEach((row, i) => parts.push(shelf({ id: `row-genre-${i}`, title: `Your top ${esc(row.genre)} picks`,
+    cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
+  if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   return parts.join("");
 }
 
-function card(ctx, movie, caption, canHide = false) {
-  return `<div class="card">${poster(movie, { badge: ctx.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
-    ${canHide ? `<button class="mini" data-action="hide" data-id="${esc(movie.id)}">Not interested</button>` : ""}</div>`;
+// Markey's guess as a small gold rating: "★ 4.5"
+function fit(score) {
+  return `<b class="fit">★ ${half(score).toFixed(1).replace(".0", "")}</b>`;
+}
+
+// The big pick at the top. The poster, blurred and darkened, fills the background (v2);
+// v1 has drawn posters, so its background is the movie's genre colours instead.
+function hero(ctx, r, why) {
+  const m = r.movie;
+  const bg = posterUrl(m.id, "w342");
+  const a = genreColour(m.genres[0]);
+  const b = genreColour(m.genres[1] || m.genres[0]);
+  const len = m.title.length;
+  const size = len > 40 ? "s" : len > 22 ? "m" : "";
+  const cast = (m.cast || []).slice(0, 3);
+  const marked = ctx.state.me.entries[m.id]?.s === "want";
+  return `<section class="hero" data-recs aria-labelledby="hero-title" style="--a:${a};--b:${b}">
+    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
+    <div class="hero-in">
+      <div class="hero-txt">
+        <p class="eyebrow">${markey("happy", 22)}<span>Markey's pick for you</span></p>
+        <h1 id="hero-title" class="hero-t ${size}">${esc(m.title)}</h1>
+        <p class="hero-meta">${fit(r.score)}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
+        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` · With ${esc(cast.join(", "))}` : ""}</p>
+        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
+        <div class="hero-btns">
+          ${marked ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>`
+            : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`}
+          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
+          <button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>
+        </div>
+      </div>
+      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+    </div>
+  </section>`;
+}
+
+// A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
+// scroll spot when the page redraws.
+function shelf({ id, title, more = "", cards, recs = false }) {
+  return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
+    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="rail" data-start>
+      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
+      <div class="row" id="${id}">${cards.join("")}</div>
+      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
+    </div>
+  </section>`;
+}
+
+// One poster in a row. capHtml must already be escaped. quick: Mark it and Not interested
+// buttons that show when you point at the poster (computers only; phones use the movie sheet).
+function card(ctx, movie, capHtml, { quick = false } = {}) {
+  const id = esc(movie.id);
+  const t = esc(movie.title);
+  const marked = ctx.state.me.entries[movie.id]?.s === "want";
+  return `<div class="card">${poster(movie)}
+    ${quick ? `<div class="qa">
+      ${marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>`
+        : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`}
+      <button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>
+    </div>` : ""}
+    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
 }
 
 function welcome() {
@@ -80,26 +174,6 @@ function inboxSection(ctx) {
           </div>
         </div>
       </article>`;
-    }).join("")}</div>
-  </section>`;
-}
-
-function forYou(ctx) {
-  const recs = ctx.recs;
-  if (!recs.length) return "";
-  const title = (id) => ctx.byId.get(id)?.title || "a favourite";
-  return `<section class="sec">
-    <div class="sec-h"><h2>For you</h2></div>
-    ${markeySays(ctx.taste.ratedCount >= 3 && ctx.taste.wantCount === 0
-      ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later."
-      : ctx.taste.ratedCount < 3
-      ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper."
-      : ctx.friends.length
-        ? "I picked these from your ratings and from friends with taste like yours."
-        : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
-    <div class="row" id="row-recs">${recs.map((r) => {
-      const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
-      return card(ctx, r.movie, why, true);
     }).join("")}</div>
   </section>`;
 }

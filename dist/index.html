@@ -14,8 +14,14 @@
    PICTURE the poster wall itself, plus Markey in his speech bubbles
    COLOUR  night ground, marquee red, bulb gold for stars and highlights (fixed night palette)
    TYPE    Big Shoulders Display (marquee lettering) + DM Sans
-   LAYOUT  phone: header, content, tab bar at the bottom. Laptop: tabs in the header, content up to 1100px */
-:root{color-scheme:dark;--bg:#140a10;--surface:#1f1119;--raised:#2a1822;--line:#3d2632;--ink:#fbeee4;--muted:#c9aab5;--red:#e8343e;--red-d:#b01e35;--gold:#ffd23f;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
+   LAYOUT  phone: header, content, tab bar at the bottom. Laptop: tabs in the header.
+           Home uses the whole screen width, like a streaming site; reading-heavy tabs stay narrower.
+           --g is the gutter on both sides: 16px on phones, growing to 64px on big screens.
+
+   If you do this: put Home back inside a fixed-width column
+   Then this happens: big empty sides on wide screens, and rows that stop at an invisible
+   edge instead of running off the screen (which is what says "scroll me"). */
+:root{color-scheme:dark;--g:clamp(16px,4vw,64px);--bg:#140a10;--surface:#1f1119;--raised:#2a1822;--line:#3d2632;--ink:#fbeee4;--muted:#d6bcc6;--red:#e8343e;--red-d:#b01e35;--gold:#ffd23f;--disp:"Big Shoulders Display",Impact,"Arial Narrow",sans-serif}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
@@ -35,7 +41,7 @@ img{max-width:100%}
 /* Header: a red marquee band with a row of bulbs along the bottom */
 .top{position:sticky;top:0;z-index:20;background:var(--red-d) linear-gradient(180deg,var(--red),var(--red-d));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
 .top::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe7a3 0 2.6px,#ffd23f55 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,#7d1224}
-.top .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px))}
+.top .in{display:flex;align-items:center;gap:12px;padding:6px max(var(--g),env(safe-area-inset-right,0px)) 6px max(var(--g),env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
 .brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:#fff7e6;text-shadow:0 0 12px #ffd23f66}
 .brand .markey{width:26px;height:32px;filter:drop-shadow(0 1px 0 #0005)}
@@ -58,7 +64,9 @@ img{max-width:100%}
 }
 @media (max-width:420px){.mode{display:none}}
 
-.wrap{max-width:1100px;margin:0 auto;padding:4px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+.wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
+#view[data-tab=search],#view[data-tab=library]{max-width:1680px}
+#view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
 .sub{color:var(--muted);font-size:15px}
@@ -71,7 +79,7 @@ img{max-width:100%}
 .pulse{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.5}}
 
-.note{max-width:1100px;margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
+.note{max-width:1240px;width:calc(100% - 2*var(--g));margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
 .note[hidden]{display:none}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
 #toast[hidden]{display:none}
@@ -117,6 +125,12 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
    so the drawn title hides (screen readers still get the button's label). */
 .poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent}
 .poster.img .pt,.poster.img .pm,.poster.img::after{display:none}
+/* Pointing at a real poster shows its title and year along the bottom. */
+.po{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:30% 8% 7%;background:linear-gradient(180deg,transparent,#000000e0);font-size:clamp(11px,8.5cqw,14px);line-height:1.25;opacity:0;transition:opacity .18s}
+.po b{display:block;font-weight:700}
+.po span{opacity:.8}
+.poster:hover .po,.poster:focus-visible .po{opacity:1}
+@media (hover:none){.po{display:none}}
 /* v2 sign-in screen */
 body.signed-out .tabs,body.signed-out .gear{display:none}
 .signin{display:grid;place-items:center;min-height:70vh}
@@ -142,9 +156,95 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;margin-top:12px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
 .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 8px;scrollbar-width:thin}
-.card{flex:none;width:128px;scroll-snap-align:start}
+.card{position:relative;flex:none;width:128px;scroll-snap-align:start}
 @media (min-width:760px){.card{width:150px}}
-.cap{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.3}
+.cap{font-size:13.5px;color:var(--muted);margin:8px 0 0;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fit{color:var(--gold);font-weight:700;font-variant-numeric:tabular-nums}
+.cap .fit + span{margin-left:4px}
+
+/* ---- Home, streaming-site style ----------------------------------------------------- */
+/* The hero: Markey's #1 pick, full width under the header. The poster, blurred, is the
+   background (v2); v1 has no images, so its genre colours glow there instead. */
+.hero{position:relative;isolation:isolate;display:flex;align-items:center;margin:-4px calc(-1 * var(--g)) 0;min-height:min(64vh,580px);overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 90% at 78% 40%,color-mix(in oklab,var(--a) 70%,transparent),transparent 70%),radial-gradient(60% 80% at 100% 100%,color-mix(in oklab,var(--b) 55%,transparent),transparent 70%),var(--bg)}
+.hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(40px) saturate(1.6) brightness(.72);transform:scale(1.25)}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in oklab,var(--bg) 75%,transparent) 38%,transparent 72%),linear-gradient(0deg,var(--bg) 0%,transparent 38%),linear-gradient(180deg,color-mix(in oklab,var(--bg) 60%,transparent) 0%,transparent 18%)}
+.hero-in{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(28px,5vh,56px) var(--g) clamp(36px,6vh,64px)}
+.hero-txt{max-width:760px}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:14px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.eyebrow .markey{width:22px;height:28px;flex:none}
+.hero-t{margin:0;font:900 clamp(46px,6.4vw,104px)/.88 var(--disp);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;text-shadow:0 4px 30px #0009}
+.hero-t.m{font-size:clamp(40px,4.8vw,78px)}
+.hero-t.s{font-size:clamp(32px,3.6vw,58px);line-height:.95}
+.hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 0;font-size:17px;color:#f6e7ec}
+.hero-meta .fit{font-size:18px;padding:2px 10px;border-radius:999px;background:#ffd23f1f;border:1px solid #ffd23f55}
+.hero-by{margin:8px 0 0;color:var(--muted);font-size:15px;max-width:62ch}
+.hero-why{position:relative;display:inline-block;margin:18px 0 0;background:var(--ink);color:#1b0b10;font-weight:700;font-size:16px;padding:9px 16px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 24px #0006}
+.hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero-art{width:clamp(190px,16vw,290px)}
+.hero-art .poster{width:100%;border-radius:12px;box-shadow:0 30px 70px #000c,0 0 0 1px #ffffff1f;transform:rotate(1.5deg)}
+.hero-art .poster:hover{transform:rotate(0) scale(1.02)}
+@media (max-width:759px){
+  .hero{min-height:0}
+  .hero-in{grid-template-columns:1fr;text-align:center;justify-items:center;gap:18px;padding-top:22px;padding-bottom:28px}
+  .hero-art{order:-1}
+  .hero-art{width:min(52vw,230px)}
+  .hero-art .poster{transform:none}
+  .hero-bg::after{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in oklab,var(--bg) 70%,transparent) 50%,transparent 85%)}
+  .eyebrow,.hero-meta,.hero-btns{justify-content:center}
+  .hero-meta{font-size:15px}
+  .hero-btns{width:100%}
+  .hero-btns .btn.pri,.hero-btns .btn.glass{flex:1}
+}
+
+.btn.big{min-height:52px;padding:12px 26px;font-size:17px;border-radius:10px}
+.btn.big svg{width:22px;height:22px}
+.btn.glass{background:#ffffff26;border-color:transparent;color:#fff;backdrop-filter:blur(8px)}
+.btn.glass:hover{background:#ffffff3d;border-color:transparent}
+.btn.icon{width:52px;padding:0}
+.btn.ghost.icon{border-color:#ffffff40;color:#fff}
+.btn.ghost.icon:hover{border-color:#fff;background:#ffffff14}
+.btn.done{cursor:default}
+
+/* Shelves: a title and a row that runs off both edges of the screen. */
+.shelf{margin-top:clamp(18px,2.6vw,34px)}
+.shelf-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.shelf-h h2{font:800 clamp(24px,2.1vw,32px)/1.05 var(--disp);letter-spacing:.005em}
+.shelf-h em{font-style:normal;color:var(--gold)}
+.shelf .card{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);width:var(--cw)}
+.rail{position:relative;margin:0 calc(-1 * var(--g))}
+.rail .row{gap:clamp(8px,.8vw,14px);padding:14px var(--g) 10px;scroll-padding-inline:var(--g);scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail .row::-webkit-scrollbar{display:none}
+.rail-btn{position:absolute;z-index:3;top:14px;height:calc(clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px) * 1.5);width:max(var(--g),48px);display:none;place-items:center;border:0;padding:0;color:#fff;cursor:pointer;opacity:0;transition:opacity .2s}
+.rail-btn svg{width:34px;height:34px;stroke-width:2.6;transition:transform .15s}
+.rail-btn:hover svg{transform:scale(1.25)}
+.rail-btn.prev{left:0;background:linear-gradient(90deg,#140a10f2,#140a1000)}
+.rail-btn.next{right:0;background:linear-gradient(270deg,#140a10f2,#140a1000)}
+@media (hover:hover) and (pointer:fine){
+  .rail-btn{display:grid}
+  .rail:hover .rail-btn{opacity:1}
+  .rail[data-start] .prev,.rail[data-end] .next{opacity:0!important;pointer-events:none}
+}
+
+/* A poster in a row grows a little when you point at it; quick buttons appear on it. */
+.shelf .card .poster{transition:transform .2s ease,box-shadow .2s ease}
+.shelf .card .poster:hover{transform:none}
+@media (hover:hover) and (pointer:fine){
+  .shelf .card:hover{z-index:2}
+  .shelf .card:hover .poster{transform:scale(1.06);box-shadow:inset 0 0 0 1px #ffffff26,0 14px 34px #000c}
+}
+.qa{position:absolute;z-index:3;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .15s,transform .15s}
+.card:hover .qa,.card:focus-within .qa{opacity:1;transform:none}
+.qbtn{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff59;background:#0d0609d9;color:#fff;cursor:pointer;padding:0}
+.qbtn svg{width:18px;height:18px}
+.qbtn:hover{background:var(--red);border-color:var(--red)}
+.qbtn.on{background:var(--gold);border-color:var(--gold);color:#1b0b10;cursor:default}
+@media (hover:none){.qa{display:none}}
+@media (hover:hover) and (pointer:fine){.shelf .card:hover .qa{top:calc(8px - var(--cw) * .045);right:calc(8px - var(--cw) * .03)}}
+
+.tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tip .says{margin:0}
+.tip .bubble{margin:0}
 
 /* Markey and his speech bubble */
 .says{display:flex;align-items:flex-end;gap:10px;margin:8px 0 12px}
@@ -174,7 +274,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .yr{color:var(--muted);font-weight:400}
 .rec-who{color:var(--gold);font-weight:700;font-size:14px;margin:0 0 2px}
 .note{font-style:italic}
-.ask{border-top:1px solid var(--line);margin-top:18px}
+.ask{margin-top:clamp(28px,3vw,44px);padding:6px clamp(16px,2vw,28px) 22px;background:linear-gradient(135deg,#3a1220,var(--surface) 60%);border:1px solid var(--line);border-radius:18px}
 .addbox{margin-top:18px;padding:16px;background:var(--surface);border:1px dashed #6b3d4f;border-radius:14px}
 .av{width:44px;height:44px;border-radius:50%;flex:none;background:var(--raised);object-fit:cover}
 .av.lg{width:64px;height:64px}
@@ -203,7 +303,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .toolbar select{width:auto;min-height:40px;padding:6px 10px}
 
 /* Taste profile */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
 .stat{background:var(--surface);border-radius:14px;padding:12px}
 .stat b{display:block;font:800 clamp(26px,6vw,40px)/1 var(--disp);color:var(--gold)}
 .stat span{font-size:13px;color:var(--muted)}
@@ -211,7 +311,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .style-card{margin-top:12px;background:linear-gradient(135deg,#3a1220,var(--surface));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .style{font:800 28px/1.05 var(--disp);margin:0}
 .summary{font-size:17px;margin:10px 0 6px;padding-left:12px;border-left:3px solid var(--gold)}
-.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
+.panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:12px;margin-top:12px}
 .panel{background:var(--surface);border-radius:14px;padding:2px 16px 14px}
 .bars{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .bars li{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
@@ -227,7 +327,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 /* Movie sheet: slides up from the bottom on phones, centred on laptops */
 .sheet-bg{position:fixed;inset:0;z-index:50;background:#000a}
 .sheet{position:fixed;z-index:51;left:0;right:0;bottom:0;max-height:92svh;overflow-y:auto;overscroll-behavior:contain;background:var(--surface);border-radius:20px 20px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px #000a}
-@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:640px;max-height:90vh;translate:-50% 0;border-radius:20px}}
+@media (min-width:760px){.sheet{left:50%;right:auto;bottom:auto;top:5vh;width:720px;max-height:90vh;translate:-50% 0;border-radius:20px}}
+/* The top of the movie sheet glows with the poster (v2) or its genre colours (v1), fading into the card. */
+.sh-bg{position:absolute;z-index:0;inset:0 0 auto 0;height:300px;overflow:hidden;pointer-events:none;background:radial-gradient(80% 100% at 20% 0%,color-mix(in oklab,var(--a) 60%,transparent),transparent 75%),radial-gradient(60% 90% at 100% 0%,color-mix(in oklab,var(--b) 45%,transparent),transparent 75%);-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.sh-bg img{width:100%;height:100%;object-fit:cover;filter:blur(30px) saturate(1.5) brightness(.6);transform:scale(1.3)}
+.sheet > :not(.sh-bg):not(.x){position:relative;z-index:1}
+.sheet .x{z-index:2}
+.sheet .poster.md{width:clamp(116px,20vw,150px)}
 .x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
@@ -12341,21 +12447,27 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return wanted.get(id) || null;
   }
   var TMDB_IMG = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
+  function posterUrl(id, size = "w342") {
+    const path = posterPaths?.get(id);
+    return typeof path === "string" && TMDB_IMG.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : "";
+  }
   function poster(movie, { badge = "", size = "" } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
-    const img = typeof path === "string" && TMDB_IMG.test(path) ? `<img src="https://image.tmdb.org/t/p/${size === "xs" ? "w92" : "w342"}${path}" alt="" loading="lazy" decoding="async">` : "";
+    const src = posterUrl(movie.id, size === "xs" ? "w92" : size === "feat" ? "w500" : "w342");
+    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
     const b = genreColour(movie.genres[1] || movie.genres[0]);
     const len = movie.title.length;
-    const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
-    return `<button class="poster p${h % 3} ${fit} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
+    const fit2 = len > 34 ? "xl" : len > 16 ? "l" : "";
+    return `<button class="poster p${h % 3} ${fit2} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + h % 60}%;--y:${15 + (h >> 5) % 50}%"
     aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>
     <span class="pm">${esc(movie.year || "")}</span>
     ${badge ? `<span class="pb">${badge}</span>` : ""}
+    ${img ? `<span class="po" aria-hidden="true"><b>${esc(movie.title)}</b>${movie.year ? ` <span>${esc(movie.year)}</span>` : ""}</span>` : ""}
   </button>`;
   }
   function starText(r) {
@@ -12381,13 +12493,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       case "director":
         return `Because you loved ${movieTitle(reason.movieId)}`;
       case "similar":
-        return `Like ${movieTitle(reason.movieId)}`;
+        return `If you liked ${movieTitle(reason.movieId)}`;
       case "friend":
         return `${nameOf(reason.who)} gave it ${starText(reason.rating)}`;
       case "genre":
-        return `You rate ${reason.genre} high`;
+        return `You rate ${reason.genre} highly`;
       case "starter":
-        return `You said you love ${reason.genre}`;
+        return `Because you love ${reason.genre}`;
       case "actor":
         return `Because you like ${reason.actor}`;
       default:
@@ -12446,6 +12558,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
     close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
     gear: P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    plus: P('<path d="M12 5v14M5 12h14"/>'),
+    check: P('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+    info: P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'),
+    nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
+    left: P('<path d="M15 5l-7 7 7 7"/>'),
+    right: P('<path d="M9 5l7 7-7 7"/>'),
     spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
   };
 
@@ -12936,6 +13054,53 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return evaluated.filter((a) => a.done && !(a.id in saved));
   }
 
+  // src/logic/rows.js
+  function similarity(a, b) {
+    if (!a || !b || a.id === b.id) return 0;
+    let s = 0;
+    if (a.director && a.director === b.director) s += 3.5;
+    const castB = new Set(b.cast || []);
+    s += Math.min(3, (a.cast || []).filter((c) => castB.has(c)).length * 1.5);
+    const ga = new Set(a.genres || []);
+    const shared = (b.genres || []).filter((g) => ga.has(g)).length;
+    const union = (/* @__PURE__ */ new Set([...a.genres || [], ...b.genres || []])).size;
+    if (union) s += shared / union * 2.5;
+    if (a.year && b.year && decadeOf(a.year) === decadeOf(b.year)) s += 0.5;
+    return s;
+  }
+  var SIMILAR_ENOUGH = 2.5;
+  var LOOK_AT = 800;
+  function becauseRows({ loved, ranked, used = /* @__PURE__ */ new Set(), rows = 3, per = 14, min = 5 }) {
+    const seeds = loved.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating || (b.at || 0) - (a.at || 0));
+    const pool = ranked.slice(0, LOOK_AT);
+    const out = [];
+    for (const seed of seeds) {
+      if (out.length >= rows) break;
+      const items = pool.filter((r) => !used.has(r.movie.id)).map((r) => ({ r, sim: similarity(seed.movie, r.movie) })).filter((x) => x.sim >= SIMILAR_ENOUGH).sort((a, b) => b.sim * 0.6 + b.r.score - (a.sim * 0.6 + a.r.score)).slice(0, per).map((x) => x.r);
+      if (items.length < min) continue;
+      items.forEach((r) => used.add(r.movie.id));
+      out.push({ seed: seed.movie, items });
+    }
+    return out;
+  }
+  function genreRows({ genres, avg, ranked, used = /* @__PURE__ */ new Set(), rows = 2, per = 14, min = 5 }) {
+    const out = [];
+    for (const g of genres) {
+      if (out.length >= rows) break;
+      const liked = g.score != null ? g.score > 0 : avg == null || (g.avg ?? 0) >= avg;
+      if (!liked) continue;
+      const items = ranked.filter((r) => !used.has(r.movie.id) && r.movie.genres.includes(g.name)).slice(0, per);
+      if (items.length < min) continue;
+      items.forEach((r) => used.add(r.movie.id));
+      out.push({ genre: g.name, items });
+    }
+    return out;
+  }
+  var PRIORITY = ["sent", "friend", "director", "actor", "similar", "genre", "starter"];
+  function bestReason(reasons = []) {
+    return [...reasons].sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type))[0] || null;
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var isCatalogMovie = (id) => catalogIds.has(id);
@@ -12966,6 +13131,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const upNext2 = recommend({ ...base, from: "want", limit: 1e6 });
     const guesses = new Map([...unwatched, ...upNext2].map((r) => [r.movie.id, r.score]));
     const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
+    const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
+    const homeRows = () => {
+      if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
+      const used = new Set(recs.map((r) => r.movie.id));
+      const loved = Object.entries(state.me.entries).filter(([, e]) => e.s === "watched" && e.r).map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at })).filter((x) => x.movie);
+      const because = becauseRows({ loved, ranked: unwatched, used });
+      const friendsLoved = unwatched.filter((r) => !used.has(r.movie.id) && r.reasons.some((x) => x.type === "friend")).slice(0, 14);
+      friendsLoved.forEach((r) => used.add(r.movie.id));
+      const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
+      return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
+    };
     const nameOf = (id) => profiles2.get(id)?.name || "A friend";
     return {
       store: store2,
@@ -12983,7 +13159,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       movies: settings.excludeInSearch ? allowed : movies,
       allMovies: movies,
       isExcluded: (m) => isExcluded(m, settings),
-      recs: taste.ratedCount || starter?.love?.length ? diversify(unwatched, 12) : [],
+      recs,
+      homeRows,
       upNext: upNext2.slice(0, 20),
       // No guesses until Markey has something to go on.
       guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
@@ -13533,6 +13710,29 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return u.toString();
   }
 
+  // src/ui/rails.js
+  function scrollRail(rowId, dir) {
+    const row2 = document.getElementById(rowId);
+    if (!row2) return;
+    row2.scrollBy({ left: dir * row2.clientWidth * 0.85, behavior: motionOff() ? "auto" : "smooth" });
+  }
+  function mark(row2) {
+    const rail = row2.closest(".rail");
+    if (!rail) return;
+    const max = row2.scrollWidth - row2.clientWidth;
+    rail.toggleAttribute("data-start", row2.scrollLeft <= 4);
+    rail.toggleAttribute("data-end", row2.scrollLeft >= max - 4);
+  }
+  function updateRails() {
+    for (const row2 of document.querySelectorAll(".rail .row")) mark(row2);
+  }
+  function bindRails() {
+    document.addEventListener("scroll", (ev) => {
+      if (ev.target instanceof Element && ev.target.matches(".rail .row")) mark(ev.target);
+    }, { capture: true, passive: true });
+    window.addEventListener("resize", updateRails, { passive: true });
+  }
+
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
   var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
@@ -13835,9 +14035,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const OWN_SOUND = /* @__PURE__ */ new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side")) return;
-      const t = ev.target.closest("[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+      const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
+      if (d.scroll !== void 0) {
+        scrollRail(d.row, Number(d.scroll) || 1);
+        return;
+      }
       if (d.addgenre !== void 0) {
         const g = ui2.add.genres;
         ui2.add = { ...ui2.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
@@ -14253,31 +14457,125 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/home.js
+  var half = (x) => Math.round(x * 2) / 2;
   function homeView(ctx2) {
     const { taste } = ctx2;
     const parts = [];
     const me = ctx2.state.me;
+    const ready = taste.ratedCount >= 3;
+    const title = (id) => ctx2.byId.get(id)?.title || "a favourite";
+    const why = (r) => {
+      const b = bestReason(r.reasons);
+      return b ? reasonText(b, title, ctx2.nameOf) : "";
+    };
     if (!me.welcomed) parts.push(welcome());
-    if (taste.ratedCount < 3) parts.push(quickStart(ctx2, !me.welcomed));
-    else if (!me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
-      parts.push(`<section class="sec">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 56)}
+    if (!ready) parts.push(quickStart(ctx2, !me.welcomed));
+    const [top, ...rest] = ctx2.recs;
+    if (ready && top) parts.push(hero(ctx2, top, why(top)));
+    else if (!ready && ctx2.recs.length) {
+      parts.push(`<section class="sec">${markeySays("Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
+    }
+    if (ready && !me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
+      parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
     }
     if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
-    if (ctx2.recs.length) parts.push(forYou(ctx2));
-    if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
-    if (ctx2.upNext.length) {
-      parts.push(`<section class="sec">
-      <div class="sec-h"><h2>Up next</h2><a class="more" href="#library" data-lib="want">Marked (${taste.wantCount})</a></div>
-      <p class="sub">Movies you've marked, best guess first.</p>
-      <div class="row" id="row-next">${ctx2.upNext.map((r) => card(ctx2, r.movie, `About ${starText(Math.round(r.score * 2) / 2)}`)).join("")}</div>
-    </section>`);
+    const picks = ready ? rest : ctx2.recs;
+    if (picks.length) {
+      const said = /* @__PURE__ */ new Map();
+      const caption = (r) => {
+        const w = why(r);
+        const n = (said.get(w) || 0) + 1;
+        said.set(w, n);
+        return w && n <= 2 ? esc(w) : fit(r.score);
+      };
+      parts.push(shelf({
+        id: "row-recs",
+        title: "Top picks for you",
+        recs: true,
+        cards: picks.map((r) => card(ctx2, r.movie, caption(r), { quick: true }))
+      }));
     }
+    if (ctx2.upNext.length) {
+      parts.push(shelf({
+        id: "row-next",
+        title: "Up next from your list",
+        more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
+        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>Markey's guess</span>`))
+      }));
+    }
+    const rows = ctx2.homeRows();
+    rows.because.forEach((row2, i) => parts.push(shelf({
+      id: `row-because-${i}`,
+      title: `Because you loved <em>${esc(row2.seed.title)}</em>`,
+      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+    })));
+    if (rows.friendsLoved.length) {
+      parts.push(shelf({
+        id: "row-friends",
+        title: "Your friends loved these",
+        cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
+      }));
+    }
+    rows.genres.forEach((row2, i) => parts.push(shelf({
+      id: `row-genre-${i}`,
+      title: `Your top ${esc(row2.genre)} picks`,
+      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+    })));
+    if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
   }
-  function card(ctx2, movie, caption, canHide = false) {
-    return `<div class="card">${poster(movie, { badge: ctx2.badge(movie.id) })}<p class="cap">${esc(caption)}</p>
-    ${canHide ? `<button class="mini" data-action="hide" data-id="${esc(movie.id)}">Not interested</button>` : ""}</div>`;
+  function fit(score) {
+    return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
+  }
+  function hero(ctx2, r, why) {
+    const m = r.movie;
+    const bg = posterUrl(m.id, "w342");
+    const a = genreColour(m.genres[0]);
+    const b = genreColour(m.genres[1] || m.genres[0]);
+    const len = m.title.length;
+    const size = len > 40 ? "s" : len > 22 ? "m" : "";
+    const cast = (m.cast || []).slice(0, 3);
+    const marked = ctx2.state.me.entries[m.id]?.s === "want";
+    return `<section class="hero" data-recs aria-labelledby="hero-title" style="--a:${a};--b:${b}">
+    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
+    <div class="hero-in">
+      <div class="hero-txt">
+        <p class="eyebrow">${markey("happy", 22)}<span>Markey's pick for you</span></p>
+        <h1 id="hero-title" class="hero-t ${size}">${esc(m.title)}</h1>
+        <p class="hero-meta">${fit(r.score)}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
+        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
+        <div class="hero-btns">
+          ${marked ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`}
+          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
+          <button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>
+        </div>
+      </div>
+      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+    </div>
+  </section>`;
+  }
+  function shelf({ id, title, more = "", cards, recs = false }) {
+    return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
+    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="rail" data-start>
+      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
+      <div class="row" id="${id}">${cards.join("")}</div>
+      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
+    </div>
+  </section>`;
+  }
+  function card(ctx2, movie, capHtml, { quick = false } = {}) {
+    const id = esc(movie.id);
+    const t = esc(movie.title);
+    const marked = ctx2.state.me.entries[movie.id]?.s === "want";
+    return `<div class="card">${poster(movie)}
+    ${quick ? `<div class="qa">
+      ${marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`}
+      <button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>
+    </div>` : ""}
+    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
   }
   function welcome() {
     return `<section class="sec welcome">
@@ -14322,19 +14620,6 @@ Reply with JSON only: {"summary": "..."}`;
           </div>
         </div>
       </article>`;
-    }).join("")}</div>
-  </section>`;
-  }
-  function forYou(ctx2) {
-    const recs = ctx2.recs;
-    if (!recs.length) return "";
-    const title = (id) => ctx2.byId.get(id)?.title || "a favourite";
-    return `<section class="sec">
-    <div class="sec-h"><h2>For you</h2></div>
-    ${markeySays(ctx2.taste.ratedCount >= 3 && ctx2.taste.wantCount === 0 ? "Your picks are ready! Tap one and hit <b>Mark it</b> to save it for later." : ctx2.taste.ratedCount < 3 ? "Here's a start from the genres you picked. Rate a few movies and I'll get sharper." : ctx2.friends.length ? "I picked these from your ratings and from friends with taste like yours." : "I picked these from your ratings. The more you rate, the better I get.", "happy", 44)}
-    <div class="row" id="row-recs">${recs.map((r) => {
-      const why = r.reasons.length ? reasonText(r.reasons[0], title, ctx2.nameOf) : `About ${starText(Math.round(r.score * 2) / 2)} for you`;
-      return card(ctx2, r.movie, why, true);
     }).join("")}</div>
   </section>`;
   }
@@ -14871,6 +15156,7 @@ Reply with JSON only: {"summary": "..."}`;
     const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
     return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sh-bg" aria-hidden="true" style="--a:${genreColour(m.genres[0])};--b:${genreColour(m.genres[1] || m.genres[0])}">${posterUrl(id) ? `<img src="${posterUrl(id)}" alt="">` : ""}</div>
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     ${ctx2.ui.triggers?.id === id ? triggersView(ctx2, m) : movieView(ctx2, m)}
   </article>`;
@@ -15352,7 +15638,9 @@ Reply with JSON only: {"summary": "..."}`;
       main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
     }
     const view = $("#view");
+    view.dataset.tab = ui.tab;
     replaceKeeping(view, main);
+    updateRails();
     const key = `${ui.tab}:${ui.friend || ""}`;
     if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
       view.classList.remove("enter");
@@ -15427,6 +15715,7 @@ Reply with JSON only: {"summary": "..."}`;
   applyMotion();
   var markey2 = createMarkeyActions({ store, ui, render });
   bindEvents({ store, ui, render, toast, markey: markey2, getCtx });
+  bindRails();
   window.addEventListener("hashchange", route);
   store.subscribe(render);
   route();

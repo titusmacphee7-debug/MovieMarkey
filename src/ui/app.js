@@ -26,6 +26,7 @@ import { settingsView } from "./settings.js";
 import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk } from "./dom.js";
+import { bindRails, updateRails } from "./rails.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -146,7 +147,9 @@ function draw() {
     main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
   }
   const view = $("#view");
+  view.dataset.tab = ui.tab; // the page width and layout follow the tab (base.css)
   replaceKeeping(view, main);
+  updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
   const key = `${ui.tab}:${ui.friend || ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
@@ -226,6 +229,7 @@ function toast(text) {
 applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
 bindEvents({ store, ui, render, toast, markey, getCtx });
+bindRails();
 window.addEventListener("hashchange", route);
 store.subscribe(render);
 route();
