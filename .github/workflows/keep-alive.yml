@@ -1,6 +1,6 @@
 # v2: free Supabase projects pause after a week with little activity.
 # This reads one row twice a week so the database stays awake. Free on GitHub Actions.
-# It does nothing until SUPABASE_URL and SUPABASE_ANON_KEY are added as repository secrets
+# It does nothing until SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are added as repository secrets
 # (docs/v2-setup.md, step 6).
 name: Keep Supabase awake
 
@@ -19,13 +19,13 @@ jobs:
       - name: Read one row
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
             echo "Supabase secrets not set yet; nothing to do."
             exit 0
           fi
           curl --fail --silent --show-error --max-time 30 \
-            -H "apikey: $SUPABASE_ANON_KEY" \
-            "$SUPABASE_URL/rest/v1/movies?select=id&limit=1" > /dev/null
+            -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+            "$SUPABASE_URL/rest/v1/heartbeat?select=id" > /dev/null
           echo "Supabase is awake."

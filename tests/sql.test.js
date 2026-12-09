@@ -3,7 +3,7 @@
 // should and shouldn't be able to do.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
 const TITUS = "00000000-0000-0000-0000-00000000000a";
@@ -15,21 +15,28 @@ const SUPABASE_STUB = `
   create schema auth;
   create table auth.users (id uuid primary key, raw_user_meta_data jsonb not null default '{}');
   create role authenticated nologin;
+  create role anon nologin;
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create publication supabase_realtime;
 `;
-const GRANTS = `
-  grant usage on schema public, auth to authenticated;
-  grant select, insert, update, delete on all tables in schema public to authenticated;
-  grant execute on all functions in schema public, auth to authenticated;
+// Supabase's defaults: full access to every new table for both roles. The migration has
+// to take these away itself, so the tests start from the same place a real project does.
+const SUPABASE_DEFAULTS = `
+  grant usage on schema public, auth to anon, authenticated;
+  grant execute on all functions in schema auth to anon, authenticated;
+  alter default privileges in schema public grant all on tables to anon, authenticated;
+  alter default privileges in schema public grant all on functions to anon, authenticated;
 `;
 
 async function setup() {
   const db = new PGlite();
   await db.exec(SUPABASE_STUB);
-  await db.exec(await readFile(new URL("../supabase/migrations/0001_init.sql", import.meta.url), "utf8"));
-  await db.exec(GRANTS);
+  await db.exec(SUPABASE_DEFAULTS);
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  for (const file of (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort()) {
+    await db.exec(await readFile(new URL(file, dir), "utf8"));
+  }
   for (const [id, name] of [[TITUS, "Titus"], [SAM, "Sam"], [STRANGER, "Stranger"]]) {
     await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2)", [id, { full_name: name, avatar_url: "javascript:alert(1)" }]);
   }
@@ -40,8 +47,8 @@ async function setup() {
 }
 
 // Run SQL as a signed-in person.
-async function as(db, userId, sql, params = []) {
-  await db.exec(`set role authenticated; select set_config('request.jwt.claim.sub', '${userId}', false);`);
+async function as(db, userId, sql, params = [], role = "authenticated") {
+  await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${userId ?? ""}', false);`);
   try { return await db.query(sql, params); } finally { await db.exec("reset role;"); }
 }
 const fails = async (p) => { await assert.rejects(p); };
@@ -102,4 +109,57 @@ test("bad data is refused by the database too", async () => {
   await fails(as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, '__proto__/../x', 'hi', 1)", [TITUS]));
   await fails(as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, 'heat-1995', '', 1)", [TITUS]));
   await fails(as(db, TITUS, "insert into friendships (requester, addressee) values ($1, $1)", [TITUS]));
+});
+
+test("accepting a request can't swap who sent it (no forced friendships)", async () => {
+  const db = await setup();
+  await as(db, TITUS, "insert into friendships (requester, addressee) values ($1, $2)", [TITUS, SAM]);
+  // Sam tries to turn Titus's request into an accepted friendship with the stranger.
+  await fails(as(db, SAM, "update friendships set requester = $1, status = 'accepted' where requester = $2", [STRANGER, TITUS]));
+  await fails(as(db, SAM, "update friendships set addressee = $1 where requester = $2", [SAM, TITUS]));
+  const rows = (await db.query("select requester, status from friendships")).rows;
+  assert.deepEqual(rows, [{ requester: TITUS, status: "pending" }]);
+});
+
+test("signed-out visitors can't read or write anything", async () => {
+  const db = await setup();
+  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage"]) {
+    await fails(as(db, null, `select * from ${table}`, [], "anon"));
+  }
+  await fails(as(db, null, "insert into movies (id, doc) values ('x-2000', '{}')", [], "anon"));
+  // The one exception: the keep-awake row, which holds no one's data.
+  assert.deepEqual((await as(db, null, "select id from heartbeat", [], "anon")).rows, [{ id: 1 }]);
+  await fails(as(db, null, "update heartbeat set note = 'hacked'", [], "anon"));
+  await fails(as(db, null, "insert into heartbeat (id) values (2)", [], "anon"));
+});
+
+test("the helper checks can't be called directly to snoop", async () => {
+  const db = await setup();
+  await db.query("insert into friendships values ($1, $2, 'accepted')", [TITUS, SAM]);
+  // Stranger asking "has Sam watched Nope?" or "are Titus and Sam friends?"
+  await fails(as(db, STRANGER, "select private.has_watched($1, 'nope-2022')", [SAM], "anon"));
+  await fails(as(db, STRANGER, "select private.handle_new_user()"));
+  // Nothing helper-like is left in the public schema, which is what the web API exposes.
+  const { rows } = await db.query("select proname from pg_proc join pg_namespace n on n.oid = pronamespace where nspname = 'public'");
+  assert.deepEqual(rows, []);
+});
+
+test("people can only change the parts of their profile the site edits", async () => {
+  const db = await setup();
+  await as(db, TITUS, "update profiles set display_name = 'T', profile_visibility = 'everyone' where id = $1", [TITUS]);
+  await fails(as(db, TITUS, "update profiles set created_at = now() - interval '9 years' where id = $1", [TITUS]));
+  await fails(as(db, TITUS, "update profiles set avatar_url = 'javascript:alert(1)' where id = $1", [TITUS]));
+  await fails(as(db, TITUS, "insert into movies (id, doc, added_by) values ('huge-2000', $1, $2)", [{ junk: "x".repeat(40000) }, TITUS]));
+});
+
+test("people can add, change and delete their own reviews", async () => {
+  const db = await setup();
+  await as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, 'heat-1995', 'Great', 1)", [TITUS]);
+  await as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, 'heat-1995', 'Even better', 2) on conflict (person_id, movie_id) do update set text = excluded.text, at = excluded.at", [TITUS]);
+  assert.equal((await as(db, TITUS, "select text from reviews where person_id = $1", [TITUS])).rows[0].text, "Even better");
+  await as(db, TITUS, "delete from reviews where person_id = $1 and movie_id = 'heat-1995'", [TITUS]);
+  assert.equal((await as(db, TITUS, "select 1 from reviews where person_id = $1", [TITUS])).rows.length, 0);
+  // and still can't delete Sam's
+  const r = await as(db, TITUS, "delete from reviews where person_id = $1", [SAM]);
+  assert.equal(r.affectedRows, 0);
 });

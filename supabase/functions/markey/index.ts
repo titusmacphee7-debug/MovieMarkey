@@ -1,10 +1,11 @@
 // v2 server function: Markey (AI). Deploy with: npm run v2:shared && supabase functions deploy markey
 // Secrets (set with `supabase secrets set`): ANTHROPIC_API_KEY, SITE_URL, optional MARKEY_MODEL.
-// SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
+// Supabase provides the URL and keys itself (see ../_lib/keys.ts).
 //
 // The logic lives in src/v2/markey-server.js (tested in tests/v2.test.js); this file only
 // checks who's asking, reads and saves their usage, and calls the AI.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
 import { handleMarkey } from "../_shared/src/v2/markey-server.js";
 
 const SITE = Deno.env.get("SITE_URL") ?? "";
@@ -44,14 +45,14 @@ Deno.serve(async (req) => {
   if (Number(req.headers.get("content-length") ?? 0) > 50_000) return reply(413, { error: "Too big" });
 
   // Who's asking: the signed-in person's token, checked by Supabase.
-  const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const asUser = createClient(SUPABASE_URL, publishableKey(), {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data: auth } = await asUser.auth.getUser();
   if (!auth?.user) return reply(401, { error: "Sign in first." });
 
   // Usage is read and written with the service key: people can read theirs but never change it.
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const admin = createClient(SUPABASE_URL, secretKey());
   const { data: usageRow } = await admin.from("markey_usage").select("*").eq("user_id", auth.user.id).maybeSingle();
 
   let body: unknown;

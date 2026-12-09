@@ -25,56 +25,60 @@ v2 costs nothing to run. Every service below is on a free tier, and three rules 
 
 Done when: you can log in to each.
 
-## 2. Database (10 minutes)
+## 2. Database: done (Dec 8, 2026)
 
-```
-npm install -g supabase
-supabase login
-supabase link --project-ref YOUR_PROJECT_REF
-supabase db push
-```
+Project **Moviemarkey** in the **Nodewell** organization (free plan, region us-east-2).
+Claude set it up through the Supabase connector:
 
-`db push` runs `supabase/migrations/0001_init.sql`. Done when: the Supabase dashboard shows
-the tables `profiles`, `people`, `friendships`, `reviews`, `recs`, `movies`, `details`, `markey_usage`.
+- Ran every file in `supabase/migrations/` in order (`0001_init`, `0002_heartbeat`, `0003_speed`).
+- Supabase's security check: 0 problems. Speed check: only "index not used yet" notes,
+  which go away once people use the site.
+- The website's public settings are in `src/v2/config.js`.
+
+To change the database later: add a NEW numbered file in `supabase/migrations/`, run
+`npm test` (the SQL tests run every file in order), then ask Claude to apply it.
 
 If you do this: edit tables in the dashboard by hand
-Then this happens: the file and the real database drift apart, and the tests stop proving anything. Change the SQL file, then push.
+Then this happens: the files and the real database drift apart, and the tests stop proving anything.
 
-## 3. Sign-in providers (20 minutes each)
+## 3. Sign-in providers (20 minutes each): to do
 
 In Supabase: **Authentication → Providers**. Turn on Google and Azure (Microsoft). Each one
 walks you through making an app on that company's site and pasting two values back.
 Done when: you can sign in to a test page with each.
 
-## 4. Secrets for the server functions (5 minutes)
+## 4. Secrets for the server functions (5 minutes): to do
 
-Keys go into Supabase, never into the code or the page:
+Secrets go into Supabase, never into the code, the page or a chat. Claude can open the form
+for each one (the value goes straight into the Supabase dashboard, Claude never sees it):
 
-```
-supabase secrets set TMDB_TOKEN=... SITE_URL=https://titusmacphee7-debug.github.io
-```
+| Name | Value |
+| --- | --- |
+| `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
+| `SITE_URL` | `https://titusmacphee7-debug.github.io` |
 
-`.env.example` lists every name. Never commit a real `.env`: it's in `.gitignore`.
+## 5. Server functions: `movies` done
 
-## 5. Deploy the server functions (5 minutes)
-
-```
-npm run v2:shared
-supabase functions deploy movies
-```
+`movies` is deployed (search and details from TMDB). It works once `TMDB_TOKEN` and `SITE_URL`
+are set. To redeploy after a change: `npm run v2:shared`, then ask Claude to deploy it.
 
 Don't deploy `markey`: that's the AI, and it would need a paid key.
 
-`v2:shared` copies the shared logic (prompts, limits, checks) into the functions first.
-Done when: the functions show as Active in the dashboard.
+The functions use Supabase's new keys (`supabase/functions/_lib/keys.ts`). The old "anon" and
+"service_role" keys stop working at the end of 2026.
 
-## 6. Keep Supabase awake (2 minutes)
+## 6. Keep Supabase awake (2 minutes): to do
 
 Free Supabase projects pause after a week with little activity. A free GitHub Actions job
-(`.github/workflows/keep-alive.yml`) reads one row twice a week so that never happens. To turn it on,
-in GitHub: **Settings → Secrets and variables → Actions**, add `SUPABASE_URL` and
-`SUPABASE_ANON_KEY` (both are on the Supabase dashboard under Project Settings → API). The anon
-key is safe to store there: it's the same public key the website uses.
+(`.github/workflows/keep-alive.yml`) reads the one-row `heartbeat` table twice a week. To turn
+it on, in GitHub: **Settings → Secrets and variables → Actions**, add two secrets:
+
+| Name | Value |
+| --- | --- |
+| `SUPABASE_URL` | `https://bzrdmpwpobqgackirbao.supabase.co` |
+| `SUPABASE_PUBLISHABLE_KEY` | the `sb_publishable_...` value in `src/v2/config.js` |
+
+Both are public (the website uses them too), so they're fine to copy from the repo.
 
 ## 7. Still to build (with Claude, in the repo)
 

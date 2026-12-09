@@ -1,10 +1,13 @@
 // v2 server function: movie search and details from TMDB, saved once for everyone.
 // Deploy with: npm run v2:shared && supabase functions deploy movies
 // Secrets: TMDB_TOKEN (TMDB "API Read Access Token"), SITE_URL.
+// Deployed with verify_jwt off: Supabase's own check doesn't understand the new keys, so this
+// function checks the signed-in person itself (auth.getUser below) and refuses everyone else.
 //
 //   POST { "search": "dune" }   -> { results: [{ tmdbId, title, year, posterPath }] }
 //   POST { "tmdbId": 438631 }   -> { movie, details, posterPath } and saves them to movies/details
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
 import { fromTmdbMovie, fromTmdbSearch } from "../_shared/src/v2/tmdb.js";
 
 const SITE = Deno.env.get("SITE_URL") ?? "";
@@ -29,7 +32,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "POST only" });
 
-  const asUser = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const asUser = createClient(SUPABASE_URL, publishableKey(), {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data: auth } = await asUser.auth.getUser();
@@ -47,10 +50,14 @@ Deno.serve(async (req) => {
       const raw = await tmdb(`/movie/${body.tmdbId}`, { append_to_response: "credits" });
       const out = fromTmdbMovie(raw);
       if (!out) return reply(404, { error: "Not found" });
-      const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+      const admin = createClient(SUPABASE_URL, secretKey());
       const doc = { ...out.movie, posterPath: out.posterPath, tmdbId: out.tmdbId };
-      await admin.from("movies").upsert({ id: out.movie.id, doc }, { onConflict: "id", ignoreDuplicates: true });
-      if (out.details) await admin.from("details").upsert({ movie_id: out.movie.id, doc: out.details }, { onConflict: "movie_id", ignoreDuplicates: true });
+      const saved = await admin.from("movies").upsert({ id: out.movie.id, doc }, { onConflict: "id", ignoreDuplicates: true });
+      if (saved.error) throw saved.error;
+      if (out.details) {
+        const more = await admin.from("details").upsert({ movie_id: out.movie.id, doc: out.details }, { onConflict: "movie_id", ignoreDuplicates: true });
+        if (more.error) throw more.error;
+      }
       return reply(200, out);
     }
     return reply(400, { error: "Send search or tmdbId." });
