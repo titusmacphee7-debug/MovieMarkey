@@ -102,11 +102,11 @@ Both are public (the website uses them too), so they're fine to copy from the re
 - [x] Privacy Policy and Terms pages (`site/`), run by NodeWell, North Carolina law
 - [x] GitHub Pages workflow: builds, tests, then publishes
 
-## 8. Before friends join (you)
+## 8. Before friends join (you): tracked in Linear as NOD-374
 
 - [ ] Google Cloud → Google Auth Platform → Audience → **Publish app** (right now only test users can sign in)
 - [ ] Google Cloud → Branding: add the Privacy Policy and Terms links
       (`https://titusmacphee7-debug.github.io/MovieMarkey/privacy.html` and `/terms.html`)
-- [ ] GitHub → Settings → Pages → Source is **GitHub Actions** (if the site still shows "coming soon")
+- [x] GitHub → Settings → Pages → Source: **GitHub Actions** (done Dec 8, 2026; the site is live)
 - [ ] Step 6 above (keep Supabase awake)
 - [ ] Use it yourself for a bit, then send friends your friend link (Friends tab)
