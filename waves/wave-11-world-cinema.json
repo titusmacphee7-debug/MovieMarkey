@@ -1,0 +1,819 @@
+[
+  {
+    "title": "Crouching Tiger, Hidden Dragon",
+    "year": 2000,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Ang Lee",
+    "runtime": 120,
+    "cast": [
+      "Chow Yun-fat",
+      "Michelle Yeoh",
+      "Zhang Ziyi"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Hero",
+    "year": 2002,
+    "genres": [
+      "Action",
+      "Adventure",
+      "History"
+    ],
+    "director": "Zhang Yimou",
+    "runtime": 99,
+    "cast": [
+      "Jet Li",
+      "Tony Leung",
+      "Maggie Cheung"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Infernal Affairs",
+    "year": 2002,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Andrew Lau & Alan Mak",
+    "runtime": 101,
+    "cast": [
+      "Andy Lau",
+      "Tony Leung",
+      "Anthony Wong"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Chungking Express",
+    "year": 1994,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Wong Kar-wai",
+    "runtime": 102,
+    "cast": [
+      "Brigitte Lin",
+      "Tony Leung",
+      "Faye Wong"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Raise the Red Lantern",
+    "year": 1991,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Zhang Yimou",
+    "runtime": 125,
+    "cast": [
+      "Gong Li",
+      "He Saifei",
+      "Cao Cuifen"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Farewell My Concubine",
+    "year": 1993,
+    "genres": [
+      "Drama",
+      "Romance",
+      "History"
+    ],
+    "director": "Chen Kaige",
+    "runtime": 171,
+    "cast": [
+      "Leslie Cheung",
+      "Zhang Fengyi",
+      "Gong Li"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Rashomon",
+    "year": 1950,
+    "genres": [
+      "Mystery",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Akira Kurosawa",
+    "runtime": 88,
+    "cast": [
+      "Toshiro Mifune",
+      "Machiko Kyō",
+      "Masayuki Mori"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ikiru",
+    "year": 1952,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Akira Kurosawa",
+    "runtime": 143,
+    "cast": [
+      "Takashi Shimura",
+      "Nobuo Kaneko",
+      "Shin'ichi Himori"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Yojimbo",
+    "year": 1961,
+    "genres": [
+      "Action",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Akira Kurosawa",
+    "runtime": 110,
+    "cast": [
+      "Toshiro Mifune",
+      "Tatsuya Nakadai",
+      "Yōko Tsukasa"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ran",
+    "year": 1985,
+    "genres": [
+      "Action",
+      "Drama",
+      "War"
+    ],
+    "director": "Akira Kurosawa",
+    "runtime": 162,
+    "cast": [
+      "Tatsuya Nakadai",
+      "Akira Terao",
+      "Jinpachi Nezu"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Tokyo Story",
+    "year": 1953,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Yasujirō Ozu",
+    "runtime": 136,
+    "cast": [
+      "Chishū Ryū",
+      "Chieko Higashiyama",
+      "Setsuko Hara"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Shoplifters",
+    "year": 2018,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Hirokazu Kore-eda",
+    "runtime": 121,
+    "cast": [
+      "Lily Franky",
+      "Sakura Ando",
+      "Mayu Matsuoka"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Drive My Car",
+    "year": 2021,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Ryusuke Hamaguchi",
+    "runtime": 179,
+    "cast": [
+      "Hidetoshi Nishijima",
+      "Tōko Miura",
+      "Reika Kirishima"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Perfect Days",
+    "year": 2023,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Wim Wenders",
+    "runtime": 123,
+    "cast": [
+      "Kōji Yakusho",
+      "Tokio Emoto",
+      "Arisa Nakano"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Battle Royale",
+    "year": 2000,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Kinji Fukasaku",
+    "runtime": 114,
+    "cast": [
+      "Tatsuya Fujiwara",
+      "Aki Maeda",
+      "Taro Yamamoto"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Decision to Leave",
+    "year": 2022,
+    "genres": [
+      "Mystery",
+      "Romance",
+      "Crime"
+    ],
+    "director": "Park Chan-wook",
+    "runtime": 138,
+    "cast": [
+      "Tang Wei",
+      "Park Hae-il",
+      "Lee Jung-hyun"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Handmaiden",
+    "year": 2016,
+    "genres": [
+      "Thriller",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Park Chan-wook",
+    "runtime": 145,
+    "cast": [
+      "Kim Min-hee",
+      "Kim Tae-ri",
+      "Ha Jung-woo"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Burning",
+    "year": 2018,
+    "genres": [
+      "Mystery",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Lee Chang-dong",
+    "runtime": 148,
+    "cast": [
+      "Yoo Ah-in",
+      "Steven Yeun",
+      "Jeon Jong-seo"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Host",
+    "year": 2006,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Bong Joon-ho",
+    "runtime": 119,
+    "cast": [
+      "Song Kang-ho",
+      "Byun Hee-bong",
+      "Park Hae-il"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Mother",
+    "year": 2009,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Bong Joon-ho",
+    "runtime": 128,
+    "cast": [
+      "Kim Hye-ja",
+      "Won Bin",
+      "Jin Goo"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Snowpiercer",
+    "year": 2013,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Drama"
+    ],
+    "director": "Bong Joon-ho",
+    "runtime": 126,
+    "cast": [
+      "Chris Evans",
+      "Song Kang-ho",
+      "Tilda Swinton"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "I Saw the Devil",
+    "year": 2010,
+    "genres": [
+      "Thriller",
+      "Horror",
+      "Crime"
+    ],
+    "director": "Kim Jee-woon",
+    "runtime": 144,
+    "cast": [
+      "Lee Byung-hun",
+      "Choi Min-sik",
+      "Jeon Gook-hwan"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Wailing",
+    "year": 2016,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Na Hong-jin",
+    "runtime": 156,
+    "cast": [
+      "Kwak Do-won",
+      "Hwang Jung-min",
+      "Jun Kunimura"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "City of God",
+    "year": 2002,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Fernando Meirelles & Kátia Lund",
+    "runtime": 130,
+    "cast": [
+      "Alexandre Rodrigues",
+      "Leandro Firmino",
+      "Phellipe Haagensen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Central Station",
+    "year": 1998,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Walter Salles",
+    "runtime": 113,
+    "cast": [
+      "Fernanda Montenegro",
+      "Vinícius de Oliveira",
+      "Marília Pêra"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "I'm Still Here",
+    "year": 2024,
+    "genres": [
+      "Drama",
+      "Biography",
+      "History"
+    ],
+    "director": "Walter Salles",
+    "runtime": 137,
+    "cast": [
+      "Fernanda Torres",
+      "Selton Mello",
+      "Fernanda Montenegro"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Roma",
+    "year": 2018,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Alfonso Cuarón",
+    "runtime": 135,
+    "cast": [
+      "Yalitza Aparicio",
+      "Marina de Tavira",
+      "Diego Cortina Autrey"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Amores Perros",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Alejandro G. Iñárritu",
+    "runtime": 154,
+    "cast": [
+      "Emilio Echevarría",
+      "Gael García Bernal",
+      "Goya Toledo"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Secret in Their Eyes",
+    "year": 2009,
+    "genres": [
+      "Mystery",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Juan José Campanella",
+    "runtime": 129,
+    "cast": [
+      "Ricardo Darín",
+      "Soledad Villamil",
+      "Pablo Rago"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Wild Tales",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Damián Szifron",
+    "runtime": 122,
+    "cast": [
+      "Ricardo Darín",
+      "Oscar Martínez",
+      "Leonardo Sbaraglia"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Volver",
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Pedro Almodóvar",
+    "runtime": 121,
+    "cast": [
+      "Penélope Cruz",
+      "Carmen Maura",
+      "Lola Dueñas"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Run Lola Run",
+    "year": 1998,
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Tom Tykwer",
+    "runtime": 81,
+    "cast": [
+      "Franka Potente",
+      "Moritz Bleibtreu",
+      "Herbert Knaup"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Lives of Others",
+    "year": 2006,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Florian Henckel von Donnersmarck",
+    "runtime": 137,
+    "cast": [
+      "Ulrich Mühe",
+      "Martina Gedeck",
+      "Sebastian Koch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Good Bye, Lenin!",
+    "year": 2003,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Wolfgang Becker",
+    "runtime": 121,
+    "cast": [
+      "Daniel Brühl",
+      "Katrin Saß",
+      "Chulpan Khamatova"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Downfall",
+    "year": 2004,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Oliver Hirschbiegel",
+    "runtime": 156,
+    "cast": [
+      "Bruno Ganz",
+      "Alexandra Maria Lara",
+      "Ulrich Matthes"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Intouchables",
+    "year": 2011,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Biography"
+    ],
+    "director": "Olivier Nakache & Éric Toledano",
+    "runtime": 112,
+    "cast": [
+      "François Cluzet",
+      "Omar Sy",
+      "Anne Le Ny"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "La Haine",
+    "year": 1995,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Mathieu Kassovitz",
+    "runtime": 98,
+    "cast": [
+      "Vincent Cassel",
+      "Hubert Koundé",
+      "Saïd Taghmaoui"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The 400 Blows",
+    "year": 1959,
+    "genres": [
+      "Drama"
+    ],
+    "director": "François Truffaut",
+    "runtime": 99,
+    "cast": [
+      "Jean-Pierre Léaud",
+      "Albert Rémy",
+      "Claire Maurier"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Breathless",
+    "year": 1960,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Jean-Luc Godard",
+    "runtime": 90,
+    "cast": [
+      "Jean-Paul Belmondo",
+      "Jean Seberg",
+      "Daniel Boulanger"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Cinema Paradiso",
+    "year": 1988,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Giuseppe Tornatore",
+    "runtime": 155,
+    "cast": [
+      "Philippe Noiret",
+      "Salvatore Cascio",
+      "Marco Leonardi"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Life Is Beautiful",
+    "year": 1997,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "War"
+    ],
+    "director": "Roberto Benigni",
+    "runtime": 116,
+    "cast": [
+      "Roberto Benigni",
+      "Nicoletta Braschi",
+      "Giorgio Cantarini"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Bicycle Thieves",
+    "year": 1948,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Vittorio De Sica",
+    "runtime": 89,
+    "cast": [
+      "Lamberto Maggiorani",
+      "Enzo Staiola",
+      "Lianella Carell"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "8½",
+    "year": 1963,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Federico Fellini",
+    "runtime": 138,
+    "cast": [
+      "Marcello Mastroianni",
+      "Anouk Aimée",
+      "Claudia Cardinale"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Seventh Seal",
+    "year": 1957,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Ingmar Bergman",
+    "runtime": 96,
+    "cast": [
+      "Max von Sydow",
+      "Gunnar Björnstrand",
+      "Bengt Ekerot"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Another Round",
+    "year": 2020,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Thomas Vinterberg",
+    "runtime": 117,
+    "cast": [
+      "Mads Mikkelsen",
+      "Thomas Bo Larsen",
+      "Magnus Millang"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Hunt",
+    "year": 2012,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Thomas Vinterberg",
+    "runtime": 115,
+    "cast": [
+      "Mads Mikkelsen",
+      "Thomas Bo Larsen",
+      "Annika Wedderkopp"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Separation",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Asghar Farhadi",
+    "runtime": 123,
+    "cast": [
+      "Peyman Moaadi",
+      "Leila Hatami",
+      "Sareh Bayat"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Capernaum",
+    "year": 2018,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Nadine Labaki",
+    "runtime": 126,
+    "cast": [
+      "Zain Al Rafeea",
+      "Yordanos Shiferaw",
+      "Boluwatife Treasure Bankole"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "3 Idiots",
+    "year": 2009,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Rajkumar Hirani",
+    "runtime": 170,
+    "cast": [
+      "Aamir Khan",
+      "Kareena Kapoor",
+      "R. Madhavan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Lagaan",
+    "year": 2001,
+    "genres": [
+      "Sport",
+      "Drama",
+      "Musical"
+    ],
+    "director": "Ashutosh Gowariker",
+    "runtime": 224,
+    "cast": [
+      "Aamir Khan",
+      "Gracy Singh",
+      "Rachel Shelley"
+    ],
+    "rating": "PG"
+  }
+]

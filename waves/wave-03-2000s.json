@@ -1,0 +1,836 @@
+[
+  {
+    "title": "The Bourne Identity",
+    "year": 2002,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Doug Liman",
+    "runtime": 119,
+    "cast": [
+      "Matt Damon",
+      "Franka Potente",
+      "Chris Cooper"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Bourne Ultimatum",
+    "year": 2007,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Paul Greengrass",
+    "runtime": 115,
+    "cast": [
+      "Matt Damon",
+      "Julia Stiles",
+      "David Strathairn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Casino Royale",
+    "year": 2006,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Martin Campbell",
+    "runtime": 144,
+    "cast": [
+      "Daniel Craig",
+      "Eva Green",
+      "Mads Mikkelsen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Batman Begins",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "director": "Christopher Nolan",
+    "runtime": 140,
+    "cast": [
+      "Christian Bale",
+      "Michael Caine",
+      "Liam Neeson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Lord of the Rings: The Two Towers",
+    "year": 2002,
+    "genres": [
+      "Fantasy",
+      "Adventure"
+    ],
+    "director": "Peter Jackson",
+    "runtime": 179,
+    "cast": [
+      "Elijah Wood",
+      "Ian McKellen",
+      "Viggo Mortensen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Spider-Man 2",
+    "year": 2004,
+    "genres": [
+      "Action",
+      "Adventure"
+    ],
+    "director": "Sam Raimi",
+    "runtime": 127,
+    "cast": [
+      "Tobey Maguire",
+      "Kirsten Dunst",
+      "Alfred Molina"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Iron Man",
+    "year": 2008,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Jon Favreau",
+    "runtime": 126,
+    "cast": [
+      "Robert Downey Jr.",
+      "Gwyneth Paltrow",
+      "Terrence Howard"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Finding Nemo",
+    "year": 2003,
+    "genres": [
+      "Animation",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Andrew Stanton",
+    "runtime": 100,
+    "cast": [
+      "Albert Brooks",
+      "Ellen DeGeneres",
+      "Alexander Gould"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Monsters, Inc.",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Pete Docter",
+    "runtime": 92,
+    "cast": [
+      "John Goodman",
+      "Billy Crystal",
+      "Mary Gibbs"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Kung Fu Panda",
+    "year": 2008,
+    "genres": [
+      "Animation",
+      "Action",
+      "Comedy"
+    ],
+    "director": "Mark Osborne & John Stevenson",
+    "runtime": 92,
+    "cast": [
+      "Jack Black",
+      "Dustin Hoffman",
+      "Angelina Jolie"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Ocean's Eleven",
+    "year": 2001,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Comedy"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 116,
+    "cast": [
+      "George Clooney",
+      "Brad Pitt",
+      "Matt Damon"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Mystic River",
+    "year": 2003,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Clint Eastwood",
+    "runtime": 138,
+    "cast": [
+      "Sean Penn",
+      "Tim Robbins",
+      "Kevin Bacon"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Million Dollar Baby",
+    "year": 2004,
+    "genres": [
+      "Sport",
+      "Drama"
+    ],
+    "director": "Clint Eastwood",
+    "runtime": 132,
+    "cast": [
+      "Hilary Swank",
+      "Clint Eastwood",
+      "Morgan Freeman"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Slumdog Millionaire",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Danny Boyle",
+    "runtime": 120,
+    "cast": [
+      "Dev Patel",
+      "Freida Pinto",
+      "Anil Kapoor"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Little Miss Sunshine",
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Jonathan Dayton & Valerie Faris",
+    "runtime": 101,
+    "cast": [
+      "Abigail Breslin",
+      "Greg Kinnear",
+      "Steve Carell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Juno",
+    "year": 2007,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Jason Reitman",
+    "runtime": 96,
+    "cast": [
+      "Elliot Page",
+      "Michael Cera",
+      "Jennifer Garner"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "V for Vendetta",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "James McTeigue",
+    "runtime": 132,
+    "cast": [
+      "Natalie Portman",
+      "Hugo Weaving",
+      "Stephen Rea"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "300",
+    "year": 2006,
+    "genres": [
+      "Action",
+      "War",
+      "Fantasy"
+    ],
+    "director": "Zack Snyder",
+    "runtime": 117,
+    "cast": [
+      "Gerard Butler",
+      "Lena Headey",
+      "David Wenham"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sin City",
+    "year": 2005,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Action"
+    ],
+    "director": "Frank Miller & Robert Rodriguez",
+    "runtime": 124,
+    "cast": [
+      "Mickey Rourke",
+      "Clive Owen",
+      "Bruce Willis"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Minority Report",
+    "year": 2002,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Mystery"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 145,
+    "cast": [
+      "Tom Cruise",
+      "Colin Farrell",
+      "Samantha Morton"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Collateral",
+    "year": 2004,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Michael Mann",
+    "runtime": 120,
+    "cast": [
+      "Tom Cruise",
+      "Jamie Foxx",
+      "Jada Pinkett Smith"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Shrek 2",
+    "year": 2004,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Andrew Adamson, Kelly Asbury & Conrad Vernon",
+    "runtime": 93,
+    "cast": [
+      "Mike Myers",
+      "Eddie Murphy",
+      "Cameron Diaz"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Harry Potter and the Sorcerer's Stone",
+    "year": 2001,
+    "genres": [
+      "Fantasy",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Chris Columbus",
+    "runtime": 152,
+    "cast": [
+      "Daniel Radcliffe",
+      "Rupert Grint",
+      "Emma Watson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Harry Potter and the Goblet of Fire",
+    "year": 2005,
+    "genres": [
+      "Fantasy",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Mike Newell",
+    "runtime": 157,
+    "cast": [
+      "Daniel Radcliffe",
+      "Rupert Grint",
+      "Emma Watson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Hangover",
+    "year": 2009,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Todd Phillips",
+    "runtime": 100,
+    "cast": [
+      "Bradley Cooper",
+      "Ed Helms",
+      "Zach Galifianakis"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Anchorman: The Legend of Ron Burgundy",
+    "year": 2004,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Adam McKay",
+    "runtime": 94,
+    "cast": [
+      "Will Ferrell",
+      "Christina Applegate",
+      "Paul Rudd"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Elf",
+    "year": 2003,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Jon Favreau",
+    "runtime": 97,
+    "cast": [
+      "Will Ferrell",
+      "James Caan",
+      "Zooey Deschanel"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "School of Rock",
+    "year": 2003,
+    "genres": [
+      "Comedy",
+      "Musical",
+      "Family"
+    ],
+    "director": "Richard Linklater",
+    "runtime": 109,
+    "cast": [
+      "Jack Black",
+      "Joan Cusack",
+      "Mike White"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Love Actually",
+    "year": 2003,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Richard Curtis",
+    "runtime": 135,
+    "cast": [
+      "Hugh Grant",
+      "Liam Neeson",
+      "Emma Thompson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Devil Wears Prada",
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "David Frankel",
+    "runtime": 109,
+    "cast": [
+      "Meryl Streep",
+      "Anne Hathaway",
+      "Emily Blunt"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Training Day",
+    "year": 2001,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Antoine Fuqua",
+    "runtime": 122,
+    "cast": [
+      "Denzel Washington",
+      "Ethan Hawke",
+      "Scott Glenn"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hotel Rwanda",
+    "year": 2004,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Terry George",
+    "runtime": 121,
+    "cast": [
+      "Don Cheadle",
+      "Sophie Okonedo",
+      "Joaquin Phoenix"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Into the Wild",
+    "year": 2007,
+    "genres": [
+      "Adventure",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Sean Penn",
+    "runtime": 148,
+    "cast": [
+      "Emile Hirsch",
+      "Vince Vaughn",
+      "Catherine Keener"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Gran Torino",
+    "year": 2008,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Clint Eastwood",
+    "runtime": 116,
+    "cast": [
+      "Clint Eastwood",
+      "Bee Vang",
+      "Christopher Carley"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Lost in Translation",
+    "year": 2003,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Sofia Coppola",
+    "runtime": 102,
+    "cast": [
+      "Bill Murray",
+      "Scarlett Johansson",
+      "Giovanni Ribisi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Big Fish",
+    "year": 2003,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Adventure"
+    ],
+    "director": "Tim Burton",
+    "runtime": 125,
+    "cast": [
+      "Ewan McGregor",
+      "Albert Finney",
+      "Billy Crudup"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Donnie Darko",
+    "year": 2001,
+    "genres": [
+      "Sci-Fi",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Richard Kelly",
+    "runtime": 113,
+    "cast": [
+      "Jake Gyllenhaal",
+      "Jena Malone",
+      "Mary McDonnell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "District 9",
+    "year": 2009,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Neill Blomkamp",
+    "runtime": 112,
+    "cast": [
+      "Sharlto Copley",
+      "David James",
+      "Jason Cope"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Star Trek",
+    "year": 2009,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "J.J. Abrams",
+    "runtime": 127,
+    "cast": [
+      "Chris Pine",
+      "Zachary Quinto",
+      "Zoe Saldaña"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Cloverfield",
+    "year": 2008,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Action"
+    ],
+    "director": "Matt Reeves",
+    "runtime": 85,
+    "cast": [
+      "Michael Stahl-David",
+      "Mike Vogel",
+      "Odette Annable"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "28 Days Later",
+    "year": 2002,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Danny Boyle",
+    "runtime": 113,
+    "cast": [
+      "Cillian Murphy",
+      "Naomie Harris",
+      "Brendan Gleeson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Saw",
+    "year": 2004,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "James Wan",
+    "runtime": 103,
+    "cast": [
+      "Cary Elwes",
+      "Leigh Whannell",
+      "Danny Glover"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Kill Bill: Vol. 2",
+    "year": 2004,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Quentin Tarantino",
+    "runtime": 137,
+    "cast": [
+      "Uma Thurman",
+      "David Carradine",
+      "Michael Madsen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Moulin Rouge!",
+    "year": 2001,
+    "genres": [
+      "Musical",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Baz Luhrmann",
+    "runtime": 127,
+    "cast": [
+      "Nicole Kidman",
+      "Ewan McGregor",
+      "John Leguizamo"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Brokeback Mountain",
+    "year": 2005,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Western"
+    ],
+    "director": "Ang Lee",
+    "runtime": 134,
+    "cast": [
+      "Heath Ledger",
+      "Jake Gyllenhaal",
+      "Michelle Williams"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Mamma Mia!",
+    "year": 2008,
+    "genres": [
+      "Musical",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Phyllida Lloyd",
+    "runtime": 108,
+    "cast": [
+      "Meryl Streep",
+      "Amanda Seyfried",
+      "Pierce Brosnan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Night at the Museum",
+    "year": 2006,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Shawn Levy",
+    "runtime": 108,
+    "cast": [
+      "Ben Stiller",
+      "Carla Gugino",
+      "Dick Van Dyke"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "National Treasure",
+    "year": 2004,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Mystery"
+    ],
+    "director": "Jon Turteltaub",
+    "runtime": 131,
+    "cast": [
+      "Nicolas Cage",
+      "Diane Kruger",
+      "Justin Bartha"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Mission: Impossible III",
+    "year": 2006,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Adventure"
+    ],
+    "director": "J.J. Abrams",
+    "runtime": 126,
+    "cast": [
+      "Tom Cruise",
+      "Philip Seymour Hoffman",
+      "Ving Rhames"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Transformers",
+    "year": 2007,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Michael Bay",
+    "runtime": 144,
+    "cast": [
+      "Shia LaBeouf",
+      "Megan Fox",
+      "Josh Duhamel"
+    ],
+    "rating": "PG-13"
+  }
+]

@@ -79,9 +79,13 @@ test("recommendations skip watched movies and favour a loved director", () => {
 test("recommendations use a similar friend's ratings", () => {
   const mine = { "heat-1995": w(5), "up-2009": w(2), "alien-1979": w(4) };
   const friend = { id: "f1", entries: { ...mine, "napoleon-dynamite-2004": w(5) }, match: { score: 100, shared: 20 } }; // a well-trusted friend
-  const recs = recommend({ myEntries: mine, friends: [friend], movies: CATALOG, limit: 3 });
+  // Top 10 out of the whole catalog: For You's first screen. (It was top 3 when the catalog
+  // had 157 movies; with 700+ there are more close matches to Heat ahead of it.)
+  const recs = recommend({ myEntries: mine, friends: [friend], movies: CATALOG, limit: 10 });
   const pick = recs.find((r) => r.movie.id === "napoleon-dynamite-2004");
-  assert.ok(pick, "a trusted friend's 5-star movie should reach the top 3");
+  assert.ok(pick, "a trusted friend's 5-star movie should reach the top 10");
+  const without = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity });
+  assert.ok(without.findIndex((r) => r.movie.id === "napoleon-dynamite-2004") > 50, "and it's the friend that put it there");
   assert.ok(pick.reasons.some((r) => r.type === "friend"));
 });
 
@@ -135,13 +139,14 @@ test("every catalog movie has 1 to 3 cast members, and search finds actors", asy
 
 test("actors: loving two Keanu movies boosts his others, with the reason", () => {
   const mine = { "the-matrix-1999": w(5), "john-wick-2014": w(5), "up-2009": w(2) };
-  const all = recommend({ myEntries: mine, movies: CATALOG, limit: 300 });
+  const all = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity });
   const pos = (id) => all.findIndex((r) => r.movie.id === id);
   const withKeanu = CATALOG.filter((m) => m.cast.includes("Keanu Reeves") && !mine[m.id]);
-  // No other Keanu movies in the catalog? Then check the reason on a movie sharing his co-star instead.
-  const reasonTypes = all.slice(0, 20).flatMap((r) => r.reasons.map((x) => x.type));
-  assert.ok(withKeanu.every((m) => pos(m.id) < 20));
-  assert.ok(reasonTypes.length > 0);
+  assert.ok(withKeanu.length >= 3);
+  // Most of his other movies jump to the very top; every one lands in the top fifth.
+  // (A Keanu comedy can sit lower when this person rated a comedy badly: that's the genre talking.)
+  assert.ok(withKeanu.filter((m) => pos(m.id) < 10).length >= withKeanu.length / 2);
+  assert.ok(withKeanu.every((m) => pos(m.id) < all.length / 5));
   const fake = { id: "keanu-test-2030", title: "Keanu Test", year: 2030, genres: ["Drama"], director: "Nobody", cast: ["Keanu Reeves"] };
   const r = recommend({ myEntries: mine, movies: [...CATALOG, fake], limit: 300 }).find((x) => x.movie.id === fake.id);
   assert.deepEqual(r.reasons[0], { type: "actor", actor: "Keanu Reeves" });
@@ -149,11 +154,12 @@ test("actors: loving two Keanu movies boosts his others, with the reason", () =>
 
 test("Not interested: hidden movies disappear and similar ones sink", () => {
   const mine = { "heat-1995": w(4), "up-2009": w(4), "alien-1979": w(4) };
-  const before = recommend({ myEntries: mine, movies: CATALOG, limit: 300 });
+  const before = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity });
   const hidden = { "the-babadook-2014": 1, "it-follows-2014": 1, "hereditary-2018": 1 };
-  const after = recommend({ myEntries: mine, movies: CATALOG, limit: 300, hidden });
+  const after = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity, hidden });
   assert.ok(after.every((r) => !hidden[r.movie.id]));
   const rank = (list, id) => list.findIndex((r) => r.movie.id === id);
+  assert.ok(rank(before, "halloween-1978") >= 0);
   assert.ok(rank(after, "halloween-1978") > rank(before, "halloween-1978")); // another horror movie sinks
 });
 

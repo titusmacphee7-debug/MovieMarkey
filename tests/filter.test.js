@@ -32,7 +32,8 @@ test("decades and status combine with search text", () => {
 
 test("sorting, and no filters means everything", () => {
   assert.equal(filterMovies(CATALOG).length, CATALOG.length);
-  assert.equal(filterMovies(CATALOG, { sort: "oldest" })[0].year, 1941);
+  const oldest = Math.min(...CATALOG.map((m) => m.year || 9999));
+  assert.equal(filterMovies(CATALOG, { sort: "oldest" })[0].year, oldest);
   const guess = filterMovies(CATALOG, { sort: "guess", guessFor: (id) => (id === "up-2009" ? 5 : 3) });
   assert.equal(guess[0].id, "up-2009");
   assert.equal(activeCount(f({ genres: ["War"], status: "want" })), 2);

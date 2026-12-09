@@ -1,0 +1,816 @@
+[
+  {
+    "title": "Night of the Living Dead",
+    "year": 1968,
+    "genres": [
+      "Horror"
+    ],
+    "director": "George A. Romero",
+    "runtime": 96,
+    "cast": [
+      "Duane Jones",
+      "Judith O'Dea",
+      "Karl Hardman"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Texas Chain Saw Massacre",
+    "year": 1974,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Tobe Hooper",
+    "runtime": 83,
+    "cast": [
+      "Marilyn Burns",
+      "Edwin Neal",
+      "Allen Danziger"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Carrie",
+    "year": 1976,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Brian De Palma",
+    "runtime": 98,
+    "cast": [
+      "Sissy Spacek",
+      "Piper Laurie",
+      "Amy Irving"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Omen",
+    "year": 1976,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Richard Donner",
+    "runtime": 111,
+    "cast": [
+      "Gregory Peck",
+      "Lee Remick",
+      "Harvey Stephens"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dawn of the Dead",
+    "year": 1978,
+    "genres": [
+      "Horror"
+    ],
+    "director": "George A. Romero",
+    "runtime": 127,
+    "cast": [
+      "David Emge",
+      "Ken Foree",
+      "Scott Reiniger"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Evil Dead II",
+    "year": 1987,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Fantasy"
+    ],
+    "director": "Sam Raimi",
+    "runtime": 84,
+    "cast": [
+      "Bruce Campbell",
+      "Sarah Berry",
+      "Dan Hicks"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Hellraiser",
+    "year": 1987,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Clive Barker",
+    "runtime": 94,
+    "cast": [
+      "Andrew Robinson",
+      "Clare Higgins",
+      "Ashley Laurence"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Candyman",
+    "year": 1992,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Bernard Rose",
+    "runtime": 99,
+    "cast": [
+      "Virginia Madsen",
+      "Tony Todd",
+      "Xander Berkeley"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Ring",
+    "year": 2002,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Gore Verbinski",
+    "runtime": 115,
+    "cast": [
+      "Naomi Watts",
+      "Martin Henderson",
+      "David Dorfman"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Others",
+    "year": 2001,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Alejandro Amenábar",
+    "runtime": 104,
+    "cast": [
+      "Nicole Kidman",
+      "Fionnula Flanagan",
+      "Christopher Eccleston"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Insidious",
+    "year": 2010,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "James Wan",
+    "runtime": 103,
+    "cast": [
+      "Patrick Wilson",
+      "Rose Byrne",
+      "Ty Simpkins"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Sinister",
+    "year": 2012,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Scott Derrickson",
+    "runtime": 110,
+    "cast": [
+      "Ethan Hawke",
+      "Juliet Rylance",
+      "James Ransone"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Cabin in the Woods",
+    "year": 2011,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Mystery"
+    ],
+    "director": "Drew Goddard",
+    "runtime": 95,
+    "cast": [
+      "Kristen Connolly",
+      "Chris Hemsworth",
+      "Anna Hutchison"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Don't Breathe",
+    "year": 2016,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Fede Álvarez",
+    "runtime": 88,
+    "cast": [
+      "Jane Levy",
+      "Dylan Minnette",
+      "Stephen Lang"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Split",
+    "year": 2016,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "M. Night Shyamalan",
+    "runtime": 117,
+    "cast": [
+      "James McAvoy",
+      "Anya Taylor-Joy",
+      "Betty Buckley"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Smile",
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Parker Finn",
+    "runtime": 115,
+    "cast": [
+      "Sosie Bacon",
+      "Kyle Gallner",
+      "Caitlin Stasey"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Barbarian",
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Zach Cregger",
+    "runtime": 102,
+    "cast": [
+      "Georgina Campbell",
+      "Bill Skarsgård",
+      "Justin Long"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "X",
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Ti West",
+    "runtime": 105,
+    "cast": [
+      "Mia Goth",
+      "Jenna Ortega",
+      "Brittany Snow"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Pearl",
+    "year": 2022,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Ti West",
+    "runtime": 102,
+    "cast": [
+      "Mia Goth",
+      "David Corenswet",
+      "Tandi Wright"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Longlegs",
+    "year": 2024,
+    "genres": [
+      "Horror",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Osgood Perkins",
+    "runtime": 101,
+    "cast": [
+      "Maika Monroe",
+      "Nicolas Cage",
+      "Blair Underwood"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Five Nights at Freddy's",
+    "year": 2023,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Emma Tammi",
+    "runtime": 110,
+    "cast": [
+      "Josh Hutcherson",
+      "Elizabeth Lail",
+      "Piper Rubio"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "M3GAN",
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Gerard Johnstone",
+    "runtime": 102,
+    "cast": [
+      "Allison Williams",
+      "Violet McGraw",
+      "Ronny Chieng"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Evil Dead Rise",
+    "year": 2023,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Lee Cronin",
+    "runtime": 97,
+    "cast": [
+      "Lily Sullivan",
+      "Alyssa Sutherland",
+      "Morgan Davies"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Descent",
+    "year": 2005,
+    "genres": [
+      "Horror",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Neil Marshall",
+    "runtime": 99,
+    "cast": [
+      "Shauna Macdonald",
+      "Natalie Mendoza",
+      "Alex Reid"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Mist",
+    "year": 2007,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Frank Darabont",
+    "runtime": 126,
+    "cast": [
+      "Thomas Jane",
+      "Marcia Gay Harden",
+      "Laurie Holden"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Drag Me to Hell",
+    "year": 2009,
+    "genres": [
+      "Horror",
+      "Fantasy"
+    ],
+    "director": "Sam Raimi",
+    "runtime": 99,
+    "cast": [
+      "Alison Lohman",
+      "Justin Long",
+      "Lorna Raver"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Orphanage",
+    "year": 2007,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "J. A. Bayona",
+    "runtime": 105,
+    "cast": [
+      "Belén Rueda",
+      "Fernando Cayo",
+      "Roger Príncep"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Let the Right One In",
+    "year": 2008,
+    "genres": [
+      "Horror",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Tomas Alfredson",
+    "runtime": 115,
+    "cast": [
+      "Kåre Hedebrant",
+      "Lina Leandersson",
+      "Per Ragnar"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Game",
+    "year": 1997,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "David Fincher",
+    "runtime": 129,
+    "cast": [
+      "Michael Douglas",
+      "Sean Penn",
+      "Deborah Kara Unger"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Panic Room",
+    "year": 2002,
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "director": "David Fincher",
+    "runtime": 112,
+    "cast": [
+      "Jodie Foster",
+      "Kristen Stewart",
+      "Forest Whitaker"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Cape Fear",
+    "year": 1991,
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Martin Scorsese",
+    "runtime": 128,
+    "cast": [
+      "Robert De Niro",
+      "Nick Nolte",
+      "Jessica Lange"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Inside Man",
+    "year": 2006,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Spike Lee",
+    "runtime": 129,
+    "cast": [
+      "Denzel Washington",
+      "Clive Owen",
+      "Jodie Foster"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Enemy",
+    "year": 2013,
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Denis Villeneuve",
+    "runtime": 91,
+    "cast": [
+      "Jake Gyllenhaal",
+      "Mélanie Laurent",
+      "Sarah Gadon"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Gone Baby Gone",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "Ben Affleck",
+    "runtime": 114,
+    "cast": [
+      "Casey Affleck",
+      "Michelle Monaghan",
+      "Morgan Freeman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Town",
+    "year": 2010,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Ben Affleck",
+    "runtime": 125,
+    "cast": [
+      "Ben Affleck",
+      "Rebecca Hall",
+      "Jeremy Renner"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Good Time",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Benny Safdie & Josh Safdie",
+    "runtime": 101,
+    "cast": [
+      "Robert Pattinson",
+      "Benny Safdie",
+      "Taliah Webster"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Searching",
+    "year": 2018,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Aneesh Chaganty",
+    "runtime": 102,
+    "cast": [
+      "John Cho",
+      "Debra Messing",
+      "Michelle La"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Invisible Man",
+    "year": 2020,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Leigh Whannell",
+    "runtime": 124,
+    "cast": [
+      "Elisabeth Moss",
+      "Oliver Jackson-Cohen",
+      "Aldis Hodge"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Quiet Place Part II",
+    "year": 2021,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "John Krasinski",
+    "runtime": 97,
+    "cast": [
+      "Emily Blunt",
+      "Millicent Simmonds",
+      "Cillian Murphy"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Black Phone",
+    "year": 2022,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Scott Derrickson",
+    "runtime": 103,
+    "cast": [
+      "Ethan Hawke",
+      "Mason Thames",
+      "Madeleine McGraw"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Lighthouse",
+    "year": 2019,
+    "genres": [
+      "Horror",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Robert Eggers",
+    "runtime": 109,
+    "cast": [
+      "Robert Pattinson",
+      "Willem Dafoe",
+      "Valeriia Karaman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ready or Not",
+    "year": 2019,
+    "genres": [
+      "Horror",
+      "Comedy",
+      "Thriller"
+    ],
+    "director": "Matt Bettinelli-Olpin & Tyler Gillett",
+    "runtime": 95,
+    "cast": [
+      "Samara Weaving",
+      "Adam Brody",
+      "Mark O'Brien"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Doctor Sleep",
+    "year": 2019,
+    "genres": [
+      "Horror",
+      "Fantasy",
+      "Thriller"
+    ],
+    "director": "Mike Flanagan",
+    "runtime": 152,
+    "cast": [
+      "Ewan McGregor",
+      "Rebecca Ferguson",
+      "Kyliegh Curran"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Wait Until Dark",
+    "year": 1967,
+    "genres": [
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Terence Young",
+    "runtime": 108,
+    "cast": [
+      "Audrey Hepburn",
+      "Alan Arkin",
+      "Richard Crenna"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "North by Northwest",
+    "year": 1959,
+    "genres": [
+      "Thriller",
+      "Adventure",
+      "Mystery"
+    ],
+    "director": "Alfred Hitchcock",
+    "runtime": 136,
+    "cast": [
+      "Cary Grant",
+      "Eva Marie Saint",
+      "James Mason"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Birds",
+    "year": 1963,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Alfred Hitchcock",
+    "runtime": 119,
+    "cast": [
+      "Rod Taylor",
+      "Tippi Hedren",
+      "Suzanne Pleshette"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Speak No Evil",
+    "year": 2024,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "James Watkins",
+    "runtime": 110,
+    "cast": [
+      "James McAvoy",
+      "Mackenzie Davis",
+      "Aisling Franciosi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Heretic",
+    "year": 2024,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Scott Beck & Bryan Woods",
+    "runtime": 111,
+    "cast": [
+      "Hugh Grant",
+      "Sophie Thatcher",
+      "Chloe East"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "28 Years Later",
+    "year": 2025,
+    "genres": [
+      "Horror",
+      "Thriller"
+    ],
+    "director": "Danny Boyle",
+    "runtime": 115,
+    "cast": [
+      "Jodie Comer",
+      "Aaron Taylor-Johnson",
+      "Ralph Fiennes"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Bring Her Back",
+    "year": 2025,
+    "genres": [
+      "Horror"
+    ],
+    "director": "Danny Philippou & Michael Philippou",
+    "runtime": 104,
+    "cast": [
+      "Sally Hawkins",
+      "Billy Barratt",
+      "Sora Wong"
+    ],
+    "rating": "R"
+  }
+]

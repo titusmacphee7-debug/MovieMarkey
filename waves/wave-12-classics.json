@@ -1,0 +1,824 @@
+[
+  {
+    "title": "It's a Wonderful Life",
+    "year": 1946,
+    "genres": [
+      "Drama",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Frank Capra",
+    "runtime": 130,
+    "cast": [
+      "James Stewart",
+      "Donna Reed",
+      "Lionel Barrymore"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Gone with the Wind",
+    "year": 1939,
+    "genres": [
+      "Drama",
+      "Romance",
+      "War"
+    ],
+    "director": "Victor Fleming",
+    "runtime": 238,
+    "cast": [
+      "Clark Gable",
+      "Vivien Leigh",
+      "Olivia de Havilland"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Sunset Boulevard",
+    "year": 1950,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Billy Wilder",
+    "runtime": 110,
+    "cast": [
+      "William Holden",
+      "Gloria Swanson",
+      "Erich von Stroheim"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Some Like It Hot",
+    "year": 1959,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Billy Wilder",
+    "runtime": 121,
+    "cast": [
+      "Marilyn Monroe",
+      "Tony Curtis",
+      "Jack Lemmon"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Apartment",
+    "year": 1960,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Billy Wilder",
+    "runtime": 125,
+    "cast": [
+      "Jack Lemmon",
+      "Shirley MacLaine",
+      "Fred MacMurray"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Double Indemnity",
+    "year": 1944,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Billy Wilder",
+    "runtime": 107,
+    "cast": [
+      "Fred MacMurray",
+      "Barbara Stanwyck",
+      "Edward G. Robinson"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Maltese Falcon",
+    "year": 1941,
+    "genres": [
+      "Mystery",
+      "Crime"
+    ],
+    "director": "John Huston",
+    "runtime": 100,
+    "cast": [
+      "Humphrey Bogart",
+      "Mary Astor",
+      "Gladys George"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Roman Holiday",
+    "year": 1953,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "William Wyler",
+    "runtime": 118,
+    "cast": [
+      "Gregory Peck",
+      "Audrey Hepburn",
+      "Eddie Albert"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Breakfast at Tiffany's",
+    "year": 1961,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Blake Edwards",
+    "runtime": 115,
+    "cast": [
+      "Audrey Hepburn",
+      "George Peppard",
+      "Patricia Neal"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "On the Waterfront",
+    "year": 1954,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Elia Kazan",
+    "runtime": 108,
+    "cast": [
+      "Marlon Brando",
+      "Karl Malden",
+      "Lee J. Cobb"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Rebel Without a Cause",
+    "year": 1955,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Nicholas Ray",
+    "runtime": 111,
+    "cast": [
+      "James Dean",
+      "Natalie Wood",
+      "Sal Mineo"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "To Kill a Mockingbird",
+    "year": 1962,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Robert Mulligan",
+    "runtime": 129,
+    "cast": [
+      "Gregory Peck",
+      "John Megna",
+      "Frank Overton"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "West Side Story",
+    "year": 1961,
+    "genres": [
+      "Musical",
+      "Romance",
+      "Crime"
+    ],
+    "director": "Jerome Robbins & Robert Wise",
+    "runtime": 153,
+    "cast": [
+      "Natalie Wood",
+      "Richard Beymer",
+      "Rita Moreno"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Great Escape",
+    "year": 1963,
+    "genres": [
+      "Adventure",
+      "War",
+      "Thriller"
+    ],
+    "director": "John Sturges",
+    "runtime": 172,
+    "cast": [
+      "Steve McQueen",
+      "James Garner",
+      "Richard Attenborough"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Bridge on the River Kwai",
+    "year": 1957,
+    "genres": [
+      "War",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "David Lean",
+    "runtime": 161,
+    "cast": [
+      "William Holden",
+      "Alec Guinness",
+      "Jack Hawkins"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Ben-Hur",
+    "year": 1959,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "History"
+    ],
+    "director": "William Wyler",
+    "runtime": 212,
+    "cast": [
+      "Charlton Heston",
+      "Jack Hawkins",
+      "Haya Harareet"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Graduate",
+    "year": 1967,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Mike Nichols",
+    "runtime": 106,
+    "cast": [
+      "Dustin Hoffman",
+      "Anne Bancroft",
+      "Katharine Ross"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Bonnie and Clyde",
+    "year": 1967,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Arthur Penn",
+    "runtime": 111,
+    "cast": [
+      "Warren Beatty",
+      "Faye Dunaway",
+      "Michael J. Pollard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Planet of the Apes",
+    "year": 1968,
+    "genres": [
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Franklin J. Schaffner",
+    "runtime": 112,
+    "cast": [
+      "Charlton Heston",
+      "Roddy McDowall",
+      "Kim Hunter"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Midnight Cowboy",
+    "year": 1969,
+    "genres": [
+      "Drama"
+    ],
+    "director": "John Schlesinger",
+    "runtime": 113,
+    "cast": [
+      "Dustin Hoffman",
+      "Jon Voight",
+      "Sylvia Miles"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The French Connection",
+    "year": 1971,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "William Friedkin",
+    "runtime": 104,
+    "cast": [
+      "Gene Hackman",
+      "Roy Scheider",
+      "Fernando Rey"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dirty Harry",
+    "year": 1971,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Don Siegel",
+    "runtime": 102,
+    "cast": [
+      "Clint Eastwood",
+      "Andrew Robinson",
+      "Harry Guardino"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Sting",
+    "year": 1973,
+    "genres": [
+      "Comedy",
+      "Crime",
+      "Drama"
+    ],
+    "director": "George Roy Hill",
+    "runtime": 129,
+    "cast": [
+      "Paul Newman",
+      "Robert Redford",
+      "Robert Shaw"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "One Flew Over the Cuckoo's Nest",
+    "year": 1975,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Miloš Forman",
+    "runtime": 133,
+    "cast": [
+      "Jack Nicholson",
+      "Louise Fletcher",
+      "Will Sampson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dog Day Afternoon",
+    "year": 1975,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Sidney Lumet",
+    "runtime": 125,
+    "cast": [
+      "Al Pacino",
+      "John Cazale",
+      "Penelope Allen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Network",
+    "year": 1976,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Sidney Lumet",
+    "runtime": 121,
+    "cast": [
+      "Faye Dunaway",
+      "William Holden",
+      "Peter Finch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "All the President's Men",
+    "year": 1976,
+    "genres": [
+      "Drama",
+      "History",
+      "Thriller"
+    ],
+    "director": "Alan J. Pakula",
+    "runtime": 138,
+    "cast": [
+      "Dustin Hoffman",
+      "Robert Redford",
+      "Jack Warden"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Close Encounters of the Third Kind",
+    "year": 1977,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 135,
+    "cast": [
+      "Richard Dreyfuss",
+      "François Truffaut",
+      "Teri Garr"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Saturday Night Fever",
+    "year": 1977,
+    "genres": [
+      "Drama",
+      "Musical"
+    ],
+    "director": "John Badham",
+    "runtime": 118,
+    "cast": [
+      "John Travolta",
+      "Karen Lynn Gorney",
+      "Barry Miller"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Grease",
+    "year": 1978,
+    "genres": [
+      "Musical",
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Randal Kleiser",
+    "runtime": 110,
+    "cast": [
+      "John Travolta",
+      "Olivia Newton-John",
+      "Stockard Channing"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Deer Hunter",
+    "year": 1978,
+    "genres": [
+      "War",
+      "Drama"
+    ],
+    "director": "Michael Cimino",
+    "runtime": 183,
+    "cast": [
+      "Robert De Niro",
+      "Christopher Walken",
+      "John Savage"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Superman",
+    "year": 1978,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Richard Donner",
+    "runtime": 143,
+    "cast": [
+      "Christopher Reeve",
+      "Margot Kidder",
+      "Gene Hackman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Mad Max",
+    "year": 1979,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "George Miller",
+    "runtime": 88,
+    "cast": [
+      "Mel Gibson",
+      "Joanne Samuel",
+      "Hugh Keays-Byrne"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Kramer vs. Kramer",
+    "year": 1979,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Robert Benton",
+    "runtime": 105,
+    "cast": [
+      "Dustin Hoffman",
+      "Meryl Streep",
+      "Justin Henry"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Conversation",
+    "year": 1974,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Francis Ford Coppola",
+    "runtime": 113,
+    "cast": [
+      "Gene Hackman",
+      "John Cazale",
+      "Allen Garfield"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Barry Lyndon",
+    "year": 1975,
+    "genres": [
+      "Drama",
+      "History",
+      "Romance"
+    ],
+    "director": "Stanley Kubrick",
+    "runtime": 185,
+    "cast": [
+      "Ryan O'Neal",
+      "Marisa Berenson",
+      "Patrick Magee"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Paths of Glory",
+    "year": 1957,
+    "genres": [
+      "War",
+      "Drama"
+    ],
+    "director": "Stanley Kubrick",
+    "runtime": 88,
+    "cast": [
+      "Kirk Douglas",
+      "Ralph Meeker",
+      "Adolphe Menjou"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Spartacus",
+    "year": 1960,
+    "genres": [
+      "Adventure",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Stanley Kubrick",
+    "runtime": 197,
+    "cast": [
+      "Kirk Douglas",
+      "Laurence Olivier",
+      "Jean Simmons"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Treasure of the Sierra Madre",
+    "year": 1948,
+    "genres": [
+      "Adventure",
+      "Western",
+      "Drama"
+    ],
+    "director": "John Huston",
+    "runtime": 126,
+    "cast": [
+      "Humphrey Bogart",
+      "Walter Huston",
+      "Tim Holt"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Searchers",
+    "year": 1956,
+    "genres": [
+      "Western",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "John Ford",
+    "runtime": 119,
+    "cast": [
+      "John Wayne",
+      "Jeffrey Hunter",
+      "Vera Miles"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "High Noon",
+    "year": 1952,
+    "genres": [
+      "Western",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Fred Zinnemann",
+    "runtime": 85,
+    "cast": [
+      "Gary Cooper",
+      "Grace Kelly",
+      "Thomas Mitchell"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Magnificent Seven",
+    "year": 1960,
+    "genres": [
+      "Western",
+      "Action",
+      "Adventure"
+    ],
+    "director": "John Sturges",
+    "runtime": 128,
+    "cast": [
+      "Yul Brynner",
+      "Steve McQueen",
+      "Charles Bronson"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Fistful of Dollars",
+    "year": 1964,
+    "genres": [
+      "Western",
+      "Action"
+    ],
+    "director": "Sergio Leone",
+    "runtime": 99,
+    "cast": [
+      "Clint Eastwood",
+      "Gian Maria Volonté",
+      "Marianne Koch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Once Upon a Time in the West",
+    "year": 1968,
+    "genres": [
+      "Western"
+    ],
+    "director": "Sergio Leone",
+    "runtime": 165,
+    "cast": [
+      "Henry Fonda",
+      "Charles Bronson",
+      "Claudia Cardinale"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "King Kong",
+    "year": 1933,
+    "genres": [
+      "Adventure",
+      "Horror",
+      "Fantasy"
+    ],
+    "director": "Merian C. Cooper & Ernest B. Schoedsack",
+    "runtime": 100,
+    "cast": [
+      "Fay Wray",
+      "Robert Armstrong",
+      "Bruce Cabot"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Frankenstein",
+    "year": 1931,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "James Whale",
+    "runtime": 70,
+    "cast": [
+      "Colin Clive",
+      "Mae Clarke",
+      "Boris Karloff"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Modern Times",
+    "year": 1936,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Charlie Chaplin",
+    "runtime": 87,
+    "cast": [
+      "Charlie Chaplin",
+      "Paulette Goddard",
+      "Henry Bergman"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "City Lights",
+    "year": 1931,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Charlie Chaplin",
+    "runtime": 87,
+    "cast": [
+      "Charlie Chaplin",
+      "Virginia Cherrill",
+      "Florence Lee"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Metropolis",
+    "year": 1927,
+    "genres": [
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Fritz Lang",
+    "runtime": 153,
+    "cast": [
+      "Brigitte Helm",
+      "Alfred Abel",
+      "Gustav Fröhlich"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Harold and Maude",
+    "year": 1971,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Hal Ashby",
+    "runtime": 91,
+    "cast": [
+      "Ruth Gordon",
+      "Bud Cort",
+      "Vivian Pickles"
+    ],
+    "rating": "PG"
+  }
+]

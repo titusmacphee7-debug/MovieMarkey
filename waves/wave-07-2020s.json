@@ -1,0 +1,840 @@
+[
+  {
+    "title": "Tenet",
+    "year": 2020,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Christopher Nolan",
+    "runtime": 150,
+    "cast": [
+      "John David Washington",
+      "Robert Pattinson",
+      "Elizabeth Debicki"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Soul",
+    "year": 2020,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Pete Docter",
+    "runtime": 100,
+    "cast": [
+      "Jamie Foxx",
+      "Tina Fey",
+      "Graham Norton"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Palm Springs",
+    "year": 2020,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Fantasy"
+    ],
+    "director": "Max Barbakow",
+    "runtime": 90,
+    "cast": [
+      "Andy Samberg",
+      "Cristin Milioti",
+      "J.K. Simmons"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Nomadland",
+    "year": 2020,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Chloé Zhao",
+    "runtime": 107,
+    "cast": [
+      "Frances McDormand",
+      "David Strathairn",
+      "Linda May"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sound of Metal",
+    "year": 2020,
+    "genres": [
+      "Drama",
+      "Musical"
+    ],
+    "director": "Darius Marder",
+    "runtime": 120,
+    "cast": [
+      "Riz Ahmed",
+      "Olivia Cooke",
+      "Paul Raci"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Minari",
+    "year": 2020,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Lee Isaac Chung",
+    "runtime": 115,
+    "cast": [
+      "Steven Yeun",
+      "Han Ye-ri",
+      "Youn Yuh-jung"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Promising Young Woman",
+    "year": 2020,
+    "genres": [
+      "Thriller",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Emerald Fennell",
+    "runtime": 113,
+    "cast": [
+      "Carey Mulligan",
+      "Bo Burnham",
+      "Alison Brie"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Mitchells vs. the Machines",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Mike Rianda",
+    "runtime": 113,
+    "cast": [
+      "Abbi Jacobson",
+      "Danny McBride",
+      "Maya Rudolph"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Encanto",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Jared Bush & Byron Howard",
+    "runtime": 102,
+    "cast": [
+      "Stephanie Beatriz",
+      "María Cecilia Botero",
+      "John Leguizamo"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Spider-Man: No Way Home",
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Jon Watts",
+    "runtime": 148,
+    "cast": [
+      "Tom Holland",
+      "Zendaya",
+      "Benedict Cumberbatch"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Shang-Chi and the Legend of the Ten Rings",
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Destin Daniel Cretton",
+    "runtime": 132,
+    "cast": [
+      "Simu Liu",
+      "Awkwafina",
+      "Tony Leung"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Green Knight",
+    "year": 2021,
+    "genres": [
+      "Fantasy",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "David Lowery",
+    "runtime": 130,
+    "cast": [
+      "Dev Patel",
+      "Alicia Vikander",
+      "Joel Edgerton"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "CODA",
+    "year": 2021,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Musical"
+    ],
+    "director": "Sian Heder",
+    "runtime": 111,
+    "cast": [
+      "Emilia Jones",
+      "Troy Kotsur",
+      "Marlee Matlin"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Licorice Pizza",
+    "year": 2021,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Paul Thomas Anderson",
+    "runtime": 133,
+    "cast": [
+      "Alana Haim",
+      "Cooper Hoffman",
+      "Sean Penn"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The French Dispatch",
+    "year": 2021,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Wes Anderson",
+    "runtime": 108,
+    "cast": [
+      "Benicio del Toro",
+      "Adrien Brody",
+      "Tilda Swinton"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Turning Red",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Domee Shi",
+    "runtime": 100,
+    "cast": [
+      "Rosalie Chiang",
+      "Sandra Oh",
+      "Ava Morse"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "RRR",
+    "year": 2022,
+    "genres": [
+      "Action",
+      "Drama",
+      "History"
+    ],
+    "director": "S. S. Rajamouli",
+    "runtime": 187,
+    "cast": [
+      "N. T. Rama Rao Jr.",
+      "Ram Charan",
+      "Ajay Devgn"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Northman",
+    "year": 2022,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Robert Eggers",
+    "runtime": 137,
+    "cast": [
+      "Alexander Skarsgård",
+      "Nicole Kidman",
+      "Anya Taylor-Joy"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Prey",
+    "year": 2022,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Horror"
+    ],
+    "director": "Dan Trachtenberg",
+    "runtime": 99,
+    "cast": [
+      "Amber Midthunder",
+      "Dakota Beavers",
+      "Dane DiLiegro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Aftersun",
+    "year": 2022,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Charlotte Wells",
+    "runtime": 102,
+    "cast": [
+      "Paul Mescal",
+      "Frankie Corio",
+      "Celia Rowlson-Hall"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Marcel the Shell with Shoes On",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Dean Fleischer Camp",
+    "runtime": 90,
+    "cast": [
+      "Jenny Slate",
+      "Dean Fleischer Camp",
+      "Isabella Rossellini"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Guillermo del Toro's Pinocchio",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Musical"
+    ],
+    "director": "Guillermo del Toro & Mark Gustafson",
+    "runtime": 117,
+    "cast": [
+      "Gregory Mann",
+      "Ewan McGregor",
+      "David Bradley"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Avatar: The Way of Water",
+    "year": 2022,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "James Cameron",
+    "runtime": 192,
+    "cast": [
+      "Sam Worthington",
+      "Zoe Saldaña",
+      "Sigourney Weaver"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "John Wick: Chapter 4",
+    "year": 2023,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Chad Stahelski",
+    "runtime": 169,
+    "cast": [
+      "Keanu Reeves",
+      "Donnie Yen",
+      "Bill Skarsgård"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Mission: Impossible – Dead Reckoning Part One",
+    "year": 2023,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Christopher McQuarrie",
+    "runtime": 163,
+    "cast": [
+      "Tom Cruise",
+      "Hayley Atwell",
+      "Ving Rhames"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Guardians of the Galaxy Vol. 3",
+    "year": 2023,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Comedy"
+    ],
+    "director": "James Gunn",
+    "runtime": 150,
+    "cast": [
+      "Chris Pratt",
+      "Zoe Saldaña",
+      "Dave Bautista"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Super Mario Bros. Movie",
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "director": "Aaron Horvath & Michael Jelenic",
+    "runtime": 92,
+    "cast": [
+      "Chris Pratt",
+      "Anya Taylor-Joy",
+      "Jack Black"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Teenage Mutant Ninja Turtles: Mutant Mayhem",
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Action",
+      "Comedy"
+    ],
+    "director": "Jeff Rowe",
+    "runtime": 99,
+    "cast": [
+      "Micah Abbey",
+      "Shamon Brown Jr.",
+      "Nicolas Cantu"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Poor Things",
+    "year": 2023,
+    "genres": [
+      "Comedy",
+      "Fantasy",
+      "Romance"
+    ],
+    "director": "Yorgos Lanthimos",
+    "runtime": 141,
+    "cast": [
+      "Emma Stone",
+      "Mark Ruffalo",
+      "Willem Dafoe"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Zone of Interest",
+    "year": 2023,
+    "genres": [
+      "Drama",
+      "History",
+      "War"
+    ],
+    "director": "Jonathan Glazer",
+    "runtime": 105,
+    "cast": [
+      "Christian Friedel",
+      "Sandra Hüller",
+      "Johann Karthaus"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "American Fiction",
+    "year": 2023,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Cord Jefferson",
+    "runtime": 117,
+    "cast": [
+      "Jeffrey Wright",
+      "Tracee Ellis Ross",
+      "Sterling K. Brown"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Saltburn",
+    "year": 2023,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Emerald Fennell",
+    "runtime": 131,
+    "cast": [
+      "Barry Keoghan",
+      "Jacob Elordi",
+      "Rosamund Pike"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Boy and the Heron",
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Hayao Miyazaki",
+    "runtime": 124,
+    "cast": [
+      "Soma Santoki",
+      "Masaki Suda",
+      "Ko Shibasaki"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Inside Out 2",
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Kelsey Mann",
+    "runtime": 96,
+    "cast": [
+      "Amy Poehler",
+      "Maya Hawke",
+      "Kensington Tallman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Deadpool & Wolverine",
+    "year": 2024,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Shawn Levy",
+    "runtime": 128,
+    "cast": [
+      "Ryan Reynolds",
+      "Hugh Jackman",
+      "Emma Corrin"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Civil War",
+    "year": 2024,
+    "genres": [
+      "Action",
+      "War",
+      "Thriller"
+    ],
+    "director": "Alex Garland",
+    "runtime": 109,
+    "cast": [
+      "Kirsten Dunst",
+      "Wagner Moura",
+      "Cailee Spaeny"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Twisters",
+    "year": 2024,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Lee Isaac Chung",
+    "runtime": 122,
+    "cast": [
+      "Daisy Edgar-Jones",
+      "Glen Powell",
+      "Anthony Ramos"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Gladiator II",
+    "year": 2024,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Ridley Scott",
+    "runtime": 148,
+    "cast": [
+      "Paul Mescal",
+      "Denzel Washington",
+      "Pedro Pascal"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Substance",
+    "year": 2024,
+    "genres": [
+      "Horror",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Coralie Fargeat",
+    "runtime": 141,
+    "cast": [
+      "Demi Moore",
+      "Margaret Qualley",
+      "Dennis Quaid"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Complete Unknown",
+    "year": 2024,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Musical"
+    ],
+    "director": "James Mangold",
+    "runtime": 141,
+    "cast": [
+      "Timothée Chalamet",
+      "Edward Norton",
+      "Elle Fanning"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Brutalist",
+    "year": 2024,
+    "genres": [
+      "Drama",
+      "History"
+    ],
+    "director": "Brady Corbet",
+    "runtime": 215,
+    "cast": [
+      "Adrien Brody",
+      "Felicity Jones",
+      "Guy Pearce"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Nosferatu",
+    "year": 2024,
+    "genres": [
+      "Horror",
+      "Fantasy"
+    ],
+    "director": "Robert Eggers",
+    "runtime": 132,
+    "cast": [
+      "Bill Skarsgård",
+      "Nicholas Hoult",
+      "Lily-Rose Depp"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Moana 2",
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Family",
+      "Adventure"
+    ],
+    "director": "David G. Derrick Jr., Jason Hand & Dana Ledoux Miller",
+    "runtime": 100,
+    "cast": [
+      "Auliʻi Cravalho",
+      "Dwayne Johnson",
+      "Hualālai Chung"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Wallace & Gromit: Vengeance Most Fowl",
+    "year": 2024,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Nick Park & Merlin Crossingham",
+    "runtime": 79,
+    "cast": [
+      "Ben Whitehead",
+      "Peter Kay",
+      "Lauren Patel"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Thunderbolts*",
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Jake Schreier",
+    "runtime": 127,
+    "cast": [
+      "Florence Pugh",
+      "Sebastian Stan",
+      "David Harbour"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Weapons",
+    "year": 2025,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Zach Cregger",
+    "runtime": 128,
+    "cast": [
+      "Julia Garner",
+      "Josh Brolin",
+      "Alden Ehrenreich"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "One Battle After Another",
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Paul Thomas Anderson",
+    "runtime": 161,
+    "cast": [
+      "Leonardo DiCaprio",
+      "Sean Penn",
+      "Benicio del Toro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Superman",
+    "year": 2025,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "James Gunn",
+    "runtime": 129,
+    "cast": [
+      "David Corenswet",
+      "Rachel Brosnahan",
+      "Nicholas Hoult"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "KPop Demon Hunters",
+    "year": 2025,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Musical"
+    ],
+    "director": "Maggie Kang & Chris Appelhans",
+    "runtime": 96,
+    "cast": [
+      "Arden Cho",
+      "May Hong",
+      "Ji-young Yoo"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "F1",
+    "year": 2025,
+    "genres": [
+      "Sport",
+      "Action",
+      "Drama"
+    ],
+    "director": "Joseph Kosinski",
+    "runtime": 155,
+    "cast": [
+      "Brad Pitt",
+      "Damson Idris",
+      "Kerry Condon"
+    ],
+    "rating": "PG-13"
+  }
+]

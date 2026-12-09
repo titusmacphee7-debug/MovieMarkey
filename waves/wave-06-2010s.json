@@ -1,0 +1,838 @@
+[
+  {
+    "title": "The Dark Knight Rises",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Thriller"
+    ],
+    "director": "Christopher Nolan",
+    "runtime": 164,
+    "cast": [
+      "Christian Bale",
+      "Tom Hardy",
+      "Anne Hathaway"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Skyfall",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Sam Mendes",
+    "runtime": 143,
+    "cast": [
+      "Daniel Craig",
+      "Javier Bardem",
+      "Naomie Harris"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Mission: Impossible – Fallout",
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Christopher McQuarrie",
+    "runtime": 147,
+    "cast": [
+      "Tom Cruise",
+      "Henry Cavill",
+      "Ving Rhames"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Captain America: The Winter Soldier",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Anthony Russo & Joe Russo",
+    "runtime": 136,
+    "cast": [
+      "Chris Evans",
+      "Scarlett Johansson",
+      "Sebastian Stan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Avengers: Infinity War",
+    "year": 2018,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Anthony Russo & Joe Russo",
+    "runtime": 149,
+    "cast": [
+      "Robert Downey Jr.",
+      "Chris Hemsworth",
+      "Josh Brolin"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Thor: Ragnarok",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Taika Waititi",
+    "runtime": 130,
+    "cast": [
+      "Chris Hemsworth",
+      "Tom Hiddleston",
+      "Cate Blanchett"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Wonder Woman",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Patty Jenkins",
+    "runtime": 141,
+    "cast": [
+      "Gal Gadot",
+      "Chris Pine",
+      "Robin Wright"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Deadpool",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Comedy"
+    ],
+    "director": "Tim Miller",
+    "runtime": 108,
+    "cast": [
+      "Ryan Reynolds",
+      "Morena Baccarin",
+      "T.J. Miller"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Star Wars: The Force Awakens",
+    "year": 2015,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "J.J. Abrams",
+    "runtime": 138,
+    "cast": [
+      "Daisy Ridley",
+      "John Boyega",
+      "Harrison Ford"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Rogue One: A Star Wars Story",
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "Gareth Edwards",
+    "runtime": 133,
+    "cast": [
+      "Felicity Jones",
+      "Diego Luna",
+      "Alan Tudyk"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Frozen",
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Chris Buck & Jennifer Lee",
+    "runtime": 102,
+    "cast": [
+      "Kristen Bell",
+      "Idina Menzel",
+      "Jonathan Groff"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Zootopia",
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Byron Howard & Rich Moore",
+    "runtime": 108,
+    "cast": [
+      "Ginnifer Goodwin",
+      "Jason Bateman",
+      "Idris Elba"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Moana",
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Ron Clements & John Musker",
+    "runtime": 107,
+    "cast": [
+      "Auliʻi Cravalho",
+      "Dwayne Johnson",
+      "Rachel House"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "How to Train Your Dragon",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Dean DeBlois & Chris Sanders",
+    "runtime": 98,
+    "cast": [
+      "Jay Baruchel",
+      "Gerard Butler",
+      "America Ferrera"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Toy Story 3",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Lee Unkrich",
+    "runtime": 103,
+    "cast": [
+      "Tom Hanks",
+      "Tim Allen",
+      "Joan Cusack"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Lego Movie",
+    "year": 2014,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Phil Lord & Christopher Miller",
+    "runtime": 100,
+    "cast": [
+      "Chris Pratt",
+      "Elizabeth Banks",
+      "Will Ferrell"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Revenant",
+    "year": 2015,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Western"
+    ],
+    "director": "Alejandro G. Iñárritu",
+    "runtime": 156,
+    "cast": [
+      "Leonardo DiCaprio",
+      "Tom Hardy",
+      "Will Poulter"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Birdman",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Alejandro G. Iñárritu",
+    "runtime": 119,
+    "cast": [
+      "Michael Keaton",
+      "Edward Norton",
+      "Emma Stone"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Hateful Eight",
+    "year": 2015,
+    "genres": [
+      "Western",
+      "Crime",
+      "Mystery"
+    ],
+    "director": "Quentin Tarantino",
+    "runtime": 168,
+    "cast": [
+      "Samuel L. Jackson",
+      "Kurt Russell",
+      "Jennifer Jason Leigh"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Black Swan",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Horror"
+    ],
+    "director": "Darren Aronofsky",
+    "runtime": 108,
+    "cast": [
+      "Natalie Portman",
+      "Mila Kunis",
+      "Vincent Cassel"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Girl with the Dragon Tattoo",
+    "year": 2011,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "David Fincher",
+    "runtime": 158,
+    "cast": [
+      "Daniel Craig",
+      "Rooney Mara",
+      "Christopher Plummer"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hell or High Water",
+    "year": 2016,
+    "genres": [
+      "Crime",
+      "Western",
+      "Thriller"
+    ],
+    "director": "David Mackenzie",
+    "runtime": 102,
+    "cast": [
+      "Chris Pine",
+      "Ben Foster",
+      "Jeff Bridges"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Wind River",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Taylor Sheridan",
+    "runtime": 107,
+    "cast": [
+      "Jeremy Renner",
+      "Elizabeth Olsen",
+      "Graham Greene"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Looper",
+    "year": 2012,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Rian Johnson",
+    "runtime": 119,
+    "cast": [
+      "Joseph Gordon-Levitt",
+      "Bruce Willis",
+      "Emily Blunt"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Annihilation",
+    "year": 2018,
+    "genres": [
+      "Sci-Fi",
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Alex Garland",
+    "runtime": 115,
+    "cast": [
+      "Natalie Portman",
+      "Jennifer Jason Leigh",
+      "Tessa Thompson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Room",
+    "year": 2015,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Lenny Abrahamson",
+    "runtime": 118,
+    "cast": [
+      "Brie Larson",
+      "Jacob Tremblay",
+      "Joan Allen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Manchester by the Sea",
+    "year": 2016,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Kenneth Lonergan",
+    "runtime": 137,
+    "cast": [
+      "Casey Affleck",
+      "Michelle Williams",
+      "Kyle Chandler"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Big Short",
+    "year": 2015,
+    "genres": [
+      "Biography",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Adam McKay",
+    "runtime": 130,
+    "cast": [
+      "Christian Bale",
+      "Steve Carell",
+      "Ryan Gosling"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Rocketman",
+    "year": 2019,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Musical"
+    ],
+    "director": "Dexter Fletcher",
+    "runtime": 121,
+    "cast": [
+      "Taron Egerton",
+      "Jamie Bell",
+      "Richard Madden"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Star Is Born",
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "Musical",
+      "Romance"
+    ],
+    "director": "Bradley Cooper",
+    "runtime": 136,
+    "cast": [
+      "Lady Gaga",
+      "Bradley Cooper",
+      "Sam Elliott"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Eighth Grade",
+    "year": 2018,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Bo Burnham",
+    "runtime": 93,
+    "cast": [
+      "Elsie Fisher",
+      "Josh Hamilton",
+      "Emily Robinson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Perks of Being a Wallflower",
+    "year": 2012,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Stephen Chbosky",
+    "runtime": 103,
+    "cast": [
+      "Logan Lerman",
+      "Emma Watson",
+      "Ezra Miller"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Booksmart",
+    "year": 2019,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Olivia Wilde",
+    "runtime": 102,
+    "cast": [
+      "Kaitlyn Dever",
+      "Beanie Feldstein",
+      "Jessica Williams"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "21 Jump Street",
+    "year": 2012,
+    "genres": [
+      "Comedy",
+      "Action",
+      "Crime"
+    ],
+    "director": "Phil Lord & Christopher Miller",
+    "runtime": 109,
+    "cast": [
+      "Jonah Hill",
+      "Channing Tatum",
+      "Brie Larson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Bridesmaids",
+    "year": 2011,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Paul Feig",
+    "runtime": 125,
+    "cast": [
+      "Kristen Wiig",
+      "Maya Rudolph",
+      "Rose Byrne"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Nice Guys",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Shane Black",
+    "runtime": 116,
+    "cast": [
+      "Russell Crowe",
+      "Ryan Gosling",
+      "Angourie Rice"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "What We Do in the Shadows",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Horror"
+    ],
+    "director": "Jemaine Clement & Taika Waititi",
+    "runtime": 86,
+    "cast": [
+      "Jemaine Clement",
+      "Taika Waititi",
+      "Jonathan Brugh"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hunt for the Wilderpeople",
+    "year": 2016,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Taika Waititi",
+    "runtime": 101,
+    "cast": [
+      "Sam Neill",
+      "Julian Dennison",
+      "Rima Te Wiata"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Jojo Rabbit",
+    "year": 2019,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "War"
+    ],
+    "director": "Taika Waititi",
+    "runtime": 108,
+    "cast": [
+      "Roman Griffin Davis",
+      "Thomasin McKenzie",
+      "Scarlett Johansson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Witch",
+    "year": 2015,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Fantasy"
+    ],
+    "director": "Robert Eggers",
+    "runtime": 92,
+    "cast": [
+      "Anya Taylor-Joy",
+      "Ralph Ineson",
+      "Kate Dickie"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Midsommar",
+    "year": 2019,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "Ari Aster",
+    "runtime": 148,
+    "cast": [
+      "Florence Pugh",
+      "Jack Reynor",
+      "William Jackson Harper"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "It",
+    "year": 2017,
+    "genres": [
+      "Horror",
+      "Fantasy"
+    ],
+    "director": "Andy Muschietti",
+    "runtime": 135,
+    "cast": [
+      "Bill Skarsgård",
+      "Jaeden Martell",
+      "Finn Wolfhard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Train to Busan",
+    "year": 2016,
+    "genres": [
+      "Horror",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Yeon Sang-ho",
+    "runtime": 118,
+    "cast": [
+      "Gong Yoo",
+      "Jung Yu-mi",
+      "Ma Dong-seok"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Life of Pi",
+    "year": 2012,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Ang Lee",
+    "runtime": 127,
+    "cast": [
+      "Suraj Sharma",
+      "Irrfan Khan",
+      "Adil Hussain"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Les Misérables",
+    "year": 2012,
+    "genres": [
+      "Musical",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Tom Hooper",
+    "runtime": 158,
+    "cast": [
+      "Hugh Jackman",
+      "Russell Crowe",
+      "Anne Hathaway"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "John Wick: Chapter 2",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Chad Stahelski",
+    "runtime": 122,
+    "cast": [
+      "Keanu Reeves",
+      "Riccardo Scamarcio",
+      "Ian McShane"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Raid",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Gareth Evans",
+    "runtime": 101,
+    "cast": [
+      "Iko Uwais",
+      "Joe Taslim",
+      "Donny Alamsyah"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Marriage Story",
+    "year": 2019,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Noah Baumbach",
+    "runtime": 137,
+    "cast": [
+      "Adam Driver",
+      "Scarlett Johansson",
+      "Laura Dern"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Portrait of a Lady on Fire",
+    "year": 2019,
+    "genres": [
+      "Drama",
+      "Romance",
+      "History"
+    ],
+    "director": "Céline Sciamma",
+    "runtime": 122,
+    "cast": [
+      "Noémie Merlant",
+      "Adèle Haenel",
+      "Luàna Bajrami"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Irishman",
+    "year": 2019,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Martin Scorsese",
+    "runtime": 209,
+    "cast": [
+      "Robert De Niro",
+      "Al Pacino",
+      "Joe Pesci"
+    ],
+    "rating": "R"
+  }
+]
