@@ -55,7 +55,7 @@ Then this happens: the files and the real database drift apart, and the tests st
   Basic sign-in (name, email, photo) needs no review from Google.
 - **Microsoft: later, optional.** Same idea, in Microsoft Entra; Supabase calls it "Azure".
 
-## 4. Secrets for the server functions: `TMDB_TOKEN` done, `SITE_URL` to do
+## 4. Secrets for the server functions: done (Dec 8, 2026)
 
 Secrets go into Supabase, never into the code, the page or a chat. Claude can open the form
 for each one (the value goes straight into the Supabase dashboard, Claude never sees it):
@@ -63,7 +63,7 @@ for each one (the value goes straight into the Supabase dashboard, Claude never 
 | Name | Value |
 | --- | --- |
 | `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
-| `SITE_URL` | `https://titusmacphee7-debug.github.io` (not saved yet: add before launch) |
+| `SITE_URL` | `https://titusmacphee7-debug.github.io` |
 
 ## 5. Server functions: `movies` done
 
