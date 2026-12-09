@@ -163,7 +163,7 @@ function draw() {
   const slot = $("#sheet");
   if (!ui.justOpened) slot.classList.remove("in"); // the open animation plays once, not on every redraw
   replaceKeeping(slot, sheet);
-  document.body.classList.toggle("locked", Boolean(sheet));
+  document.body.classList.toggle("no-scroll", Boolean(sheet)); // not "locked": that name is the 🔒 review line's style
   if (ui.justOpened && sheet) {
     const panel = slot.querySelector(".sheet, .side");
     if (panel && ui.sheetOrigin && ui.sheet) panel.style.transformOrigin = `${ui.sheetOrigin.x}% ${ui.sheetOrigin.y}%`;

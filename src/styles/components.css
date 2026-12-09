@@ -108,9 +108,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .rv{flex:1}
 .rv p{margin:6px 0 0;white-space:pre-wrap}
 .locked,.lockline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-/* :not(body): the page itself gets class "locked" while a sheet is open, and that must not
-   shrink every icon in the sheet to lock-icon size. */
-.locked:not(body) svg,.lockline svg{width:16px;height:16px;flex:none}
+.locked svg,.lockline svg{width:16px;height:16px;flex:none}
 .cast li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .plain li{position:relative;padding:4px 0 4px 18px}
 .plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}

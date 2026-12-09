@@ -20,7 +20,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.locked{overflow:hidden}
+body.no-scroll{overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 h2,h3{margin:0;line-height:1.1;text-wrap:balance}
@@ -187,9 +187,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .rv{flex:1}
 .rv p{margin:6px 0 0;white-space:pre-wrap}
 .locked,.lockline{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:14px}
-/* :not(body): the page itself gets class "locked" while a sheet is open, and that must not
-   shrink every icon in the sheet to lock-icon size. */
-.locked:not(body) svg,.lockline svg{width:16px;height:16px;flex:none}
+.locked svg,.lockline svg{width:16px;height:16px;flex:none}
 .cast li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .plain li{position:relative;padding:4px 0 4px 18px}
 .plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}
@@ -15373,7 +15371,7 @@ Reply with JSON only: {"summary": "..."}`;
     const slot = $("#sheet");
     if (!ui.justOpened) slot.classList.remove("in");
     replaceKeeping(slot, sheet);
-    document.body.classList.toggle("locked", Boolean(sheet));
+    document.body.classList.toggle("no-scroll", Boolean(sheet));
     if (ui.justOpened && sheet) {
       const panel2 = slot.querySelector(".sheet, .side");
       if (panel2 && ui.sheetOrigin && ui.sheet) panel2.style.transformOrigin = `${ui.sheetOrigin.x}% ${ui.sheetOrigin.y}%`;
