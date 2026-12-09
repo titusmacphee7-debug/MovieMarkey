@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>MovieMarkey: coming soon</title>
+<meta name="description" content="MovieMarkey: a movie watchlist, reviews and a taste profile you share with friends. Coming soon.">
+<style>
+  :root{color-scheme:dark;--bg:#140a10;--surface:#1f1119;--line:#3d2632;--ink:#fbeee4;--muted:#c9aab5;--red:#e8343e;--gold:#ffd23f}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
+  main{max-width:520px;text-align:center}
+  h1{font:800 clamp(40px,11vw,64px)/1 Impact,"Arial Narrow",sans-serif;letter-spacing:.02em;margin:18px 0 8px;text-transform:uppercase}
+  h1 span{color:var(--red)}
+  p{margin:0 0 14px;color:var(--muted)}
+  .bubble{display:inline-block;background:var(--ink);color:#1b0b10;border-radius:16px;padding:10px 16px;margin-top:6px;font-weight:600}
+  ul{list-style:none;padding:0;margin:22px 0;display:grid;gap:8px;text-align:left}
+  li{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+  li b{color:var(--gold)}
+  footer{margin-top:28px;font-size:13px;color:var(--muted)}
+  svg{animation:hop 2.4s ease-in-out infinite}
+  @keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-10px)}}
+  @media (prefers-reduced-motion:reduce){svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 80 100" width="88" height="110" role="img" aria-label="Markey, the MovieMarkey bookmark">
+    <ellipse cx="40" cy="96" rx="24" ry="3.5" fill="#000" opacity=".25"/>
+    <path d="M10 66q-8 2-8-6" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M70 66q8 2 8-8" stroke="#b01e35" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M18 4h44a8 8 0 0 1 8 8v80L40 74 10 92V12a8 8 0 0 1 8-8z" fill="#e8343e"/>
+    <path d="M52 4h10a8 8 0 0 1 8 8v80L52 81z" fill="#b01e35"/>
+    <path d="M16 8q-3 2-3 8v60" stroke="#ff8a95" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+    <rect x="22" y="4" width="36" height="9" rx="2" fill="#ffd23f"/>
+    <circle cx="25" cy="47" r="4" fill="#ff7a88" opacity=".7"/><circle cx="55" cy="47" r="4" fill="#ff7a88" opacity=".7"/>
+    <circle cx="31" cy="38" r="4.2" fill="#1b0b10"/><circle cx="49" cy="38" r="4.2" fill="#1b0b10"/><circle cx="32.5" cy="36.5" r="1.4" fill="#fff"/><circle cx="50.5" cy="36.5" r="1.4" fill="#fff"/>
+    <path d="M33 48q7 7 14 0" stroke="#1b0b10" stroke-width="2.6" fill="#7a1020" stroke-linecap="round"/>
+  </svg>
+  <div class="bubble">Mark it. Rate it. Share it.</div>
+  <h1>Movie<span>Markey</span></h1>
+  <p>A home for every movie you want to watch and every thought you have after.</p>
+  <ul>
+    <li><b>Watchlist:</b> mark movies to watch and log the ones you've seen.</li>
+    <li><b>Reviews:</b> friends only see your review if they've watched the movie too.</li>
+    <li><b>For You:</b> picks based on your ratings and your friends' taste.</li>
+  </ul>
+  <p>Coming soon. A free, non-commercial hobby project.</p>
+  <footer>© 2026 MovieMarkey</footer>
+</main>
+</body>
+</html>
