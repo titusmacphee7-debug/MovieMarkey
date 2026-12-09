@@ -1,0 +1,1672 @@
+[
+  {
+    "title": "Iron Man 2",
+    "year": 2010,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Jon Favreau",
+    "runtime": 124,
+    "cast": [
+      "Robert Downey Jr.",
+      "Gwyneth Paltrow",
+      "Don Cheadle"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Suicide Squad",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "David Ayer",
+    "runtime": 122,
+    "cast": [
+      "Will Smith",
+      "Jared Leto",
+      "Margot Robbie"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Batman v Superman: Dawn of Justice",
+    "year": 2016,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Zack Snyder",
+    "runtime": 152,
+    "cast": [
+      "Ben Affleck",
+      "Henry Cavill",
+      "Jesse Eisenberg"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Thor: The Dark World",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Alan Taylor",
+    "runtime": 112,
+    "cast": [
+      "Chris Hemsworth",
+      "Natalie Portman",
+      "Tom Hiddleston"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Bohemian Rhapsody",
+    "year": 2018,
+    "genres": [
+      "Musical",
+      "Drama"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 135,
+    "cast": [
+      "Rami Malek",
+      "Gwilym Lee",
+      "Ben Hardy"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Venom",
+    "year": 2018,
+    "genres": [
+      "Sci-Fi",
+      "Action"
+    ],
+    "director": "Ruben Fleischer",
+    "runtime": 112,
+    "cast": [
+      "Tom Hardy",
+      "Michelle Williams",
+      "Riz Ahmed"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "I Am Legend",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Francis Lawrence",
+    "runtime": 101,
+    "cast": [
+      "Will Smith",
+      "Alice Braga",
+      "Charlie Tahan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Lucy",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Luc Besson",
+    "runtime": 89,
+    "cast": [
+      "Scarlett Johansson",
+      "Morgan Freeman",
+      "Choi Min-sik"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Now You See Me",
+    "year": 2013,
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Louis Leterrier",
+    "runtime": 116,
+    "cast": [
+      "Jesse Eisenberg",
+      "Woody Harrelson",
+      "Isla Fisher"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Hunger Games: Mockingjay - Part 1",
+    "year": 2014,
+    "genres": [
+      "Sci-Fi",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Francis Lawrence",
+    "runtime": 123,
+    "cast": [
+      "Jennifer Lawrence",
+      "Josh Hutcherson",
+      "Liam Hemsworth"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "World War Z",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Horror",
+      "Sci-Fi"
+    ],
+    "director": "Marc Forster",
+    "runtime": 116,
+    "cast": [
+      "Brad Pitt",
+      "Mireille Enos",
+      "Daniella Kertesz"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "X-Men: Days of Future Past",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 132,
+    "cast": [
+      "Hugh Jackman",
+      "James McAvoy",
+      "Michael Fassbender"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Léon: The Professional",
+    "year": 1994,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Action"
+    ],
+    "director": "Luc Besson",
+    "runtime": 111,
+    "cast": [
+      "Jean Reno",
+      "Natalie Portman",
+      "Gary Oldman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Charlie and the Chocolate Factory",
+    "year": 2005,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Tim Burton",
+    "runtime": 115,
+    "cast": [
+      "Johnny Depp",
+      "Freddie Highmore",
+      "David Kelly"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Beauty and the Beast",
+    "year": 2017,
+    "genres": [
+      "Family",
+      "Fantasy",
+      "Romance"
+    ],
+    "director": "Bill Condon",
+    "runtime": 129,
+    "cast": [
+      "Emma Watson",
+      "Dan Stevens",
+      "Luke Evans"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Pirates of the Caribbean: On Stranger Tides",
+    "year": 2011,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Rob Marshall",
+    "runtime": 136,
+    "cast": [
+      "Johnny Depp",
+      "Penélope Cruz",
+      "Geoffrey Rush"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Sherlock Holmes",
+    "year": 2009,
+    "genres": [
+      "Action",
+      "Mystery",
+      "Crime"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 129,
+    "cast": [
+      "Robert Downey Jr.",
+      "Jude Law",
+      "Rachel McAdams"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Alice in Wonderland",
+    "year": 2010,
+    "genres": [
+      "Family",
+      "Fantasy",
+      "Adventure"
+    ],
+    "director": "Tim Burton",
+    "runtime": 108,
+    "cast": [
+      "Mia Wasikowska",
+      "Johnny Depp",
+      "Anne Hathaway"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Amazing Spider-Man 2",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Marc Webb",
+    "runtime": 141,
+    "cast": [
+      "Andrew Garfield",
+      "Emma Stone",
+      "Jamie Foxx"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Jumanji: Welcome to the Jungle",
+    "year": 2017,
+    "genres": [
+      "Adventure",
+      "Comedy",
+      "Fantasy"
+    ],
+    "director": "Jake Kasdan",
+    "runtime": 119,
+    "cast": [
+      "Dwayne Johnson",
+      "Kevin Hart",
+      "Jack Black"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Passengers",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "director": "Morten Tyldum",
+    "runtime": 116,
+    "cast": [
+      "Jennifer Lawrence",
+      "Chris Pratt",
+      "Michael Sheen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "X-Men: Apocalypse",
+    "year": 2016,
+    "genres": [
+      "Sci-Fi",
+      "Fantasy",
+      "Action"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 144,
+    "cast": [
+      "James McAvoy",
+      "Michael Fassbender",
+      "Jennifer Lawrence"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Curious Case of Benjamin Button",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Fantasy",
+      "Romance"
+    ],
+    "director": "David Fincher",
+    "runtime": 166,
+    "cast": [
+      "Brad Pitt",
+      "Cate Blanchett",
+      "Taraji P. Henson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Justice League",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Zack Snyder",
+    "runtime": 120,
+    "cast": [
+      "Ben Affleck",
+      "Henry Cavill",
+      "Amy Adams"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Maleficent",
+    "year": 2014,
+    "genres": [
+      "Fantasy",
+      "Adventure",
+      "Action"
+    ],
+    "director": "Robert Stromberg",
+    "runtime": 97,
+    "cast": [
+      "Angelina Jolie",
+      "Elle Fanning",
+      "Imelda Staunton"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "American Sniper",
+    "year": 2014,
+    "genres": [
+      "War",
+      "Action"
+    ],
+    "director": "Clint Eastwood",
+    "runtime": 133,
+    "cast": [
+      "Bradley Cooper",
+      "Sienna Miller",
+      "Kyle Gallner"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Divergent",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Neil Burger",
+    "runtime": 140,
+    "cast": [
+      "Shailene Woodley",
+      "Theo James",
+      "Ashley Judd"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Hunger Games: Mockingjay - Part 2",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Francis Lawrence",
+    "runtime": 137,
+    "cast": [
+      "Jennifer Lawrence",
+      "Josh Hutcherson",
+      "Woody Harrelson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Zombieland",
+    "year": 2009,
+    "genres": [
+      "Comedy",
+      "Horror"
+    ],
+    "director": "Ruben Fleischer",
+    "runtime": 88,
+    "cast": [
+      "Jesse Eisenberg",
+      "Woody Harrelson",
+      "Emma Stone"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ted",
+    "year": 2012,
+    "genres": [
+      "Comedy",
+      "Fantasy"
+    ],
+    "director": "Seth MacFarlane",
+    "runtime": 107,
+    "cast": [
+      "Mark Wahlberg",
+      "Mila Kunis",
+      "Seth MacFarlane"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "American Beauty",
+    "year": 1999,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Sam Mendes",
+    "runtime": 122,
+    "cast": [
+      "Kevin Spacey",
+      "Annette Bening",
+      "Thora Birch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Fury",
+    "year": 2014,
+    "genres": [
+      "War",
+      "Drama",
+      "Action"
+    ],
+    "director": "David Ayer",
+    "runtime": 135,
+    "cast": [
+      "Brad Pitt",
+      "Shia LaBeouf",
+      "Logan Lerman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Incredible Hulk",
+    "year": 2008,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "Louis Leterrier",
+    "runtime": 114,
+    "cast": [
+      "Edward Norton",
+      "Liv Tyler",
+      "Tim Roth"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Pirates of the Caribbean: Dead Men Tell No Tales",
+    "year": 2017,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Joachim Rønning & Espen Sandberg",
+    "runtime": 129,
+    "cast": [
+      "Johnny Depp",
+      "Javier Bardem",
+      "Geoffrey Rush"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "2012",
+    "year": 2009,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Roland Emmerich",
+    "runtime": 158,
+    "cast": [
+      "John Cusack",
+      "Amanda Peet",
+      "Chiwetel Ejiofor"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "American History X",
+    "year": 1998,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Tony Kaye",
+    "runtime": 119,
+    "cast": [
+      "Edward Norton",
+      "Edward Furlong",
+      "Beverly D'Angelo"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "American Psycho",
+    "year": 2000,
+    "genres": [
+      "Thriller",
+      "Drama",
+      "Crime"
+    ],
+    "director": "Mary Harron",
+    "runtime": 102,
+    "cast": [
+      "Christian Bale",
+      "Justin Theroux",
+      "Josh Lucas"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Call Me by Your Name",
+    "year": 2017,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Luca Guadagnino",
+    "runtime": 132,
+    "cast": [
+      "Timothée Chalamet",
+      "Armie Hammer",
+      "Michael Stuhlbarg"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Kick-Ass",
+    "year": 2010,
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "director": "Matthew Vaughn",
+    "runtime": 118,
+    "cast": [
+      "Aaron Taylor-Johnson",
+      "Chloë Grace Moretz",
+      "Nicolas Cage"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "X-Men",
+    "year": 2000,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 104,
+    "cast": [
+      "Hugh Jackman",
+      "Patrick Stewart",
+      "Ian McKellen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Fifty Shades of Grey",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Thriller"
+    ],
+    "director": "Sam Taylor-Johnson",
+    "runtime": 125,
+    "cast": [
+      "Dakota Johnson",
+      "Jamie Dornan",
+      "Jennifer Ehle"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "In Time",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Sci-Fi"
+    ],
+    "director": "Andrew Niccol",
+    "runtime": 109,
+    "cast": [
+      "Amanda Seyfried",
+      "Justin Timberlake",
+      "Cillian Murphy"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Fifth Element",
+    "year": 1997,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "Luc Besson",
+    "runtime": 126,
+    "cast": [
+      "Bruce Willis",
+      "Milla Jovovich",
+      "Gary Oldman"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Oblivion",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Joseph Kosinski",
+    "runtime": 124,
+    "cast": [
+      "Tom Cruise",
+      "Morgan Freeman",
+      "Olga Kurylenko"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Usual Suspects",
+    "year": 1995,
+    "genres": [
+      "Drama",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 106,
+    "cast": [
+      "Stephen Baldwin",
+      "Gabriel Byrne",
+      "Benicio del Toro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Now You See Me 2",
+    "year": 2016,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Jon M. Chu",
+    "runtime": 129,
+    "cast": [
+      "Jesse Eisenberg",
+      "Mark Ruffalo",
+      "Woody Harrelson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Limitless",
+    "year": 2011,
+    "genres": [
+      "Thriller",
+      "Mystery",
+      "Sci-Fi"
+    ],
+    "director": "Neil Burger",
+    "runtime": 106,
+    "cast": [
+      "Bradley Cooper",
+      "Robert De Niro",
+      "Abbie Cornish"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Bruce Almighty",
+    "year": 2003,
+    "genres": [
+      "Fantasy",
+      "Comedy"
+    ],
+    "director": "Tom Shadyac",
+    "runtime": 101,
+    "cast": [
+      "Jim Carrey",
+      "Morgan Freeman",
+      "Jennifer Aniston"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Black Widow",
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Cate Shortland",
+    "runtime": 134,
+    "cast": [
+      "Scarlett Johansson",
+      "Florence Pugh",
+      "Rachel Weisz"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Fantastic Beasts: The Crimes of Grindelwald",
+    "year": 2018,
+    "genres": [
+      "Fantasy",
+      "Adventure"
+    ],
+    "director": "David Yates",
+    "runtime": 134,
+    "cast": [
+      "Eddie Redmayne",
+      "Katherine Waterston",
+      "Dan Fogler"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "X-Men Origins: Wolverine",
+    "year": 2009,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Gavin Hood",
+    "runtime": 107,
+    "cast": [
+      "Hugh Jackman",
+      "Liev Schreiber",
+      "Danny Huston"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Mr. & Mrs. Smith",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Doug Liman",
+    "runtime": 120,
+    "cast": [
+      "Angelina Jolie",
+      "Brad Pitt",
+      "Vince Vaughn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Hangover Part II",
+    "year": 2011,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Todd Phillips",
+    "runtime": 102,
+    "cast": [
+      "Bradley Cooper",
+      "Ed Helms",
+      "Zach Galifianakis"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Spectre",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Thriller"
+    ],
+    "director": "Sam Mendes",
+    "runtime": 148,
+    "cast": [
+      "Daniel Craig",
+      "Christoph Waltz",
+      "Léa Seydoux"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Furious 7",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "James Wan",
+    "runtime": 138,
+    "cast": [
+      "Vin Diesel",
+      "Paul Walker",
+      "Dwayne Johnson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Venom: Let There Be Carnage",
+    "year": 2021,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Adventure"
+    ],
+    "director": "Andy Serkis",
+    "runtime": 97,
+    "cast": [
+      "Tom Hardy",
+      "Woody Harrelson",
+      "Michelle Williams"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Kingsman: The Golden Circle",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Comedy",
+      "Action"
+    ],
+    "director": "Matthew Vaughn",
+    "runtime": 141,
+    "cast": [
+      "Taron Egerton",
+      "Colin Firth",
+      "Julianne Moore"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Requiem for a Dream",
+    "year": 2000,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Darren Aronofsky",
+    "runtime": 102,
+    "cast": [
+      "Ellen Burstyn",
+      "Jared Leto",
+      "Jennifer Connelly"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Fast & Furious 6",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Justin Lin",
+    "runtime": 130,
+    "cast": [
+      "Vin Diesel",
+      "Paul Walker",
+      "Dwayne Johnson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Minions",
+    "year": 2015,
+    "genres": [
+      "Family",
+      "Animation",
+      "Adventure"
+    ],
+    "director": "Kyle Balda & Pierre Coffin",
+    "runtime": 91,
+    "cast": [
+      "Pierre Coffin",
+      "Sandra Bullock",
+      "Jon Hamm"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "X2",
+    "year": 2003,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Bryan Singer",
+    "runtime": 133,
+    "cast": [
+      "Hugh Jackman",
+      "Patrick Stewart",
+      "Ian McKellen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Matrix Revolutions",
+    "year": 2003,
+    "genres": [
+      "Action",
+      "Thriller",
+      "Sci-Fi"
+    ],
+    "director": "Lilly Wachowski & Lana Wachowski",
+    "runtime": 129,
+    "cast": [
+      "Keanu Reeves",
+      "Laurence Fishburne",
+      "Carrie-Anne Moss"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Maze Runner: The Scorch Trials",
+    "year": 2015,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Thriller"
+    ],
+    "director": "Wes Ball",
+    "runtime": 131,
+    "cast": [
+      "Dylan O'Brien",
+      "Kaya Scodelario",
+      "Thomas Brodie-Sangster"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Men in Black 3",
+    "year": 2012,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Barry Sonnenfeld",
+    "runtime": 106,
+    "cast": [
+      "Will Smith",
+      "Tommy Lee Jones",
+      "Josh Brolin"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Zack Snyder's Justice League",
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Zack Snyder",
+    "runtime": 242,
+    "cast": [
+      "Ben Affleck",
+      "Henry Cavill",
+      "Gal Gadot"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sherlock Holmes: A Game of Shadows",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Mystery"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 129,
+    "cast": [
+      "Robert Downey Jr.",
+      "Jude Law",
+      "Noomi Rapace"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Birds of Prey (and the Fantabulous Emancipation of One Harley Quinn)",
+    "year": 2020,
+    "genres": [
+      "Action",
+      "Crime"
+    ],
+    "director": "Cathy Yan",
+    "runtime": 109,
+    "cast": [
+      "Margot Robbie",
+      "Rosie Perez",
+      "Mary Elizabeth Winstead"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Fate of the Furious",
+    "year": 2017,
+    "genres": [
+      "Action",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "F. Gary Gray",
+    "runtime": 136,
+    "cast": [
+      "Vin Diesel",
+      "Jason Statham",
+      "Dwayne Johnson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Home Alone 2: Lost in New York",
+    "year": 1992,
+    "genres": [
+      "Comedy",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Chris Columbus",
+    "runtime": 120,
+    "cast": [
+      "Macaulay Culkin",
+      "Joe Pesci",
+      "Daniel Stern"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Men in Black II",
+    "year": 2002,
+    "genres": [
+      "Action",
+      "Comedy",
+      "Sci-Fi"
+    ],
+    "director": "Barry Sonnenfeld",
+    "runtime": 88,
+    "cast": [
+      "Tommy Lee Jones",
+      "Will Smith",
+      "Rip Torn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Pursuit of Happyness",
+    "year": 2006,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Gabriele Muccino",
+    "runtime": 117,
+    "cast": [
+      "Will Smith",
+      "Jaden Smith",
+      "Thandiwe Newton"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Lion King",
+    "year": 2019,
+    "genres": [
+      "Adventure",
+      "Drama",
+      "Family"
+    ],
+    "director": "Jon Favreau",
+    "runtime": 118,
+    "cast": [
+      "Chiwetel Ejiofor",
+      "John Oliver",
+      "Donald Glover"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Bird Box",
+    "year": 2018,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Susanne Bier",
+    "runtime": 124,
+    "cast": [
+      "Sandra Bullock",
+      "Trevante Rhodes",
+      "John Malkovich"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Godzilla vs. Kong",
+    "year": 2021,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Adam Wingard",
+    "runtime": 114,
+    "cast": [
+      "Alexander Skarsgård",
+      "Rebecca Hall",
+      "Kaylee Hottle"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Aladdin",
+    "year": 2019,
+    "genres": [
+      "Adventure",
+      "Fantasy",
+      "Romance"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 127,
+    "cast": [
+      "Mena Massoud",
+      "Will Smith",
+      "Naomi Scott"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Murder on the Orient Express",
+    "year": 2017,
+    "genres": [
+      "Mystery",
+      "Drama",
+      "Crime"
+    ],
+    "director": "Kenneth Branagh",
+    "runtime": 114,
+    "cast": [
+      "Kenneth Branagh",
+      "Tom Bateman",
+      "Michelle Pfeiffer"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "X-Men: The Last Stand",
+    "year": 2006,
+    "genres": [
+      "Adventure",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Brett Ratner",
+    "runtime": 104,
+    "cast": [
+      "Hugh Jackman",
+      "Halle Berry",
+      "Ian McKellen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Wolverine",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "James Mangold",
+    "runtime": 126,
+    "cast": [
+      "Hugh Jackman",
+      "Tao Okamoto",
+      "Rila Fukushima"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Miss Peregrine's Home for Peculiar Children",
+    "year": 2016,
+    "genres": [
+      "Adventure",
+      "Fantasy"
+    ],
+    "director": "Tim Burton",
+    "runtime": 127,
+    "cast": [
+      "Eva Green",
+      "Asa Butterfield",
+      "Samuel L. Jackson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Corpse Bride",
+    "year": 2005,
+    "genres": [
+      "Romance",
+      "Fantasy",
+      "Animation"
+    ],
+    "director": "Mike Johnson & Tim Burton",
+    "runtime": 77,
+    "cast": [
+      "Johnny Depp",
+      "Helena Bonham Carter",
+      "Emily Watson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Ice Age: The Meltdown",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Carlos Saldanha",
+    "runtime": 91,
+    "cast": [
+      "Ray Romano",
+      "John Leguizamo",
+      "Denis Leary"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Insurgent",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Thriller"
+    ],
+    "director": "Robert Schwentke",
+    "runtime": 119,
+    "cast": [
+      "Shailene Woodley",
+      "Theo James",
+      "Miles Teller"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Sonic the Hedgehog",
+    "year": 2020,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Comedy"
+    ],
+    "director": "Jeff Fowler",
+    "runtime": 99,
+    "cast": [
+      "Ben Schwartz",
+      "James Marsden",
+      "Tika Sumpter"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Pianist",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "War"
+    ],
+    "director": "Roman Polanski",
+    "runtime": 150,
+    "cast": [
+      "Adrien Brody",
+      "Thomas Kretschmann",
+      "Frank Finlay"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Hancock",
+    "year": 2008,
+    "genres": [
+      "Fantasy",
+      "Action"
+    ],
+    "director": "Peter Berg",
+    "runtime": 92,
+    "cast": [
+      "Will Smith",
+      "Charlize Theron",
+      "Jason Bateman"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Alita: Battle Angel",
+    "year": 2019,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Adventure"
+    ],
+    "director": "Robert Rodriguez",
+    "runtime": 122,
+    "cast": [
+      "Rosa Salazar",
+      "Christoph Waltz",
+      "Jennifer Connelly"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Da Vinci Code",
+    "year": 2006,
+    "genres": [
+      "Thriller",
+      "Mystery"
+    ],
+    "director": "Ron Howard",
+    "runtime": 149,
+    "cast": [
+      "Tom Hanks",
+      "Audrey Tautou",
+      "Ian McKellen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Cruella",
+    "year": 2021,
+    "genres": [
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Craig Gillespie",
+    "runtime": 134,
+    "cast": [
+      "Emma Stone",
+      "Emma Thompson",
+      "Joel Fry"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Watchmen",
+    "year": 2009,
+    "genres": [
+      "Mystery",
+      "Action",
+      "Sci-Fi"
+    ],
+    "director": "Zack Snyder",
+    "runtime": 163,
+    "cast": [
+      "Malin Akerman",
+      "Patrick Wilson",
+      "Billy Crudup"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Fantastic Four",
+    "year": 2005,
+    "genres": [
+      "Action",
+      "Fantasy",
+      "Sci-Fi"
+    ],
+    "director": "Tim Story",
+    "runtime": 125,
+    "cast": [
+      "Ioan Gruffudd",
+      "Jessica Alba",
+      "Chris Evans"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Unbreakable",
+    "year": 2000,
+    "genres": [
+      "Thriller",
+      "Drama",
+      "Mystery"
+    ],
+    "director": "M. Night Shyamalan",
+    "runtime": 106,
+    "cast": [
+      "Bruce Willis",
+      "Samuel L. Jackson",
+      "Robin Wright"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Godzilla",
+    "year": 2014,
+    "genres": [
+      "Action",
+      "Drama",
+      "Sci-Fi"
+    ],
+    "director": "Gareth Edwards",
+    "runtime": 123,
+    "cast": [
+      "Aaron Taylor-Johnson",
+      "Elizabeth Olsen",
+      "Juliette Binoche"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Twilight Saga: New Moon",
+    "year": 2009,
+    "genres": [
+      "Adventure",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "Chris Weitz",
+    "runtime": 131,
+    "cast": [
+      "Kristen Stewart",
+      "Robert Pattinson",
+      "Taylor Lautner"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Star Trek Into Darkness",
+    "year": 2013,
+    "genres": [
+      "Action",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "J.J. Abrams",
+    "runtime": 132,
+    "cast": [
+      "John Cho",
+      "Benedict Cumberbatch",
+      "Alice Eve"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "It Chapter Two",
+    "year": 2019,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Andy Muschietti",
+    "runtime": 169,
+    "cast": [
+      "Jessica Chastain",
+      "James McAvoy",
+      "Bill Hader"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Elysium",
+    "year": 2013,
+    "genres": [
+      "Sci-Fi",
+      "Action",
+      "Drama"
+    ],
+    "director": "Neill Blomkamp",
+    "runtime": 109,
+    "cast": [
+      "Matt Damon",
+      "Jodie Foster",
+      "Sharlto Copley"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Don't Look Up",
+    "year": 2021,
+    "genres": [
+      "Comedy",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Adam McKay",
+    "runtime": 138,
+    "cast": [
+      "Leonardo DiCaprio",
+      "Jennifer Lawrence",
+      "Meryl Streep"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Alien: Covenant",
+    "year": 2017,
+    "genres": [
+      "Horror",
+      "Sci-Fi"
+    ],
+    "director": "Ridley Scott",
+    "runtime": 122,
+    "cast": [
+      "Michael Fassbender",
+      "Katherine Waterston",
+      "Billy Crudup"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "We're the Millers",
+    "year": 2013,
+    "genres": [
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Rawson Marshall Thurber",
+    "runtime": 110,
+    "cast": [
+      "Jennifer Aniston",
+      "Jason Sudeikis",
+      "Emma Roberts"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Real Steel",
+    "year": 2011,
+    "genres": [
+      "Action",
+      "Sci-Fi",
+      "Drama"
+    ],
+    "director": "Shawn Levy",
+    "runtime": 127,
+    "cast": [
+      "Hugh Jackman",
+      "Dakota Goyo",
+      "Evangeline Lilly"
+    ],
+    "rating": "PG-13"
+  }
+]

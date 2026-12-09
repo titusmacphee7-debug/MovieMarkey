@@ -148,8 +148,9 @@ test("actors: loving two Keanu movies boosts his others, with the reason", () =>
   const withKeanu = CATALOG.filter((m) => m.cast.includes("Keanu Reeves") && !mine[m.id] && !otherAction[m.id]);
   assert.ok(withKeanu.length >= 3);
   for (const m of withKeanu) assert.ok(pos(all, m.id) < pos(base, m.id), `${m.title} should rank higher for a Keanu fan`);
-  // and most of them land right at the top
-  assert.ok(withKeanu.filter((m) => pos(all, m.id) < 10).length >= withKeanu.length / 2);
+  // and they fill most of the top 10 (or half of them do, if he has fewer than 10)
+  const inTop = withKeanu.filter((m) => pos(all, m.id) < 10).length;
+  assert.ok(inTop >= Math.min(6, withKeanu.length / 2), `only ${inTop} Keanu movies in the top 10`);
   const fake = { id: "keanu-test-2030", title: "Keanu Test", year: 2030, genres: ["Drama"], director: "Nobody", cast: ["Keanu Reeves"] };
   const r = recommend({ myEntries: mine, movies: [...CATALOG, fake], limit: 300 }).find((x) => x.movie.id === fake.id);
   assert.deepEqual(r.reasons[0], { type: "actor", actor: "Keanu Reeves" });

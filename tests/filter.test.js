@@ -43,6 +43,12 @@ test("sorting, and no filters means everything", () => {
 test("people list puts the most frequent names first", () => {
   const people = peopleIndex(CATALOG);
   assert.ok(people.length > 300);
-  assert.ok(people[0].n >= 6);
-  assert.ok(people.findIndex((p) => p.name === "Leonardo DiCaprio") < 10);
+  // Count by hand and compare: the busiest actor comes first and counts never go up.
+  const counts = {};
+  for (const m of CATALOG) for (const name of m.cast) counts[name] = (counts[name] || 0) + 1;
+  const most = Math.max(...Object.values(counts));
+  assert.ok(most >= 6);
+  assert.equal(people[0].n, most);
+  assert.equal(counts[people[0].name], most);
+  for (let i = 1; i < people.length; i++) assert.ok(people[i].n <= people[i - 1].n, `${people[i].name} is out of order`);
 });

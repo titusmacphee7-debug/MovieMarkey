@@ -1,0 +1,137 @@
+// v2 server function: turns pages of TMDB's most-voted movies into MovieMarkey wave entries,
+// with exact title, year, genres, director, runtime, top cast and US age rating.
+// Used to grow the catalog in bulk (docs/adding-movies.md, "Big waves from TMDB").
+//
+//   POST { "page": 7 }                      -> { movies: [wave entries], pages: total }
+//   POST { "page": 7, "keep": ["id", ...] } -> also saves poster + details for those movies
+//   POST { "fix": true }                    -> re-saves poster + details for the movies in FIXES
+//
+// It only ever reads one fixed list (most voted first, pages 1-500: the movies most people
+// know; "top rated" puts brand-new films with a handful of votes first) and can only save TMDB's own
+// data for movies on the page it was asked about. Nothing a caller sends becomes a URL.
+// Switch it off after a run: deploy the stub in ./off.ts (see the doc).
+// Secrets: TMDB_TOKEN.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { SUPABASE_URL, secretKey } from "../_lib/keys.ts";
+import { makeMovieId } from "../_shared/src/logic/catalog.js";
+import { validateDetails } from "../_shared/src/logic/validate.js";
+import { GENRES } from "../_shared/src/data/genres.js";
+import { posterUrl, shortOverview } from "../_shared/src/v2/tmdb.js";
+
+const AT_ONCE = 5;
+const GENRE_MAP: Record<string, string> = { "Science Fiction": "Sci-Fi", Music: "Musical" };
+const RATINGS = ["G", "PG", "PG-13", "R", "NC-17"];
+const ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
+
+// Catalog movies the poster fill matched to the wrong TMDB film (their release year differs
+// by country, so a same-year film with the same title came first). Fixed by TMDB number.
+// Written here, not sent by the caller, so this can't be used to change any other movie.
+const FIXES: Record<string, number> = {
+  "split-2016": 381288,
+  "300-2006": 1271,
+  "the-witch-2015": 310131,
+  "enemy-2013": 181886,
+  "the-raid-2011": 94329,
+};
+
+async function tmdb(path: string, params: Record<string, string>) {
+  const url = new URL(`https://api.themoviedb.org/3${path}`);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${Deno.env.get("TMDB_TOKEN")}` }, redirect: "error" });
+  if (!res.ok) throw new Error(`TMDB ${res.status}`);
+  return res.json();
+}
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+// The US certificate, preferring the theatrical release. Anything else counts as not rated.
+function usRating(rd: any): string {
+  const us = (rd?.results ?? []).find((r: any) => r?.iso_3166_1 === "US");
+  const certs = (us?.release_dates ?? []).filter((d: any) => typeof d?.certification === "string" && d.certification.trim());
+  certs.sort((a: any, b: any) => (a.type === 3 ? 0 : 1) - (b.type === 3 ? 0 : 1));
+  const c = certs[0]?.certification.trim();
+  return RATINGS.includes(c) ? c : "NR";
+}
+
+// One /movie/{id}?append_to_response=credits,release_dates answer -> a wave entry, or null
+// when something the catalog requires is missing (no genre we use, no cast, a short, ...).
+function toEntry(raw: any) {
+  const title = typeof raw?.title === "string" ? raw.title.trim() : "";
+  const year = Number.parseInt(String(raw?.release_date ?? "").slice(0, 4), 10);
+  const genres = [...new Set((raw?.genres ?? []).map((g: any) => GENRE_MAP[g?.name] ?? g?.name).filter((g: string) => GENRES.includes(g)))].slice(0, 3);
+  const directors = [...new Set((raw?.credits?.crew ?? []).filter((c: any) => c?.job === "Director").map((c: any) => c?.name).filter(Boolean))];
+  const castFull = [...(raw?.credits?.cast ?? [])].sort((a: any, b: any) => (a?.order ?? 99) - (b?.order ?? 99));
+  const cast = castFull.map((c: any) => c?.name).filter((n: any) => typeof n === "string" && n.trim()).slice(0, 3);
+  const runtime = Number.isInteger(raw?.runtime) ? raw.runtime : 0;
+  if (!title || title.length > 120 || !Number.isFinite(year) || !genres.length || !directors.length || !cast.length || runtime < 40 || runtime > 600) return null;
+  const director = directors.length > 2 ? `${directors.slice(0, 2).join(", ")} & others` : directors.join(" & ");
+  return {
+    entry: { title, year, genres, director: director.slice(0, 80), runtime, cast, rating: usRating(raw?.release_dates), tmdbId: raw.id, votes: raw?.vote_count ?? 0 },
+    id: makeMovieId(title, year),
+    posterPath: posterUrl(raw?.poster_path) ? raw.poster_path : null,
+    details: validateDetails({
+      overview: shortOverview(raw?.overview),
+      cast: castFull.slice(0, 5).map((c: any) => ({ name: c?.name, role: c?.character })),
+      tags: [],
+      at: Date.now(),
+    }),
+  };
+}
+
+Deno.serve(async (req) => {
+  if (req.method !== "POST") return json(405, { error: "POST only" });
+  let body: { page?: unknown; keep?: unknown; fix?: unknown };
+  try { body = await req.json(); } catch { return json(400, { error: "Bad request" }); }
+  if (body.fix === true) {
+    try {
+      const admin = createClient(SUPABASE_URL, secretKey());
+      const done: string[] = [];
+      for (const [id, tmdbId] of Object.entries(FIXES)) {
+        const m = toEntry(await tmdb(`/movie/${tmdbId}`, { language: "en-US", append_to_response: "credits,release_dates" }));
+        if (!m) continue;
+        if (m.details) {
+          const d = await admin.from("details").upsert({ movie_id: id, doc: m.details }, { onConflict: "movie_id" });
+          if (d.error) throw d.error;
+        }
+        const p = await admin.from("posters").upsert({ movie_id: id, path: m.posterPath, tmdb_id: tmdbId }, { onConflict: "movie_id" });
+        if (p.error) throw p.error;
+        done.push(`${id} -> ${m.entry.title} (${m.entry.year})`);
+      }
+      return json(200, { fixed: done });
+    } catch {
+      return json(502, { error: "TMDB isn't reachable right now." });
+    }
+  }
+  const page = body.page;
+  if (!Number.isInteger(page) || (page as number) < 1 || (page as number) > 500) return json(400, { error: "page must be 1-500" });
+  const keep = new Set(Array.isArray(body.keep) ? body.keep.filter((k): k is string => typeof k === "string" && ID.test(k)).slice(0, 20) : []);
+
+  try {
+    const list = await tmdb("/discover/movie", { language: "en-US", sort_by: "vote_count.desc", include_adult: "false", include_video: "false", page: String(page) });
+    const results = (list?.results ?? []).filter((r: any) => Number.isInteger(r?.id) && !r?.adult);
+    const out: any[] = [];
+    for (let i = 0; i < results.length; i += AT_ONCE) {
+      const got = await Promise.all(results.slice(i, i + AT_ONCE).map(async (r: any) => {
+        try { return toEntry(await tmdb(`/movie/${r.id}`, { language: "en-US", append_to_response: "credits,release_dates" })); }
+        catch { return null; }
+      }));
+      out.push(...got.filter(Boolean));
+    }
+    let saved = 0;
+    if (keep.size) {
+      const admin = createClient(SUPABASE_URL, secretKey());
+      for (const m of out.filter((m) => keep.has(m.id))) {
+        if (m.details) {
+          const d = await admin.from("details").upsert({ movie_id: m.id, doc: m.details }, { onConflict: "movie_id", ignoreDuplicates: true });
+          if (d.error) throw d.error;
+        }
+        const p = await admin.from("posters").upsert({ movie_id: m.id, path: m.posterPath, tmdb_id: m.entry.tmdbId }, { onConflict: "movie_id", ignoreDuplicates: true });
+        if (p.error) throw p.error;
+        saved += 1;
+      }
+    }
+    return json(200, { movies: out.map((m) => ({ ...m.entry, id: m.id })), saved, pages: list?.total_pages ?? null });
+  } catch {
+    return json(502, { error: "TMDB isn't reachable right now." });
+  }
+});

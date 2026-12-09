@@ -68,6 +68,30 @@ If you do this: skip the fill after adding a wave
 Then this happens: nothing breaks. The new movies' posters are looked up the first time someone
 scrolls past them, but they get no overview or cast until the fill runs.
 
+## Big waves from TMDB
+
+For hundreds of movies at once (waves 23-42 were made this way), the movie details come
+straight from TMDB instead of being typed by hand. The server function `catalog-import`
+does it. It's **switched off** between runs: the live copy is the stub in
+`supabase/functions/catalog-import/off.ts`, which answers every request with "off".
+
+1. Ask Claude to deploy the real `catalog-import/index.ts` (it needs `TMDB_TOKEN`, already saved).
+2. `POST {"page": N}` reads page N of TMDB's most-voted movies (20 a page, pages 1-500) and
+   returns them as wave entries: title, year, genres, director, runtime, top 3 cast, US rating.
+3. Throw out movies already in the catalog. Check by **TMDB number**, not only by title:
+   long official titles ("Borat: Cultural Learnings of ...") slip past the title check.
+4. Write waves of 100 to `waves/` and add them the normal way (`movies:check`, `movies:add`).
+5. Save posters and details: `POST {"page": N, "keep": [ids]}` (up to 20 ids per call, only
+   movies on that page). Then check posters and details both count the same as the catalog.
+6. Deploy `off.ts` over it again.
+
+If you do this: forget step 6
+Then this happens: anyone who finds the address can make TMDB requests on MovieMarkey's key.
+It can't change any data except posters and details of movies on TMDB's list, but turn it off.
+
+The import skips NC-17 movies and a few explicit ones on purpose, so the catalog stays a
+place friends can browse without surprises.
+
 ## Linear template: Movie wave
 
 > **Title:** Movie wave N: <theme>
