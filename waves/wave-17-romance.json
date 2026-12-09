@@ -1,0 +1,830 @@
+[
+  {
+    "title": "Pretty Woman",
+    "year": 1990,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Garry Marshall",
+    "runtime": 119,
+    "cast": [
+      "Richard Gere",
+      "Julia Roberts",
+      "Ralph Bellamy"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sleepless in Seattle",
+    "year": 1993,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Nora Ephron",
+    "runtime": 105,
+    "cast": [
+      "Tom Hanks",
+      "Meg Ryan",
+      "Bill Pullman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "You've Got Mail",
+    "year": 1998,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Nora Ephron",
+    "runtime": 119,
+    "cast": [
+      "Tom Hanks",
+      "Meg Ryan",
+      "Greg Kinnear"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Four Weddings and a Funeral",
+    "year": 1994,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Mike Newell",
+    "runtime": 117,
+    "cast": [
+      "Hugh Grant",
+      "Andie MacDowell",
+      "Kristin Scott Thomas"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Bridget Jones's Diary",
+    "year": 2001,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Sharon Maguire",
+    "runtime": 97,
+    "cast": [
+      "Renée Zellweger",
+      "Colin Firth",
+      "Hugh Grant"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "How to Lose a Guy in 10 Days",
+    "year": 2003,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Donald Petrie",
+    "runtime": 116,
+    "cast": [
+      "Kate Hudson",
+      "Matthew McConaughey",
+      "Kathryn Hahn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "13 Going on 30",
+    "year": 2004,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Fantasy"
+    ],
+    "director": "Gary Winick",
+    "runtime": 98,
+    "cast": [
+      "Jennifer Garner",
+      "Mark Ruffalo",
+      "Judy Greer"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Proposal",
+    "year": 2009,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Anne Fletcher",
+    "runtime": 108,
+    "cast": [
+      "Sandra Bullock",
+      "Ryan Reynolds",
+      "Mary Steenburgen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "(500) Days of Summer",
+    "year": 2009,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Marc Webb",
+    "runtime": 95,
+    "cast": [
+      "Joseph Gordon-Levitt",
+      "Zooey Deschanel",
+      "Geoffrey Arend"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Silver Linings Playbook",
+    "year": 2012,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "David O. Russell",
+    "runtime": 122,
+    "cast": [
+      "Bradley Cooper",
+      "Jennifer Lawrence",
+      "Robert De Niro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Before Sunset",
+    "year": 2004,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Richard Linklater",
+    "runtime": 80,
+    "cast": [
+      "Ethan Hawke",
+      "Julie Delpy",
+      "Vernon Dobtcheff"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Before Midnight",
+    "year": 2013,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Richard Linklater",
+    "runtime": 109,
+    "cast": [
+      "Ethan Hawke",
+      "Julie Delpy",
+      "Seamus Davey-Fitzpatrick"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ghost",
+    "year": 1990,
+    "genres": [
+      "Romance",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "Jerry Zucker",
+    "runtime": 127,
+    "cast": [
+      "Patrick Swayze",
+      "Demi Moore",
+      "Whoopi Goldberg"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Romeo + Juliet",
+    "year": 1996,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Crime"
+    ],
+    "director": "Baz Luhrmann",
+    "runtime": 120,
+    "cast": [
+      "Leonardo DiCaprio",
+      "Claire Danes",
+      "John Leguizamo"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Great Gatsby",
+    "year": 2013,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Baz Luhrmann",
+    "runtime": 143,
+    "cast": [
+      "Leonardo DiCaprio",
+      "Carey Mulligan",
+      "Joel Edgerton"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Sense and Sensibility",
+    "year": 1995,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Ang Lee",
+    "runtime": 136,
+    "cast": [
+      "Emma Thompson",
+      "Kate Winslet",
+      "Hugh Grant"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Emma.",
+    "year": 2020,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Autumn de Wilde",
+    "runtime": 124,
+    "cast": [
+      "Anya Taylor-Joy",
+      "Johnny Flynn",
+      "Bill Nighy"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "A Walk to Remember",
+    "year": 2002,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Adam Shankman",
+    "runtime": 101,
+    "cast": [
+      "Mandy Moore",
+      "Shane West",
+      "Peter Coyote"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Fault in Our Stars",
+    "year": 2014,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Josh Boone",
+    "runtime": 126,
+    "cast": [
+      "Shailene Woodley",
+      "Ansel Elgort",
+      "Nat Wolff"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Me Before You",
+    "year": 2016,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Thea Sharrock",
+    "runtime": 110,
+    "cast": [
+      "Emilia Clarke",
+      "Sam Claflin",
+      "Janet McTeer"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Punch-Drunk Love",
+    "year": 2002,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Paul Thomas Anderson",
+    "runtime": 95,
+    "cast": [
+      "Adam Sandler",
+      "Emily Watson",
+      "Philip Seymour Hoffman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "50 First Dates",
+    "year": 2004,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Peter Segal",
+    "runtime": 99,
+    "cast": [
+      "Adam Sandler",
+      "Drew Barrymore",
+      "Rob Schneider"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Hitch",
+    "year": 2005,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Andy Tennant",
+    "runtime": 118,
+    "cast": [
+      "Will Smith",
+      "Eva Mendes",
+      "Kevin James"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Holiday",
+    "year": 2006,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Nancy Meyers",
+    "runtime": 136,
+    "cast": [
+      "Cameron Diaz",
+      "Kate Winslet",
+      "Jude Law"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Something's Gotta Give",
+    "year": 2003,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Nancy Meyers",
+    "runtime": 128,
+    "cast": [
+      "Jack Nicholson",
+      "Diane Keaton",
+      "Keanu Reeves"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Set It Up",
+    "year": 2018,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Claire Scanlon",
+    "runtime": 105,
+    "cast": [
+      "Zoey Deutch",
+      "Glen Powell",
+      "Lucy Liu"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "To All the Boys I've Loved Before",
+    "year": 2018,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Susan Johnson",
+    "runtime": 99,
+    "cast": [
+      "Lana Condor",
+      "Noah Centineo",
+      "Janel Parrish"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Lobster",
+    "year": 2015,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "director": "Yorgos Lanthimos",
+    "runtime": 119,
+    "cast": [
+      "Colin Farrell",
+      "Rachel Weisz",
+      "Jessica Barden"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Once",
+    "year": 2007,
+    "genres": [
+      "Romance",
+      "Drama",
+      "Musical"
+    ],
+    "director": "John Carney",
+    "runtime": 86,
+    "cast": [
+      "Glen Hansard",
+      "Markéta Irglová",
+      "Hugh Walsh"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Begin Again",
+    "year": 2013,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Musical"
+    ],
+    "director": "John Carney",
+    "runtime": 104,
+    "cast": [
+      "Keira Knightley",
+      "Mark Ruffalo",
+      "Adam Levine"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Love & Basketball",
+    "year": 2000,
+    "genres": [
+      "Romance",
+      "Sport",
+      "Drama"
+    ],
+    "director": "Gina Prince-Bythewood",
+    "runtime": 124,
+    "cast": [
+      "Sanaa Lathan",
+      "Omar Epps",
+      "Alfre Woodard"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "An Officer and a Gentleman",
+    "year": 1982,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Taylor Hackford",
+    "runtime": 124,
+    "cast": [
+      "Richard Gere",
+      "Debra Winger",
+      "Louis Gossett Jr."
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Moonstruck",
+    "year": 1987,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Norman Jewison",
+    "runtime": 102,
+    "cast": [
+      "Cher",
+      "Nicolas Cage",
+      "Olympia Dukakis"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Obvious Child",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Gillian Robespierre",
+    "runtime": 84,
+    "cast": [
+      "Jenny Slate",
+      "Jake Lacy",
+      "Gaby Hoffmann"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Love, Simon",
+    "year": 2018,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Greg Berlanti",
+    "runtime": 110,
+    "cast": [
+      "Nick Robinson",
+      "Jennifer Garner",
+      "Josh Duhamel"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Half of It",
+    "year": 2020,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Alice Wu",
+    "runtime": 104,
+    "cast": [
+      "Leah Lewis",
+      "Daniel Diemer",
+      "Alexxis Lemire"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Serendipity",
+    "year": 2001,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Peter Chelsom",
+    "runtime": 90,
+    "cast": [
+      "John Cusack",
+      "Kate Beckinsale",
+      "Jeremy Piven"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "High Fidelity",
+    "year": 2000,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Stephen Frears",
+    "runtime": 113,
+    "cast": [
+      "John Cusack",
+      "Iben Hjejle",
+      "Jack Black"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sabrina",
+    "year": 1954,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Billy Wilder",
+    "runtime": 113,
+    "cast": [
+      "Audrey Hepburn",
+      "Humphrey Bogart",
+      "William Holden"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "It Happened One Night",
+    "year": 1934,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Frank Capra",
+    "runtime": 105,
+    "cast": [
+      "Clark Gable",
+      "Claudette Colbert",
+      "Walter Connolly"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Philadelphia Story",
+    "year": 1940,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "George Cukor",
+    "runtime": 112,
+    "cast": [
+      "Cary Grant",
+      "Katharine Hepburn",
+      "James Stewart"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Bringing Up Baby",
+    "year": 1938,
+    "genres": [
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Howard Hawks",
+    "runtime": 102,
+    "cast": [
+      "Katharine Hepburn",
+      "Cary Grant",
+      "Charles Ruggles"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "His Girl Friday",
+    "year": 1940,
+    "genres": [
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Howard Hawks",
+    "runtime": 92,
+    "cast": [
+      "Cary Grant",
+      "Rosalind Russell",
+      "Ralph Bellamy"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Shop Around the Corner",
+    "year": 1940,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Ernst Lubitsch",
+    "runtime": 99,
+    "cast": [
+      "James Stewart",
+      "Margaret Sullavan",
+      "Frank Morgan"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Fallen Leaves",
+    "year": 2023,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Aki Kaurismäki",
+    "runtime": 81,
+    "cast": [
+      "Alma Pöysti",
+      "Jussi Vatanen",
+      "Janne Hyytiäinen"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Jane Eyre",
+    "year": 2011,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Cary Joji Fukunaga",
+    "runtime": 120,
+    "cast": [
+      "Mia Wasikowska",
+      "Michael Fassbender",
+      "Jamie Bell"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Crazy Heart",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Musical"
+    ],
+    "director": "Scott Cooper",
+    "runtime": 112,
+    "cast": [
+      "Jeff Bridges",
+      "Maggie Gyllenhaal",
+      "Colin Farrell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Age of Adaline",
+    "year": 2015,
+    "genres": [
+      "Romance",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "Lee Toland Krieger",
+    "runtime": 112,
+    "cast": [
+      "Blake Lively",
+      "Michiel Huisman",
+      "Harrison Ford"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Pride",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "History"
+    ],
+    "director": "Matthew Warchus",
+    "runtime": 120,
+    "cast": [
+      "Bill Nighy",
+      "Imelda Staunton",
+      "Ben Schnetzer"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Water for Elephants",
+    "year": 2011,
+    "genres": [
+      "Romance",
+      "Drama"
+    ],
+    "director": "Francis Lawrence",
+    "runtime": 120,
+    "cast": [
+      "Reese Witherspoon",
+      "Robert Pattinson",
+      "Christoph Waltz"
+    ],
+    "rating": "PG-13"
+  }
+]

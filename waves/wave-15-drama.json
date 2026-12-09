@@ -1,0 +1,813 @@
+[
+  {
+    "title": "Philadelphia",
+    "year": 1993,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Jonathan Demme",
+    "runtime": 125,
+    "cast": [
+      "Tom Hanks",
+      "Denzel Washington",
+      "Mary Steenburgen"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "A Beautiful Mind",
+    "year": 2001,
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "director": "Ron Howard",
+    "runtime": 135,
+    "cast": [
+      "Russell Crowe",
+      "Ed Harris",
+      "Jennifer Connelly"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The King's Speech",
+    "year": 2010,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Tom Hooper",
+    "runtime": 118,
+    "cast": [
+      "Colin Firth",
+      "Geoffrey Rush",
+      "Helena Bonham Carter"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Argo",
+    "year": 2012,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Ben Affleck",
+    "runtime": 120,
+    "cast": [
+      "Ben Affleck",
+      "Bryan Cranston",
+      "John Goodman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Green Book",
+    "year": 2018,
+    "genres": [
+      "Biography",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Peter Farrelly",
+    "runtime": 130,
+    "cast": [
+      "Viggo Mortensen",
+      "Mahershala Ali",
+      "Linda Cardellini"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Lincoln",
+    "year": 2012,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 150,
+    "cast": [
+      "Daniel Day-Lewis",
+      "Sally Field",
+      "David Strathairn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Bridge of Spies",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "History",
+      "Thriller"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 141,
+    "cast": [
+      "Tom Hanks",
+      "Mark Rylance",
+      "Amy Ryan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Post",
+    "year": 2017,
+    "genres": [
+      "Drama",
+      "History",
+      "Thriller"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 116,
+    "cast": [
+      "Meryl Streep",
+      "Tom Hanks",
+      "Sarah Paulson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Fabelmans",
+    "year": 2022,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Steven Spielberg",
+    "runtime": 151,
+    "cast": [
+      "Gabriel LaBelle",
+      "Michelle Williams",
+      "Paul Dano"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Belfast",
+    "year": 2021,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Kenneth Branagh",
+    "runtime": 98,
+    "cast": [
+      "Jude Hill",
+      "Caitríona Balfe",
+      "Jamie Dornan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Father",
+    "year": 2020,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Florian Zeller",
+    "runtime": 97,
+    "cast": [
+      "Anthony Hopkins",
+      "Olivia Colman",
+      "Mark Gatiss"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Favourite",
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "History",
+      "Comedy"
+    ],
+    "director": "Yorgos Lanthimos",
+    "runtime": 119,
+    "cast": [
+      "Olivia Colman",
+      "Emma Stone",
+      "Rachel Weisz"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Three Billboards Outside Ebbing, Missouri",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Martin McDonagh",
+    "runtime": 115,
+    "cast": [
+      "Frances McDormand",
+      "Woody Harrelson",
+      "Sam Rockwell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Dallas Buyers Club",
+    "year": 2013,
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "director": "Jean-Marc Vallée",
+    "runtime": 117,
+    "cast": [
+      "Matthew McConaughey",
+      "Jennifer Garner",
+      "Jared Leto"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Boyhood",
+    "year": 2014,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Richard Linklater",
+    "runtime": 165,
+    "cast": [
+      "Ellar Coltrane",
+      "Patricia Arquette",
+      "Ethan Hawke"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Brooklyn",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "John Crowley",
+    "runtime": 117,
+    "cast": [
+      "Saoirse Ronan",
+      "Emory Cohen",
+      "Domhnall Gleeson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Carol",
+    "year": 2015,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Todd Haynes",
+    "runtime": 118,
+    "cast": [
+      "Cate Blanchett",
+      "Rooney Mara",
+      "Sarah Paulson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Master",
+    "year": 2012,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Paul Thomas Anderson",
+    "runtime": 138,
+    "cast": [
+      "Joaquin Phoenix",
+      "Philip Seymour Hoffman",
+      "Amy Adams"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Phantom Thread",
+    "year": 2017,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Paul Thomas Anderson",
+    "runtime": 130,
+    "cast": [
+      "Daniel Day-Lewis",
+      "Vicky Krieps",
+      "Lesley Manville"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Blue Valentine",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Derek Cianfrance",
+    "runtime": 112,
+    "cast": [
+      "Ryan Gosling",
+      "Michelle Williams",
+      "Faith Wladyka"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Nebraska",
+    "year": 2013,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Alexander Payne",
+    "runtime": 115,
+    "cast": [
+      "Bruce Dern",
+      "Will Forte",
+      "June Squibb"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sideways",
+    "year": 2004,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Alexander Payne",
+    "runtime": 127,
+    "cast": [
+      "Paul Giamatti",
+      "Thomas Haden Church",
+      "Virginia Madsen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Descendants",
+    "year": 2011,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Alexander Payne",
+    "runtime": 115,
+    "cast": [
+      "George Clooney",
+      "Shailene Woodley",
+      "Amara Miller"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Up in the Air",
+    "year": 2009,
+    "genres": [
+      "Drama",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Jason Reitman",
+    "runtime": 109,
+    "cast": [
+      "George Clooney",
+      "Vera Farmiga",
+      "Anna Kendrick"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Michael Clayton",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Tony Gilroy",
+    "runtime": 119,
+    "cast": [
+      "George Clooney",
+      "Tom Wilkinson",
+      "Tilda Swinton"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Erin Brockovich",
+    "year": 2000,
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 131,
+    "cast": [
+      "Julia Roberts",
+      "Albert Finney",
+      "Aaron Eckhart"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Traffic",
+    "year": 2000,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 147,
+    "cast": [
+      "Michael Douglas",
+      "Benicio del Toro",
+      "Catherine Zeta-Jones"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Cast Away",
+    "year": 2000,
+    "genres": [
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Robert Zemeckis",
+    "runtime": 143,
+    "cast": [
+      "Tom Hanks",
+      "Helen Hunt",
+      "Nick Searcy"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Seabiscuit",
+    "year": 2003,
+    "genres": [
+      "Sport",
+      "Drama",
+      "History"
+    ],
+    "director": "Gary Ross",
+    "runtime": 140,
+    "cast": [
+      "Tobey Maguire",
+      "Jeff Bridges",
+      "Chris Cooper"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Blind Side",
+    "year": 2009,
+    "genres": [
+      "Sport",
+      "Biography",
+      "Drama"
+    ],
+    "director": "John Lee Hancock",
+    "runtime": 129,
+    "cast": [
+      "Sandra Bullock",
+      "Tim McGraw",
+      "Quinton Aaron"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Ray",
+    "year": 2004,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Musical"
+    ],
+    "director": "Taylor Hackford",
+    "runtime": 152,
+    "cast": [
+      "Jamie Foxx",
+      "Regina King",
+      "Kerry Washington"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Walk the Line",
+    "year": 2005,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Musical"
+    ],
+    "director": "James Mangold",
+    "runtime": 136,
+    "cast": [
+      "Joaquin Phoenix",
+      "Reese Witherspoon",
+      "Ginnifer Goodwin"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Selma",
+    "year": 2014,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Ava DuVernay",
+    "runtime": 128,
+    "cast": [
+      "David Oyelowo",
+      "Carmen Ejogo",
+      "Tom Wilkinson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Fences",
+    "year": 2016,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Denzel Washington",
+    "runtime": 139,
+    "cast": [
+      "Denzel Washington",
+      "Viola Davis",
+      "Stephen McKinley Henderson"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "If Beale Street Could Talk",
+    "year": 2018,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Barry Jenkins",
+    "runtime": 119,
+    "cast": [
+      "KiKi Layne",
+      "Stephan James",
+      "Regina King"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Judas and the Black Messiah",
+    "year": 2021,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Shaka King",
+    "runtime": 126,
+    "cast": [
+      "Daniel Kaluuya",
+      "LaKeith Stanfield",
+      "Jesse Plemons"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ma Rainey's Black Bottom",
+    "year": 2020,
+    "genres": [
+      "Drama",
+      "Musical"
+    ],
+    "director": "George C. Wolfe",
+    "runtime": 94,
+    "cast": [
+      "Viola Davis",
+      "Chadwick Boseman",
+      "Glynn Turman"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Tár",
+    "year": 2022,
+    "genres": [
+      "Drama",
+      "Musical"
+    ],
+    "director": "Todd Field",
+    "runtime": 158,
+    "cast": [
+      "Cate Blanchett",
+      "Nina Hoss",
+      "Noémie Merlant"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Whale",
+    "year": 2022,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Darren Aronofsky",
+    "runtime": 117,
+    "cast": [
+      "Brendan Fraser",
+      "Sadie Sink",
+      "Hong Chau"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Women Talking",
+    "year": 2022,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Sarah Polley",
+    "runtime": 104,
+    "cast": [
+      "Rooney Mara",
+      "Claire Foy",
+      "Jessie Buckley"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Iron Claw",
+    "year": 2023,
+    "genres": [
+      "Sport",
+      "Drama",
+      "Biography"
+    ],
+    "director": "Sean Durkin",
+    "runtime": 132,
+    "cast": [
+      "Zac Efron",
+      "Jeremy Allen White",
+      "Harris Dickinson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sing Sing",
+    "year": 2024,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Greg Kwedar",
+    "runtime": 107,
+    "cast": [
+      "Colman Domingo",
+      "Clarence Maclin",
+      "Sean San José"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Florida Project",
+    "year": 2017,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Sean Baker",
+    "runtime": 111,
+    "cast": [
+      "Brooklynn Prince",
+      "Bria Vinaite",
+      "Willem Dafoe"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Short Term 12",
+    "year": 2013,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Destin Daniel Cretton",
+    "runtime": 96,
+    "cast": [
+      "Brie Larson",
+      "John Gallagher Jr.",
+      "Kaitlyn Dever"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Steve Jobs",
+    "year": 2015,
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "director": "Danny Boyle",
+    "runtime": 122,
+    "cast": [
+      "Michael Fassbender",
+      "Kate Winslet",
+      "Seth Rogen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Theory of Everything",
+    "year": 2014,
+    "genres": [
+      "Biography",
+      "Drama",
+      "Romance"
+    ],
+    "director": "James Marsh",
+    "runtime": 123,
+    "cast": [
+      "Eddie Redmayne",
+      "Felicity Jones",
+      "Charlie Cox"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Darkest Hour",
+    "year": 2017,
+    "genres": [
+      "Biography",
+      "Drama",
+      "History"
+    ],
+    "director": "Joe Wright",
+    "runtime": 125,
+    "cast": [
+      "Gary Oldman",
+      "Kristin Scott Thomas",
+      "Ben Mendelsohn"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Atonement",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Romance",
+      "War"
+    ],
+    "director": "Joe Wright",
+    "runtime": 123,
+    "cast": [
+      "Keira Knightley",
+      "James McAvoy",
+      "Saoirse Ronan"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The English Patient",
+    "year": 1996,
+    "genres": [
+      "Drama",
+      "Romance",
+      "War"
+    ],
+    "director": "Anthony Minghella",
+    "runtime": 162,
+    "cast": [
+      "Ralph Fiennes",
+      "Juliette Binoche",
+      "Kristin Scott Thomas"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Shakespeare in Love",
+    "year": 1998,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "John Madden",
+    "runtime": 123,
+    "cast": [
+      "Gwyneth Paltrow",
+      "Joseph Fiennes",
+      "Geoffrey Rush"
+    ],
+    "rating": "R"
+  }
+]

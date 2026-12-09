@@ -85,10 +85,11 @@ test("import from v1: movies and reviews come over, junk and usage don't", () =>
 function fakeSupabase(tables, { userId = "u_me", failUpdate = null } = {}) {
   const writes = [];
   const builder = (table) => {
-    const q = { table, filters: [], op: "select", payload: null };
+    const q = { table, filters: [], op: "select", payload: null, range: null };
     const rows = () => (tables[table] || []).filter((r) => q.filters.every(([k, v]) => (Array.isArray(v) ? v.includes(r[k]) : r[k] === v)));
     const run = () => {
-      if (q.op === "select") return { data: rows(), error: null };
+      // Like the real web API: never more than 1,000 rows per request.
+      if (q.op === "select") { const [a, b] = q.range ?? [0, 999]; return { data: rows().slice(a, Math.min(b, a + 999) + 1), error: null }; }
       writes.push({ table, op: q.op, payload: q.payload, filters: q.filters });
       return { data: null, error: q.op === "update" ? failUpdate : null };
     };
@@ -96,6 +97,8 @@ function fakeSupabase(tables, { userId = "u_me", failUpdate = null } = {}) {
       select: () => api,
       eq: (k, v) => { q.filters.push([k, v]); return api; },
       in: (k, v) => { q.filters.push([k, v]); return api; },
+      order: () => api,
+      range: (a, b) => { q.range = [a, b]; return api; },
       update: (p) => { q.op = "update"; q.payload = p; return api; },
       upsert: (p) => { q.op = "upsert"; q.payload = p; return api; },
       insert: (p) => { q.op = "insert"; q.payload = p; return api; },
@@ -314,4 +317,13 @@ test("overviews end at a full sentence, never mid-word", () => {
   assert.ok(shortOverview(noStops).endsWith("…"));
   assert.ok(shortOverview(noStops).length <= 401);
   assert.equal(shortOverview("Short one."), "Short one.");
+});
+
+test("posters: a list past 1,000 rows comes back whole (the web API sends 1,000 at most)", async () => {
+  const many = Array.from({ length: 2345 }, (_, i) => ({ movie_id: `movie-${i}`, path: `/p${i}.jpg`, tmdb_id: i + 1 }));
+  const adapter = await createSupabaseAdapter(fakeSupabase({ people: [{ id: "u_me", doc: {} }], posters: many }));
+  const { posters, tmdbIds } = await adapter.getPosters();
+  assert.equal(Object.keys(posters).length, 2345);
+  assert.equal(posters["movie-2344"], "/p2344.jpg");
+  assert.equal(tmdbIds["movie-1500"], 1501);
 });

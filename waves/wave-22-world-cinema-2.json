@@ -1,0 +1,877 @@
+[
+  {
+    "title": "Playtime",
+    "year": 1967,
+    "genres": [
+      "Comedy"
+    ],
+    "director": "Jacques Tati",
+    "runtime": 124,
+    "cast": [
+      "Jacques Tati",
+      "Barbara Dennek",
+      "Rita Maiden"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Jules and Jim",
+    "year": 1962,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "François Truffaut",
+    "runtime": 105,
+    "cast": [
+      "Jeanne Moreau",
+      "Oskar Werner",
+      "Henri Serre"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Umbrellas of Cherbourg",
+    "year": 1964,
+    "genres": [
+      "Musical",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Jacques Demy",
+    "runtime": 91,
+    "cast": [
+      "Catherine Deneuve",
+      "Nino Castelnuovo",
+      "Anne Vernon"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Le Samouraï",
+    "year": 1967,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Jean-Pierre Melville",
+    "runtime": 105,
+    "cast": [
+      "Alain Delon",
+      "François Périer",
+      "Nathalie Delon"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Amour",
+    "year": 2012,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Michael Haneke",
+    "runtime": 127,
+    "cast": [
+      "Jean-Louis Trintignant",
+      "Emmanuelle Riva",
+      "Isabelle Huppert"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Mustang",
+    "year": 2015,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Deniz Gamze Ergüven",
+    "runtime": 97,
+    "cast": [
+      "Güneş Şensoy",
+      "Doğa Zeynep Doğuşlu",
+      "Elit İşcan"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "A Prophet",
+    "year": 2009,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Jacques Audiard",
+    "runtime": 155,
+    "cast": [
+      "Tahar Rahim",
+      "Niels Arestrup",
+      "Adel Bencherif"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Diving Bell and the Butterfly",
+    "year": 2007,
+    "genres": [
+      "Biography",
+      "Drama"
+    ],
+    "director": "Julian Schnabel",
+    "runtime": 112,
+    "cast": [
+      "Mathieu Amalric",
+      "Emmanuelle Seigner",
+      "Marie-Josée Croze"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Devil's Backbone",
+    "year": 2001,
+    "genres": [
+      "Horror",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Guillermo del Toro",
+    "runtime": 106,
+    "cast": [
+      "Marisa Paredes",
+      "Eduardo Noriega",
+      "Federico Luppi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Talk to Her",
+    "year": 2002,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Pedro Almodóvar",
+    "runtime": 112,
+    "cast": [
+      "Javier Cámara",
+      "Darío Grandinetti",
+      "Leonor Watling"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "All About My Mother",
+    "year": 1999,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Pedro Almodóvar",
+    "runtime": 101,
+    "cast": [
+      "Cecilia Roth",
+      "Marisa Paredes",
+      "Penélope Cruz"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Open Your Eyes",
+    "year": 1997,
+    "genres": [
+      "Sci-Fi",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Alejandro Amenábar",
+    "runtime": 119,
+    "cast": [
+      "Eduardo Noriega",
+      "Penélope Cruz",
+      "Najwa Nimri"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Great Beauty",
+    "year": 2013,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Paolo Sorrentino",
+    "runtime": 141,
+    "cast": [
+      "Toni Servillo",
+      "Carlo Verdone",
+      "Sabrina Ferilli"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "La Dolce Vita",
+    "year": 1960,
+    "genres": [
+      "Drama",
+      "Comedy"
+    ],
+    "director": "Federico Fellini",
+    "runtime": 174,
+    "cast": [
+      "Marcello Mastroianni",
+      "Anita Ekberg",
+      "Anouk Aimée"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Il Postino",
+    "year": 1994,
+    "genres": [
+      "Drama",
+      "Romance",
+      "Comedy"
+    ],
+    "director": "Michael Radford",
+    "runtime": 108,
+    "cast": [
+      "Massimo Troisi",
+      "Philippe Noiret",
+      "Maria Grazia Cucinotta"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Persona",
+    "year": 1966,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Ingmar Bergman",
+    "runtime": 85,
+    "cast": [
+      "Bibi Andersson",
+      "Liv Ullmann",
+      "Margaretha Krook"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Wild Strawberries",
+    "year": 1957,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Ingmar Bergman",
+    "runtime": 91,
+    "cast": [
+      "Victor Sjöström",
+      "Bibi Andersson",
+      "Ingrid Thulin"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Fanny and Alexander",
+    "year": 1982,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Ingmar Bergman",
+    "runtime": 188,
+    "cast": [
+      "Bertil Guve",
+      "Pernilla Allwin",
+      "Kristina Adolphson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Worst Person in the World",
+    "year": 2021,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Joachim Trier",
+    "runtime": 128,
+    "cast": [
+      "Renate Reinsve",
+      "Anders Danielsen Lie",
+      "Herbert Nordrum"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Triangle of Sadness",
+    "year": 2022,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Ruben Östlund",
+    "runtime": 147,
+    "cast": [
+      "Harris Dickinson",
+      "Charlbi Dean",
+      "Woody Harrelson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Force Majeure",
+    "year": 2014,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Ruben Östlund",
+    "runtime": 120,
+    "cast": [
+      "Johannes Kuhnke",
+      "Lisa Loven Kongsli",
+      "Clara Wettergren"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Festen",
+    "year": 1998,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Thomas Vinterberg",
+    "runtime": 105,
+    "cast": [
+      "Ulrich Thomsen",
+      "Henning Moritzen",
+      "Thomas Bo Larsen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Pather Panchali",
+    "year": 1955,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Satyajit Ray",
+    "runtime": 125,
+    "cast": [
+      "Kanu Banerjee",
+      "Karuna Banerjee",
+      "Subir Banerjee"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Dilwale Dulhania Le Jayenge",
+    "year": 1995,
+    "genres": [
+      "Romance",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Aditya Chopra",
+    "runtime": 189,
+    "cast": [
+      "Shah Rukh Khan",
+      "Kajol",
+      "Amrish Puri"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Gangs of Wasseypur",
+    "year": 2012,
+    "genres": [
+      "Crime",
+      "Action",
+      "Drama"
+    ],
+    "director": "Anurag Kashyap",
+    "runtime": 321,
+    "cast": [
+      "Manoj Bajpayee",
+      "Nawazuddin Siddiqui",
+      "Richa Chadha"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Baahubali: The Beginning",
+    "year": 2015,
+    "genres": [
+      "Action",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "S. S. Rajamouli",
+    "runtime": 159,
+    "cast": [
+      "Prabhas",
+      "Rana Daggubati",
+      "Anushka Shetty"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Taare Zameen Par",
+    "year": 2007,
+    "genres": [
+      "Drama",
+      "Family"
+    ],
+    "director": "Aamir Khan",
+    "runtime": 165,
+    "cast": [
+      "Darsheel Safary",
+      "Aamir Khan",
+      "Tisca Chopra"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Dangal",
+    "year": 2016,
+    "genres": [
+      "Sport",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Nitesh Tiwari",
+    "runtime": 161,
+    "cast": [
+      "Aamir Khan",
+      "Sakshi Tanwar",
+      "Fatima Sana Shaikh"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Joint Security Area",
+    "year": 2000,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "War"
+    ],
+    "director": "Park Chan-wook",
+    "runtime": 110,
+    "cast": [
+      "Song Kang-ho",
+      "Lee Byung-hun",
+      "Lee Young-ae"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "A Tale of Two Sisters",
+    "year": 2003,
+    "genres": [
+      "Horror",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "Kim Jee-woon",
+    "runtime": 115,
+    "cast": [
+      "Im Soo-jung",
+      "Moon Geun-young",
+      "Yeom Jeong-ah"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Poetry",
+    "year": 2010,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Lee Chang-dong",
+    "runtime": 139,
+    "cast": [
+      "Yoon Jeong-hee",
+      "Lee David",
+      "Kim Hira"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Still Walking",
+    "year": 2008,
+    "genres": [
+      "Drama",
+      "Family"
+    ],
+    "director": "Hirokazu Kore-eda",
+    "runtime": 114,
+    "cast": [
+      "Hiroshi Abe",
+      "Yui Natsukawa",
+      "You"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "After Life",
+    "year": 1998,
+    "genres": [
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Hirokazu Kore-eda",
+    "runtime": 118,
+    "cast": [
+      "Arata Iura",
+      "Erika Oda",
+      "Susumu Terajima"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Departures",
+    "year": 2008,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Yōjirō Takita",
+    "runtime": 130,
+    "cast": [
+      "Masahiro Motoki",
+      "Ryōko Hirosue",
+      "Tsutomu Yamazaki"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Audition",
+    "year": 1999,
+    "genres": [
+      "Horror",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Takashi Miike",
+    "runtime": 115,
+    "cast": [
+      "Ryo Ishibashi",
+      "Eihi Shiina",
+      "Tetsu Sawaki"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Ringu",
+    "year": 1998,
+    "genres": [
+      "Horror",
+      "Mystery"
+    ],
+    "director": "Hideo Nakata",
+    "runtime": 96,
+    "cast": [
+      "Nanako Matsushima",
+      "Hiroyuki Sanada",
+      "Rikiya Otaka"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Shall We Dance?",
+    "year": 1996,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Masayuki Suo",
+    "runtime": 136,
+    "cast": [
+      "Kōji Yakusho",
+      "Tamiyo Kusakari",
+      "Naoto Takenaka"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Happy Together",
+    "year": 1997,
+    "genres": [
+      "Drama",
+      "Romance"
+    ],
+    "director": "Wong Kar-wai",
+    "runtime": 96,
+    "cast": [
+      "Leslie Cheung",
+      "Tony Leung",
+      "Chang Chen"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Yi Yi",
+    "year": 2000,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Edward Yang",
+    "runtime": 173,
+    "cast": [
+      "Wu Nien-jen",
+      "Elaine Jin",
+      "Issey Ogata"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Eat Drink Man Woman",
+    "year": 1994,
+    "genres": [
+      "Comedy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Ang Lee",
+    "runtime": 124,
+    "cast": [
+      "Sihung Lung",
+      "Kuei-Mei Yang",
+      "Chien-lien Wu"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Leviathan",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "Crime"
+    ],
+    "director": "Andrey Zvyagintsev",
+    "runtime": 140,
+    "cast": [
+      "Aleksei Serebryakov",
+      "Elena Lyadova",
+      "Vladimir Vdovichenkov"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Come and See",
+    "year": 1985,
+    "genres": [
+      "War",
+      "Drama"
+    ],
+    "director": "Elem Klimov",
+    "runtime": 142,
+    "cast": [
+      "Aleksei Kravchenko",
+      "Olga Mironova",
+      "Liubomiras Laucevičius"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Cranes Are Flying",
+    "year": 1957,
+    "genres": [
+      "War",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Mikhail Kalatozov",
+    "runtime": 97,
+    "cast": [
+      "Tatiana Samoilova",
+      "Aleksey Batalov",
+      "Vasily Merkuryev"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Timbuktu",
+    "year": 2014,
+    "genres": [
+      "Drama",
+      "War"
+    ],
+    "director": "Abderrahmane Sissako",
+    "runtime": 97,
+    "cast": [
+      "Ibrahim Ahmed",
+      "Toulou Kiki",
+      "Abel Jafri"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Tsotsi",
+    "year": 2005,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Gavin Hood",
+    "runtime": 94,
+    "cast": [
+      "Presley Chweneyagae",
+      "Terry Pheto",
+      "Kenneth Nkosi"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Square",
+    "year": 2017,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Ruben Östlund",
+    "runtime": 151,
+    "cast": [
+      "Claes Bang",
+      "Elisabeth Moss",
+      "Dominic West"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Toni Erdmann",
+    "year": 2016,
+    "genres": [
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Maren Ade",
+    "runtime": 162,
+    "cast": [
+      "Peter Simonischek",
+      "Sandra Hüller",
+      "Michael Wittenborn"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Wings of Desire",
+    "year": 1987,
+    "genres": [
+      "Fantasy",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Wim Wenders",
+    "runtime": 128,
+    "cast": [
+      "Bruno Ganz",
+      "Solveig Dommartin",
+      "Otto Sander"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Paris, Texas",
+    "year": 1984,
+    "genres": [
+      "Drama"
+    ],
+    "director": "Wim Wenders",
+    "runtime": 145,
+    "cast": [
+      "Harry Dean Stanton",
+      "Nastassja Kinski",
+      "Dean Stockwell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Incendies",
+    "year": 2010,
+    "genres": [
+      "Drama",
+      "Mystery",
+      "War"
+    ],
+    "director": "Denis Villeneuve",
+    "runtime": 131,
+    "cast": [
+      "Lubna Azabal",
+      "Mélissa Désormeaux-Poulin",
+      "Maxim Gaudette"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Embrace of the Serpent",
+    "year": 2015,
+    "genres": [
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Ciro Guerra",
+    "runtime": 125,
+    "cast": [
+      "Nilbio Torres",
+      "Jan Bijvoet",
+      "Antonio Bolívar"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Nine Queens",
+    "year": 2000,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Fabián Bielinsky",
+    "runtime": 114,
+    "cast": [
+      "Ricardo Darín",
+      "Gastón Pauls",
+      "Leticia Brédice"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Elite Squad",
+    "year": 2007,
+    "genres": [
+      "Action",
+      "Crime",
+      "Drama"
+    ],
+    "director": "José Padilha",
+    "runtime": 115,
+    "cast": [
+      "Wagner Moura",
+      "André Ramiro",
+      "Caio Junqueira"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Motorcycle Diaries",
+    "year": 2004,
+    "genres": [
+      "Biography",
+      "Adventure",
+      "Drama"
+    ],
+    "director": "Walter Salles",
+    "runtime": 126,
+    "cast": [
+      "Gael García Bernal",
+      "Rodrigo de la Serna",
+      "Mía Maestro"
+    ],
+    "rating": "R"
+  }
+]

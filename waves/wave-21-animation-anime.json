@@ -1,0 +1,852 @@
+[
+  {
+    "title": "When Marnie Was There",
+    "year": 2014,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Family"
+    ],
+    "director": "Hiromasa Yonebayashi",
+    "runtime": 103,
+    "cast": [
+      "Sara Takatsuki",
+      "Kasumi Arimura",
+      "Nanako Matsushima"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Tale of the Princess Kaguya",
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Drama"
+    ],
+    "director": "Isao Takahata",
+    "runtime": 137,
+    "cast": [
+      "Aki Asakura",
+      "Kengo Kora",
+      "Takeo Chii"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Secret World of Arrietty",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Hiromasa Yonebayashi",
+    "runtime": 94,
+    "cast": [
+      "Mirai Shida",
+      "Ryunosuke Kamiki",
+      "Shinobu Otake"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Only Yesterday",
+    "year": 1991,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Isao Takahata",
+    "runtime": 118,
+    "cast": [
+      "Miki Imai",
+      "Toshirō Yanagiba",
+      "Youko Honna"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "5 Centimeters per Second",
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Makoto Shinkai",
+    "runtime": 63,
+    "cast": [
+      "Kenji Mizuhashi",
+      "Yoshimi Kondou",
+      "Satomi Hanamura"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Girl Who Leapt Through Time",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Romance",
+      "Sci-Fi"
+    ],
+    "director": "Mamoru Hosoda",
+    "runtime": 98,
+    "cast": [
+      "Riisa Naka",
+      "Takuya Ishida",
+      "Mitsutaka Itakura"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Wolf Children",
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Fantasy"
+    ],
+    "director": "Mamoru Hosoda",
+    "runtime": 117,
+    "cast": [
+      "Aoi Miyazaki",
+      "Takao Osawa",
+      "Haru Kuroki"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Summer Wars",
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Sci-Fi",
+      "Comedy"
+    ],
+    "director": "Mamoru Hosoda",
+    "runtime": 114,
+    "cast": [
+      "Ryunosuke Kamiki",
+      "Nanami Sakuraba",
+      "Mitsuki Tanimura"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Mirai",
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Mamoru Hosoda",
+    "runtime": 98,
+    "cast": [
+      "Moka Kamishiraishi",
+      "Haru Kuroki",
+      "Gen Hoshino"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Belle",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Fantasy",
+      "Musical"
+    ],
+    "director": "Mamoru Hosoda",
+    "runtime": 121,
+    "cast": [
+      "Kaho Nakamura",
+      "Ryō Narita",
+      "Shōta Sometani"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Tokyo Godfathers",
+    "year": 2003,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Drama"
+    ],
+    "director": "Satoshi Kon",
+    "runtime": 92,
+    "cast": [
+      "Tōru Emori",
+      "Yoshiaki Umegaki",
+      "Aya Okamoto"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Millennium Actress",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Drama",
+      "Romance"
+    ],
+    "director": "Satoshi Kon",
+    "runtime": 87,
+    "cast": [
+      "Miyoko Shoji",
+      "Mami Koyama",
+      "Fumiko Orikasa"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Jujutsu Kaisen 0",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Sunghoo Park",
+    "runtime": 105,
+    "cast": [
+      "Megumi Ogata",
+      "Kana Hanazawa",
+      "Mikako Komatsu"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train",
+    "year": 2020,
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Haruo Sotozaki",
+    "runtime": 117,
+    "cast": [
+      "Natsuki Hanae",
+      "Satoshi Hino",
+      "Akari Kitō"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The First Slam Dunk",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Sport",
+      "Drama"
+    ],
+    "director": "Takehiko Inoue",
+    "runtime": 124,
+    "cast": [
+      "Shugo Nakamura",
+      "Jun Kasama",
+      "Shinichiro Kamio"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "The Bad Guys",
+    "year": 2022,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Pierre Perifel",
+    "runtime": 100,
+    "cast": [
+      "Sam Rockwell",
+      "Marc Maron",
+      "Awkwafina"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Megamind",
+    "year": 2010,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Action"
+    ],
+    "director": "Tom McGrath",
+    "runtime": 95,
+    "cast": [
+      "Will Ferrell",
+      "Brad Pitt",
+      "Tina Fey"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Bolt",
+    "year": 2008,
+    "genres": [
+      "Animation",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Chris Williams & Byron Howard",
+    "runtime": 96,
+    "cast": [
+      "John Travolta",
+      "Miley Cyrus",
+      "Susie Essman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Meet the Robinsons",
+    "year": 2007,
+    "genres": [
+      "Animation",
+      "Family",
+      "Sci-Fi"
+    ],
+    "director": "Stephen J. Anderson",
+    "runtime": 95,
+    "cast": [
+      "Daniel Hansen",
+      "Wesley Singerman",
+      "Angela Bassett"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Emperor's New Groove",
+    "year": 2000,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Mark Dindal",
+    "runtime": 78,
+    "cast": [
+      "David Spade",
+      "John Goodman",
+      "Eartha Kitt"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Atlantis: The Lost Empire",
+    "year": 2001,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Gary Trousdale & Kirk Wise",
+    "runtime": 95,
+    "cast": [
+      "Michael J. Fox",
+      "Cree Summer",
+      "James Garner"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Treasure Planet",
+    "year": 2002,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Sci-Fi"
+    ],
+    "director": "Ron Clements & John Musker",
+    "runtime": 95,
+    "cast": [
+      "Joseph Gordon-Levitt",
+      "Brian Murray",
+      "Emma Thompson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Princess and the Frog",
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Ron Clements & John Musker",
+    "runtime": 97,
+    "cast": [
+      "Anika Noni Rose",
+      "Bruno Campos",
+      "Keith David"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Pocahontas",
+    "year": 1995,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Mike Gabriel & Eric Goldberg",
+    "runtime": 81,
+    "cast": [
+      "Irene Bedard",
+      "Mel Gibson",
+      "David Ogden Stiers"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Hunchback of Notre Dame",
+    "year": 1996,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Gary Trousdale & Kirk Wise",
+    "runtime": 91,
+    "cast": [
+      "Tom Hulce",
+      "Demi Moore",
+      "Tony Jay"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Peter Pan",
+    "year": 1953,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Clyde Geronimi, Wilfred Jackson & Hamilton Luske",
+    "runtime": 77,
+    "cast": [
+      "Bobby Driscoll",
+      "Kathryn Beaumont",
+      "Hans Conried"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Alice in Wonderland",
+    "year": 1951,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Clyde Geronimi, Wilfred Jackson & Hamilton Luske",
+    "runtime": 75,
+    "cast": [
+      "Kathryn Beaumont",
+      "Ed Wynn",
+      "Richard Haydn"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Sleeping Beauty",
+    "year": 1959,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Clyde Geronimi",
+    "runtime": 75,
+    "cast": [
+      "Mary Costa",
+      "Bill Shirley",
+      "Eleanor Audley"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "One Hundred and One Dalmatians",
+    "year": 1961,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Clyde Geronimi, Hamilton Luske & Wolfgang Reitherman",
+    "runtime": 79,
+    "cast": [
+      "Rod Taylor",
+      "Cate Bauer",
+      "Betty Lou Gerson"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Dumbo",
+    "year": 1941,
+    "genres": [
+      "Animation",
+      "Family",
+      "Drama"
+    ],
+    "director": "Ben Sharpsteen",
+    "runtime": 64,
+    "cast": [
+      "Edward Brophy",
+      "Herman Bing",
+      "Margaret Wright"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Raya and the Last Dragon",
+    "year": 2021,
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Don Hall & Carlos López Estrada",
+    "runtime": 107,
+    "cast": [
+      "Kelly Marie Tran",
+      "Awkwafina",
+      "Izaac Wang"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Hotel Transylvania",
+    "year": 2012,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Genndy Tartakovsky",
+    "runtime": 91,
+    "cast": [
+      "Adam Sandler",
+      "Andy Samberg",
+      "Selena Gomez"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Cloudy with a Chance of Meatballs",
+    "year": 2009,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Phil Lord & Christopher Miller",
+    "runtime": 90,
+    "cast": [
+      "Bill Hader",
+      "Anna Faris",
+      "James Caan"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Rango",
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Western"
+    ],
+    "director": "Gore Verbinski",
+    "runtime": 107,
+    "cast": [
+      "Johnny Depp",
+      "Isla Fisher",
+      "Abigail Breslin"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Isle of Dogs",
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Adventure"
+    ],
+    "director": "Wes Anderson",
+    "runtime": 101,
+    "cast": [
+      "Bryan Cranston",
+      "Koyu Rankin",
+      "Edward Norton"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Anastasia",
+    "year": 1997,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Don Bluth & Gary Goldman",
+    "runtime": 94,
+    "cast": [
+      "Meg Ryan",
+      "John Cusack",
+      "Kelsey Grammer"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Land Before Time",
+    "year": 1988,
+    "genres": [
+      "Animation",
+      "Family",
+      "Adventure"
+    ],
+    "director": "Don Bluth",
+    "runtime": 69,
+    "cast": [
+      "Pat Hingle",
+      "Gabriel Damon",
+      "Helen Shaver"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "An American Tail",
+    "year": 1986,
+    "genres": [
+      "Animation",
+      "Family",
+      "Musical"
+    ],
+    "director": "Don Bluth",
+    "runtime": 80,
+    "cast": [
+      "Phillip Glasser",
+      "Dom DeLuise",
+      "Christopher Plummer"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Secret of NIMH",
+    "year": 1982,
+    "genres": [
+      "Animation",
+      "Family",
+      "Fantasy"
+    ],
+    "director": "Don Bluth",
+    "runtime": 82,
+    "cast": [
+      "Elizabeth Hartman",
+      "Derek Jacobi",
+      "Dom DeLuise"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "The Lego Batman Movie",
+    "year": 2017,
+    "genres": [
+      "Animation",
+      "Action",
+      "Comedy"
+    ],
+    "director": "Chris McKay",
+    "runtime": 104,
+    "cast": [
+      "Will Arnett",
+      "Michael Cera",
+      "Rosario Dawson"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Sing",
+    "year": 2016,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Musical"
+    ],
+    "director": "Garth Jennings",
+    "runtime": 108,
+    "cast": [
+      "Matthew McConaughey",
+      "Reese Witherspoon",
+      "Seth MacFarlane"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Klaus",
+    "year": 2019,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Sergio Pablos",
+    "runtime": 96,
+    "cast": [
+      "Jason Schwartzman",
+      "J.K. Simmons",
+      "Rashida Jones"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Nimona",
+    "year": 2023,
+    "genres": [
+      "Animation",
+      "Action",
+      "Fantasy"
+    ],
+    "director": "Nick Bruno & Troy Quane",
+    "runtime": 101,
+    "cast": [
+      "Chloë Grace Moretz",
+      "Riz Ahmed",
+      "Eugene Lee Yang"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Croods",
+    "year": 2013,
+    "genres": [
+      "Animation",
+      "Adventure",
+      "Comedy"
+    ],
+    "director": "Kirk DeMicco & Chris Sanders",
+    "runtime": 98,
+    "cast": [
+      "Nicolas Cage",
+      "Emma Stone",
+      "Ryan Reynolds"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Ralph Breaks the Internet",
+    "year": 2018,
+    "genres": [
+      "Animation",
+      "Family",
+      "Comedy"
+    ],
+    "director": "Rich Moore & Phil Johnston",
+    "runtime": 112,
+    "cast": [
+      "John C. Reilly",
+      "Sarah Silverman",
+      "Gal Gadot"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Over the Hedge",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Tim Johnson & Karey Kirkpatrick",
+    "runtime": 83,
+    "cast": [
+      "Bruce Willis",
+      "Garry Shandling",
+      "Steve Carell"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Flushed Away",
+    "year": 2006,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "David Bowers & Sam Fell",
+    "runtime": 85,
+    "cast": [
+      "Hugh Jackman",
+      "Kate Winslet",
+      "Ian McKellen"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Peanuts Movie",
+    "year": 2015,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Steve Martino",
+    "runtime": 88,
+    "cast": [
+      "Noah Schnapp",
+      "Hadley Belle Miller",
+      "Mariel Sheets"
+    ],
+    "rating": "G"
+  },
+  {
+    "title": "Arthur Christmas",
+    "year": 2011,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Sarah Smith",
+    "runtime": 97,
+    "cast": [
+      "James McAvoy",
+      "Hugh Laurie",
+      "Bill Nighy"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Shaun the Sheep Movie",
+    "year": 2015,
+    "genres": [
+      "Animation",
+      "Comedy",
+      "Family"
+    ],
+    "director": "Mark Burton & Richard Starzak",
+    "runtime": 85,
+    "cast": [
+      "Justin Fletcher",
+      "John Sparkes",
+      "Omid Djalili"
+    ],
+    "rating": "PG"
+  }
+]

@@ -29,9 +29,15 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "POST only" });
   const admin = createClient(SUPABASE_URL, secretKey());
-  const { data: done, error } = await admin.from("posters").select("movie_id");
-  if (error) return json(500, { error: "Database not reachable" });
-  const have = new Set((done ?? []).map((r) => r.movie_id));
+  // What's already done, read a page at a time: the web API sends at most 1,000 rows per
+  // request, and a single read past that size silently drops the rest.
+  const have = new Set<string>();
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await admin.from("posters").select("movie_id").order("movie_id").range(from, from + 999);
+    if (error) return json(500, { error: "Database not reachable" });
+    for (const r of data ?? []) have.add(r.movie_id);
+    if (!data || data.length < 1000) break;
+  }
   const todo = CATALOG.filter((m) => !have.has(m.id));
   const batch = todo.slice(0, PER_CALL);
 

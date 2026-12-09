@@ -36,6 +36,23 @@ function live(supabase, name, tables, filter, read) {
   return refresh;
 }
 
+// Supabase's web API sends at most 1,000 rows per request. Reading a whole table with one
+// request silently stops there (the posters table passed 1,000 with the 1,212-movie catalog),
+// so whole-table reads go through here, a page at a time, in a fixed order.
+//
+// If you do this: read a table that can grow past 1,000 rows without allRows
+// Then this happens: everything after row 1,000 is quietly missing, with no error.
+export const PAGE = 1000;
+export async function allRows(makeQuery, orderBy) {
+  const out = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await makeQuery().order(orderBy).range(from, from + PAGE - 1);
+    if (error) return { data: out, error };
+    out.push(...(data || []));
+    if (!data || data.length < PAGE) return { data: out, error: null };
+  }
+}
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const otherOf = (link, me) => (link.requester === me ? link.addressee : link.requester);
 
@@ -116,7 +133,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     // become an empty "joined" record so requests still show.
     watchPeople(cb, onError) {
       refreshPeople = live(supabase, "people", ["people", "friendships"], null, async () => {
-        const [{ data, error }] = await Promise.all([supabase.from("people").select("id, doc"), readLinks()]);
+        const [{ data, error }] = await Promise.all([allRows(() => supabase.from("people").select("id, doc"), "id"), readLinks()]);
         if (error) { onError?.(error); return; }
         const { iAdded, addedMe } = friendLists(links, meId);
         const docs = new Map();
@@ -154,7 +171,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
 
     watchMovies(cb) {
       live(supabase, "movies", "movies", null, async () => {
-        const { data, error } = await supabase.from("movies").select("id, doc");
+        const { data, error } = await allRows(() => supabase.from("movies").select("id, doc"), "id");
         if (!error) cb(toRows(data, "id", (r) => r.doc));
       });
     },
@@ -209,7 +226,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     // Posters: a shared table everyone reads, filled in by the movies server function.
     // Both return { posters: { movieId: path or null }, tmdbIds: { movieId: TMDB number } }.
     async getPosters() {
-      const { data, error } = await supabase.from("posters").select("movie_id, path, tmdb_id");
+      const { data, error } = await allRows(() => supabase.from("posters").select("movie_id, path, tmdb_id"), "movie_id");
       if (error) return { posters: {}, tmdbIds: {} };
       return {
         posters: Object.fromEntries((data || []).map((r) => [r.movie_id, r.path ?? null])),

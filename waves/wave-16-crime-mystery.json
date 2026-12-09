@@ -1,0 +1,837 @@
+[
+  {
+    "title": "The Godfather Part III",
+    "year": 1990,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Francis Ford Coppola",
+    "runtime": 162,
+    "cast": [
+      "Al Pacino",
+      "Diane Keaton",
+      "Andy García"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Donnie Brasco",
+    "year": 1997,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Biography"
+    ],
+    "director": "Mike Newell",
+    "runtime": 127,
+    "cast": [
+      "Al Pacino",
+      "Johnny Depp",
+      "Michael Madsen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Carlito's Way",
+    "year": 1993,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Brian De Palma",
+    "runtime": 144,
+    "cast": [
+      "Al Pacino",
+      "Sean Penn",
+      "Penelope Ann Miller"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "American Gangster",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Ridley Scott",
+    "runtime": 157,
+    "cast": [
+      "Denzel Washington",
+      "Russell Crowe",
+      "Chiwetel Ejiofor"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Public Enemies",
+    "year": 2009,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Michael Mann",
+    "runtime": 140,
+    "cast": [
+      "Johnny Depp",
+      "Christian Bale",
+      "Marion Cotillard"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Thief",
+    "year": 1981,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Michael Mann",
+    "runtime": 122,
+    "cast": [
+      "James Caan",
+      "Tuesday Weld",
+      "Willie Nelson"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Snatch",
+    "year": 2000,
+    "genres": [
+      "Crime",
+      "Comedy"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 104,
+    "cast": [
+      "Jason Statham",
+      "Brad Pitt",
+      "Benicio del Toro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Lock, Stock and Two Smoking Barrels",
+    "year": 1998,
+    "genres": [
+      "Crime",
+      "Comedy"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 107,
+    "cast": [
+      "Jason Flemyng",
+      "Dexter Fletcher",
+      "Nick Moran"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Gentlemen",
+    "year": 2019,
+    "genres": [
+      "Crime",
+      "Comedy",
+      "Action"
+    ],
+    "director": "Guy Ritchie",
+    "runtime": 113,
+    "cast": [
+      "Matthew McConaughey",
+      "Charlie Hunnam",
+      "Hugh Grant"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Layer Cake",
+    "year": 2004,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Matthew Vaughn",
+    "runtime": 105,
+    "cast": [
+      "Daniel Craig",
+      "Colm Meaney",
+      "Kenneth Cranham"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Out of Sight",
+    "year": 1998,
+    "genres": [
+      "Crime",
+      "Comedy",
+      "Romance"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 123,
+    "cast": [
+      "George Clooney",
+      "Jennifer Lopez",
+      "Ving Rhames"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Logan Lucky",
+    "year": 2017,
+    "genres": [
+      "Crime",
+      "Comedy"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 118,
+    "cast": [
+      "Channing Tatum",
+      "Adam Driver",
+      "Daniel Craig"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Murder on the Orient Express",
+    "year": 1974,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Drama"
+    ],
+    "director": "Sidney Lumet",
+    "runtime": 128,
+    "cast": [
+      "Albert Finney",
+      "Lauren Bacall",
+      "Ingrid Bergman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Death on the Nile",
+    "year": 1978,
+    "genres": [
+      "Crime",
+      "Mystery"
+    ],
+    "director": "John Guillermin",
+    "runtime": 140,
+    "cast": [
+      "Peter Ustinov",
+      "Bette Davis",
+      "Mia Farrow"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Clue",
+    "year": 1985,
+    "genres": [
+      "Comedy",
+      "Mystery",
+      "Crime"
+    ],
+    "director": "Jonathan Lynn",
+    "runtime": 94,
+    "cast": [
+      "Eileen Brennan",
+      "Tim Curry",
+      "Madeline Kahn"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "The Big Sleep",
+    "year": 1946,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Howard Hawks",
+    "runtime": 114,
+    "cast": [
+      "Humphrey Bogart",
+      "Lauren Bacall",
+      "John Ridgely"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Third Man",
+    "year": 1949,
+    "genres": [
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Carol Reed",
+    "runtime": 104,
+    "cast": [
+      "Joseph Cotten",
+      "Alida Valli",
+      "Orson Welles"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Touch of Evil",
+    "year": 1958,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Orson Welles",
+    "runtime": 95,
+    "cast": [
+      "Charlton Heston",
+      "Orson Welles",
+      "Janet Leigh"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Strangers on a Train",
+    "year": 1951,
+    "genres": [
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Alfred Hitchcock",
+    "runtime": 101,
+    "cast": [
+      "Farley Granger",
+      "Robert Walker",
+      "Ruth Roman"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Dial M for Murder",
+    "year": 1954,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Alfred Hitchcock",
+    "runtime": 105,
+    "cast": [
+      "Ray Milland",
+      "Grace Kelly",
+      "Robert Cummings"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "Notorious",
+    "year": 1946,
+    "genres": [
+      "Thriller",
+      "Romance",
+      "Drama"
+    ],
+    "director": "Alfred Hitchcock",
+    "runtime": 101,
+    "cast": [
+      "Cary Grant",
+      "Ingrid Bergman",
+      "Claude Rains"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Mulholland Drive",
+    "year": 2001,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "David Lynch",
+    "runtime": 147,
+    "cast": [
+      "Naomi Watts",
+      "Laura Harring",
+      "Justin Theroux"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Blue Velvet",
+    "year": 1986,
+    "genres": [
+      "Mystery",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "David Lynch",
+    "runtime": 120,
+    "cast": [
+      "Kyle MacLachlan",
+      "Isabella Rossellini",
+      "Dennis Hopper"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Blood Simple",
+    "year": 1984,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "The Coen Brothers",
+    "runtime": 99,
+    "cast": [
+      "John Getz",
+      "Frances McDormand",
+      "Dan Hedaya"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Miller's Crossing",
+    "year": 1990,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "The Coen Brothers",
+    "runtime": 115,
+    "cast": [
+      "Gabriel Byrne",
+      "Albert Finney",
+      "John Turturro"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A History of Violence",
+    "year": 2005,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "David Cronenberg",
+    "runtime": 96,
+    "cast": [
+      "Viggo Mortensen",
+      "Maria Bello",
+      "Ed Harris"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Eastern Promises",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "David Cronenberg",
+    "runtime": 100,
+    "cast": [
+      "Viggo Mortensen",
+      "Naomi Watts",
+      "Vincent Cassel"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Primal Fear",
+    "year": 1996,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Gregory Hoblit",
+    "runtime": 129,
+    "cast": [
+      "Richard Gere",
+      "Edward Norton",
+      "Laura Linney"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "A Few Good Men",
+    "year": 1992,
+    "genres": [
+      "Drama",
+      "Thriller",
+      "Crime"
+    ],
+    "director": "Rob Reiner",
+    "runtime": 138,
+    "cast": [
+      "Tom Cruise",
+      "Jack Nicholson",
+      "Demi Moore"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "My Cousin Vinny",
+    "year": 1992,
+    "genres": [
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Jonathan Lynn",
+    "runtime": 120,
+    "cast": [
+      "Joe Pesci",
+      "Marisa Tomei",
+      "Ralph Macchio"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Black Mass",
+    "year": 2015,
+    "genres": [
+      "Crime",
+      "Biography",
+      "Drama"
+    ],
+    "director": "Scott Cooper",
+    "runtime": 123,
+    "cast": [
+      "Johnny Depp",
+      "Joel Edgerton",
+      "Benedict Cumberbatch"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Manhunter",
+    "year": 1986,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Horror"
+    ],
+    "director": "Michael Mann",
+    "runtime": 120,
+    "cast": [
+      "William Petersen",
+      "Kim Greist",
+      "Joan Allen"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Insomnia",
+    "year": 2002,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Christopher Nolan",
+    "runtime": 118,
+    "cast": [
+      "Al Pacino",
+      "Robin Williams",
+      "Hilary Swank"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Following",
+    "year": 1998,
+    "genres": [
+      "Crime",
+      "Mystery",
+      "Thriller"
+    ],
+    "director": "Christopher Nolan",
+    "runtime": 69,
+    "cast": [
+      "Jeremy Theobald",
+      "Alex Haw",
+      "Lucy Russell"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Nocturnal Animals",
+    "year": 2016,
+    "genres": [
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Tom Ford",
+    "runtime": 116,
+    "cast": [
+      "Amy Adams",
+      "Jake Gyllenhaal",
+      "Michael Shannon"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Road to Perdition",
+    "year": 2002,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Sam Mendes",
+    "runtime": 117,
+    "cast": [
+      "Tom Hanks",
+      "Paul Newman",
+      "Jude Law"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Place Beyond the Pines",
+    "year": 2012,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Derek Cianfrance",
+    "runtime": 140,
+    "cast": [
+      "Ryan Gosling",
+      "Bradley Cooper",
+      "Eva Mendes"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Mean Streets",
+    "year": 1973,
+    "genres": [
+      "Crime",
+      "Drama"
+    ],
+    "director": "Martin Scorsese",
+    "runtime": 112,
+    "cast": [
+      "Robert De Niro",
+      "Harvey Keitel",
+      "David Proval"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The King of Comedy",
+    "year": 1982,
+    "genres": [
+      "Comedy",
+      "Crime",
+      "Drama"
+    ],
+    "director": "Martin Scorsese",
+    "runtime": 109,
+    "cast": [
+      "Robert De Niro",
+      "Jerry Lewis",
+      "Sandra Bernhard"
+    ],
+    "rating": "PG"
+  },
+  {
+    "title": "After Hours",
+    "year": 1985,
+    "genres": [
+      "Comedy",
+      "Crime",
+      "Thriller"
+    ],
+    "director": "Martin Scorsese",
+    "runtime": 97,
+    "cast": [
+      "Griffin Dunne",
+      "Rosanna Arquette",
+      "Verna Bloom"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Sexy Beast",
+    "year": 2000,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Jonathan Glazer",
+    "runtime": 89,
+    "cast": [
+      "Ray Winstone",
+      "Ben Kingsley",
+      "Ian McShane"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Kiss Kiss Bang Bang",
+    "year": 2005,
+    "genres": [
+      "Crime",
+      "Comedy",
+      "Mystery"
+    ],
+    "director": "Shane Black",
+    "runtime": 103,
+    "cast": [
+      "Robert Downey Jr.",
+      "Val Kilmer",
+      "Michelle Monaghan"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Get Shorty",
+    "year": 1995,
+    "genres": [
+      "Comedy",
+      "Crime"
+    ],
+    "director": "Barry Sonnenfeld",
+    "runtime": 105,
+    "cast": [
+      "John Travolta",
+      "Gene Hackman",
+      "Rene Russo"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Talented Mr. Ripley",
+    "year": 1999,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Anthony Minghella",
+    "runtime": 139,
+    "cast": [
+      "Matt Damon",
+      "Gwyneth Paltrow",
+      "Jude Law"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Body Heat",
+    "year": 1981,
+    "genres": [
+      "Crime",
+      "Romance",
+      "Thriller"
+    ],
+    "director": "Lawrence Kasdan",
+    "runtime": 113,
+    "cast": [
+      "William Hurt",
+      "Kathleen Turner",
+      "Richard Crenna"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "Ocean's Thirteen",
+    "year": 2007,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Comedy"
+    ],
+    "director": "Steven Soderbergh",
+    "runtime": 122,
+    "cast": [
+      "George Clooney",
+      "Brad Pitt",
+      "Matt Damon"
+    ],
+    "rating": "PG-13"
+  },
+  {
+    "title": "Point Blank",
+    "year": 1967,
+    "genres": [
+      "Crime",
+      "Thriller"
+    ],
+    "director": "John Boorman",
+    "runtime": 92,
+    "cast": [
+      "Lee Marvin",
+      "Angie Dickinson",
+      "Keenan Wynn"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "The Night of the Hunter",
+    "year": 1955,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Drama"
+    ],
+    "director": "Charles Laughton",
+    "runtime": 92,
+    "cast": [
+      "Robert Mitchum",
+      "Shelley Winters",
+      "Lillian Gish"
+    ],
+    "rating": "NR"
+  },
+  {
+    "title": "Witness",
+    "year": 1985,
+    "genres": [
+      "Crime",
+      "Thriller",
+      "Romance"
+    ],
+    "director": "Peter Weir",
+    "runtime": 112,
+    "cast": [
+      "Harrison Ford",
+      "Kelly McGillis",
+      "Lukas Haas"
+    ],
+    "rating": "R"
+  },
+  {
+    "title": "The Lincoln Lawyer",
+    "year": 2011,
+    "genres": [
+      "Crime",
+      "Drama",
+      "Thriller"
+    ],
+    "director": "Brad Furman",
+    "runtime": 118,
+    "cast": [
+      "Matthew McConaughey",
+      "Marisa Tomei",
+      "Ryan Phillippe"
+    ],
+    "rating": "R"
+  }
+]
