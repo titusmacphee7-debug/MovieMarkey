@@ -64,6 +64,7 @@ for each one (the value goes straight into the Supabase dashboard, Claude never 
 | --- | --- |
 | `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
 | `SITE_URL` | `https://titusmacphee7-debug.github.io` (saved; functions also default to it) |
+| `DTDD_API_KEY` | DoesTheDogDie.com API key, free plan (saved). From doesthedogdie.com/profile → API. Free plan: non-commercial, 5,000 lookups a month, "Powered by DoesTheDogDie.com" credit required |
 
 ## 5. Server functions: done (Dec 8, 2026)
 
