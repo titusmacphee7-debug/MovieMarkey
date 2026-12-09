@@ -338,6 +338,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 @keyframes hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-8deg)}65%{transform:translateY(0) rotate(6deg)}}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+/* Triggers view (inside the movie sheet) */
+.trig h2{margin:4px 0 12px}
+.trig-warn{background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:14px 16px}
+.trig-warn h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:var(--gold)}
+.trig-warn h3 svg{width:20px;height:20px;flex:none}
+.trig-list{list-style:none;margin:8px 0 0;padding:0}
+.trig-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trig-list.yes li span:first-child{font-weight:700}
+.trig-more{margin-top:12px}
+.trig-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.trig .credit{margin-top:16px}
 </style>
 </head>
 <body>
@@ -371,6 +382,42 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 <div id="toast" role="status" hidden></div>
 <script>
 (() => {
+  // src/v2/triggers.js
+  var DTDD_CREDIT = "Powered by DoesTheDogDie.com";
+  var DTDD_HOME = "https://www.doesthedogdie.com";
+  var MAX_TOPICS = 300;
+  function dtddPage(id) {
+    return Number.isInteger(id) && id > 0 && id < 1e9 ? `${DTDD_HOME}/media/${id}` : null;
+  }
+  var count = (v) => Number.isInteger(v) && v >= 0 && v < 1e8 ? v : 0;
+  function validateTriggers(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    if (raw.found !== true) return { found: false, dtddId: null, topics: [] };
+    const seen = /* @__PURE__ */ new Set();
+    const topics = [];
+    for (const t of Array.isArray(raw.topics) ? raw.topics : []) {
+      if (topics.length >= MAX_TOPICS) break;
+      const name = typeof t?.name === "string" ? t.name.trim().slice(0, 80) : "";
+      if (!name || seen.has(name.toLowerCase())) continue;
+      seen.add(name.toLowerCase());
+      topics.push({ name, yes: count(t.yes), no: count(t.no) });
+    }
+    return { found: true, dtddId: Number.isInteger(raw.dtddId) && raw.dtddId > 0 ? raw.dtddId : null, topics };
+  }
+  function groupTopics(topics) {
+    const out = { yes: [], unclear: [], no: [] };
+    for (const t of topics || []) {
+      const total = t.yes + t.no;
+      if (total >= 3 && t.yes / total >= 0.6) out.yes.push(t);
+      else if (total >= 3 && t.no / total >= 0.6) out.no.push(t);
+      else out.unclear.push(t);
+    }
+    out.yes.sort((a, b) => b.yes - a.yes || a.name.localeCompare(b.name));
+    out.unclear.sort((a, b) => b.yes + b.no - (a.yes + a.no) || a.name.localeCompare(b.name));
+    out.no.sort((a, b) => a.name.localeCompare(b.name));
+    return out;
+  }
+
   // src/data/genres.js
   var GENRES = [
     "Action",
@@ -564,6 +611,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       // movieId -> movie someone added
       details: /* @__PURE__ */ new Map(),
       // movieId -> { overview, cast, tags }
+      triggers: /* @__PURE__ */ new Map(),
+      // movieId -> { found, dtddId, topics } (v2, read when asked for)
       posters: /* @__PURE__ */ new Map(),
       // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
       tmdbIds: /* @__PURE__ */ new Map()
@@ -818,6 +867,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
         if (found && (found.overview || found.cast.length)) state.details.set(movieId, found);
         return state.details.get(movieId) || null;
+      },
+      // v2: trigger warnings, looked up only when someone asks (each lookup counts against
+      // DoesTheDogDie's monthly limit). Throws { code, message } when they can't be had.
+      async getTriggers(movieId) {
+        if (state.triggers.has(movieId)) return state.triggers.get(movieId);
+        if (!adapter.getTriggers) throw { code: "unavailable" };
+        const found = validateTriggers(await adapter.getTriggers(movieId));
+        if (!found) throw { code: "unavailable" };
+        state.triggers.set(movieId, found);
+        return found;
       },
       async saveDetails(movieId, raw) {
         const d = validateDetails(raw);
@@ -12001,7 +12060,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (from === "want") return s === "want";
       return s !== "watched" && s !== "want" && !hidden?.[m.id];
     });
-    const results = candidates.map((movie, index) => {
+    const results2 = candidates.map((movie, index) => {
       const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
       const d = directorAff.get(movie.director) || 0;
       const known = (movie.cast || []).filter((c) => actorAff.has(c)).map((c) => actorAff.get(c));
@@ -12023,8 +12082,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const score = clamp(myAvg + content + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0), 0.5, 5);
       return { movie, score, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
-    results.sort((a, b) => b.score - a.score || a.index - b.index);
-    return results.slice(0, limit).map(({ index, ...r }) => r);
+    results2.sort((a, b) => b.score - a.score || a.index - b.index);
+    return results2.slice(0, limit).map(({ index, ...r }) => r);
   }
   function diversify(ranked, limit, { director = 0.35, genre = 0.12 } = {}) {
     const pool = ranked.slice();
@@ -12219,6 +12278,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     library: P('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/>'),
     friends: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/>'),
     me: P('<path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/>'),
+    alert: P('<path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.5v.5"/>'),
     lock: P('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
     send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),
@@ -12350,13 +12410,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return Object.hasOwn(by, sort) ? list.sort(by[sort]) : list;
   }
   function peopleIndex(movies) {
-    const count = /* @__PURE__ */ new Map();
+    const count2 = /* @__PURE__ */ new Map();
     for (const m of movies) {
       for (const name of /* @__PURE__ */ new Set([...m.cast || [], m.director])) {
-        if (name && name !== "Unknown") count.set(name, (count.get(name) || 0) + 1);
+        if (name && name !== "Unknown") count2.set(name, (count2.get(name) || 0) + 1);
       }
     }
-    return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+    return [...count2.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
   }
   function decadesIn(movies) {
     return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
@@ -12726,7 +12786,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 
   // src/ui/confetti.js
   var running = false;
-  function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count = 36 } = {}) {
+  function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count: count2 = 36 } = {}) {
     play("pop");
     if (motionOff() || running) return;
     running = true;
@@ -12748,7 +12808,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       return;
     }
     g.scale(dpr, dpr);
-    const pieces = Array.from({ length: count }, () => ({
+    const pieces = Array.from({ length: count2 }, () => ({
       x,
       y,
       vx: (Math.random() - 0.5) * 9,
@@ -13000,7 +13060,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       cancelClose();
       const r = from?.getBoundingClientRect?.();
       ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
-      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null });
       if (store2.state.platform === "web") {
         store2.getDetails(id).then((d) => {
           if (d) render2();
@@ -13059,6 +13119,26 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       "get-details": (d) => {
         const m = getCtx2().byId.get(d.id);
         if (m) markey3.getDetails(m);
+      },
+      // Triggers: a view inside the sheet. A spoiler warning first, then the votes.
+      "triggers-open": (d) => {
+        ui2.triggers = { id: d.id, step: "warn" };
+        render2();
+      },
+      "triggers-close": () => {
+        ui2.triggers = null;
+        render2();
+      },
+      "triggers-show": async (d) => {
+        ui2.triggers = { id: d.id, step: "loading" };
+        render2();
+        try {
+          const data = await store2.getTriggers(d.id);
+          if (ui2.triggers?.id === d.id) ui2.triggers = { id: d.id, step: "done", data };
+        } catch (e) {
+          if (ui2.triggers?.id === d.id) ui2.triggers = { id: d.id, step: "error", error: e?.message || "" };
+        }
+        render2();
       },
       "ask-markey": () => markey3.askPicks(getCtx2()),
       "write-summary": () => markey3.writeSummary(getCtx2()),
@@ -14074,21 +14154,67 @@ Reply with JSON only: {"summary": "..."}`;
   // src/assets/tmdb-logo.svg
   var tmdb_logo_default = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 273.42 35.52"><defs><style>.cls-1{fill:url(#linear-gradient);}</style><linearGradient id="linear-gradient" y1="17.76" x2="273.42" y2="17.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><title>Asset 3</title><g id="Layer_2" data-name="Layer 2"><g id="Layer_1-2" data-name="Layer 1"><path class="cls-1" d="M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z"/></g></g></svg>';
 
+  // src/ui/triggers.js
+  function triggersView(ctx2, m) {
+    const t = ctx2.ui.triggers;
+    return `<div class="trig">
+    <button class="back" data-action="triggers-close">\u2190 Back to ${esc(m.title)}</button>
+    <h2 id="sheet-title">Triggers</h2>
+    ${t.step === "warn" ? warning() : t.step === "loading" ? `<p class="sub pulse">Looking up triggers\u2026</p>` : t.step === "error" ? `<p class="sub err">${esc(t.error || "Triggers aren't reachable right now.")}</p>
+          <button class="btn sm" data-action="triggers-show" data-id="${esc(m.id)}">Try again</button>` : results(t.data)}
+    <p class="meta credit"><a href="${DTDD_HOME}" target="_blank" rel="noopener noreferrer">${DTDD_CREDIT}</a></p>
+  </div>`;
+    function warning() {
+      return `<div class="trig-warn" role="alert">
+      <h3>${ICONS.alert}<span>This can spoil the movie</span></h3>
+      <p>Triggers say what happens in it, like whether a pet or a character dies. Some of them give away big plot points.</p>
+      <div class="btns">
+        <button class="btn sm pri" data-action="triggers-show" data-id="${esc(m.id)}">I understand, show triggers</button>
+        <button class="btn sm" data-action="triggers-close">Not now</button>
+      </div>
+    </div>`;
+    }
+  }
+  function results(d) {
+    if (!d?.found) {
+      return `<p class="sub">DoesTheDogDie.com doesn't have votes for this movie yet, so there's nothing to show.</p>
+      <p class="meta">That doesn't mean it's free of anything. It just hasn't been checked.</p>`;
+    }
+    const g = groupTopics(d.topics);
+    const page = dtddPage(d.dtddId);
+    const row2 = (x) => `<li><span>${esc(x.name)}</span><span class="meta">${x.yes} yes \xB7 ${x.no} no</span></li>`;
+    return `
+    <h3>In the movie</h3>
+    ${g.yes.length ? `<ul class="trig-list yes">${g.yes.map(row2).join("")}</ul>` : `<p class="sub">Voters haven't confirmed any of the listed topics.</p>`}
+    ${g.unclear.length ? `<details class="trig-more"><summary>Unclear (${g.unclear.length}): split or too few votes</summary>
+      <ul class="trig-list">${g.unclear.map(row2).join("")}</ul></details>` : ""}
+    ${g.no.length ? `<details class="trig-more"><summary>Voters say it's not in the movie (${g.no.length})</summary>
+      <ul class="trig-list">${g.no.map(row2).join("")}</ul></details>` : ""}
+    <p class="meta">Community votes, so they can be wrong. A topic that isn't listed hasn't been voted on, which isn't the same as safe.</p>
+    ${page ? `<p class="meta"><a href="${esc(page)}" target="_blank" rel="noopener noreferrer">See comments and timestamps on DoesTheDogDie</a></p>` : ""}`;
+  }
+
   // src/ui/sheet.js
   function sheetView(ctx2, id) {
     const m = ctx2.byId.get(id);
     if (!m) return "";
+    const look = lookOf(id);
+    const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    ${ctx2.ui.triggers?.id === id ? triggersView(ctx2, m) : movieView(ctx2, m)}
+  </article>`;
+  }
+  function movieView(ctx2, m) {
+    const id = m.id;
     const { state, ui: ui2 } = ctx2;
     const e = state.me.entries[id];
     const status = e?.s || "";
     const details = state.details.get(id);
     const review = ui2.drafts[id] ?? state.myReviews[id]?.text ?? "";
     const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
-    const look = lookOf(id);
-    const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
-    return `<div class="sheet-bg" data-action="close"></div>
-  <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    return `
     <header class="sh-head">
       ${poster(m, { size: "md" })}
       <div class="sh-info">
@@ -14121,9 +14247,16 @@ Reply with JSON only: {"summary": "..."}`;
     </div>` : ""}
 
     ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
+    ${triggersBlock(ctx2, id)}
     ${friendsBlock(ctx2, id, status)}
-    ${sendBlock(ctx2, id)}
-  </article>`;
+    ${sendBlock(ctx2, id)}`;
+  }
+  function triggersBlock(ctx2, id) {
+    if (ctx2.state.platform !== "web") return "";
+    return `<div class="blk"><h3>Triggers</h3>
+    <p class="sub">Check for things like animal deaths or self-harm before you watch.</p>
+    <button class="btn sm" data-action="triggers-open" data-id="${esc(id)}">${ICONS.alert}<span>See triggers</span></button>
+  </div>`;
   }
   function detailsBlock(ctx2, id, d) {
     const ui2 = ctx2.ui;

@@ -259,3 +259,14 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 @keyframes hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-8deg)}65%{transform:translateY(0) rotate(6deg)}}
 .confetti{position:fixed;inset:0;width:100vw;height:100vh;z-index:80;pointer-events:none}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
+/* Triggers view (inside the movie sheet) */
+.trig h2{margin:4px 0 12px}
+.trig-warn{background:var(--surface);border:1px solid var(--gold);border-radius:14px;padding:14px 16px}
+.trig-warn h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;color:var(--gold)}
+.trig-warn h3 svg{width:20px;height:20px;flex:none}
+.trig-list{list-style:none;margin:8px 0 0;padding:0}
+.trig-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.trig-list.yes li span:first-child{font-weight:700}
+.trig-more{margin-top:12px}
+.trig-more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.trig .credit{margin-top:16px}

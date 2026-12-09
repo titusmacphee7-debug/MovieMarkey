@@ -380,3 +380,98 @@ test("friend links: who invited you survives the sign-in trip, and odd ids are i
   assert.equal(takeFriend(link, blocked), SAM);
   assert.equal(takeFriend("https://x.test/", blocked), null);
 });
+
+test("triggers: DoesTheDogDie answers become checked topics, and unsure ones are never called safe", async () => {
+  const { pickDtddItem, fromDtdd, needsTopicNames, validateTriggers, groupTopics, dtddPage } = await import("../src/v2/triggers.js");
+  // GET /items?tmdb=245891: the movie, not a TV show with the same number.
+  const list = [
+    { id: 77, name: "John Wick", itemTypeId: 16, itemTypeName: "TV", tmdbId: 245891 },
+    { id: 1234, name: "John Wick", itemTypeId: 15, itemTypeName: "Movie", tmdbId: 245891 },
+  ];
+  assert.equal(pickDtddItem(list, 245891), 1234);
+  assert.equal(pickDtddItem([], 245891), null);
+  assert.equal(pickDtddItem([{ id: 5, tmdbId: 1, itemTypeId: 15 }], 245891), null);
+  assert.equal(pickDtddItem("<html>", 245891), null);
+
+  // GET /items/1234, with names on each stat.
+  const detail = { topicItemStats: [
+    { topicId: 201, topicName: "a dog dies", yesSum: 42, noSum: 1 },
+    { topicId: 202, topicName: "someone dies", yesSum: 3, noSum: 4 },
+    { topicId: 203, topicName: "a child dies", yesSum: 1, noSum: 38 },
+    { topicId: 204, topicName: "there's a jump scare", yesSum: 1, noSum: 0 },
+    { topicId: 205, topicName: "<img src=x onerror=alert(1)>", yesSum: -5, noSum: "lots" },
+  ] };
+  assert.equal(needsTopicNames(detail), false);
+  const doc = fromDtdd(detail, 1234);
+  assert.equal(doc.found, true);
+  assert.equal(doc.dtddId, 1234);
+  assert.deepEqual(doc.topics[4], { name: "<img src=x onerror=alert(1)>", yes: 0, no: 0 }, "odd counts become 0 (the page escapes the name)");
+
+  const g = groupTopics(doc.topics);
+  assert.deepEqual(g.yes.map((t) => t.name), ["a dog dies"]);
+  assert.deepEqual(g.no.map((t) => t.name), ["a child dies"]);
+  // Split votes and too few votes are unclear, never "not in the movie".
+  assert.deepEqual(g.unclear.map((t) => t.name).sort(), ["<img src=x onerror=alert(1)>", "someone dies", "there's a jump scare"]);
+
+  // Stats without names: names come from /topics.
+  const bare = { item: { id: 9 }, topicItemStats: [{ topicId: 201, yesSum: 5, noSum: 0 }] };
+  assert.equal(needsTopicNames(bare), true);
+  assert.deepEqual(fromDtdd(bare, 9, [{ id: 201, name: "a dog dies" }]).topics, [{ name: "a dog dies", yes: 5, no: 0 }]);
+
+  // Not on DoesTheDogDie, and junk.
+  assert.deepEqual(validateTriggers({ found: false }), { found: false, dtddId: null, topics: [] });
+  assert.equal(validateTriggers(null), null);
+  assert.equal(validateTriggers({ found: true, dtddId: "../x", topics: "no" }).dtddId, null);
+  assert.equal(dtddPage(1234), "https://www.doesthedogdie.com/media/1234");
+  assert.equal(dtddPage("1234/../evil"), null);
+});
+
+test("triggers view: warning first, credit always shown, names stay plain text, unsure never 'safe'", async () => {
+  const { JSDOM } = await import("jsdom");
+  const { triggersView } = await import("../src/ui/triggers.js");
+  const m = { id: "heat-1995", title: "Heat <b>" };
+  const view = (triggers) => new JSDOM(`<div>${triggersView({ ui: { triggers } }, m)}</div>`).window.document;
+
+  const warn = view({ id: m.id, step: "warn" });
+  assert.match(warn.querySelector(".trig-warn").textContent, /spoil/i);
+  assert.equal(warn.querySelectorAll(".trig-list").length, 0, "no topics before the warning is accepted");
+  assert.ok(warn.querySelector('[data-action="triggers-show"]'));
+  assert.equal(warn.querySelector(".back").textContent.includes("Heat <b>"), true, "title shown as text");
+
+  const done = view({ id: m.id, step: "done", data: { found: true, dtddId: 1234, topics: [
+    { name: "a dog dies", yes: 42, no: 1 },
+    { name: '<img src=x onerror="window.__pwned=1">', yes: 1, no: 0 },
+    { name: "a child dies", yes: 1, no: 38 },
+  ] } });
+  assert.equal(done.querySelector("img"), null, "topic names are escaped");
+  assert.deepEqual([...done.querySelectorAll(".trig-list.yes li span:first-child")].map((s) => s.textContent), ["a dog dies"]);
+  const sections = [...done.querySelectorAll(".trig-more summary")].map((s) => s.textContent);
+  assert.ok(sections[0].startsWith("Unclear (1)"));
+  assert.ok(sections[1].startsWith("Voters say it's not in the movie (1)"));
+  const links = [...done.querySelectorAll("a")];
+  assert.ok(links.some((a) => a.textContent === "Powered by DoesTheDogDie.com" && a.href === "https://www.doesthedogdie.com/"), "required credit");
+  assert.ok(links.some((a) => a.href === "https://www.doesthedogdie.com/media/1234"));
+  assert.ok(links.every((a) => a.target === "_blank" && a.rel.includes("noopener")));
+
+  const missing = view({ id: m.id, step: "done", data: { found: false, topics: [] } });
+  assert.match(missing.body.textContent, /hasn't been checked/);
+  const err = view({ id: m.id, step: "error", error: "Triggers are taking a break. Try again in a minute." });
+  assert.match(err.body.textContent, /taking a break/);
+  assert.ok(err.querySelector('[data-action="triggers-show"]'), "can try again");
+});
+
+test("triggers: the store asks once per movie, checks the answer, and says when it can't", async () => {
+  const { createStore } = await import("../src/store/store.js");
+  let asked = 0;
+  const sb = fakeSupabase({ people: [{ id: ME, doc: { joinedAt: 1 } }], friendships: [] }, { userId: ME });
+  const adapter = createSupabaseAdapter(sb);
+  adapter.getTriggers = async () => { asked += 1; return { found: true, dtddId: 7, topics: [{ name: "a dog dies", yes: 9, no: 0 }, { name: 5 }] }; };
+  const store = createStore(async () => adapter);
+  await store.start();
+  const t = await store.getTriggers("heat-1995");
+  assert.deepEqual(t.topics, [{ name: "a dog dies", yes: 9, no: 0 }]);
+  await store.getTriggers("heat-1995");
+  assert.equal(asked, 1, "saved after the first ask");
+  adapter.getTriggers = async () => "<html>oops</html>";
+  await assert.rejects(store.getTriggers("up-2009"));
+});

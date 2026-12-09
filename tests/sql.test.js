@@ -163,3 +163,15 @@ test("people can add, change and delete their own reviews", async () => {
   const r = await as(db, TITUS, "delete from reviews where person_id = $1", [SAM]);
   assert.equal(r.affectedRows, 0);
 });
+
+test("triggers: only the server function can read or write them, not visitors or signed-in people", async () => {
+  const db = await setup();
+  for (const role of ["anon", "authenticated"]) {
+    const who = role === "anon" ? null : TITUS;
+    await fails(as(db, who, "select * from triggers", [], role));
+    await fails(as(db, who, `insert into triggers (movie_id, doc) values ('heat-1995', '{"found":true,"topics":[]}')`, [], role));
+  }
+  // The server (no role switch) can save one, and odd ids are refused.
+  await db.query(`insert into triggers (movie_id, doc) values ('heat-1995', '{"found":true,"topics":[]}')`);
+  await assert.rejects(db.query(`insert into triggers (movie_id, doc) values ('../evil', '{}')`));
+});

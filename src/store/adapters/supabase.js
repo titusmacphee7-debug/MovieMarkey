@@ -241,6 +241,17 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       return { posters: obj(data?.posters), tmdbIds: obj(data?.tmdbIds) };
     },
 
+    // Trigger warnings: the movies server function asks DoesTheDogDie.com (the key stays there).
+    async getTriggers(movieId) {
+      const { data, error } = await supabase.functions.invoke("movies", { body: { triggers: movieId } });
+      if (error) {
+        let message = "";
+        try { message = (await error.context?.json?.())?.error ?? ""; } catch { /* no answer body */ }
+        throw { code: "unavailable", message: typeof message === "string" ? message.slice(0, 120) : "" };
+      }
+      return data;
+    },
+
     // In v2 the server writes details (supabase/functions/movies), so this does nothing.
     async saveDetails() {},
 

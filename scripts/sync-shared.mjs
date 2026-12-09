@@ -11,6 +11,7 @@ const FILES = [
   "src/ai/prompts.js",
   "src/v2/markey-server.js",
   "src/v2/tmdb.js",
+  "src/v2/triggers.js",
 ];
 const OUT = "supabase/functions/_shared";
 

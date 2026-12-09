@@ -4,6 +4,7 @@
 // website (v2) means writing one more adapter with the same functions.
 //
 // Every piece of data that comes back from an adapter goes through logic/validate.js.
+import { validateTriggers } from "../v2/triggers.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateDetails, isSafeId, validRating } from "../logic/validate.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
@@ -23,6 +24,7 @@ export function createStore(chooseAdapter) {
     people: new Map(),  // friendId -> { doc, reviews: {}, sentToMe: [] }
     added: new Map(),   // movieId -> movie someone added
     details: new Map(), // movieId -> { overview, cast, tags }
+    triggers: new Map(), // movieId -> { found, dtddId, topics } (v2, read when asked for)
     posters: new Map(), // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
   };
@@ -261,6 +263,16 @@ export function createStore(chooseAdapter) {
       try { found = validateDetails(await adapter.getDetails(movieId)); } catch { /* treat as missing */ }
       if (found && (found.overview || found.cast.length)) state.details.set(movieId, found);
       return state.details.get(movieId) || null;
+    },
+    // v2: trigger warnings, looked up only when someone asks (each lookup counts against
+    // DoesTheDogDie's monthly limit). Throws { code, message } when they can't be had.
+    async getTriggers(movieId) {
+      if (state.triggers.has(movieId)) return state.triggers.get(movieId);
+      if (!adapter.getTriggers) throw { code: "unavailable" };
+      const found = validateTriggers(await adapter.getTriggers(movieId));
+      if (!found) throw { code: "unavailable" };
+      state.triggers.set(movieId, found);
+      return found;
     },
     async saveDetails(movieId, raw) {
       const d = validateDetails(raw);

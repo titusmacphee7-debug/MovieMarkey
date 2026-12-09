@@ -147,6 +147,7 @@ export const ICONS = {
   library: P('<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/>'),
   friends: P('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/>'),
   me: P('<path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/>'),
+  alert: P('<path d="M12 3.5L22 20H2z"/><path d="M12 10v4.5M12 17.5v.5"/>'),
   lock: P('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   play: P('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
   send: P('<path d="M4 12l16-8-6 16-2.5-6.5z"/>'),

@@ -8,23 +8,31 @@ import { tmdbPage } from "../v2/tmdb.js";
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 import { titleStyle } from "../logic/look.js";
 import { lookOf } from "./look.js";
+import { triggersView } from "./triggers.js";
 
 export function sheetView(ctx, id) {
   const m = ctx.byId.get(id);
   if (!m) return "";
-  const { state, ui } = ctx;
-  const e = state.me.entries[id];
-  const status = e?.s || "";
-  const details = state.details.get(id);
-  const review = ui.drafts[id] ?? state.myReviews[id]?.text ?? "";
-  const guess = !status || status === "want" ? ctx.guessFor(id) : null;
-
   // The card takes on the movie's look: title style from its genre, colours from its poster (v2).
   const look = lookOf(id);
   const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
   return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    ${ctx.ui.triggers?.id === id ? triggersView(ctx, m) : movieView(ctx, m)}
+  </article>`;
+}
+
+// The movie itself: status, rating, review, details, friends, recommending.
+function movieView(ctx, m) {
+  const id = m.id;
+  const { state, ui } = ctx;
+  const e = state.me.entries[id];
+  const status = e?.s || "";
+  const details = state.details.get(id);
+  const review = ui.drafts[id] ?? state.myReviews[id]?.text ?? "";
+  const guess = !status || status === "want" ? ctx.guessFor(id) : null;
+  return `
     <header class="sh-head">
       ${poster(m, { size: "md" })}
       <div class="sh-info">
@@ -59,9 +67,18 @@ export function sheetView(ctx, id) {
     </div>` : ""}
 
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
+    ${triggersBlock(ctx, id)}
     ${friendsBlock(ctx, id, status)}
-    ${sendBlock(ctx, id)}
-  </article>`;
+    ${sendBlock(ctx, id)}`;
+}
+
+// v2: the way into the Triggers view. The warning comes first, inside it.
+function triggersBlock(ctx, id) {
+  if (ctx.state.platform !== "web") return "";
+  return `<div class="blk"><h3>Triggers</h3>
+    <p class="sub">Check for things like animal deaths or self-harm before you watch.</p>
+    <button class="btn sm" data-action="triggers-open" data-id="${esc(id)}">${ICONS.alert}<span>See triggers</span></button>
+  </div>`;
 }
 
 function detailsBlock(ctx, id, d) {

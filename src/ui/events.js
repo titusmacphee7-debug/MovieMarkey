@@ -29,7 +29,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     cancelClose();
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
-    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true });
+    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null });
     // v2: overview and cast are already saved for every catalog movie, so just read them.
     if (store.state.platform === "web") {
       store.getDetails(id).then((d) => { if (d) render(); });
@@ -72,6 +72,20 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       else did(false);
     },
     "get-details": (d) => { const m = getCtx().byId.get(d.id); if (m) markey.getDetails(m); },
+    // Triggers: a view inside the sheet. A spoiler warning first, then the votes.
+    "triggers-open": (d) => { ui.triggers = { id: d.id, step: "warn" }; render(); },
+    "triggers-close": () => { ui.triggers = null; render(); },
+    "triggers-show": async (d) => {
+      ui.triggers = { id: d.id, step: "loading" };
+      render();
+      try {
+        const data = await store.getTriggers(d.id);
+        if (ui.triggers?.id === d.id) ui.triggers = { id: d.id, step: "done", data };
+      } catch (e) {
+        if (ui.triggers?.id === d.id) ui.triggers = { id: d.id, step: "error", error: e?.message || "" };
+      }
+      render();
+    },
     "ask-markey": () => markey.askPicks(getCtx()),
     "write-summary": () => markey.writeSummary(getCtx()),
     "pick-add": (d) => {

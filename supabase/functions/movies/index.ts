@@ -1,6 +1,6 @@
 // v2 server function: movie search and details from TMDB, saved once for everyone.
 // Deploy with: npm run v2:shared && supabase functions deploy movies
-// Secrets: TMDB_TOKEN (TMDB "API Read Access Token"). SITE_URL is optional: the website's
+// Secrets: TMDB_TOKEN (TMDB "API Read Access Token"), DTDD_API_KEY (DoesTheDogDie.com, free plan). SITE_URL is optional: the website's
 // address isn't secret, so it defaults to the GitHub Pages address.
 // Deployed with verify_jwt off: Supabase's own check doesn't understand the new keys, so this
 // function checks the signed-in person itself (auth.getUser below) and refuses everyone else.
@@ -9,11 +9,19 @@
 //   POST { "tmdbId": 438631 }   -> { movie, details, posterPath } and saves them to movies/details
 //   POST { "posters": [{ id, title, year }] }  (up to 20) -> { posters: { id: path or null }, tmdbIds: { id: number } },
 //        saved to the posters table so each movie is only ever looked up once, for everyone
+//   POST { "triggers": "heat-1995" } -> { found, dtddId, topics: [{ name, yes, no }] }: trigger
+//        warnings from DoesTheDogDie.com, saved in the triggers table for TRIGGER_DAYS
 //   POST { "deleteAccount": true } -> deletes the signed-in person's account. Every table
 //        points at the account with "on delete cascade", so all their data goes with it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
 import { fromTmdbMovie, fromTmdbSearch, cleanPosterAsks, posterMatch } from "../_shared/src/v2/tmdb.js";
+import { pickDtddItem, fromDtdd, needsTopicNames } from "../_shared/src/v2/triggers.js";
+
+// DoesTheDogDie's free plan: 5,000 lookups a month, data kept only to make things faster.
+// Votes on older movies barely change, so a month is plenty.
+const TRIGGER_DAYS = 30;
+const MOVIE_ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
 
 const SITE = Deno.env.get("SITE_URL") || "https://titusmacphee7-debug.github.io";
 const cors = {
@@ -23,6 +31,18 @@ const cors = {
 };
 const reply = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+// Fixed host and paths only, like tmdb() below. A busy answer (429) is passed on as BUSY.
+const BUSY = "busy";
+async function dtdd(path: string) {
+  const res = await fetch(`https://www.doesthedogdie.com/api/v3${path}`, {
+    headers: { Accept: "application/json", "X-API-KEY": Deno.env.get("DTDD_API_KEY") ?? "" },
+    redirect: "error",
+  });
+  if (res.status === 429) throw new Error(BUSY);
+  if (!res.ok) throw new Error(`DTDD ${res.status}`);
+  return res.json();
+}
 
 async function tmdb(path: string, params: Record<string, string>) {
   // Fixed host and paths only: the page never chooses the URL (no SSRF).
@@ -43,8 +63,42 @@ Deno.serve(async (req) => {
   const { data: auth } = await asUser.auth.getUser();
   if (!auth?.user) return reply(401, { error: "Sign in first." });
 
-  let body: { search?: unknown; tmdbId?: unknown; posters?: unknown; deleteAccount?: unknown };
+  let body: { search?: unknown; tmdbId?: unknown; posters?: unknown; deleteAccount?: unknown; triggers?: unknown };
   try { body = await req.json(); } catch { return reply(400, { error: "Bad request" }); }
+
+  if (typeof body.triggers === "string") {
+    const id = body.triggers;
+    if (!MOVIE_ID.test(id)) return reply(400, { error: "Bad request" });
+    const admin = createClient(SUPABASE_URL, secretKey());
+    const { data: saved } = await admin.from("triggers").select("doc, fetched_at").eq("movie_id", id).maybeSingle();
+    if (saved && Date.now() - Date.parse(saved.fetched_at) < TRIGGER_DAYS * 864e5) return reply(200, saved.doc);
+    if (!Deno.env.get("DTDD_API_KEY")) return reply(503, { error: "Triggers aren't switched on yet." });
+    // The movie's TMDB number: built-in movies have it in posters, added ones in their own record.
+    const { data: p } = await admin.from("posters").select("tmdb_id").eq("movie_id", id).maybeSingle();
+    let tmdbId = p?.tmdb_id;
+    if (!Number.isInteger(tmdbId)) {
+      const { data: m } = await admin.from("movies").select("doc").eq("id", id).maybeSingle();
+      tmdbId = m?.doc?.tmdbId;
+    }
+    try {
+      let doc: unknown = { found: false, dtddId: null, topics: [] };
+      if (Number.isInteger(tmdbId)) {
+        const dtddId = pickDtddItem(await dtdd(`/items?tmdb=${tmdbId}`), tmdbId);
+        if (dtddId) {
+          const detail = await dtdd(`/items/${dtddId}`);
+          doc = fromDtdd(detail, dtddId, needsTopicNames(detail) ? await dtdd("/topics") : []);
+        }
+      }
+      const up = await admin.from("triggers").upsert({ movie_id: id, doc, fetched_at: new Date().toISOString() }, { onConflict: "movie_id" });
+      if (up.error) throw up.error;
+      return reply(200, doc);
+    } catch (e) {
+      if (saved) return reply(200, saved.doc); // older answer beats none
+      return (e as Error)?.message === BUSY
+        ? reply(429, { error: "Triggers are taking a break. Try again in a minute." })
+        : reply(502, { error: "Triggers aren't reachable right now." });
+    }
+  }
 
   if (body.deleteAccount === true) {
     const admin = createClient(SUPABASE_URL, secretKey());
