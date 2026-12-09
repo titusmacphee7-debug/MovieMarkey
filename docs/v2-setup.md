@@ -41,13 +41,21 @@ To change the database later: add a NEW numbered file in `supabase/migrations/`,
 If you do this: edit tables in the dashboard by hand
 Then this happens: the files and the real database drift apart, and the tests stop proving anything.
 
-## 3. Sign-in providers (20 minutes each): to do
+## 3. Sign-in: Google done (Dec 8, 2026)
 
-In Supabase: **Authentication → Providers**. Turn on Google and Azure (Microsoft). Each one
-walks you through making an app on that company's site and pasting two values back.
-Done when: you can sign in to a test page with each.
+- **Google:** Google Cloud project `moviemarkey`, OAuth client "MovieMarkey website"
+  (JavaScript origin `https://titusmacphee7-debug.github.io`, redirect
+  `https://bzrdmpwpobqgackirbao.supabase.co/auth/v1/callback`). Turned on in Supabase.
+- **Email and password sign-up: off.** MovieMarkey only signs people in with Google
+  (and later Microsoft), so the unused door is closed.
+- **Supabase URL settings:** Site URL `https://titusmacphee7-debug.github.io/MovieMarkey/`,
+  allowed redirect `https://titusmacphee7-debug.github.io/MovieMarkey/**`.
+- **Before friends sign up:** Google's sign-in screen is in "Testing" mode, which only lets
+  listed test users in. In Google Cloud: Google Auth Platform → Audience → **Publish app**.
+  Basic sign-in (name, email, photo) needs no review from Google.
+- **Microsoft: later, optional.** Same idea, in Microsoft Entra; Supabase calls it "Azure".
 
-## 4. Secrets for the server functions (5 minutes): to do
+## 4. Secrets for the server functions: `TMDB_TOKEN` done, `SITE_URL` to do
 
 Secrets go into Supabase, never into the code, the page or a chat. Claude can open the form
 for each one (the value goes straight into the Supabase dashboard, Claude never sees it):
@@ -55,7 +63,7 @@ for each one (the value goes straight into the Supabase dashboard, Claude never 
 | Name | Value |
 | --- | --- |
 | `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
-| `SITE_URL` | `https://titusmacphee7-debug.github.io` |
+| `SITE_URL` | `https://titusmacphee7-debug.github.io` (not saved yet: add before launch) |
 
 ## 5. Server functions: `movies` done
 
