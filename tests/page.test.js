@@ -159,6 +159,10 @@ test("with no Claude at all, the page still works on this device", async () => {
   doc.querySelector('[data-action="welcome-done"]').click();
   doc.querySelector('[data-open="the-dark-knight-2008"]').click();
   await wait(50);
+  // Bug from Dec 2026: the page got the class "locked" while a movie was open, which is also
+  // the 🔒 review line's style (display:flex), so the whole page turned into a sideways row.
+  assert.ok(doc.body.classList.contains("no-scroll"), "the page should stop scrolling behind an open movie");
+  assert.equal(window.getComputedStyle(doc.body).display, "block", "an open movie must not change the page's layout");
   doc.querySelector('[data-status="watched"]').click();
   await wait(50);
   doc.querySelector('[data-rate="4.5"]').click();
@@ -190,7 +194,8 @@ test("settings: excluding an actor removes their movies from For You", async () 
   };
   doc.querySelector('[data-action="welcome-done"]').click();
   for (const id of ["inception-2010", "the-dark-knight-2008", "the-prestige-2006"]) await rate(id, 5);
-  const recs = () => [...doc.querySelectorAll("#row-recs [data-open]")].map((b) => b.dataset.open);
+  // For You = the big pick at the top (the hero) plus the Top picks row; both are marked data-recs.
+  const recs = () => [...doc.querySelectorAll("[data-recs] [data-open]")].map((b) => b.dataset.open);
   assert.ok(recs().length > 0, "For You should show");
   assert.ok(recs().includes("interstellar-2014"), "a Nolan fan should get Interstellar");
 

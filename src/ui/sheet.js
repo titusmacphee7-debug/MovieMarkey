@@ -1,7 +1,7 @@
 // The movie sheet: opens over any tab when you tap a poster.
 // Status (Watched / Mark it), rating, review, details, where to watch,
 // recommending to a friend, and friends' reviews (through the privacy gate).
-import { esc, avatar, poster, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
+import { esc, avatar, poster, posterUrl, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
 import { tmdbPage } from "../v2/tmdb.js";
@@ -18,6 +18,7 @@ export function sheetView(ctx, id) {
   const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
   return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sh-bg" aria-hidden="true" style="--a:${genreColour(m.genres[0])};--b:${genreColour(m.genres[1] || m.genres[0])}">${posterUrl(id) ? `<img src="${posterUrl(id)}" alt="">` : ""}</div>
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     ${ctx.ui.triggers?.id === id ? triggersView(ctx, m) : movieView(ctx, m)}
   </article>`;
