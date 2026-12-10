@@ -7,7 +7,7 @@ name: Publish website
 on:
   push:
     branches: [main]
-    paths: ["src/**", "site/**", "build.mjs", "package.json", "package-lock.json", ".github/workflows/pages.yml"]
+    paths: ["src/**", "site/**", "roku/**", "scripts/roku-zip.mjs", "build.mjs", "package.json", "package-lock.json", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,9 @@ jobs:
         run: |
           mkdir -p public
           cp dist/v2/index.html public/index.html
-          cp site/privacy.html site/terms.html site/legal.css public/
+          cp site/privacy.html site/terms.html site/roku.html site/legal.css public/
+          cp dist/v2/catalog.json public/           # read by the tv server function (Roku app)
+          cp -r dist/v2/roku public/roku            # the Roku app's zip (Settings > Watch on your TV)
           touch public/.nojekyll
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

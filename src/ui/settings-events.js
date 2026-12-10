@@ -50,6 +50,36 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       render();
     },
 
+    // The TV app: link a TV by the code it shows, or unlink every TV.
+    "tv-link": async () => {
+      const code = (document.querySelector("#tv-code")?.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      ui.tvCode = code;
+      if (code.length !== 6) {
+        Object.assign(ui, { tvMsg: "The code on your TV is 6 letters and numbers.", tvErr: true });
+        return render();
+      }
+      Object.assign(ui, { tvBusy: true, tvMsg: "", tvErr: false });
+      render();
+      try {
+        await auth.tv("claim", { code });
+        Object.assign(ui, { tvCode: "", tvMsg: "Linked! Your TV will show your movies in a few seconds.", tvErr: false });
+        play("mark");
+      } catch (e) {
+        Object.assign(ui, { tvMsg: e.message, tvErr: true });
+      }
+      ui.tvBusy = false;
+      render();
+    },
+    "tv-unlink": async () => {
+      try {
+        await auth.tv("unlink");
+        Object.assign(ui, { tvMsg: "Every TV is unlinked. They'll show a new code next time they open.", tvErr: false });
+      } catch (e) {
+        Object.assign(ui, { tvMsg: e.message, tvErr: true });
+      }
+      render();
+    },
+
     "delete-ask": () => { ui.confirmDelete = true; render(); },
     "delete-cancel": () => { ui.confirmDelete = false; render(); },
     "delete-mine": async () => {
@@ -59,6 +89,14 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       render();
     },
   };
+
+  // Enter in the TV code box links the TV.
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && ev.target instanceof Element && ev.target.id === "tv-code") {
+      ev.preventDefault();
+      actions["tv-link"]();
+    }
+  });
 
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");

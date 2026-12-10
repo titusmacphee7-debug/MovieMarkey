@@ -31,3 +31,14 @@ await writeFile("supabase/functions/catalog-fill/catalog.js",
   `// MADE BY scripts/sync-shared.mjs from src/data/movies.js. Don't edit: run npm run v2:shared.\n` +
   `// [id, title, year, director] for every built-in movie.\nexport const CATALOG = ${JSON.stringify(list)}.map(([id, title, year, director]) => ({ id, title, year, director }));\n`);
 console.log(`Wrote ${list.length} movies to supabase/functions/catalog-fill/catalog.js`);
+
+// The tv function (Roku app) runs the website's picking logic, bundled into one file.
+// The movie list itself isn't in it: the function reads catalog.json from the website.
+const { build } = await import("esbuild");
+await build({
+  entryPoints: ["src/tv/tv-home.js"],
+  bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none",
+  outfile: "supabase/functions/tv/logic.js",
+  banner: { js: "// MADE BY scripts/sync-shared.mjs from src/tv/tv-home.js. Don't edit: run npm run v2:shared." },
+});
+console.log("Bundled supabase/functions/tv/logic.js");

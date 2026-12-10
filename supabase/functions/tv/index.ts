@@ -1,0 +1,206 @@
+// v2 server function: the MovieMarkey TV app (Roku). Deployed WITHOUT Supabase's sign-in check
+// (verify_jwt off), because a TV can't sign in with Google. Instead:
+//
+//   1. The TV asks for a code            { action: "start" }               -> { code, secret }
+//   2. You type the code on the website  { action: "claim", code }         (signed in; website only)
+//   3. The TV keeps asking               { action: "poll", code, secret }  -> { status: "linked", token }
+//   4. The TV uses its token             { action: "home" | "movie" | "mark", token, ... }
+//
+// The token is the TV's key to YOUR movies only. The database keeps just a hash of it, so a
+// leak of the table can't be used to pretend to be a TV. Unlink every TV from the website
+// ({ action: "unlink" }) and the old tokens stop working.
+//
+// The movie list isn't packed in here (it's 2 MB): the function reads catalog.json from the
+// website once and keeps it. The picking logic is src/tv/tv-home.js, bundled into logic.js
+// by `npm run v2:tv`. Don't edit logic.js by hand.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
+import { tvHome, markFromTv, makeCode, cleanCode } from "./logic.js";
+
+const SITE = Deno.env.get("SITE_URL") ?? "https://titusmacphee7-debug.github.io";
+const CATALOG_URL = Deno.env.get("TV_CATALOG_URL") ?? "https://titusmacphee7-debug.github.io/MovieMarkey/catalog.json";
+const CODE_MINUTES = 15;
+const ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
+
+const cors = {
+  "Access-Control-Allow-Origin": SITE,
+  "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+const random = (n: number) => crypto.getRandomValues(new Uint8Array(n));
+async function sha256(text: string) {
+  return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text))));
+}
+
+// The built-in movies, read once per server instance.
+let catalog: Promise<Record<string, unknown>[]> | null = null;
+function builtIn() {
+  catalog ??= fetch(CATALOG_URL).then((r) => {
+    if (!r.ok) throw new Error(`catalog ${r.status}`);
+    return r.json();
+  }).catch((e) => { catalog = null; throw e; });
+  return catalog;
+}
+
+const admin = () => createClient(SUPABASE_URL, secretKey(), { auth: { persistSession: false } });
+
+// Who owns this TV token. Also notes when the TV was last used.
+async function tvOwner(db: ReturnType<typeof admin>, token: unknown) {
+  if (typeof token !== "string" || token.length !== 64) return null;
+  const hash = await sha256(token);
+  const { data } = await db.from("tv_devices").select("user_id").eq("token_hash", hash).maybeSingle();
+  if (!data) return null;
+  await db.from("tv_devices").update({ last_seen: new Date().toISOString() }).eq("token_hash", hash);
+  return data.user_id as string;
+}
+
+// The signed-in person on the website (for claim, devices, unlink).
+async function siteUser(req: Request) {
+  const asUser = createClient(SUPABASE_URL, publishableKey(), {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    auth: { persistSession: false },
+  });
+  const { data } = await asUser.auth.getUser();
+  return data?.user?.id ?? null;
+}
+
+async function allRows(q: () => any) {
+  const out: any[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await q().range(from, from + 999);
+    if (error) throw error;
+    out.push(...(data ?? []));
+    if (!data || data.length < 1000) return out;
+  }
+}
+
+async function home(db: ReturnType<typeof admin>, userId: string) {
+  const [cat, added, meRow, links, inbox] = await Promise.all([
+    builtIn(),
+    allRows(() => db.from("movies").select("doc").order("id")),
+    db.from("people").select("doc").eq("id", userId).maybeSingle(),
+    db.from("friendships").select("requester, addressee").eq("status", "accepted").or(`requester.eq.${userId},addressee.eq.${userId}`),
+    db.from("recs").select("id, from_id, movie_id, at").eq("to_id", userId).order("at", { ascending: false }).limit(50),
+  ]);
+  const ids = new Set(cat.map((m) => m.id));
+  const movies = [...cat, ...added.map((r) => r.doc).filter((m) => m?.id && !ids.has(m.id))];
+  const friendIds = (links.data ?? []).map((l) => (l.requester === userId ? l.addressee : l.requester));
+  const [docs, names] = friendIds.length
+    ? await Promise.all([
+      db.from("people").select("id, doc").in("id", friendIds),
+      db.from("profiles").select("id, display_name").in("id", friendIds),
+    ])
+    : [{ data: [] }, { data: [] }];
+  const nameOf = new Map((names.data ?? []).map((p) => [p.id, (p.display_name || "A friend").split(" ")[0]]));
+  const friends = (docs.data ?? []).map((p) => ({ id: p.id, name: nameOf.get(p.id), doc: p.doc }));
+  const box = (inbox.data ?? []).filter((r) => friendIds.includes(r.from_id)).map((r) => ({ id: r.id, from: r.from_id, movieId: r.movie_id, at: r.at }));
+
+  const out = tvHome({ catalog: movies, me: meRow.data?.doc ?? {}, friends, inbox: box });
+  // Real posters where the site already has them. A TV shows the title on a coloured card otherwise.
+  const shown = [out.hero, ...out.rows.flatMap((r) => r.items)].filter(Boolean).map((m) => m.id);
+  const { data: posters } = await db.from("posters").select("movie_id, path").in("movie_id", [...new Set(shown)]);
+  const art = new Map((posters ?? []).filter((p) => p.path).map((p) => [p.movie_id, p.path]));
+  const withArt = (m: any) => m && { ...m, poster: art.has(m.id) ? `https://image.tmdb.org/t/p/w342${art.get(m.id)}` : "" };
+  return { hero: withArt(out.hero), rows: out.rows.map((r) => ({ ...r, items: r.items.map(withArt) })), rated: out.rated, marked: out.marked };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply(405, { error: "POST only" });
+  if (Number(req.headers.get("content-length") ?? 0) > 5_000) return reply(413, { error: "Too big" });
+  let body: any;
+  try { body = await req.json(); } catch { return reply(400, { error: "Bad request" }); }
+  const db = admin();
+  try {
+    switch (body?.action) {
+      // ---- the TV, before it's linked ----
+      case "start": {
+        await db.from("tv_links").delete().lt("created_at", new Date(Date.now() - CODE_MINUTES * 60_000).toISOString());
+        const secret = hex(random(32));
+        for (let tries = 0; tries < 5; tries++) {
+          const code = makeCode(random(6));
+          const { error } = await db.from("tv_links").insert({ code, secret_hash: await sha256(secret) });
+          if (!error) return reply(200, { code, secret, minutes: CODE_MINUTES });
+        }
+        return reply(503, { error: "Try again" });
+      }
+      case "poll": {
+        const code = cleanCode(body.code);
+        if (typeof body.secret !== "string") return reply(400, { error: "Bad request" });
+        const { data: link } = await db.from("tv_links").select("*").eq("code", code).maybeSingle();
+        if (!link || link.secret_hash !== await sha256(body.secret)) return reply(404, { status: "expired" });
+        if (Date.parse(link.created_at) < Date.now() - CODE_MINUTES * 60_000) {
+          await db.from("tv_links").delete().eq("code", code);
+          return reply(410, { status: "expired" });
+        }
+        if (!link.user_id) return reply(200, { status: "waiting" });
+        const token = hex(random(32));
+        await db.from("tv_devices").insert({ token_hash: await sha256(token), user_id: link.user_id });
+        await db.from("tv_links").delete().eq("code", code);
+        return reply(200, { status: "linked", token });
+      }
+
+      // ---- the website, signed in ----
+      case "claim": {
+        const userId = await siteUser(req);
+        if (!userId) return reply(401, { error: "Sign in first." });
+        const code = cleanCode(body.code);
+        if (code.length !== 6) return reply(400, { error: "Codes are 6 letters and numbers." });
+        const { data } = await db.from("tv_links").update({ user_id: userId })
+          .eq("code", code).is("user_id", null)
+          .gte("created_at", new Date(Date.now() - CODE_MINUTES * 60_000).toISOString())
+          .select("code");
+        if (!data?.length) return reply(404, { error: "That code didn't work. Check the TV, or restart the app for a new one." });
+        return reply(200, { ok: true });
+      }
+      case "devices": {
+        const userId = await siteUser(req);
+        if (!userId) return reply(401, { error: "Sign in first." });
+        const { count } = await db.from("tv_devices").select("token_hash", { count: "exact", head: true }).eq("user_id", userId);
+        return reply(200, { count: count ?? 0 });
+      }
+      case "unlink": {
+        const userId = await siteUser(req);
+        if (!userId) return reply(401, { error: "Sign in first." });
+        await db.from("tv_devices").delete().eq("user_id", userId);
+        return reply(200, { ok: true });
+      }
+
+      // ---- the TV, linked ----
+      case "home":
+      case "movie":
+      case "mark": {
+        const userId = await tvOwner(db, body.token);
+        if (!userId) return reply(401, { error: "unlinked" });
+        if (body.action === "home") return reply(200, await home(db, userId));
+        const id = String(body.id ?? "");
+        if (!ID.test(id)) return reply(400, { error: "Bad movie" });
+        if (body.action === "movie") {
+          const [{ data: d }, { data: me }] = await Promise.all([
+            db.from("details").select("doc").eq("movie_id", id).maybeSingle(),
+            db.from("people").select("doc").eq("id", userId).maybeSingle(),
+          ]);
+          const overview = typeof d?.doc?.overview === "string" ? d.doc.overview.slice(0, 600) : "";
+          return reply(200, { overview, status: me?.doc?.entries?.[id]?.s ?? "" });
+        }
+        const { data: row } = await db.from("people").select("doc").eq("id", userId).maybeSingle();
+        const doc = row?.doc ?? {};
+        const next = markFromTv(doc.entries, id, body.on !== false);
+        if (next) {
+          const { error } = await db.from("people").update({ doc: { ...doc, entries: next }, updated_at: new Date().toISOString() }).eq("id", userId);
+          if (error) throw error;
+        }
+        return reply(200, { ok: true, status: next ? (body.on !== false ? "want" : "") : (doc.entries?.[id]?.s ?? "") });
+      }
+      default:
+        return reply(400, { error: "Unknown action" });
+    }
+  } catch (e) {
+    console.error(e);
+    return reply(500, { error: "Something went wrong. Try again in a minute." });
+  }
+});
