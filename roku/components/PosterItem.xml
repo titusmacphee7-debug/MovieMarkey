@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One poster in a row. Grows a little with a gold outline when you're on it, like the website.
+     Movies without a poster show their title on a card in their genre's colour. -->
+<component name="PosterItem" extends="Group">
+  <interface>
+    <field id="itemContent" type="node" onChange="onContent" />
+    <field id="focusPercent" type="float" onChange="onFocus" />
+    <field id="width" type="float" />
+    <field id="height" type="float" />
+  </interface>
+  <children>
+    <Group id="body" scaleRotateCenter="[100,150]">
+      <Rectangle id="ring" translation="[-6,-6]" width="212" height="312" color="0xFFD23FFF" opacity="0" />
+      <Rectangle id="card" width="200" height="300" color="0x3A1220FF" />
+      <Label id="cardTitle" translation="[14,140]" width="172" height="146" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="28" />
+      </Label>
+      <Poster id="art" width="200" height="300" loadDisplayMode="scaleToFill" />
+    </Group>
+  </children>
+  <script type="text/brightscript" uri="pkg:/components/PosterItem.brs" />
+</component>

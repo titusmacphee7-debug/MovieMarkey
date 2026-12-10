@@ -494,6 +494,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .ach-group{border-bottom:1px solid var(--line)}
 .ach-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:8px 2px;background:none;border:0;font-weight:700;cursor:pointer;text-align:left}
 @media (max-width:520px){.fav4{grid-template-columns:repeat(4,1fr);gap:6px}}
+
+/* Settings: Watch on your TV (Roku) */
+.side .tvlabel{display:block;margin-top:14px;font-weight:700}
+.side .tvcode{display:flex;gap:8px;margin-top:6px}
+.side .tvcode input{flex:1;min-width:0;font:700 22px/1 var(--disp);letter-spacing:.18em;text-transform:uppercase}
+.side a.btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -12559,6 +12565,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     close: P('<path d="M6 6l12 12M18 6L6 18"/>'),
     gear: P('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
     plus: P('<path d="M12 5v14M5 12h14"/>'),
+    download: P('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
     check: P('<path d="M5 12.5l4.5 4.5L19 7"/>'),
     info: P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'),
     nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
@@ -13286,6 +13293,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     signOut: async () => {
     },
     deleteAccount: async () => {
+    },
+    // The TV app needs an account to link to, so it's v2 only.
+    tv: async () => {
+      throw new Error("TV linking needs the MovieMarkey website.");
     }
   };
 
@@ -13595,6 +13606,35 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         play("mark");
         render2();
       },
+      // The TV app: link a TV by the code it shows, or unlink every TV.
+      "tv-link": async () => {
+        const code = (document.querySelector("#tv-code")?.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        ui2.tvCode = code;
+        if (code.length !== 6) {
+          Object.assign(ui2, { tvMsg: "The code on your TV is 6 letters and numbers.", tvErr: true });
+          return render2();
+        }
+        Object.assign(ui2, { tvBusy: true, tvMsg: "", tvErr: false });
+        render2();
+        try {
+          await auth.tv("claim", { code });
+          Object.assign(ui2, { tvCode: "", tvMsg: "Linked! Your TV will show your movies in a few seconds.", tvErr: false });
+          play("mark");
+        } catch (e) {
+          Object.assign(ui2, { tvMsg: e.message, tvErr: true });
+        }
+        ui2.tvBusy = false;
+        render2();
+      },
+      "tv-unlink": async () => {
+        try {
+          await auth.tv("unlink");
+          Object.assign(ui2, { tvMsg: "Every TV is unlinked. They'll show a new code next time they open.", tvErr: false });
+        } catch (e) {
+          Object.assign(ui2, { tvMsg: e.message, tvErr: true });
+        }
+        render2();
+      },
       "delete-ask": () => {
         ui2.confirmDelete = true;
         render2();
@@ -13612,6 +13652,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         render2();
       }
     };
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && ev.target instanceof Element && ev.target.id === "tv-code") {
+        ev.preventDefault();
+        actions["tv-link"]();
+      }
+    });
     document.addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");
       if (!t || !t.closest(".side")) return;
@@ -15277,6 +15323,7 @@ Reply with JSON only: {"summary": "..."}`;
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
+      ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
@@ -15454,6 +15501,8 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
+    ${web ? tvBlock(ui2) : ""}
+
     <h3>Your data</h3>
     <div class="btns">
       <button class="btn sm" data-action="export">Copy my data</button>
@@ -15479,6 +15528,21 @@ Reply with JSON only: {"summary": "..."}`;
     ${ui2.importError ? `<p class="err">${esc(ui2.importError)}</p>` : ""}
     ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
       <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>` : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
+  }
+  function tvBlock(ui2) {
+    return `<h3 id="tv-title">Watch on your TV <span class="meta">Roku</span></h3>
+    <p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
+    <div class="btns">
+      <a class="btn sm pri" href="roku/MovieMarkey-Roku.zip" download="MovieMarkey-Roku.zip">${ICONS.download}Download for Roku</a>
+      <a class="btn sm" href="roku.html" target="_blank" rel="noopener">How to install it</a>
+    </div>
+    <label class="tvlabel" for="tv-code">Code on your TV</label>
+    <div class="tvcode">
+      <input id="tv-code" value="${esc(ui2.tvCode || "")}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="tv-msg">
+      <button class="btn sm" data-action="tv-link" ${ui2.tvBusy ? "disabled" : ""}>${ui2.tvBusy ? "Linking..." : "Link TV"}</button>
+    </div>
+    <p id="tv-msg" class="${ui2.tvErr ? "err" : "meta"}">${esc(ui2.tvMsg || "Open MovieMarkey on the TV to see its code.")}</p>
+    <button class="link" data-action="tv-unlink">Unlink all my TVs</button>`;
   }
   function webDelete(ui2) {
     return ui2.confirmDelete ? `<div class="danger"><p><b>Delete your account?</b> Your movies, ratings, reviews, friends and settings are erased, and you're signed out. This can't be undone. Copy your data first if you want a backup.</p>

@@ -47,3 +47,17 @@ const out = V2 ? "dist/v2" : "dist";
 await mkdir(out, { recursive: true });
 await writeFile(`${out}/index.html`, html);
 console.log(`Built ${out}/index.html (${Math.round(html.length / 1024)} KB)`);
+
+// v2 also publishes the built-in movie list for the tv server function (Roku app), which
+// reads it once instead of carrying 2 MB of movies itself. See supabase/functions/tv.
+if (V2) {
+  const { CATALOG } = await import("./src/data/movies.js");
+  const list = CATALOG.map(({ source, ...m }) => m);
+  await writeFile(`${out}/catalog.json`, JSON.stringify(list));
+  console.log(`Built ${out}/catalog.json (${list.length} movies)`);
+  // The Roku app (roku/), for the "Download for Roku" button in Settings.
+  const { rokuZip } = await import("./scripts/roku-zip.mjs");
+  await mkdir(`${out}/roku`, { recursive: true });
+  await writeFile(`${out}/roku/MovieMarkey-Roku.zip`, await rokuZip());
+  console.log(`Built ${out}/roku/MovieMarkey-Roku.zip`);
+}

@@ -407,3 +407,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .ach-group{border-bottom:1px solid var(--line)}
 .ach-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:8px 2px;background:none;border:0;font-weight:700;cursor:pointer;text-align:left}
 @media (max-width:520px){.fav4{grid-template-columns:repeat(4,1fr);gap:6px}}
+
+/* Settings: Watch on your TV (Roku) */
+.side .tvlabel{display:block;margin-top:14px;font-weight:700}
+.side .tvcode{display:flex;gap:8px;margin-top:6px}
+.side .tvcode input{flex:1;min-width:0;font:700 22px/1 var(--disp);letter-spacing:.18em;text-transform:uppercase}
+.side a.btn{text-decoration:none}

@@ -39,6 +39,18 @@ export const auth = {
   },
   // Deletes your sign-in account on the server. The database then deletes everything
   // that belongs to it (every table points at your account with "on delete cascade").
+  // The TV app (Roku): link a TV by its code, count linked TVs, unlink them all.
+  // action: "claim" (with code), "devices" or "unlink". See supabase/functions/tv.
+  async tv(action, extra = {}) {
+    const { data, error } = await supabase.functions.invoke("tv", { body: { action, ...extra } });
+    if (error) {
+      // The server's own message ("That code didn't work...") is more useful than "non-2xx".
+      let msg = "";
+      try { msg = (await error.context?.json?.())?.error || ""; } catch { /* not JSON */ }
+      throw new Error(msg || "Couldn't reach MovieMarkey. Try again in a minute.");
+    }
+    return data;
+  },
   async deleteAccount() {
     const { error } = await supabase.functions.invoke("movies", { body: { deleteAccount: true } });
     if (error) throw error;

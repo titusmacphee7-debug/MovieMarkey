@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One movie, on top of Home: poster, description, Markey's guess and why, and Mark it.
+     Back (or the Back button on the remote) closes it. -->
+<component name="DetailsView" extends="Group">
+  <interface>
+    <field id="token" type="string" />
+    <field id="movie" type="assocarray" onChange="onMovie" />
+    <field id="closed" type="boolean" alwaysNotify="true" />
+    <field id="changed" type="boolean" />
+    <field id="unlinked" type="boolean" alwaysNotify="true" />
+  </interface>
+  <children>
+    <Rectangle width="1920" height="1080" color="0x140A10FF" />
+    <Rectangle translation="[0,0]" width="1920" height="1080" color="0x3A1220FF" opacity="0.35" />
+    <Rectangle id="card" translation="[120,170]" width="400" height="600" color="0x3A1220FF" />
+    <Label id="cardTitle" translation="[146,560]" width="348" height="190" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="40" />
+    </Label>
+    <Poster id="art" translation="[120,170]" width="400" height="600" loadDisplayMode="scaleToFill" />
+
+    <LayoutGroup translation="[600,170]" itemSpacings="[14,18,10,24,28]">
+      <Label id="title" width="1220" wrap="true" maxLines="2" color="0xFFFFFFFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="66" />
+      </Label>
+      <Label id="meta" width="1220" color="0xF6E7ECFF">
+        <Font role="font" uri="font:SystemFontFile" size="32" />
+      </Label>
+      <Label id="by" width="1220" wrap="true" maxLines="2" color="0xD6BCC6FF">
+        <Font role="font" uri="font:SystemFontFile" size="28" />
+      </Label>
+      <Label id="why" width="1220" color="0xFFD23FFF">
+        <Font role="font" uri="font:BoldSystemFontFile" size="30" />
+      </Label>
+      <Label id="overview" width="1220" wrap="true" maxLines="6" lineSpacing="6" color="0xFBEEE4FF">
+        <Font role="font" uri="font:SystemFontFile" size="30" />
+      </Label>
+      <ButtonGroup id="buttons" minWidth="420" layoutDirection="horiz" itemSpacings="[24]" />
+    </LayoutGroup>
+    <Label id="note" translation="[600,960]" width="1220" color="0xFFD23FFF">
+      <Font role="font" uri="font:SystemFontFile" size="28" />
+    </Label>
+  </children>
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/source/util.brs" />
+  <script type="text/brightscript" uri="pkg:/components/DetailsView.brs" />
+</component>

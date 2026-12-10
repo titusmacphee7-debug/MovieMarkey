@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MovieMarkey on your Roku TV</title>
+<link rel="stylesheet" href="legal.css">
+<style>
+ol.steps{padding-left:0;list-style:none;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:14px 0 14px 52px;border-bottom:1px solid #ffffff1a}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center}
+.keys{font-weight:700;color:var(--gold)}
+kbd{background:var(--surface);border:1px solid #ffffff33;border-radius:6px;padding:1px 7px;font:inherit;font-weight:700}
+.btn{display:inline-block;background:var(--red);color:#fff;font-weight:700;padding:10px 18px;border-radius:10px;text-decoration:none;margin:6px 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Back to MovieMarkey</a>
+<h1>MovieMarkey on your Roku TV</h1>
+<p class="meta">About 10 minutes, once. You need a Roku TV or Roku stick, and a phone or computer on the same Wi-Fi.</p>
+
+<div class="short">
+<h2>The short version</h2>
+<p>Roku lets you install your own apps with <b>developer mode</b>. You turn it on with the remote, upload the MovieMarkey file from a computer, then type the code the TV shows into MovieMarkey's Settings.</p>
+<p><a class="btn" href="roku/MovieMarkey-Roku.zip" download="MovieMarkey-Roku.zip">Download for Roku</a> <span class="meta">(a .zip file, don't unzip it)</span></p>
+</div>
+
+<h2>1. Turn on developer mode (once per TV)</h2>
+<ol class="steps">
+<li>On the Roku remote, press: <span class="keys"><kbd>Home</kbd> <kbd>Home</kbd> <kbd>Home</kbd> <kbd>Up</kbd> <kbd>Up</kbd> <kbd>Right</kbd> <kbd>Left</kbd> <kbd>Right</kbd> <kbd>Left</kbd> <kbd>Right</kbd></span>. A Developer Settings screen opens. If it doesn't, press <kbd>Home</kbd> and try again a bit slower.</li>
+<li>Write down the address it shows, like <b>http://192.168.1.141</b>. That's your TV's address.</li>
+<li>Choose <b>Enable installer and restart</b>, accept the agreement, and make a <b>web server password</b>. Write it down. The TV restarts.</li>
+</ol>
+
+<h2>2. Install MovieMarkey</h2>
+<ol class="steps">
+<li>On a computer on the same Wi-Fi, open your TV's address (from step 1) in a browser.</li>
+<li>Sign in with the username <b>rokudev</b> and your web server password.</li>
+<li>Click <b>Upload</b>, choose <b>MovieMarkey-Roku.zip</b>, then click <b>Install with zip</b>.</li>
+<li>MovieMarkey opens on the TV. Next time, find it at the end of your Roku home screen's apps.</li>
+</ol>
+
+<h2>3. Link it to your account</h2>
+<ol class="steps">
+<li>The TV shows a 6-letter code.</li>
+<li>On your phone or computer, open MovieMarkey, tap the <b>gear</b> (Settings) and scroll to <b>Watch on your TV</b>.</li>
+<li>Type the code and tap <b>Link TV</b>. In a few seconds the TV shows Markey's picks and your Up next.</li>
+</ol>
+
+<h2>Using it</h2>
+<ul>
+<li><b>Arrows</b> move between posters. The top of the screen shows the movie you're on.</li>
+<li><b>OK</b> opens a movie: its description, and <b>Mark it</b> to add it to Up next. It shows up on the website too.</li>
+<li><b>✱ (Options)</b> on Home: <b>Refresh</b> after rating movies on the website, or <b>Unlink this TV</b>.</li>
+<li>Rating and reviews stay on your phone or computer. Typing them with a remote is no fun.</li>
+</ul>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th>What you see</th><th>Try this</th></tr>
+<tr><td>The button presses don't open Developer Settings</td><td>Press them a bit slower, starting from the Roku home screen. Some Rokus need a software update first (Settings, System, Software update).</td></tr>
+<tr><td>The browser can't open the TV's address</td><td>Make sure the computer is on the same Wi-Fi as the TV, and type the address exactly, starting with http://</td></tr>
+<tr><td>"That code didn't work"</td><td>Codes last 15 minutes. Close the app on the TV and open it again for a new one.</td></tr>
+<tr><td>"Can't reach MovieMarkey"</td><td>Check the TV's internet connection, then press ✱ and choose Refresh.</td></tr>
+<tr><td>The app disappeared</td><td>Turning developer mode off, or doing a factory reset, removes it. Install it again from step 2.</td></tr>
+</table>
+
+<h2>Is this safe?</h2>
+<p>Developer mode is Roku's own feature for trying apps that aren't in the Roku Channel Store. MovieMarkey only reads your MovieMarkey movies and can add movies to your Up next. To stop a TV from seeing your movies, open Settings on the website and tap <b>Unlink all my TVs</b>.</p>
+</main>
+</body>
+</html>

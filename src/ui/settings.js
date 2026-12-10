@@ -65,6 +65,8 @@ export function settingsView(ctx) {
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
+    ${web ? tvBlock(ui) : ""}
+
     <h3>Your data</h3>
     <div class="btns">
       <button class="btn sm" data-action="export">Copy my data</button>
@@ -95,6 +97,24 @@ function importBlock(ui) {
     ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
       <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>`
       : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
+}
+
+// v2: the Roku app. Download it, install it on the TV (roku.html explains), then type the
+// code the TV shows here. The TV can then see your picks and mark movies. See supabase/functions/tv.
+function tvBlock(ui) {
+  return `<h3 id="tv-title">Watch on your TV <span class="meta">Roku</span></h3>
+    <p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
+    <div class="btns">
+      <a class="btn sm pri" href="roku/MovieMarkey-Roku.zip" download="MovieMarkey-Roku.zip">${ICONS.download}Download for Roku</a>
+      <a class="btn sm" href="roku.html" target="_blank" rel="noopener">How to install it</a>
+    </div>
+    <label class="tvlabel" for="tv-code">Code on your TV</label>
+    <div class="tvcode">
+      <input id="tv-code" value="${esc(ui.tvCode || "")}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="tv-msg">
+      <button class="btn sm" data-action="tv-link" ${ui.tvBusy ? "disabled" : ""}>${ui.tvBusy ? "Linking..." : "Link TV"}</button>
+    </div>
+    <p id="tv-msg" class="${ui.tvErr ? "err" : "meta"}">${esc(ui.tvMsg || "Open MovieMarkey on the TV to see its code.")}</p>
+    <button class="link" data-action="tv-unlink">Unlink all my TVs</button>`;
 }
 
 // v2: deleting removes your whole account, not just your movies.

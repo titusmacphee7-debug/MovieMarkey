@@ -1,0 +1,62 @@
+// The TV app's server side (src/tv/tv-home.js, run by supabase/functions/tv).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { CATALOG } from "../src/data/movies.js";
+import { tvHome, markFromTv, makeCode, cleanCode, CODE_LETTERS } from "../src/tv/tv-home.js";
+
+const entries = {};
+for (const [id, r] of Object.entries({ "inception-2010": 5, "the-dark-knight-2008": 5, "se7en-1995": 5, "pulp-fiction-1994": 4.5 })) entries[id] = { s: "watched", r, at: 1 };
+entries["heat-1995"] = { s: "want", r: null, at: 2 };
+
+test("the TV gets a big pick and the same rows as the website", () => {
+  const h = tvHome({ catalog: CATALOG, me: { entries } });
+  assert.ok(h.hero, "there's a big pick");
+  assert.ok(!entries[h.hero.id], "the big pick isn't one you've watched or marked");
+  const titles = h.rows.map((r) => r.title);
+  assert.equal(titles[0], "Top picks for you");
+  assert.ok(titles.includes("Up next from your list"));
+  assert.ok(titles.some((t) => t.startsWith("Because you loved ")));
+  assert.deepEqual(h.rows.find((r) => r.title === "Up next from your list").items.map((m) => m.id), ["heat-1995"]);
+  for (const m of [h.hero, ...h.rows.flatMap((r) => r.items)]) {
+    assert.equal(typeof m.title, "string");
+    assert.ok(m.score >= 0.5 && m.score <= 5);
+  }
+  assert.ok(JSON.stringify(h).length < 60_000, "small enough for a TV");
+});
+
+test("a new person still gets picks on the TV", () => {
+  const h = tvHome({ catalog: CATALOG, me: {} });
+  assert.ok(h.hero);
+  assert.equal(h.rated, 0);
+});
+
+test("Not interested and exclude settings hide movies on the TV too", () => {
+  const first = tvHome({ catalog: CATALOG, me: { entries } }).hero.id;
+  const h = tvHome({ catalog: CATALOG, me: { entries, hidden: { [first]: Date.now() } } });
+  assert.notEqual(h.hero.id, first);
+});
+
+test("Mark it from the TV never touches a watched movie", () => {
+  assert.equal(markFromTv(entries, "inception-2010", true), null, "watched stays watched");
+  assert.equal(markFromTv(entries, "heat-1995", true), null, "already marked");
+  assert.equal(markFromTv(entries, "jaws-1975", true, 99)["jaws-1975"].s, "want");
+  assert.equal(markFromTv(entries, "heat-1995", false)["heat-1995"], undefined);
+});
+
+test("TV codes are 6 easy-to-read letters and numbers", () => {
+  const code = makeCode(crypto.getRandomValues(new Uint8Array(6)));
+  assert.match(code, /^[A-Z0-9]{6}$/);
+  assert.ok([...code].every((c) => CODE_LETTERS.includes(c)));
+  assert.ok(!/[01OIL]/.test(CODE_LETTERS), "no letters that look alike");
+  assert.equal(cleanCode(" ab-c 12x9 "), "ABC12X");
+});
+
+test("the tv function's bundled logic is up to date (run npm run v2:shared if this fails)", async () => {
+  const bundled = await import("../supabase/functions/tv/logic.js");
+  const a = tvHome({ catalog: CATALOG, me: { entries } });
+  const b = bundled.tvHome({ catalog: CATALOG, me: { entries } });
+  assert.deepEqual(b, a);
+  const src = await readFile("supabase/functions/tv/index.ts", "utf8");
+  for (const name of ["tvHome", "markFromTv", "makeCode", "cleanCode"]) assert.ok(src.includes(name));
+});

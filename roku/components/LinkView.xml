@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Link this TV": shows a 6-letter code. You type it on the website (Settings, Watch on your TV),
+     the TV notices within a few seconds and sets token. Codes last 15 minutes; a new one comes then. -->
+<component name="LinkView" extends="Group">
+  <interface>
+    <field id="start" type="boolean" onChange="onStart" alwaysNotify="true" />
+    <field id="token" type="string" alwaysNotify="true" />
+  </interface>
+  <children>
+    <Poster uri="pkg:/images/header_fhd.png" width="1920" height="120" />
+    <Poster translation="[200,300]" uri="pkg:/images/markey_big.png" width="260" height="325" />
+    <Label id="heading" translation="[560,250]" width="1200" text="Link MovieMarkey to this TV" color="0xFBEEE4FF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="60" />
+    </Label>
+    <Label id="steps" translation="[560,350]" width="1200" wrap="true" lineSpacing="10" color="0xD6BCC6FF">
+      <Font role="font" uri="font:SystemFontFile" size="34" />
+    </Label>
+    <Rectangle id="codeBox" translation="[560,560]" width="620" height="170" color="0x2A1822FF" />
+    <Label id="code" translation="[560,560]" width="620" height="170" horizAlign="center" vertAlign="center" text="......" color="0xFFD23FFF">
+      <Font role="font" uri="font:BoldSystemFontFile" size="96" />
+    </Label>
+    <Label id="status" translation="[560,770]" width="1200" wrap="true" color="0xD6BCC6FF">
+      <Font role="font" uri="font:SystemFontFile" size="30" />
+    </Label>
+    <Timer id="poll" repeat="true" duration="4" />
+    <Timer id="retry" repeat="false" duration="8" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/source/util.brs" />
+  <script type="text/brightscript" uri="pkg:/components/LinkView.brs" />
+</component>
