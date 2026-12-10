@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search, like the website's: type with Roku's keyboard on the left; results show on the
+     right as you type. Right moves into the results, Left (from the first column) back to the
+     keyboard. OK on a poster opens it. -->
+<component name="SearchView" extends="Group">
+  <interface>
+    <field id="token" type="string" />
+    <field id="active" type="boolean" onChange="onActive" alwaysNotify="true" />
+    <field id="selected" type="assocarray" alwaysNotify="true" />
+    <field id="unlinked" type="boolean" alwaysNotify="true" />
+  </interface>
+  <children>
+    <Label id="heading" translation="[80,160]" text="SEARCH" color="0xFFFFFFFF" />
+    <MiniKeyboard id="kb" translation="[70,260]" />
+    <Label id="tip" translation="[80,760]" width="480" wrap="true" color="0xD6BCC6FF" text="Type a title. Press Right (or Play) to go to the results." />
+    <Label id="status" translation="[640,170]" width="1200" color="0xD6BCC6FF" text="Results show up here as you type." />
+    <MarkupGrid id="grid" translation="[640,240]" itemComponentName="PosterItem"
+      itemSize="[200,300]" itemSpacing="[24,64]" numColumns="5" numRows="2"
+      drawFocusFeedback="false" vertFocusAnimationStyle="floatingFocus" />
+    <Label id="info" translation="[640,960]" width="1200" color="0xFBEEE4FF" />
+    <Timer id="wait" repeat="false" duration="0.6" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/source/config.brs" />
+  <script type="text/brightscript" uri="pkg:/source/util.brs" />
+  <script type="text/brightscript" uri="pkg:/components/SearchView.brs" />
+</component>

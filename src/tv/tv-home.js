@@ -90,3 +90,112 @@ export function makeCode(randomBytes) {
   return [...randomBytes.slice(0, 6)].map((b) => CODE_LETTERS[b % CODE_LETTERS.length]).join("");
 }
 export const cleanCode = (s) => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+
+// ---- The other tabs: Library, Search, Taste, Friends -------------------------------------
+// Same shape for every movie: item() above for picks; tvMovie() here adds what you did with it.
+function tvMovie(m, entries, guesses) {
+  const e = entries?.[m.id];
+  return {
+    id: m.id,
+    title: m.title,
+    year: m.year || null,
+    runtime: m.runtime || null,
+    genres: (m.genres || []).slice(0, 3),
+    director: m.director || "",
+    cast: (m.cast || []).slice(0, 4),
+    score: e?.s === "watched" ? null : guesses?.has(m.id) ? half(guesses.get(m.id)) : null,
+    mine: e?.s === "watched" && typeof e.r === "number" ? e.r : null,
+    status: e?.s || "",
+    why: "",
+  };
+}
+
+function guessesFor({ catalog, me }) {
+  const settings = me?.settings || {};
+  const base = { myEntries: me?.entries || {}, movies: catalog.filter((m) => !isExcluded(m, settings)), starter: me?.starter || null, hidden: me?.hidden || {} };
+  return new Map([...recommend({ ...base, limit: 1e6 }), ...recommend({ ...base, from: "want", limit: 1e6 })].map((r) => [r.movie.id, r.score]));
+}
+
+// Library: Up next (marked), recently watched, your highest rated.
+export function tvLibrary({ catalog, me }) {
+  const byId = new Map(catalog.map((m) => [m.id, m]));
+  const entries = me?.entries || {};
+  const guesses = guessesFor({ catalog, me });
+  const list = (s) => Object.entries(entries).filter(([id, e]) => e?.s === s && byId.has(id)).map(([id, e]) => ({ m: byId.get(id), e }));
+  const want = list("want").sort((a, b) => (guesses.get(b.m.id) ?? 0) - (guesses.get(a.m.id) ?? 0));
+  const watched = list("watched");
+  const recent = [...watched].sort((a, b) => (b.e.at || 0) - (a.e.at || 0));
+  const best = watched.filter((x) => typeof x.e.r === "number").sort((a, b) => b.e.r - a.e.r || (b.e.at || 0) - (a.e.at || 0));
+  const it = (x) => tvMovie(x.m, entries, guesses);
+  const rows = [];
+  if (want.length) rows.push({ title: `Up next  (${want.length} marked)`, items: want.slice(0, 60).map(it) });
+  if (recent.length) rows.push({ title: `Recently watched  (${watched.length})`, items: recent.slice(0, 60).map(it) });
+  if (best.length >= 3) rows.push({ title: "Your highest rated", items: best.slice(0, 30).map(it) });
+  return { rows, watched: watched.length, marked: want.length };
+}
+
+// Search by title. Exact starts first, then the rest in catalog order (popular first).
+const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+export function tvSearch({ catalog, me, q }) {
+  const query = fold(q).slice(0, 60);
+  if (!query) return { items: [] };
+  const words = query.split(" ");
+  const hits = [];
+  for (const m of catalog) {
+    const t = fold(m.title);
+    if (!words.every((w) => t.includes(w))) continue;
+    hits.push({ m, rank: t.startsWith(query) ? 0 : t.split(" ").some((w) => w.startsWith(words[0])) ? 1 : 2 });
+    if (hits.length > 400) break;
+  }
+  hits.sort((a, b) => a.rank - b.rank);
+  const guesses = guessesFor({ catalog, me });
+  return { items: hits.slice(0, 30).map((h) => tvMovie(h.m, me?.entries || {}, guesses)) };
+}
+
+// Taste: the numbers and lists on the website's Taste tab.
+export function tvTaste({ catalog, me }) {
+  const byId = new Map(catalog.map((m) => [m.id, m]));
+  const t = computeTaste(me?.entries || {}, byId);
+  const groups = (list, n) => list.slice(0, n).map((g) => ({ name: g.name, count: g.count, avg: g.avg == null ? null : Math.round(g.avg * 10) / 10 }));
+  return {
+    watched: t.watchedCount,
+    marked: t.wantCount,
+    rated: t.ratedCount,
+    hours: t.hours,
+    avg: t.avg == null ? null : Math.round(t.avg * 10) / 10,
+    style: t.style,
+    tags: t.tags,
+    genres: groups(t.genres, 6),
+    directors: groups(t.directors, 4),
+    decades: groups(t.decades, 4),
+    favourites: t.favourites.map((f) => byId.get(f.id)).filter(Boolean).map((m) => tvMovie(m, me?.entries || {}, null)),
+  };
+}
+
+// Friends: each friend's taste and favourites, best match first. friends: [{ id, name, doc }]
+export function tvFriends({ catalog, me, friends = [] }) {
+  const byId = new Map(catalog.map((m) => [m.id, m]));
+  const mine = me?.entries || {};
+  return {
+    friends: friends.map((f) => {
+      const entries = f.doc?.entries || {};
+      const t = computeTaste(entries, byId);
+      const match = tasteMatch(mine, entries);
+      const favs = Object.entries(entries)
+        .filter(([id, e]) => e?.s === "watched" && typeof e.r === "number" && e.r >= 4 && byId.has(id))
+        .sort((a, b) => b[1].r - a[1].r || (b[1].at || 0) - (a[1].at || 0))
+        .slice(0, 20)
+        .map(([id, e]) => ({ ...tvMovie(byId.get(id), mine, null), theirs: e.r }));
+      return {
+        name: f.name || "A friend",
+        match: match.score,
+        shared: match.shared,
+        watched: t.watchedCount,
+        avg: t.avg == null ? null : Math.round(t.avg * 10) / 10,
+        genres: t.genres.slice(0, 3).map((g) => g.name),
+        style: t.style.label,
+        favourites: favs,
+      };
+    }).sort((a, b) => (b.match ?? -1) - (a.match ?? -1) || b.watched - a.watched),
+  };
+}

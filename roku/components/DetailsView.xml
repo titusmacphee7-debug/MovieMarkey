@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One movie, on top of Home: poster, description, Markey's guess and why, and Mark it.
-     Back (or the Back button on the remote) closes it. -->
+<!-- One movie, on top of Home, styled like the website's movie sheet: its poster blurred behind,
+     the title in big poster letters, Markey's gold guess, his reason in a speech bubble, the
+     description, and Mark it. Back closes it. -->
 <component name="DetailsView" extends="Group">
   <interface>
     <field id="token" type="string" />
@@ -11,34 +12,35 @@
   </interface>
   <children>
     <Rectangle width="1920" height="1080" color="0x140A10FF" />
-    <Rectangle translation="[0,0]" width="1920" height="1080" color="0x3A1220FF" opacity="0.35" />
-    <Rectangle id="card" translation="[120,170]" width="400" height="600" color="0x3A1220FF" />
-    <Label id="cardTitle" translation="[146,560]" width="348" height="190" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF">
-      <Font role="font" uri="font:BoldSystemFontFile" size="40" />
-    </Label>
-    <Poster id="art" translation="[120,170]" width="400" height="600" loadDisplayMode="scaleToFill" />
+    <Rectangle id="tint" width="1920" height="1080" color="0x3A1220FF" opacity="0.5" />
+    <Poster id="bg" width="1920" height="1080" loadDisplayMode="scaleToZoom" blendColor="0xA89DA2FF" />
+    <Poster uri="pkg:/images/hero_fade.png" width="1920" height="1080" />
 
-    <LayoutGroup translation="[600,170]" itemSpacings="[14,18,10,24,28]">
-      <Label id="title" width="1220" wrap="true" maxLines="2" color="0xFFFFFFFF">
-        <Font role="font" uri="font:BoldSystemFontFile" size="66" />
-      </Label>
-      <Label id="meta" width="1220" color="0xF6E7ECFF">
-        <Font role="font" uri="font:SystemFontFile" size="32" />
-      </Label>
-      <Label id="by" width="1220" wrap="true" maxLines="2" color="0xD6BCC6FF">
-        <Font role="font" uri="font:SystemFontFile" size="28" />
-      </Label>
-      <Label id="why" width="1220" color="0xFFD23FFF">
-        <Font role="font" uri="font:BoldSystemFontFile" size="30" />
-      </Label>
-      <Label id="overview" width="1220" wrap="true" maxLines="6" lineSpacing="6" color="0xFBEEE4FF">
-        <Font role="font" uri="font:SystemFontFile" size="30" />
-      </Label>
-      <ButtonGroup id="buttons" minWidth="420" layoutDirection="horiz" itemSpacings="[24]" />
+    <Rectangle id="card" translation="[120,150]" width="420" height="630" color="0x3A1220FF" />
+    <Label id="cardTitle" translation="[146,560]" width="368" height="200" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF" />
+    <Poster id="art" translation="[120,150]" width="420" height="630" loadDisplayMode="scaleToFill" />
+
+    <LayoutGroup translation="[620,150]" itemSpacings="[18,10,22,24,30]">
+      <Label id="title" width="1200" wrap="true" maxLines="2" lineSpacing="-12" color="0xFFFFFFFF" />
+      <LayoutGroup layoutDirection="horiz" itemSpacings="[18]" vertAlignment="center">
+        <Group id="pill">
+          <Poster id="pillBg" uri="pkg:/images/pill.9.png" height="50" width="110" />
+          <Poster uri="pkg:/images/star.png" translation="[16,12]" width="26" height="26" />
+          <Label id="score" translation="[48,0]" height="50" vertAlign="center" color="0xFFD23FFF" />
+        </Group>
+        <Label id="meta" color="0xF6E7ECFF" />
+      </LayoutGroup>
+      <Label id="by" width="1200" wrap="true" maxLines="2" color="0xD6BCC6FF" />
+      <Group id="bubble">
+        <Poster id="bubbleBg" uri="pkg:/images/bubble.9.png" height="58" width="300" />
+        <Label id="why" translation="[22,0]" height="58" vertAlign="center" color="0x1B0B10FF" />
+      </Group>
+      <Label id="overview" width="1180" wrap="true" maxLines="6" lineSpacing="8" color="0xFBEEE4FF" />
+      <ButtonGroup id="buttons" layoutDirection="horiz" itemSpacings="[20]" minWidth="360"
+        focusBitmapUri="pkg:/images/btn_focus.9.png" focusFootprintBitmapUri="pkg:/images/btn_idle.9.png"
+        iconUri="" focusedIconUri="" textColor="0xFFFFFFFF" focusedTextColor="0xFFFFFFFF" />
     </LayoutGroup>
-    <Label id="note" translation="[600,960]" width="1220" color="0xFFD23FFF">
-      <Font role="font" uri="font:SystemFontFile" size="28" />
-    </Label>
+    <Label id="note" translation="[620,980]" width="1200" color="0xFFD23FFF" />
   </children>
   <script type="text/brightscript" uri="pkg:/source/config.brs" />
   <script type="text/brightscript" uri="pkg:/source/util.brs" />

@@ -86,3 +86,54 @@ function CallApi(body as Object, handler as String) as Object
     task.control = "RUN"
     return task
 end function
+
+' The website's fonts, shipped in roku/fonts (SIL Open Font License, see fonts/LICENSE.txt).
+'   "title" = Big Shoulders Display Black (the big movie-poster letters)
+'   "head"  = Big Shoulders Display ExtraBold (row titles)
+'   "body"  = DM Sans Medium, "bold" = DM Sans Bold
+function SiteFont(kind as String, size as Integer) as Object
+    files = {
+        title: "pkg:/fonts/BigShoulders-Black.ttf",
+        head: "pkg:/fonts/BigShoulders-ExtraBold.ttf",
+        body: "pkg:/fonts/DMSans-Medium.ttf",
+        bold: "pkg:/fonts/DMSans-Bold.ttf"
+    }
+    font = CreateObject("roSGNode", "Font")
+    font.uri = files[kind]
+    font.size = size
+    return font
+end function
+
+' Fits a rounded background (a stretchable .9.png) around a label, like a pill on the website.
+sub FitChip(bg as Object, label as Object, padLeft as Integer, padRight as Integer)
+    w = label.BoundingRect().width
+    bg.width = padLeft + w + padRight
+end sub
+
+' The tiny version of a poster: stretched across the screen it blurs, like the website's backdrop.
+function BlurryPoster(url as Dynamic) as String
+    if url = invalid or url = "" then return ""
+    return url.Replace("/w342/", "/w92/")
+end function
+
+' A title in the website's big poster letters, smaller when it's long (like .hero-t.m / .s).
+function TitleSize(title as String, big as Integer) as Integer
+    n = Len(title)
+    if n > 40 then return Int(big * 0.58)
+    if n > 22 then return Int(big * 0.76)
+    return big
+end function
+
+' Markey's guess like the website's gold pill: "5" or "4.5"
+function ScoreText(score as Dynamic) as String
+    if score = invalid then return ""
+    return NumText(score)
+end function
+
+' What the gold pill says: Markey's guess ("4.5"), your rating ("4.5  yours") or a friend's
+' ("5  theirs"), like the stars on the website's posters.
+function PillText(movie as Object) as String
+    if movie.mine <> invalid then return NumText(movie.mine) + "  yours"
+    if movie.theirs <> invalid then return NumText(movie.theirs) + "  theirs"
+    return ScoreText(movie.score)
+end function

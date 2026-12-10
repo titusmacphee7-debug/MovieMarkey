@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The tabs in the header, like the website: Home, Search, Library, Friends, Taste.
+     Left / Right move between them (and switch screens); Down or OK goes into the screen.
+     Press Up from the top of any screen to get here. -->
+<component name="TabBar" extends="Group">
+  <interface>
+    <field id="index" type="integer" value="0" onChange="onIndex" />
+    <field id="picked" type="integer" alwaysNotify="true" />
+    <field id="enter" type="boolean" alwaysNotify="true" />
+  </interface>
+  <children>
+    <Poster id="on" uri="pkg:/images/tab_on.9.png" height="64" />
+    <Poster id="focus" uri="pkg:/images/tab_focus.9.png" height="64" visible="false" />
+    <Group id="labels" />
+  </children>
+  <script type="text/brightscript" uri="pkg:/source/util.brs" />
+  <script type="text/brightscript" uri="pkg:/components/TabBar.brs" />
+</component>

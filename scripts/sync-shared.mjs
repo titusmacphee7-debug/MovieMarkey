@@ -37,7 +37,7 @@ console.log(`Wrote ${list.length} movies to supabase/functions/catalog-fill/cata
 const { build } = await import("esbuild");
 await build({
   entryPoints: ["src/tv/tv-home.js"],
-  bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none",
+  bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", charset: "ascii", pure: ["P"],
   outfile: "supabase/functions/tv/logic.js",
   banner: { js: "// MADE BY scripts/sync-shared.mjs from src/tv/tv-home.js. Don't edit: run npm run v2:shared." },
 });
