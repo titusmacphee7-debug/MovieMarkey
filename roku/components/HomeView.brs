@@ -11,10 +11,26 @@ sub init()
     m.meta = m.top.FindNode("meta")
     m.by = m.top.FindNode("by")
     m.why = m.top.FindNode("why")
-    font = CreateObject("roSGNode", "Font")
-    font.uri = "font:BoldSystemFontFile"
-    font.size = 34
-    m.rows.rowLabelFont = font
+    m.heroBg = m.top.FindNode("heroBg")
+    m.heroTint = m.top.FindNode("heroTint")
+    m.pill = m.top.FindNode("pill")
+    m.pillBg = m.top.FindNode("pillBg")
+    m.score = m.top.FindNode("score")
+    m.bubble = m.top.FindNode("bubble")
+    m.bubbleBg = m.top.FindNode("bubbleBg")
+    ' The website's fonts (source/util.brs SiteFont)
+    m.rows.rowLabelFont = SiteFont("head", 44)
+    m.eyebrow.font = SiteFont("bold", 24)
+    m.meta.font = SiteFont("body", 32)
+    m.by.font = SiteFont("body", 27)
+    m.why.font = SiteFont("bold", 29)
+    m.score.font = SiteFont("bold", 30)
+    m.heroCardTitle.font = SiteFont("title", 46)
+    m.loading.font = SiteFont("body", 36)
+    m.top.FindNode("menuTitle").font = SiteFont("title", 56)
+    m.menuButtons.textFont = SiteFont("bold", 32)
+    m.menuButtons.focusedTextFont = SiteFont("bold", 32)
+    m.titleFonts = {}
     m.rows.ObserveField("rowItemFocused", "onFocusMovie")
     m.rows.ObserveField("rowItemSelected", "onPick")
     m.menuButtons.ObserveField("buttonSelected", "onMenu")
@@ -34,9 +50,15 @@ sub onFocusChange()
     end if
 end sub
 
+' A new key (just linked): forget what was loaded; it loads when the screen opens.
 sub onToken()
-    if m.top.token = "" then return
-    load()
+    m.data = invalid
+    if m.top.visible and m.top.token <> "" then load()
+end sub
+
+' The screen was opened from the tabs: load it the first time.
+sub onActive()
+    if m.data = invalid and m.top.token <> "" then load()
 end sub
 
 sub onReload()
@@ -46,7 +68,7 @@ end sub
 sub load()
     m.loading.text = "Loading your movies..."
     m.loading.visible = (m.data = invalid)
-    m.task = CallApi({ action: "home", token: m.top.token }, "onLoaded")
+    m.task = CallApi({ action: m.top.mode, token: m.top.token }, "onLoaded")
 end sub
 
 sub onLoaded()
@@ -77,7 +99,7 @@ sub show(data as Object)
         rowNode = root.CreateChild("ContentNode")
         rowNode.title = row.title
         items = row.items
-        if first and data.hero <> invalid
+        if first and data.hero <> invalid and m.top.mode = "home"
             rowNode.title = "Markey's picks for you"
             addMovie(rowNode, data.hero, true)
         end if
@@ -93,7 +115,11 @@ sub show(data as Object)
         addMovie(rowNode, data.hero, true)
     end if
     if root.GetChildCount() = 0
-        m.loading.text = "Rate a few movies on the website and Markey will fill this up."
+        if m.top.mode = "library"
+            m.loading.text = "Mark or rate movies and they'll show up here."
+        else
+            m.loading.text = "Rate a few movies on the website and Markey will fill this up."
+        end if
         m.loading.visible = true
         return
     end if
@@ -102,7 +128,7 @@ sub show(data as Object)
     if focus <> invalid and focus.Count() = 2 and focus[0] < root.GetChildCount() and focus[0] > 0
         m.rows.jumpToRowItem = focus
     end if
-    if not m.menu.visible then m.rows.SetFocus(true)
+    if m.top.IsInFocusChain() and not m.menu.visible then m.rows.SetFocus(true)
     onFocusMovie()
 end sub
 
@@ -129,23 +155,33 @@ sub onFocusMovie()
     else
         m.eyebrow.text = UCase(row.title)
     end if
-    m.title.text = movie.title
-    line = MetaLine(movie)
-    guess = GuessText(movie.score)
-    if guess <> "" then line = guess + "    " + line
-    m.meta.text = line
+    size = TitleSize(movie.title, 112)
+    key = size.ToStr()
+    if m.titleFonts[key] = invalid then m.titleFonts[key] = SiteFont("title", size)
+    m.title.font = m.titleFonts[key]
+    m.title.text = UCase(movie.title)
+    m.score.text = PillText(movie)
+    FitChip(m.pillBg, m.score, 48, 18)
+    m.pill.visible = (m.score.text <> "")
+    m.meta.text = MetaLine(movie)
     m.by.text = ByLine(movie)
     m.why.text = movie.why
+    FitChip(m.bubbleBg, m.why, 22, 22)
+    m.bubble.visible = (movie.why <> invalid and movie.why <> "")
+    m.heroTint.color = item.tint
     if movie.poster <> invalid and movie.poster <> ""
+        m.heroBg.uri = BlurryPoster(movie.poster)
+        m.heroBg.visible = true
         m.heroArt.uri = movie.poster
         m.heroArt.visible = true
         m.heroCard.visible = false
         m.heroCardTitle.visible = false
     else
+        m.heroBg.visible = false
         m.heroArt.visible = false
         m.heroCard.color = item.tint
         m.heroCard.visible = true
-        m.heroCardTitle.text = movie.title
+        m.heroCardTitle.text = UCase(movie.title)
         m.heroCardTitle.visible = true
     end if
 end sub
@@ -190,5 +226,7 @@ function onKeyEvent(key as String, press as Boolean) as Boolean
         closeMenu()
         return true
     end if
+    ' Keep the remote inside the Options menu while it's open.
+    if m.menu.visible and (key = "up" or key = "down" or key = "left" or key = "right") then return true
     return false
 end function

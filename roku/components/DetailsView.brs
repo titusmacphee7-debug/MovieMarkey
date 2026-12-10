@@ -9,6 +9,23 @@ sub init()
     m.overview = m.top.FindNode("overview")
     m.buttons = m.top.FindNode("buttons")
     m.note = m.top.FindNode("note")
+    m.bg = m.top.FindNode("bg")
+    m.tint = m.top.FindNode("tint")
+    m.pill = m.top.FindNode("pill")
+    m.pillBg = m.top.FindNode("pillBg")
+    m.score = m.top.FindNode("score")
+    m.bubble = m.top.FindNode("bubble")
+    m.bubbleBg = m.top.FindNode("bubbleBg")
+    ' The website's fonts (source/util.brs SiteFont)
+    m.meta.font = SiteFont("body", 32)
+    m.by.font = SiteFont("body", 28)
+    m.why.font = SiteFont("bold", 29)
+    m.score.font = SiteFont("bold", 30)
+    m.overview.font = SiteFont("body", 30)
+    m.note.font = SiteFont("bold", 28)
+    m.cardTitle.font = SiteFont("title", 56)
+    m.buttons.textFont = SiteFont("bold", 32)
+    m.buttons.focusedTextFont = SiteFont("bold", 32)
     m.buttons.ObserveField("buttonSelected", "onButton")
     m.top.ObserveField("focusedChild", "onFocusChange")
     m.status = ""
@@ -26,17 +43,29 @@ sub onMovie()
     m.top.closed = false
     m.top.changed = false
     m.note.text = ""
-    m.title.text = movie.title
-    line = MetaLine(movie)
-    guess = GuessText(movie.score)
-    if guess <> "" then line = guess + "    " + line
-    m.meta.text = line
+    m.title.font = SiteFont("title", TitleSize(movie.title, 96))
+    m.title.text = UCase(movie.title)
+    m.score.text = PillText(movie)
+    FitChip(m.pillBg, m.score, 48, 18)
+    m.pill.visible = (m.score.text <> "")
+    m.meta.text = MetaLine(movie)
     m.by.text = ByLine(movie)
     m.why.text = movie.why
+    FitChip(m.bubbleBg, m.why, 22, 22)
+    m.bubble.visible = (movie.why <> invalid and movie.why <> "")
     m.overview.text = ""
-    m.card.color = GenreColor(movie.genres)
-    m.cardTitle.text = movie.title
-    if movie.poster <> invalid then m.art.uri = movie.poster else m.art.uri = ""
+    tint = GenreColor(movie.genres)
+    m.tint.color = tint
+    m.card.color = tint
+    m.cardTitle.text = UCase(movie.title)
+    if movie.poster <> invalid and movie.poster <> ""
+        m.art.uri = movie.poster
+        m.bg.uri = BlurryPoster(movie.poster)
+        m.bg.visible = true
+    else
+        m.art.uri = ""
+        m.bg.visible = false
+    end if
     m.status = ""
     setButtons()
     m.task = CallApi({ action: "movie", token: m.top.token, id: movie.id }, "onDetails")

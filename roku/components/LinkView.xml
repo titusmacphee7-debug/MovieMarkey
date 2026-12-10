@@ -7,15 +7,14 @@
     <field id="token" type="string" alwaysNotify="true" />
   </interface>
   <children>
-    <Poster uri="pkg:/images/header_fhd.png" width="1920" height="120" />
     <Poster translation="[200,300]" uri="pkg:/images/markey_big.png" width="260" height="325" />
-    <Label id="heading" translation="[560,250]" width="1200" text="Link MovieMarkey to this TV" color="0xFBEEE4FF">
+    <Label id="heading" translation="[560,230]" width="1200" text="LINK MOVIEMARKEY TO THIS TV" color="0xFBEEE4FF">
       <Font role="font" uri="font:BoldSystemFontFile" size="60" />
     </Label>
     <Label id="steps" translation="[560,350]" width="1200" wrap="true" lineSpacing="10" color="0xD6BCC6FF">
       <Font role="font" uri="font:SystemFontFile" size="34" />
     </Label>
-    <Rectangle id="codeBox" translation="[560,560]" width="620" height="170" color="0x2A1822FF" />
+    <Poster id="codeBox" uri="pkg:/images/codebox.9.png" translation="[560,560]" width="620" height="170" />
     <Label id="code" translation="[560,560]" width="620" height="170" horizAlign="center" vertAlign="center" text="......" color="0xFFD23FFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="96" />
     </Label>

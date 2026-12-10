@@ -4,7 +4,8 @@
 //   1. The TV asks for a code            { action: "start" }               -> { code, secret }
 //   2. You type the code on the website  { action: "claim", code }         (signed in; website only)
 //   3. The TV keeps asking               { action: "poll", code, secret }  -> { status: "linked", token }
-//   4. The TV uses its token             { action: "home" | "movie" | "mark", token, ... }
+//   4. The TV uses its token             { action: "home" | "library" | "search" | "taste" | "friends"
+//                                          | "movie" | "mark", token, ... }
 //
 // The token is the TV's key to YOUR movies only. The database keeps just a hash of it, so a
 // leak of the table can't be used to pretend to be a TV. Unlink every TV from the website
@@ -15,7 +16,7 @@
 // by `npm run v2:tv`. Don't edit logic.js by hand.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
-import { tvHome, markFromTv, makeCode, cleanCode } from "./logic.js";
+import { tvHome, tvLibrary, tvSearch, tvTaste, tvFriends, markFromTv, makeCode, cleanCode } from "./logic.js";
 
 const SITE = Deno.env.get("SITE_URL") ?? "https://titusmacphee7-debug.github.io";
 const CATALOG_URL = Deno.env.get("TV_CATALOG_URL") ?? "https://titusmacphee7-debug.github.io/MovieMarkey/catalog.json";
@@ -78,7 +79,9 @@ async function allRows(q: () => any) {
   }
 }
 
-async function home(db: ReturnType<typeof admin>, userId: string) {
+// Everything a TV screen needs about you: every movie, your record, your friends (accepted
+// only, like the website) and recommendations friends sent you.
+async function load(db: ReturnType<typeof admin>, userId: string) {
   const [cat, added, meRow, links, inbox] = await Promise.all([
     builtIn(),
     allRows(() => db.from("movies").select("doc").order("id")),
@@ -87,7 +90,7 @@ async function home(db: ReturnType<typeof admin>, userId: string) {
     db.from("recs").select("id, from_id, movie_id, at").eq("to_id", userId).order("at", { ascending: false }).limit(50),
   ]);
   const ids = new Set(cat.map((m) => m.id));
-  const movies = [...cat, ...added.map((r) => r.doc).filter((m) => m?.id && !ids.has(m.id))];
+  const catalog = [...cat, ...added.map((r) => r.doc).filter((m) => m?.id && !ids.has(m.id))];
   const friendIds = (links.data ?? []).map((l) => (l.requester === userId ? l.addressee : l.requester));
   const [docs, names] = friendIds.length
     ? await Promise.all([
@@ -98,14 +101,29 @@ async function home(db: ReturnType<typeof admin>, userId: string) {
   const nameOf = new Map((names.data ?? []).map((p) => [p.id, (p.display_name || "A friend").split(" ")[0]]));
   const friends = (docs.data ?? []).map((p) => ({ id: p.id, name: nameOf.get(p.id), doc: p.doc }));
   const box = (inbox.data ?? []).filter((r) => friendIds.includes(r.from_id)).map((r) => ({ id: r.id, from: r.from_id, movieId: r.movie_id, at: r.at }));
+  return { catalog, me: meRow.data?.doc ?? {}, friends, inbox: box };
+}
 
-  const out = tvHome({ catalog: movies, me: meRow.data?.doc ?? {}, friends, inbox: box });
-  // Real posters where the site already has them. A TV shows the title on a coloured card otherwise.
-  const shown = [out.hero, ...out.rows.flatMap((r) => r.items)].filter(Boolean).map((m) => m.id);
-  const { data: posters } = await db.from("posters").select("movie_id, path").in("movie_id", [...new Set(shown)]);
-  const art = new Map((posters ?? []).filter((p) => p.path).map((p) => [p.movie_id, p.path]));
-  const withArt = (m: any) => m && { ...m, poster: art.has(m.id) ? `https://image.tmdb.org/t/p/w342${art.get(m.id)}` : "" };
-  return { hero: withArt(out.hero), rows: out.rows.map((r) => ({ ...r, items: r.items.map(withArt) })), rated: out.rated, marked: out.marked };
+// Adds real posters (where the site already has them) to every movie in an answer. A TV shows
+// the title on a coloured card otherwise.
+async function withPosters(db: ReturnType<typeof admin>, out: any) {
+  const movies: any[] = [];
+  const walk = (v: any) => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v && typeof v === "object") {
+      if (typeof v.id === "string" && typeof v.title === "string") movies.push(v);
+      Object.values(v).forEach(walk);
+    }
+  };
+  walk(out);
+  const ids = [...new Set(movies.map((m) => m.id))];
+  const art = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const { data } = await db.from("posters").select("movie_id, path").in("movie_id", ids.slice(i, i + 150));
+    for (const p of data ?? []) if (p.path) art.set(p.movie_id, p.path);
+  }
+  for (const m of movies) m.poster = art.has(m.id) ? `https://image.tmdb.org/t/p/w342${art.get(m.id)}` : "";
+  return out;
 }
 
 Deno.serve(async (req) => {
@@ -172,11 +190,22 @@ Deno.serve(async (req) => {
 
       // ---- the TV, linked ----
       case "home":
+      case "library":
+      case "search":
+      case "taste":
+      case "friends":
       case "movie":
       case "mark": {
         const userId = await tvOwner(db, body.token);
         if (!userId) return reply(401, { error: "unlinked" });
-        if (body.action === "home") return reply(200, await home(db, userId));
+        const screens: Record<string, (d: any) => any> = {
+          home: (d) => tvHome(d),
+          library: (d) => tvLibrary(d),
+          search: (d) => tvSearch({ ...d, q: String(body.q ?? "").slice(0, 60) }),
+          taste: (d) => tvTaste(d),
+          friends: (d) => tvFriends(d),
+        };
+        if (screens[body.action]) return reply(200, await withPosters(db, screens[body.action](await load(db, userId))));
         const id = String(body.id ?? "");
         if (!ID.test(id)) return reply(400, { error: "Bad movie" });
         if (body.action === "movie") {

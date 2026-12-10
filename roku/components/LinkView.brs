@@ -9,6 +9,11 @@ sub init()
     m.steps.text = "1.  On your phone or computer, open " + SiteShort() + " and sign in." + Chr(10) + "2.  Tap the gear (Settings), then Watch on your TV." + Chr(10) + "3.  Type this code:"
     m.link = invalid
     m.task = invalid
+    ' The website's fonts (source/util.brs SiteFont)
+    m.top.FindNode("heading").font = SiteFont("title", 84)
+    m.steps.font = SiteFont("body", 34)
+    m.code.font = SiteFont("title", 128)
+    m.status.font = SiteFont("body", 30)
 end sub
 
 ' Ask the server for a new code.

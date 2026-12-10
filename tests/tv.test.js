@@ -60,3 +60,26 @@ test("the tv function's bundled logic is up to date (run npm run v2:shared if th
   const src = await readFile("supabase/functions/tv/index.ts", "utf8");
   for (const name of ["tvHome", "markFromTv", "makeCode", "cleanCode"]) assert.ok(src.includes(name));
 });
+
+test("the TV's other tabs: Library, Search, Taste, Friends", async () => {
+  const { tvLibrary, tvSearch, tvTaste, tvFriends } = await import("../src/tv/tv-home.js");
+  const me = { entries };
+  const lib = tvLibrary({ catalog: CATALOG, me });
+  assert.deepEqual(lib.rows.map((r) => r.title.split("  ")[0]), ["Up next", "Recently watched", "Your highest rated"]);
+  assert.equal(lib.rows[1].items.find((m) => m.id === "inception-2010").mine, 5, "your rating comes along");
+
+  const found = tvSearch({ catalog: CATALOG, me, q: "dark knight" }).items;
+  assert.equal(found[0].title, "The Dark Knight", "the closest title comes first");
+  assert.equal(found[0].status, "watched");
+  assert.deepEqual(tvSearch({ catalog: CATALOG, me, q: "   " }).items, []);
+
+  const t = tvTaste({ catalog: CATALOG, me });
+  assert.equal(t.watched, 4);
+  assert.equal(t.marked, 1);
+  assert.ok(t.genres.length > 0 && t.style.label);
+
+  const friend = { id: "f1", name: "Ian", doc: { entries: { "heat-1995": { s: "watched", r: 5, at: 3 }, "jaws-1975": { s: "watched", r: 2, at: 4 } } } };
+  const fr = tvFriends({ catalog: CATALOG, me, friends: [friend] }).friends[0];
+  assert.equal(fr.name, "Ian");
+  assert.deepEqual(fr.favourites.map((m) => [m.id, m.theirs]), [["heat-1995", 5]], "only their 4-star-and-up movies, with their rating");
+});

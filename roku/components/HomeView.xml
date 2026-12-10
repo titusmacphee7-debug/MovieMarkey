@@ -1,63 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home, like a streaming app on a TV: the top half shows the movie you're on (Markey's #1 pick
-     when the app opens), rows of posters below. OK opens the movie. The * (Options) button opens
-     Refresh / Unlink this TV. -->
+<!-- Home (mode "home") and Library (mode "library"), like the website and a streaming app on a TV: the top shows the movie you're on
+     (Markey's #1 pick when the app opens) over its poster, blurred; rows of posters below.
+     OK opens the movie. The * (Options) button opens Refresh / Unlink this TV. -->
 <component name="HomeView" extends="Group">
   <interface>
+    <field id="mode" type="string" value="home" />
     <field id="token" type="string" onChange="onToken" />
+    <field id="active" type="boolean" onChange="onActive" alwaysNotify="true" />
     <field id="reload" type="boolean" onChange="onReload" alwaysNotify="true" />
     <field id="selected" type="assocarray" alwaysNotify="true" />
     <field id="unlinked" type="boolean" alwaysNotify="true" />
   </interface>
   <children>
-    <!-- the movie you're on -->
-    <Rectangle id="glow" translation="[1100,120]" width="820" height="520" color="0x3A1220FF" opacity="0.55" />
-    <Poster id="heroArt" translation="[1520,150]" width="300" height="450" loadDisplayMode="scaleToFill" />
-    <Rectangle id="heroCard" translation="[1520,150]" width="300" height="450" color="0x3A1220FF" visible="false" />
-    <Label id="heroCardTitle" translation="[1540,440]" width="260" height="150" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF" visible="false">
-      <Font role="font" uri="font:BoldSystemFontFile" size="34" />
-    </Label>
-    <Label id="eyebrow" translation="[80,160]" width="1300" color="0xFFD23FFF">
-      <Font role="font" uri="font:BoldSystemFontFile" size="26" />
-    </Label>
-    <Label id="title" translation="[80,200]" width="1350" wrap="true" maxLines="2" lineSpacing="-6" color="0xFFFFFFFF">
-      <Font role="font" uri="font:BoldSystemFontFile" size="76" />
-    </Label>
-    <LayoutGroup id="info" translation="[80,380]" itemSpacings="[12]">
-      <Label id="meta" width="1350" color="0xF6E7ECFF">
-        <Font role="font" uri="font:SystemFontFile" size="32" />
-      </Label>
-      <Label id="by" width="1350" color="0xD6BCC6FF">
-        <Font role="font" uri="font:SystemFontFile" size="28" />
-      </Label>
-      <Label id="why" width="1350" color="0xFFD23FFF">
-        <Font role="font" uri="font:BoldSystemFontFile" size="30" />
-      </Label>
+    <!-- the backdrop: the tiny poster stretched (so it blurs), darkened, then faded into the page -->
+    <Rectangle id="heroTint" width="1920" height="760" color="0x3A1220FF" opacity="0.5" />
+    <Poster id="heroBg" width="1920" height="760" loadDisplayMode="scaleToZoom" blendColor="0xB8ADB2FF" />
+    <Poster uri="pkg:/images/hero_fade.png" width="1920" height="760" />
+
+    <Rectangle id="heroCard" translation="[1530,160]" width="290" height="435" color="0x3A1220FF" visible="false" />
+    <Label id="heroCardTitle" translation="[1548,430]" width="254" height="150" wrap="true" maxLines="4" vertAlign="bottom" color="0xFFFFFFFF" visible="false" />
+    <Poster id="heroArt" translation="[1530,160]" width="290" height="435" loadDisplayMode="scaleToFill" />
+
+    <LayoutGroup id="info" translation="[80,160]" itemSpacings="[6,18,10,22]">
+      <LayoutGroup layoutDirection="horiz" itemSpacings="[10]" vertAlignment="center">
+        <Poster uri="pkg:/images/markey_big.png" width="24" height="30" />
+        <Label id="eyebrow" color="0xFFD23FFF" />
+      </LayoutGroup>
+      <Label id="title" width="1380" wrap="true" maxLines="2" lineSpacing="-14" color="0xFFFFFFFF" />
+      <LayoutGroup layoutDirection="horiz" itemSpacings="[18]" vertAlignment="center">
+        <Group id="pill">
+          <Poster id="pillBg" uri="pkg:/images/pill.9.png" height="50" width="110" />
+          <Poster uri="pkg:/images/star.png" translation="[16,12]" width="26" height="26" />
+          <Label id="score" translation="[48,0]" height="50" vertAlign="center" color="0xFFD23FFF" />
+        </Group>
+        <Label id="meta" color="0xF6E7ECFF" />
+      </LayoutGroup>
+      <Label id="by" width="1380" color="0xD6BCC6FF" />
+      <Group id="bubble">
+        <Poster id="bubbleBg" uri="pkg:/images/bubble.9.png" height="58" width="300" />
+        <Label id="why" translation="[22,0]" height="58" vertAlign="center" color="0x1B0B10FF" />
+      </Group>
     </LayoutGroup>
 
     <!-- the rows -->
-    <RowList id="rows" translation="[80,640]" itemComponentName="PosterItem"
-      numRows="2" itemSize="[1840,390]" rowItemSize="[[200,300]]" rowItemSpacing="[[24,0]]" itemSpacing="[0,28]"
-      showRowLabel="[true]" rowLabelOffset="[[0,14]]" rowLabelColor="0xFBEEE4FF"
+    <RowList id="rows" translation="[80,660]" itemComponentName="PosterItem"
+      numRows="2" itemSize="[1840,384]" rowItemSize="[[200,300]]" rowItemSpacing="[[22,0]]" itemSpacing="[0,24]"
+      showRowLabel="[true]" rowLabelOffset="[[0,16]]" rowLabelColor="0xFBEEE4FF"
       drawFocusFeedback="false" rowFocusAnimationStyle="floatingFocus" vertFocusAnimationStyle="fixedFocus" focusXOffset="[0]" />
 
-    <Poster uri="pkg:/images/header_fhd.png" width="1920" height="120" />
-    <Label id="hint" translation="[1300,40]" width="540" horizAlign="right" text="Press * for options" color="0xFFE9EEFF">
-      <Font role="font" uri="font:SystemFontFile" size="26" />
-    </Label>
 
-    <Label id="loading" translation="[0,500]" width="1920" horizAlign="center" text="Loading your movies..." color="0xD6BCC6FF" visible="false">
-      <Font role="font" uri="font:SystemFontFile" size="36" />
-    </Label>
+    <Label id="loading" translation="[0,500]" width="1920" horizAlign="center" text="Loading your movies..." color="0xD6BCC6FF" visible="false" />
 
     <!-- Options menu -->
     <Group id="menu" visible="false">
       <Rectangle width="1920" height="1080" color="0x000000CC" />
-      <Rectangle translation="[660,330]" width="600" height="420" color="0x1F1119FF" />
-      <Label translation="[700,360]" width="520" text="Options" color="0xFFFFFFFF">
-        <Font role="font" uri="font:BoldSystemFontFile" size="44" />
-      </Label>
-      <ButtonGroup id="menuButtons" translation="[700,450]" minWidth="520" buttons="[&quot;Refresh my movies&quot;, &quot;Unlink this TV&quot;, &quot;Close&quot;]" />
+      <Poster translation="[640,310]" uri="pkg:/images/codebox.9.png" width="640" height="460" />
+      <Label id="menuTitle" translation="[690,340]" width="540" text="OPTIONS" color="0xFFFFFFFF" />
+      <ButtonGroup id="menuButtons" translation="[690,440]" minWidth="540"
+        focusBitmapUri="pkg:/images/btn_focus.9.png" focusFootprintBitmapUri="pkg:/images/btn_idle.9.png"
+        iconUri="" focusedIconUri="" textColor="0xFFFFFFFF" focusedTextColor="0xFFFFFFFF"
+        buttons="[&quot;Refresh my movies&quot;, &quot;Unlink this TV&quot;, &quot;Close&quot;]" />
     </Group>
   </children>
   <script type="text/brightscript" uri="pkg:/source/config.brs" />
