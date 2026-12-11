@@ -108,7 +108,7 @@ npm run movies:add   -- waves/file.json   # add it to the catalog
 ## The website (v2)
 
 `npm run build:v2` builds MovieMarkey's own website (`dist/v2/index.html`), published to
-https://titusmacphee7-debug.github.io/MovieMarkey/ by `.github/workflows/pages.yml`.
+https://moviemarkey.com by `.github/workflows/pages.yml`.
 How it differs from v1: the end of `docs/v2-migration.md`.
 
 ## Moving off Claude later (v2)
