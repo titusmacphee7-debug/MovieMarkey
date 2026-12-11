@@ -1,5 +1,6 @@
 // What a browser tab and a pasted link show for MovieMarkey: the tab icon, and the
 // card (picture, name, one line) that iMessage, Discord, X and the rest draw.
+// Also what a phone needs to put MovieMarkey on its home screen like an app.
 // build.mjs puts these tags into the website's <head> (v2 only; the Claude artifact
 // has no address to share). The pictures live in site/ and are drawn by
 // scripts/share-art.mjs.
@@ -23,12 +24,32 @@ export const ICON_TAGS = `<link rel="icon" href="favicon.svg" type="image/svg+xm
 <link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">`;
 
+// "Add to Home Screen": MovieMarkey on a phone's home screen with Markey as its icon,
+// opening full screen like an app. The phone reads the name, colours and icons from
+// site/manifest.webmanifest, which this tag points at. Every path in that file is
+// relative too, so it works at the github.io address and at moviemarkey.com alike.
+//
+// If you do this: start a path in the manifest with "/" (say "/icon-192.png")
+// Then this happens: at the github.io address the phone looks one folder too high,
+// finds no icon, and the installed app opens a "page not found".
+//
+// There is no service worker (the piece that makes a site work offline), on purpose.
+// If you do this: add one that saves the page on the phone
+// Then this happens: people can keep seeing an old MovieMarkey after a new one is published.
+export const INSTALL_TAG = `<link rel="manifest" href="manifest.webmanifest">`;
+
+// The colour of the phone's bar above the page (clock, battery). It is the red at the
+// very top of the header (--red in styles/base.css), so the two read as one marquee.
+// The manifest carries the same colour; tests/install.test.js checks all three agree.
+export const THEME_COLOR = "#e8343e";
+
 const attr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 export function shareTags() {
   const image = `${SITE_URL}og.png`;
   return `${ICON_TAGS}
-<meta name="theme-color" content="#b01e35">
+${INSTALL_TAG}
+<meta name="theme-color" content="${THEME_COLOR}">
 <meta name="description" content="${attr(SHARE.description)}">
 <link rel="canonical" href="${SITE_URL}">
 <meta property="og:type" content="website">
