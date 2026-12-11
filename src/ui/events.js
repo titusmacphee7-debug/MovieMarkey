@@ -223,6 +223,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       ui.libMore = { key, shown: (ui.libMore?.key === key ? ui.libMore.shown : PAGE) + PAGE };
       render();
     },
+    // Library: "Pick for tonight" (ui/tonight.js). Changing the time starts from the best pick again.
+    tonight: () => { ui.tonight = ui.tonight ? null : { time: "any", skip: 0 }; render(); },
+    "tonight-time": (d) => { ui.tonight = { time: d.time, skip: 0 }; render(); },
+    "tonight-next": () => { if (ui.tonight) { ui.tonight = { ...ui.tonight, skip: ui.tonight.skip + 1 }; render(); } },
+    "tonight-close": () => { ui.tonight = null; render(); },
     // ---- v2 only ----
     "sign-in": async (d) => {
       ui.signingIn = true; ui.signInError = ""; render();

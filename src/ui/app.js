@@ -48,6 +48,7 @@ const ui = {
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",
+  tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
   libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
   friend: null,
   friendTab: "all",

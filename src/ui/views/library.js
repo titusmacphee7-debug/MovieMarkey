@@ -1,5 +1,5 @@
 // Library tab: your Watched and Marked (want to watch) lists, laid out like Home and Search:
-//   the bar     "Library", Watched / Marked, and Sort
+//   the bar     "Library", Watched / Marked, Sort, and the "Pick for tonight" button
 //   the cards   the same poster cards as Home and Search (ui/shelves.js), 48 at a time
 //               with "Show more"
 //
@@ -9,6 +9,7 @@
 import { esc, markeySays, ICONS } from "../dom.js";
 import { card, fit } from "../shelves.js";
 import { PAGE } from "./search.js"; // one page size, so Library and Search feel the same
+import { tonightButton, tonightView } from "../tonight.js"; // "Pick for tonight" (ui/tonight.js)
 
 const SORTS = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
 
@@ -65,7 +66,9 @@ export function libraryView(ctx) {
         .filter(([k]) => !(tab === "want" && k === "rating"))
         .map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
+    ${tonightButton(ui)}
   </section>
+  ${tonightView(ctx)}
   <section class="sec lib">
     ${list.length
       ? `<div class="grid cards">${page.map((x) => card(ctx, x.movie, caption(ctx, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>`

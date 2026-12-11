@@ -34,6 +34,7 @@ src/
     recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
+    tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
@@ -71,6 +72,7 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
+  tonight.test.js         "Pick for tonight": the math, and the button in the real page
   rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
   more-like-this.test.js  the "More like this" row in the real page
   validate.test.js        the checkpoint, fed junk and attack text
