@@ -30,6 +30,7 @@ export function privacyView(ui, web = false) {
       <li>Sound volume, mute, Reduce animations and the theme you picked</li>
       <li>Your Browsing settings: which tab MovieMarkey opens on, whether the billboard plays by itself, poster previews, keyboard shortcuts, and how you sort your Library (if you asked it to remember)</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
     </ul>
     <h3>Never saved</h3>
     <ul class="plain">
