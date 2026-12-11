@@ -53,10 +53,11 @@ src/
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
     sheet.js              the movie sheet (opens when you tap a poster)
     rails.js              the sideways rows on Home: arrows, no scrollbar
+    billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
-                          home.js: the big pick at the top (the hero), then rows of posters
+                          home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
 scripts/

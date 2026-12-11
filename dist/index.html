@@ -189,7 +189,31 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hero-art{width:clamp(190px,16vw,290px)}
 .hero-art .poster{width:100%;border-radius:12px;box-shadow:0 30px 70px #000c,0 0 0 1px #ffffff1f;transform:rotate(1.5deg)}
 .hero-art .poster:hover{transform:rotate(0) scale(1.02)}
+/* The billboard (Home): Markey's top picks stacked in one spot. Only the pick that's "on"
+   shows; a new one fades in over the old one, which stays put underneath until it's covered
+   (ui/billboard.js moves it along). All the picks share one grid cell, so the box is as tall
+   as the tallest of them and the rows below never jump when it changes.
+   The text sits at the bottom of that box, so the buttons stay in the same place from pick
+   to pick: a tap aimed at "Mark it" never lands on something else. */
+.billboard{position:relative;display:grid;margin:-4px calc(-1 * var(--g)) 0;touch-action:pan-y pinch-zoom} /* touch-action: a sideways swipe changes the pick instead of going back a page */
+.billboard>.bb-slide{grid-area:1/1;margin:0;align-items:stretch;opacity:0;visibility:hidden;transition:opacity 0s .7s,visibility 0s .7s}
+.billboard>.bb-slide.on{z-index:1;opacity:1;visibility:visible;transition:opacity .7s ease}
+.bb-slide .hero-in{align-items:end;padding-bottom:calc(clamp(36px,6vh,64px) + 30px)}
+.bb-slide .hero-art{align-self:center}
+.bb-dots{position:absolute;z-index:2;left:calc(var(--g) - 10px);bottom:clamp(14px,2.6vh,28px);display:flex}
+.bb-dot{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.bb-dot::before{content:"";width:8px;height:8px;border-radius:999px;background:#ffffff59;transition:width .25s ease,background .25s}
+.bb-dot:hover::before{background:#ffffffb3}
+.bb-dot.on{width:42px}
+.bb-dot.on::before{width:22px;background:var(--gold)}
 @media (max-width:759px){
+  /* Phones: the poster stays at the top with the dots right under it (where a thumb finds
+     them without scrolling), and the words and buttons sit at the bottom. */
+  .billboard{--bbp:min(44vw,190px)} /* the poster's width: a little smaller than a lone hero's, so the buttons fit on the first screen */
+  .bb-slide .hero-in{grid-template-rows:auto 1fr;gap:0;padding-bottom:28px}
+  .bb-slide .hero-art{align-self:start;width:var(--bbp)}
+  .bb-slide .hero-txt{align-self:end;padding-top:46px}
+  .bb-dots{left:0;right:0;bottom:auto;top:calc(22px + var(--bbp) * 1.5 + 8px);justify-content:center}
   .hero{min-height:0}
   .hero-in{grid-template-columns:1fr;text-align:center;justify-items:center;gap:18px;padding-top:22px;padding-bottom:28px}
   .hero-art{order:-1}
@@ -12550,11 +12574,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function posterBox(el) {
     return el?.tagName === "IMG" && el.parentElement?.classList.contains("poster") ? el.parentElement : null;
   }
-  function poster(movie, { badge = "", size = "" } = {}) {
+  function poster(movie, { badge = "", size = "", later = false } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
     const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
-    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
+    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : ""} decoding="async">` : "";
     const arrived = img && loaded.has(src) ? " ploaded" : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
@@ -13202,19 +13226,153 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return [...reasons].sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type))[0] || null;
   }
 
+  // src/ui/prefs.js
+  var KEY2 = "moviemarkey:device";
+  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false };
+  var prefs = { ...DEFAULTS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY2) || "null");
+    if (saved && typeof saved === "object") {
+      prefs = {
+        volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1 ? saved.volume : DEFAULTS.volume,
+        muted: saved.muted === true,
+        reduceMotion: saved.reduceMotion === true
+      };
+    }
+  } catch {
+  }
+  var getPrefs = () => prefs;
+  function setPrefs(patch) {
+    prefs = { ...prefs, ...patch };
+    try {
+      localStorage.setItem(KEY2, JSON.stringify(prefs));
+    } catch {
+    }
+    applyMotion();
+  }
+  function motionOff() {
+    if (prefs.reduceMotion) return true;
+    try {
+      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    } catch {
+      return false;
+    }
+  }
+  function applyMotion() {
+    document.documentElement.classList.toggle("calm", motionOff());
+  }
+
+  // src/ui/billboard.js
+  var BILLBOARD_PICKS = 5;
+  var EVERY = 8e3;
+  var TICK = 500;
+  function billboardSpot(state, ids) {
+    if (!ids.length) return 0;
+    const i = ids.indexOf(state?.id);
+    return i >= 0 ? i : Math.min(Math.max(0, state?.at || 0), ids.length - 1);
+  }
+  var ui = null;
+  var quiet2 = 0;
+  var held = false;
+  var board = () => document.querySelector(".billboard");
+  var inBoard = (el) => Boolean(el?.closest?.(".billboard"));
+  var matches2 = (el, sel) => {
+    try {
+      return el.matches(sel);
+    } catch {
+      return false;
+    }
+  };
+  var holds = (el, sel) => {
+    try {
+      return Boolean(el.querySelector(sel));
+    } catch {
+      return false;
+    }
+  };
+  var canHover = () => {
+    try {
+      return window.matchMedia("(hover:hover)").matches;
+    } catch {
+      return false;
+    }
+  };
+  function waiting(bb) {
+    if (held || motionOff() || document.hidden) return true;
+    if (document.body.classList.contains("no-scroll")) return true;
+    if (canHover() && matches2(bb, ":hover")) return true;
+    if (holds(bb, ":focus-visible")) return true;
+    const r = bb.getBoundingClientRect();
+    return r.height > 0 && r.bottom < 140;
+  }
+  function showPick(i) {
+    const bb = board();
+    const slides = bb ? [...bb.querySelectorAll(".bb-slide")] : [];
+    if (!slides.length || !Number.isFinite(i)) return;
+    const at = (Math.trunc(i) % slides.length + slides.length) % slides.length;
+    slides.forEach((s, k) => {
+      s.classList.toggle("on", k === at);
+      s.toggleAttribute("inert", k !== at);
+    });
+    bb.querySelectorAll(".bb-dot").forEach((d, k) => {
+      d.classList.toggle("on", k === at);
+      if (k === at) d.setAttribute("aria-current", "true");
+      else d.removeAttribute("aria-current");
+    });
+    if (ui) ui.billboard = { at, id: slides[at].dataset.pick || null };
+    quiet2 = 0;
+  }
+  function step(dir) {
+    const slides = [...board()?.querySelectorAll(".bb-slide") || []];
+    if (slides.length > 1) showPick(slides.findIndex((s) => s.classList.contains("on")) + dir);
+  }
+  function tick() {
+    const bb = board();
+    if (!bb || waiting(bb)) {
+      quiet2 = 0;
+      return;
+    }
+    quiet2 += TICK;
+    if (quiet2 >= EVERY) step(1);
+  }
+  function bindBillboard(screen) {
+    ui = screen;
+    setInterval(tick, TICK);
+    document.addEventListener("pointerdown", (ev) => {
+      held = inBoard(ev.target);
+    }, { passive: true });
+    for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => {
+      held = false;
+      quiet2 = 0;
+    }, { passive: true });
+    let from = null;
+    document.addEventListener("touchstart", (ev) => {
+      const t = ev.touches.length === 1 && inBoard(ev.target) ? ev.touches[0] : null;
+      from = t ? { x: t.clientX, y: t.clientY } : null;
+    }, { passive: true });
+    document.addEventListener("touchend", (ev) => {
+      const t = ev.changedTouches[0];
+      if (!from || !t) return;
+      const dx = t.clientX - from.x;
+      const dy = t.clientY - from.y;
+      from = null;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var isCatalogMovie = (id) => catalogIds.has(id);
   var cached = null;
-  function buildCtx({ store: store2, ui: ui2, profiles: profiles2 }) {
+  function buildCtx({ store: store2, ui: ui3, profiles: profiles2 }) {
     const s = store2.state;
     const key = `${s.rev}:${s.mode}:${s.meId}`;
-    if (cached && cached.key === key && cached.me === s.me && cached.ui === ui2 && cached.profiles === profiles2) return cached.ctx;
-    const ctx2 = work({ store: store2, ui: ui2, profiles: profiles2 });
-    cached = { key, me: s.me, ui: ui2, profiles: profiles2, ctx: ctx2 };
+    if (cached && cached.key === key && cached.me === s.me && cached.ui === ui3 && cached.profiles === profiles2) return cached.ctx;
+    const ctx2 = work({ store: store2, ui: ui3, profiles: profiles2 });
+    cached = { key, me: s.me, ui: ui3, profiles: profiles2, ctx: ctx2 };
     return ctx2;
   }
-  function work({ store: store2, ui: ui2, profiles: profiles2 }) {
+  function work({ store: store2, ui: ui3, profiles: profiles2 }) {
     const state = store2.state;
     const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
     const movies = [...CATALOG, ...added];
@@ -13241,7 +13399,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const upNext2 = recommend({ ...base, from: "want", limit: 1e6 });
     const guesses = new Map([...unwatched, ...upNext2].map((r) => [r.movie.id, r.score]));
     const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
-    const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
+    const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
     let rowsMemo = null;
     const homeRows = () => rowsMemo ?? (rowsMemo = buildHomeRows());
     const buildHomeRows = () => {
@@ -13259,7 +13417,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return {
       store: store2,
       state,
-      ui: ui2,
+      ui: ui3,
       byId,
       taste,
       friends,
@@ -13456,42 +13614,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
   }
 
-  // src/ui/prefs.js
-  var KEY2 = "moviemarkey:device";
-  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false };
-  var prefs = { ...DEFAULTS };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY2) || "null");
-    if (saved && typeof saved === "object") {
-      prefs = {
-        volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1 ? saved.volume : DEFAULTS.volume,
-        muted: saved.muted === true,
-        reduceMotion: saved.reduceMotion === true
-      };
-    }
-  } catch {
-  }
-  var getPrefs = () => prefs;
-  function setPrefs(patch) {
-    prefs = { ...prefs, ...patch };
-    try {
-      localStorage.setItem(KEY2, JSON.stringify(prefs));
-    } catch {
-    }
-    applyMotion();
-  }
-  function motionOff() {
-    if (prefs.reduceMotion) return true;
-    try {
-      return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    } catch {
-      return false;
-    }
-  }
-  function applyMotion() {
-    document.documentElement.classList.toggle("calm", motionOff());
-  }
-
   // src/ui/sound.js
   var ctx = null;
   function audio() {
@@ -13659,7 +13781,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
 
   // src/ui/settings-events.js
-  function bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did }) {
+  function bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
     const patchExclude = (patch) => patchSettings({ exclude: { ...store2.state.me.settings.exclude, ...patch } });
     function matchExclude(text2) {
@@ -13678,7 +13800,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       // ---- v2 only ----
       "sign-out": () => auth.signOut(),
       "delete-account": async () => {
-        ui2.confirmDelete = false;
+        ui3.confirmDelete = false;
         try {
           await auth.deleteAccount();
           location.reload();
@@ -13688,26 +13810,26 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       },
       "import-check": () => {
-        ui2.importText = document.querySelector("#import-text")?.value || "";
+        ui3.importText = document.querySelector("#import-text")?.value || "";
         try {
-          ui2.importPreview = parseV1Export(ui2.importText);
-          ui2.importError = "";
+          ui3.importPreview = parseV1Export(ui3.importText);
+          ui3.importError = "";
         } catch (e) {
-          ui2.importPreview = null;
-          ui2.importError = e.message;
+          ui3.importPreview = null;
+          ui3.importError = e.message;
         }
         render2();
       },
       "import-cancel": () => {
-        Object.assign(ui2, { importText: "", importPreview: null, importError: "" });
+        Object.assign(ui3, { importText: "", importPreview: null, importError: "" });
         render2();
       },
       "import-go": async () => {
-        const p = ui2.importPreview;
+        const p = ui3.importPreview;
         if (!p) return;
         const out = await store2.importV1(p);
         if (!did(out.ok)) return;
-        Object.assign(ui2, { importText: "", importPreview: null, importError: "" });
+        Object.assign(ui3, { importText: "", importPreview: null, importError: "" });
         toast2(`Brought over ${p.counts.movies} movies and ${out.reviews} reviews`);
         play("mark");
         render2();
@@ -13715,45 +13837,45 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       // The TV app: link a TV by the code it shows, or unlink every TV.
       "tv-link": async () => {
         const code = (document.querySelector("#tv-code")?.value || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-        ui2.tvCode = code;
+        ui3.tvCode = code;
         if (code.length !== 6) {
-          Object.assign(ui2, { tvMsg: "The code on your TV is 6 letters and numbers.", tvErr: true });
+          Object.assign(ui3, { tvMsg: "The code on your TV is 6 letters and numbers.", tvErr: true });
           return render2();
         }
-        Object.assign(ui2, { tvBusy: true, tvMsg: "", tvErr: false });
+        Object.assign(ui3, { tvBusy: true, tvMsg: "", tvErr: false });
         render2();
         try {
           await auth.tv("claim", { code });
-          Object.assign(ui2, { tvCode: "", tvMsg: "Linked! Your TV will show your movies in a few seconds.", tvErr: false });
+          Object.assign(ui3, { tvCode: "", tvMsg: "Linked! Your TV will show your movies in a few seconds.", tvErr: false });
           play("mark");
         } catch (e) {
-          Object.assign(ui2, { tvMsg: e.message, tvErr: true });
+          Object.assign(ui3, { tvMsg: e.message, tvErr: true });
         }
-        ui2.tvBusy = false;
+        ui3.tvBusy = false;
         render2();
       },
       "tv-unlink": async () => {
         try {
           await auth.tv("unlink");
-          Object.assign(ui2, { tvMsg: "Every TV is unlinked. They'll show a new code next time they open.", tvErr: false });
+          Object.assign(ui3, { tvMsg: "Every TV is unlinked. They'll show a new code next time they open.", tvErr: false });
         } catch (e) {
-          Object.assign(ui2, { tvMsg: e.message, tvErr: true });
+          Object.assign(ui3, { tvMsg: e.message, tvErr: true });
         }
         render2();
       },
       "delete-ask": () => {
-        ui2.confirmDelete = true;
+        ui3.confirmDelete = true;
         render2();
       },
       "delete-cancel": () => {
-        ui2.confirmDelete = false;
+        ui3.confirmDelete = false;
         render2();
       },
       "delete-mine": async () => {
-        ui2.confirmDelete = false;
+        ui3.confirmDelete = false;
         if (await store2.deleteMine()) {
           toast2("Your data is deleted");
-          ui2.settings = false;
+          ui3.settings = false;
         } else did(false);
         render2();
       }
@@ -13807,7 +13929,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           break;
         case "exclude-input": {
           const hit = matchExclude(el.value);
-          ui2.excludeMiss = hit ? "" : el.value.trim();
+          ui3.excludeMiss = hit ? "" : el.value.trim();
           if (hit) {
             const list = store2.state.me.settings.exclude[hit.kind];
             if (!list.includes(hit.value) && patchExclude({ [hit.kind]: [...list, hit.value] })) toast2("Excluded");
@@ -13879,7 +14001,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function fit(score) {
     return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
   }
-  function hero(ctx2, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
+  function hero(ctx2, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false, slide = null }) {
     const bg = posterUrl(m.id, "w92");
     const a = genreColour(m.genres[0]);
     const b = genreColour(m.genres[1] || m.genres[0]);
@@ -13888,7 +14010,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const cast = (m.cast || []).slice(0, 3);
     const s = ctx2.state.me.entries[m.id]?.s;
     const status = s === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : s === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
-    return `<section class="hero${compact ? " compact" : ""}"${recs ? " data-recs" : ""} aria-labelledby="${id}" style="--a:${a};--b:${b}">
+    const cls = `hero${compact ? " compact" : ""}${slide ? ` bb-slide${slide.on ? " on" : ""}` : ""}`;
+    const asSlide = slide ? ` role="group" aria-roledescription="slide" data-pick="${esc(m.id)}"${slide.on ? "" : " inert"}` : "";
+    return `<section class="${cls}"${recs ? " data-recs" : ""}${asSlide} aria-labelledby="${id}" style="--a:${a};--b:${b}">
     <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
     <div class="hero-in">
       <div class="hero-txt">
@@ -13903,8 +14027,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
         </div>
       </div>
-      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on) })}</div>
     </div>
+  </section>`;
+  }
+  function billboard(ctx2, picks, at = 0) {
+    if (!picks.length) return "";
+    if (picks.length === 1) return hero(ctx2, { ...picks[0], recs: true });
+    const n = picks.length;
+    return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
+    ${picks.map((p, i) => hero(ctx2, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
+    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
   }
   function shelf({ id, title, more = "", cards, recs = false }) {
@@ -13937,26 +14070,26 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   var ROW = 20;
   var MIN_ROW = 4;
   var FIRST_ROWS = 6;
-  var resultsKey = (ui2) => `${ui2.q.trim()}|${JSON.stringify(ui2.filters)}|${ui2.searchSort}`;
+  var resultsKey = (ui3) => `${ui3.q.trim()}|${JSON.stringify(ui3.filters)}|${ui3.searchSort}`;
   function searchView(ctx2) {
-    const { ui: ui2 } = ctx2;
-    const q2 = ui2.q.trim();
-    const n = activeCount(ui2.filters);
+    const { ui: ui3 } = ctx2;
+    const q2 = ui3.q.trim();
+    const n = activeCount(ui3.filters);
     return `${bar(ctx2, q2, n)}
-    ${ui2.filtersOpen ? panel(ctx2) : ""}
+    ${ui3.filtersOpen ? panel(ctx2) : ""}
     ${!q2 && !n ? browse(ctx2) : results(ctx2, q2, n)}`;
   }
   function bar(ctx2, q2, n) {
-    const { ui: ui2 } = ctx2;
-    const f = ui2.filters;
+    const { ui: ui3 } = ctx2;
+    const f = ui3.filters;
     const shown = genresShown(ctx2);
     return `<section class="sbar">
     <div class="sbar-top">
       <label class="search" for="q">
         <span class="sr">Search movies</span>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Title, actor, director or genre" value="${esc(ui2.q)}">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Title, actor, director or genre" value="${esc(ui3.q)}">
       </label>
-      <button class="btn ${ui2.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui2.filtersOpen}">
+      <button class="btn ${ui3.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui3.filtersOpen}">
         Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
     </div>
     <div class="grail" role="group" aria-label="Genres">
@@ -13965,10 +14098,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     </div>
     ${q2 || n ? `<div class="ftools">
       <label class="sr" for="search-sort">Sort</label>
-      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui2.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui3.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
       ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
     </div>` : ""}
-    ${ui2.filtersOpen ? "" : chips(f)}
+    ${ui3.filtersOpen ? "" : chips(f)}
   </section>`;
   }
   var genreCache = /* @__PURE__ */ new WeakMap();
@@ -14025,11 +14158,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
   var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function results(ctx2, q2, n) {
-    const { ui: ui2 } = ctx2;
-    const list = filterMovies(ctx2.movies, { q: q2, filters: ui2.filters, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
+    const { ui: ui3 } = ctx2;
+    const list = filterMovies(ctx2.movies, { q: q2, filters: ui3.filters, sort: q2 && ui3.searchSort === "newest" ? "relevance" : ui3.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
     const top = q2.length >= 2 && list[0] && norm2(list[0].title).includes(norm2(q2)) ? list[0] : null;
     const rest = top ? list.slice(1) : list;
-    const shownCount = ui2.searchMore?.key === resultsKey(ui2) ? ui2.searchMore.shown : PAGE;
+    const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   <section class="sec results">
@@ -14152,7 +14285,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
   var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
-  function bindEvents({ store: store2, ui: ui2, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
+  function bindEvents({ store: store2, ui: ui3, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
     const $2 = (s) => document.querySelector(s);
     const did = (ok, message) => {
       if (ok === false) toast2(store2.state.mode === "loading" ? "Still loading, try again in a second" : "This page is read-only for you");
@@ -14162,8 +14295,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const open = (id, from) => {
       cancelClose();
       const r = from?.getBoundingClientRect?.();
-      ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
-      Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
+      ui3.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
+      Object.assign(ui3, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
       if (store2.state.platform === "web") {
         store2.getDetails(id).then((d) => {
           if (d) render2();
@@ -14174,7 +14307,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       render2();
     };
     const reallyClose = () => {
-      Object.assign(ui2, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
+      Object.assign(ui3, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
       render2();
     };
     let closeTimer = null;
@@ -14202,7 +14335,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const setStatus = (id, status, msg = status === "want" ? "Marked it!" : status === "watched" ? "Nice. Now rate it." : "") => {
       if (!did(store2.setStatus(id, status || null), msg)) return;
       if (status === "want") {
-        ui2.flip = id;
+        ui3.flip = id;
         play("mark");
         hop();
       } else play(status === "watched" ? "star" : "click");
@@ -14210,20 +14343,20 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const actions = {
       close,
       privacy: () => {
-        Object.assign(ui2, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true });
+        Object.assign(ui3, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true });
         render2();
       },
       "settings-open": () => {
         cancelClose();
-        Object.assign(ui2, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true });
+        Object.assign(ui3, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true });
         play("whoosh");
         render2();
       },
       "dismiss-note": () => store2.clearNote(),
       "save-review": async (d) => {
-        const text2 = ui2.drafts[d.id] ?? document.getElementById(`review-${d.id}`)?.value ?? "";
+        const text2 = ui3.drafts[d.id] ?? document.getElementById(`review-${d.id}`)?.value ?? "";
         if (await store2.setReview(d.id, text2)) {
-          delete ui2.drafts[d.id];
+          delete ui3.drafts[d.id];
           toast2("Review saved");
         } else did(false);
       },
@@ -14233,21 +14366,21 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       },
       // Triggers: a view inside the sheet. A spoiler warning first, then the votes.
       "triggers-open": (d) => {
-        ui2.triggers = { id: d.id, step: "warn" };
+        ui3.triggers = { id: d.id, step: "warn" };
         render2();
       },
       "triggers-close": () => {
-        ui2.triggers = null;
+        ui3.triggers = null;
         render2();
       },
       "triggers-show": async (d) => {
-        ui2.triggers = { id: d.id, step: "loading" };
+        ui3.triggers = { id: d.id, step: "loading" };
         render2();
         try {
           const data = await store2.getTriggers(d.id);
-          if (ui2.triggers?.id === d.id) ui2.triggers = { id: d.id, step: "done", data };
+          if (ui3.triggers?.id === d.id) ui3.triggers = { id: d.id, step: "done", data };
         } catch (e) {
-          if (ui2.triggers?.id === d.id) ui2.triggers = { id: d.id, step: "error", error: e?.message || "" };
+          if (ui3.triggers?.id === d.id) ui3.triggers = { id: d.id, step: "error", error: e?.message || "" };
         }
         render2();
       },
@@ -14269,23 +14402,23 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       },
       "inbox-dismiss": (d) => did(store2.setSeen(d.rec, "dismissed")),
-      "add-lookup": () => markey3.lookUp(ui2.q.trim()),
+      "add-lookup": () => markey3.lookUp(ui3.q.trim()),
       "add-manual": () => {
-        ui2.add = { ...RESET_ADD(), manual: true };
+        ui3.add = { ...RESET_ADD(), manual: true };
         render2();
       },
       "add-cancel": () => {
-        ui2.add = RESET_ADD();
+        ui3.add = RESET_ADD();
         render2();
       },
       "add-save": async () => {
-        const m = ui2.add.preview;
+        const m = ui3.add.preview;
         if (m && findDuplicate(m, getCtx2().allMovies)) {
           toast2("That movie is already here");
           return;
         }
         if (m && did(await store2.addMovie(m))) {
-          ui2.add = RESET_ADD();
+          ui3.add = RESET_ADD();
           open(m.id);
         }
       },
@@ -14295,7 +14428,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       "profile-edit": () => {
         const p = store2.state.me.profile;
         cancelClose();
-        Object.assign(ui2, {
+        Object.assign(ui3, {
           profileEdit: { tagline: p.tagline, bio: p.bio, favs: [...p.favs], hide: [...p.hide], accent: p.accent, favQuery: "" },
           sheet: null,
           starter: null,
@@ -14306,13 +14439,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         render2();
       },
       "pe-accent": (d) => {
-        if (ui2.profileEdit) {
-          ui2.profileEdit.accent = d.id;
+        if (ui3.profileEdit) {
+          ui3.profileEdit.accent = d.id;
           render2();
         }
       },
       "pe-fav-add": (d) => {
-        const p = ui2.profileEdit;
+        const p = ui3.profileEdit;
         if (p && p.favs.length < 4 && !p.favs.includes(d.id)) {
           p.favs = [...p.favs, d.id];
           p.favQuery = "";
@@ -14320,23 +14453,23 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       },
       "pe-fav-remove": (d) => {
-        if (ui2.profileEdit) {
-          ui2.profileEdit.favs = ui2.profileEdit.favs.filter((x) => x !== d.id);
+        if (ui3.profileEdit) {
+          ui3.profileEdit.favs = ui3.profileEdit.favs.filter((x) => x !== d.id);
           render2();
         }
       },
       "pe-section": (d) => {
-        const p = ui2.profileEdit;
+        const p = ui3.profileEdit;
         if (!p) return;
         p.hide = p.hide.includes(d.id) ? p.hide.filter((x) => x !== d.id) : [...p.hide, d.id];
         render2();
       },
       "pe-save": () => {
-        const p = ui2.profileEdit;
+        const p = ui3.profileEdit;
         if (!p) return;
         const profile = { ...store2.state.me.profile, tagline: p.tagline, bio: p.bio, favs: p.favs, hide: p.hide, accent: p.accent };
         if (did(store2.patchMe({ profile }), "Your taste page is updated")) {
-          ui2.profileEdit = null;
+          ui3.profileEdit = null;
           render2();
         }
       },
@@ -14351,30 +14484,30 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         did(store2.patchMe({ profile: { ...profile, showcase } }), pinned ? "Unpinned" : "Pinned to your profile");
       },
       "ach-filter": (d) => {
-        ui2.achFilter = d.id;
+        ui3.achFilter = d.id;
         render2();
       },
       "ach-group": (d) => {
-        const open2 = new Set(ui2.achOpen);
+        const open2 = new Set(ui3.achOpen);
         if (open2.has(d.id)) open2.delete(d.id);
         else open2.add(d.id);
-        ui2.achOpen = open2;
+        ui3.achOpen = open2;
         render2();
       },
       "starter-open": () => {
         const cur = store2.state.me.starter || {};
-        Object.assign(ui2, { starter: { love: [...cur.love || []], skip: [...cur.skip || []], era: cur.era || "any" }, sheet: null });
+        Object.assign(ui3, { starter: { love: [...cur.love || []], skip: [...cur.skip || []], era: cur.era || "any" }, sheet: null });
         render2();
       },
       "starter-save": () => {
-        if (did(store2.patchMe({ starter: ui2.starter, welcomed: true }), "Markey's got a head start!")) {
-          ui2.starter = null;
+        if (did(store2.patchMe({ starter: ui3.starter, welcomed: true }), "Markey's got a head start!")) {
+          ui3.starter = null;
           render2();
         }
       },
       hide: (d) => {
         if (did(store2.patchMe({ hidden: { ...store2.state.me.hidden, [d.id]: Date.now() } }), "Got it. Fewer like that.")) {
-          if (ui2.sheet === d.id) close();
+          if (ui3.sheet === d.id) close();
         }
       },
       unhide: (d) => {
@@ -14403,35 +14536,35 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       },
       "invite-hide": () => {
-        ui2.inviteHidden = true;
+        ui3.inviteHidden = true;
         render2();
       },
       "people-all": () => {
-        ui2.peopleAll = true;
+        ui3.peopleAll = true;
         render2();
       },
       "friend-ignore": (d) => did(store2.patchMe({ ignored: [.../* @__PURE__ */ new Set([...store2.state.me.ignored, d.id])] }), "Request ignored"),
       "friend-remove": (d) => {
         const me = store2.state.me;
         if (did(store2.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [.../* @__PURE__ */ new Set([...me.ignored, d.id])] }), "Removed")) {
-          if (ui2.friend === d.id) ui2.friend = null;
+          if (ui3.friend === d.id) ui3.friend = null;
           render2();
         }
       },
       "feed-more": () => {
-        ui2.feedAll = true;
+        ui3.feedAll = true;
         render2();
       },
       // ---- v2 only ----
       "sign-in": async (d) => {
-        ui2.signingIn = true;
-        ui2.signInError = "";
+        ui3.signingIn = true;
+        ui3.signInError = "";
         render2();
         try {
           await auth.signIn(d.provider || "google");
         } catch {
-          ui2.signingIn = false;
-          ui2.signInError = "Couldn't open Google sign-in. Try again.";
+          ui3.signingIn = false;
+          ui3.signInError = "Couldn't open Google sign-in. Try again.";
           render2();
         }
       },
@@ -14450,30 +14583,30 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           await navigator.clipboard.writeText(link);
           toast2("Friend link copied");
         } catch {
-          ui2.friendLink = link;
+          ui3.friendLink = link;
           render2();
         }
       },
       "filters-toggle": () => {
-        ui2.filtersOpen = !ui2.filtersOpen;
+        ui3.filtersOpen = !ui3.filtersOpen;
         render2();
       },
       "filters-clear": () => {
-        ui2.filters = { ...EMPTY_FILTERS };
+        ui3.filters = { ...EMPTY_FILTERS };
         render2();
       },
       // Search: the "All" genre chip, "More genres" and "Show more"
       "genres-clear": () => {
-        ui2.filters = { ...ui2.filters, genres: [] };
+        ui3.filters = { ...ui3.filters, genres: [] };
         render2();
       },
       "browse-all": () => {
-        ui2.browseAll = true;
+        ui3.browseAll = true;
         render2();
       },
       "search-more": () => {
-        const key = resultsKey(ui2);
-        ui2.searchMore = { key, shown: (ui2.searchMore?.key === key ? ui2.searchMore.shown : PAGE) + PAGE };
+        const key = resultsKey(ui3);
+        ui3.searchMore = { key, shown: (ui3.searchMore?.key === key ? ui3.searchMore.shown : PAGE) + PAGE };
         render2();
       },
       export: async () => {
@@ -14482,7 +14615,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           await navigator.clipboard.writeText(json);
           toast2("Your data is copied");
         } catch {
-          ui2.exportText = json;
+          ui3.exportText = json;
           render2();
         }
       }
@@ -14491,18 +14624,22 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     watchPosters(document);
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side")) return;
-      const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+      const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
       if (d.scroll !== void 0) {
         scrollRail(d.row, Number(d.scroll) || 1);
         return;
       }
+      if (d.bb !== void 0) {
+        showPick(Number(d.bb));
+        return;
+      }
       if (d.addgenre !== void 0) {
-        const g = ui2.add.genres;
-        ui2.add = { ...ui2.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
-        ui2.add.draft = {
-          ...ui2.add.draft || {},
+        const g = ui3.add.genres;
+        ui3.add = { ...ui3.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
+        ui3.add.draft = {
+          ...ui3.add.draft || {},
           title: $2("#add-title")?.value,
           year: $2("#add-year")?.value,
           runtime: $2("#add-runtime")?.value,
@@ -14526,7 +14663,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         const before = ratedCount();
         const next = store2.state.me.entries[d.id]?.r === r ? null : r;
         if (did(store2.setRating(d.id, next))) {
-          ui2.pop = next ? { id: d.id, r: next } : null;
+          ui3.pop = next ? { id: d.id, r: next } : null;
           if (next === 5) {
             play("chime");
             popcorn(center(t));
@@ -14539,65 +14676,65 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         return;
       }
       if (d.lib !== void 0) {
-        ui2.lib = d.lib === "want" ? "want" : "watched";
-        if (ui2.tab !== "library") location.hash = "#library";
+        ui3.lib = d.lib === "want" ? "want" : "watched";
+        if (ui3.tab !== "library") location.hash = "#library";
         render2();
         return;
       }
-      const f = ui2.filters;
+      const f = ui3.filters;
       if (d.fgenre !== void 0) {
-        ui2.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
+        ui3.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
         if (t.classList.contains("more")) window.scrollTo(0, 0);
         render2();
         return;
       }
       if (d.gmode !== void 0) {
-        ui2.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" };
+        ui3.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" };
         render2();
         return;
       }
       if (d.fdecade !== void 0) {
-        ui2.filters = { ...f, decades: toggle(f.decades, d.fdecade) };
+        ui3.filters = { ...f, decades: toggle(f.decades, d.fdecade) };
         render2();
         return;
       }
       if (d.fstatus !== void 0) {
-        ui2.filters = { ...f, status: d.fstatus };
+        ui3.filters = { ...f, status: d.fstatus };
         render2();
         return;
       }
       if (d.fremove !== void 0) {
         const key = { genre: "genres", person: "people", decade: "decades" }[d.fremove];
-        ui2.filters = key ? { ...f, [key]: f[key].filter((x) => x !== d.v) } : { ...f, status: "all" };
+        ui3.filters = key ? { ...f, [key]: f[key].filter((x) => x !== d.v) } : { ...f, status: "all" };
         render2();
         return;
       }
       if (d.friend !== void 0) {
-        ui2.friend = d.friend || null;
-        ui2.friendTab = "all";
+        ui3.friend = d.friend || null;
+        ui3.friendTab = "all";
         render2();
         window.scrollTo(0, 0);
         play("click");
-        const f2 = ui2.friend && getCtx2().friends.find((x) => x.id === ui2.friend);
+        const f2 = ui3.friend && getCtx2().friends.find((x) => x.id === ui3.friend);
         if (f2 && f2.match.score >= 90 && !celebrated(`match:${f2.id}`)) setTimeout(() => popcorn(), 250);
         return;
       }
       if (d.ftab !== void 0) {
-        ui2.friendTab = d.ftab;
+        ui3.friendTab = d.ftab;
         render2();
         return;
       }
-      if (d.sgenre !== void 0 && ui2.starter) {
+      if (d.sgenre !== void 0 && ui3.starter) {
         const g = d.sgenre;
-        const { love, skip } = ui2.starter;
-        if (love.includes(g)) ui2.starter = { ...ui2.starter, love: love.filter((x) => x !== g), skip: [...skip, g] };
-        else if (skip.includes(g)) ui2.starter = { ...ui2.starter, skip: skip.filter((x) => x !== g) };
-        else ui2.starter = { ...ui2.starter, love: [...love, g] };
+        const { love, skip } = ui3.starter;
+        if (love.includes(g)) ui3.starter = { ...ui3.starter, love: love.filter((x) => x !== g), skip: [...skip, g] };
+        else if (skip.includes(g)) ui3.starter = { ...ui3.starter, skip: skip.filter((x) => x !== g) };
+        else ui3.starter = { ...ui3.starter, love: [...love, g] };
         render2();
         return;
       }
-      if (d.era !== void 0 && ui2.starter) {
-        ui2.starter = { ...ui2.starter, era: d.era };
+      if (d.era !== void 0 && ui3.starter) {
+        ui3.starter = { ...ui3.starter, era: d.era };
         render2();
         return;
       }
@@ -14617,19 +14754,19 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           title: $2("#add-title").value,
           year: num2("#add-year"),
           runtime: num2("#add-runtime"),
-          genres: ui2.add.genres,
+          genres: ui3.add.genres,
           director: $2("#add-director").value,
           cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`).value.trim()).filter(Boolean)
         };
         const { movie, errors } = checkMovie(draft, { level: "form" });
         const dupe = movie && findDuplicate(movie, getCtx2().allMovies);
         if (errors.length || dupe) {
-          ui2.add = { ...ui2.add, errors, dupe: dupe?.id || null, draft };
+          ui3.add = { ...ui3.add, errors, dupe: dupe?.id || null, draft };
           render2();
           return;
         }
         if (did(await store2.addMovie(movie))) {
-          ui2.add = RESET_ADD();
+          ui3.add = RESET_ADD();
           open(movie.id);
         }
       }
@@ -14639,10 +14776,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           toast2("You can only send to friends");
           return;
         }
-        ui2.send = { sending: true, sentFor: null };
+        ui3.send = { sending: true, sentFor: null };
         render2();
         const ok = await store2.sendRec($2("#send-to").value, id, $2("#send-note").value);
-        ui2.send = { sending: false, sentFor: ok ? id : null };
+        ui3.send = { sending: false, sentFor: ok ? id : null };
         toast2(ok ? "Recommendation sent" : "That didn't send. Try again.");
         render2();
       }
@@ -14651,40 +14788,40 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     document.addEventListener("input", (ev) => {
       const t = ev.target;
       if (t.id === "q") {
-        ui2.q = t.value;
-        ui2.add = RESET_ADD();
+        ui3.q = t.value;
+        ui3.add = RESET_ADD();
         clearTimeout(qTimer);
-        qTimer = setTimeout(render2, ui2.q ? 90 : 0);
+        qTimer = setTimeout(render2, ui3.q ? 90 : 0);
       }
       if (t.id === "people-q") {
-        ui2.peopleQ = t.value;
+        ui3.peopleQ = t.value;
         render2();
       }
-      if (t.dataset.draft) ui2.drafts[t.dataset.draft] = t.value;
-      if (ui2.profileEdit && t.id === "pe-tagline") ui2.profileEdit.tagline = t.value;
-      if (ui2.profileEdit && t.id === "pe-bio") {
-        ui2.profileEdit.bio = t.value;
+      if (t.dataset.draft) ui3.drafts[t.dataset.draft] = t.value;
+      if (ui3.profileEdit && t.id === "pe-tagline") ui3.profileEdit.tagline = t.value;
+      if (ui3.profileEdit && t.id === "pe-bio") {
+        ui3.profileEdit.bio = t.value;
         const n = document.getElementById("pe-bio-count");
         if (n) n.textContent = String(t.value.length);
       }
-      if (ui2.profileEdit && t.id === "pe-favq") {
-        ui2.profileEdit.favQuery = t.value;
+      if (ui3.profileEdit && t.id === "pe-favq") {
+        ui3.profileEdit.favQuery = t.value;
         render2();
       }
     });
     document.addEventListener("change", (ev) => {
       if (ev.target.id === "sort") {
-        ui2.sort = ev.target.value;
+        ui3.sort = ev.target.value;
         render2();
       }
       if (ev.target.id === "search-sort") {
-        ui2.searchSort = ev.target.value;
+        ui3.searchSort = ev.target.value;
         render2();
       }
       if (ev.target.id === "person-input") {
         const typed = ev.target.value.trim().toLowerCase();
         const hit = peopleIndex(getCtx2().movies).find((p) => p.name.toLowerCase() === typed);
-        if (hit && !ui2.filters.people.includes(hit.name)) ui2.filters = { ...ui2.filters, people: [...ui2.filters.people, hit.name] };
+        if (hit && !ui3.filters.people.includes(hit.name)) ui3.filters = { ...ui3.filters, people: [...ui3.filters.people, hit.name] };
         if (hit) {
           ev.target.value = "";
           render2();
@@ -14692,26 +14829,26 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }
     });
     document.addEventListener("keydown", (ev) => {
-      const panel2 = ui2.privacy || ui2.starter || ui2.settings || ui2.profileEdit;
-      if (ev.key === "Escape" && (ui2.sheet || panel2)) {
+      const panel2 = ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit;
+      if (ev.key === "Escape" && (ui3.sheet || panel2)) {
         close();
         return;
       }
       const key = shortcutKey(ev);
-      if (key === "/" && !panel2 && !ui2.signIn) {
+      if (key === "/" && !panel2 && !ui3.signIn) {
         ev.preventDefault();
-        if (ui2.sheet) {
+        if (ui3.sheet) {
           cancelClose();
           reallyClose();
         }
-        ui2.focusSearch = true;
-        if (ui2.tab === "search") render2();
+        ui3.focusSearch = true;
+        if (ui3.tab === "search") render2();
         else location.hash = "#search";
       }
-      if (key === "m" && ui2.sheet) {
-        const now = store2.state.me.entries[ui2.sheet]?.s;
+      if (key === "m" && ui3.sheet) {
+        const now = store2.state.me.entries[ui3.sheet]?.s;
         if (now === "watched") toast2("You've already watched this one");
-        else setStatus(ui2.sheet, now === "want" ? "" : "want", now === "want" ? "Unmarked" : void 0);
+        else setStatus(ui3.sheet, now === "want" ? "" : "want", now === "want" ? "Unmarked" : void 0);
       }
     });
     document.addEventListener("click", (ev) => {
@@ -14720,7 +14857,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         actions[ev.target.closest("[data-action]").dataset.action]();
       }
     });
-    bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did });
+    bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did });
   }
 
   // src/logic/limits.js
@@ -14837,7 +14974,7 @@ Reply with JSON only: {"summary": "..."}`;
   var writeTasteSummary = async (input) => parseSummary(await askJson(summaryPrompt(input)));
 
   // src/ui/markey-actions.js
-  function createMarkeyActions({ store: store2, ui: ui2, render: render2 }) {
+  function createMarkeyActions({ store: store2, ui: ui3, render: render2 }) {
     const blocked = (kind) => {
       const check = canUseAi(store2.state.me.ai, kind);
       return check.ok ? null : check.reason;
@@ -14848,53 +14985,53 @@ Reply with JSON only: {"summary": "..."}`;
       async askPicks(ctx2) {
         const stop = blocked("picks");
         if (stop) {
-          ui2.ai = { loading: false, error: stop };
+          ui3.ai = { loading: false, error: stop };
           render2();
           return;
         }
-        ui2.ai = { loading: true, error: "" };
+        ui3.ai = { loading: true, error: "" };
         render2();
         const ratedList = entriesWith("watched").filter(([, e]) => e.r).map(([id, e]) => ({ ...ctx2.byId.get(id), rating: e.r })).filter((x) => x.title).sort((a, b) => Math.abs(b.rating - 3) - Math.abs(a.rating - 3)).slice(0, 40);
         const titles = (s) => entriesWith(s).map(([id]) => ctx2.byId.get(id)?.title).filter(Boolean);
         try {
           const items = await claudePicks({ ratedList, wantTitles: titles("want").slice(0, 40), avoidTitles: titles("watched") });
           used("picks", { picks: { day: today(), items } });
-          ui2.ai = { loading: false, error: items.length ? "" : "Markey came back empty. Try again tomorrow." };
+          ui3.ai = { loading: false, error: items.length ? "" : "Markey came back empty. Try again tomorrow." };
         } catch (e) {
-          ui2.ai = { loading: false, error: friendlyError(e) };
+          ui3.ai = { loading: false, error: friendlyError(e) };
         }
         render2();
       },
       async getDetails(movie) {
-        ui2.detailsError = "";
-        ui2.detailsLoading = movie.id;
+        ui3.detailsError = "";
+        ui3.detailsLoading = movie.id;
         render2();
         try {
           if (await store2.getDetails(movie.id)) return;
           const stop = blocked("details");
           if (stop) {
-            ui2.detailsError = stop;
+            ui3.detailsError = stop;
             return;
           }
           const d = await movieDetails(movie);
           used("details");
           if (d) await store2.saveDetails(movie.id, d);
         } catch (e) {
-          ui2.detailsError = friendlyError(e);
+          ui3.detailsError = friendlyError(e);
         } finally {
-          ui2.detailsLoading = null;
+          ui3.detailsLoading = null;
           render2();
         }
       },
       async writeSummary(ctx2) {
         const stop = blocked("summary");
         if (stop) {
-          ui2.summaryError = stop;
+          ui3.summaryError = stop;
           render2();
           return;
         }
-        ui2.summaryLoading = true;
-        ui2.summaryError = "";
+        ui3.summaryLoading = true;
+        ui3.summaryError = "";
         render2();
         const rated2 = entriesWith("watched").filter(([, e]) => e.r).sort((a, b) => b[1].r - a[1].r);
         const title = ([id]) => ctx2.byId.get(id)?.title;
@@ -14906,26 +15043,26 @@ Reply with JSON only: {"summary": "..."}`;
           });
           used("summary", text2 ? { tasteSummary: text2, tasteSummaryAt: Date.now() } : {});
         } catch (e) {
-          ui2.summaryError = friendlyError(e);
+          ui3.summaryError = friendlyError(e);
         }
-        ui2.summaryLoading = false;
+        ui3.summaryLoading = false;
         render2();
       },
       async lookUp(query) {
         const stop = blocked("lookup");
         if (stop) {
-          ui2.add = { ...ui2.add, manual: true, error: stop };
+          ui3.add = { ...ui3.add, manual: true, error: stop };
           render2();
           return;
         }
-        ui2.add = { ...ui2.add, loading: true, preview: null, manual: false, error: "" };
+        ui3.add = { ...ui3.add, loading: true, preview: null, manual: false, error: "" };
         render2();
         try {
           const m = await lookUpMovie(query);
           used("lookup");
-          ui2.add = m ? { ...ui2.add, loading: false, preview: m, manual: false, error: "" } : { ...ui2.add, loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
+          ui3.add = m ? { ...ui3.add, loading: false, preview: m, manual: false, error: "" } : { ...ui3.add, loading: false, preview: null, manual: true, error: "Markey couldn't find that one. Type the details instead." };
         } catch (e) {
-          ui2.add = { ...ui2.add, loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
+          ui3.add = { ...ui3.add, loading: false, preview: null, manual: true, error: `${friendlyError(e)} You can type the details instead.` };
         }
         render2();
       }
@@ -14945,9 +15082,14 @@ Reply with JSON only: {"summary": "..."}`;
     };
     if (!me.welcomed) parts.push(welcome());
     if (!ready) parts.push(quickStart(ctx2, !me.welcomed));
-    const [top, ...rest] = ctx2.recs;
-    if (ready && top) parts.push(hero(ctx2, { movie: top.movie, score: top.score, why: why(top), recs: true }));
-    else if (!ready && ctx2.recs.length) {
+    const top = ready ? ctx2.recs.slice(0, BILLBOARD_PICKS) : [];
+    if (top.length) {
+      parts.push(billboard(
+        ctx2,
+        top.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
+        billboardSpot(ctx2.ui.billboard, top.map((r) => r.movie.id))
+      ));
+    } else if (!ready && ctx2.recs.length) {
       parts.push(`<section class="sec">${markeySays("Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
     }
     if (ready && !me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
@@ -14955,7 +15097,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
     }
     if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
-    const picks = ready ? rest : ctx2.recs;
+    const picks = ctx2.recs.slice(top.length);
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
       const caption2 = (r) => {
@@ -15012,12 +15154,12 @@ Reply with JSON only: {"summary": "..."}`;
     <button class="btn" data-action="starter-open">Start my taste profile (optional)</button></div>
   </section>`;
   }
-  function quickStart(ctx2, quiet2) {
+  function quickStart(ctx2, quiet3) {
     const n = ctx2.taste.ratedCount;
     const movies = QUICK_START_IDS.map((id) => ctx2.byId.get(id)).filter((m) => m && !ctx2.isExcluded(m));
     const line = n === 0 ? "Hi, I'm Markey! Rate 3 movies you've seen and I'll start finding movies for you." : n === 1 ? "Nice one! Two more and I can get to work." : "One more! Then I'll have picks ready.";
     return `<section class="sec quick">
-    ${quiet2 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
+    ${quiet3 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
     <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of 3</span></div>
     <div class="meter"><span style="width:${Math.min(100, n / 3 * 100)}%"></span></div>
     <p class="sub">Tap a poster to rate it. Haven't seen it? Skip it.</p>
@@ -15078,8 +15220,8 @@ Reply with JSON only: {"summary": "..."}`;
   // src/ui/views/library.js
   var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
   function libraryView(ctx2) {
-    const { ui: ui2, state, taste } = ctx2;
-    const tab = ui2.lib;
+    const { ui: ui3, state, taste } = ctx2;
+    const tab = ui3.lib;
     let list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
     const by = {
       recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
@@ -15087,7 +15229,7 @@ Reply with JSON only: {"summary": "..."}`;
       title: (a, b) => a.movie.title.localeCompare(b.movie.title),
       year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
     };
-    const sort = !Object.hasOwn(by, ui2.sort) || tab === "want" && ui2.sort === "rating" ? "recent" : ui2.sort;
+    const sort = !Object.hasOwn(by, ui3.sort) || tab === "want" && ui3.sort === "rating" ? "recent" : ui3.sort;
     list.sort(by[sort]);
     const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap Watched.` : `Nothing marked yet. Open any movie and tap Mark it.`;
     return `<section class="sec">
@@ -15122,12 +15264,12 @@ Reply with JSON only: {"summary": "..."}`;
   </li>`;
   }
   function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
-    const ui2 = ctx2.ui;
+    const ui3 = ctx2.ui;
     const list = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
     const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list.length;
     const total = ACHIEVEMENTS.length;
     const pins = showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned);
-    const filter = ui2.achFilter || "all";
+    const filter = ui3.achFilter || "all";
     const shown = list.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
     const next = evaluated ? upNext(evaluated, 4) : [];
     const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
@@ -15140,7 +15282,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${GROUPS.map(([g, label, icon]) => {
       const items = shown.filter((a) => a.group === g);
       if (!items.length) return "";
-      const open = ui2.achOpen?.has(g);
+      const open = ui3.achOpen?.has(g);
       const doneHere = list.filter((a) => a.group === g && a.done).length;
       const allHere = evaluated ? list.filter((a) => a.group === g).length : null;
       return `<div class="ach-group">
@@ -15249,12 +15391,12 @@ Reply with JSON only: {"summary": "..."}`;
     ${show("achievements") ? achievementsBlock(ctx2, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
   }
   function meView(ctx2) {
-    const { taste, state, ui: ui2 } = ctx2;
+    const { taste, state, ui: ui3 } = ctx2;
     const profile = state.me.profile;
     const canAsk = taste.ratedCount >= 5;
-    const control = !ui2.aiReady ? "" : ui2.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
+    const control = !ui3.aiReady ? "" : ui3.summaryLoading ? `<p class="sub pulse">Claude is reading your ratings\u2026</p>` : `<button class="btn sm" data-action="write-summary" ${canAsk ? "" : "disabled"}>${ICONS.spark}<span>${state.me.tasteSummary ? "Rewrite my taste summary" : "Write my taste summary"}</span></button>
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
-       ${ui2.summaryError ? `<p class="sub err">${esc(ui2.summaryError)}</p>` : ""}`;
+       ${ui3.summaryError ? `<p class="sub err">${esc(ui3.summaryError)}</p>` : ""}`;
     return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     <div class="sec-h"><h2>Your taste</h2>
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
@@ -15344,7 +15486,7 @@ Reply with JSON only: {"summary": "..."}`;
     const { rel } = ctx2;
     const web = ctx2.state.platform === "web";
     const none = !ctx2.friends.length;
-    const waiting = rel.outgoing.filter(notOnCard(ctx2));
+    const waiting2 = rel.outgoing.filter(notOnCard(ctx2));
     return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx2.friends.length}</span>
@@ -15355,7 +15497,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
     ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>`}
-    ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx2, id, `
+    ${waiting2.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting2.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx2)}
     ${none ? "" : invite(ctx2)}
@@ -15521,11 +15663,11 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function movieView(ctx2, m) {
     const id = m.id;
-    const { state, ui: ui2 } = ctx2;
+    const { state, ui: ui3 } = ctx2;
     const e = state.me.entries[id];
     const status = e?.s || "";
     const details = state.details.get(id);
-    const review = ui2.drafts[id] ?? state.myReviews[id]?.text ?? "";
+    const review = ui3.drafts[id] ?? state.myReviews[id]?.text ?? "";
     const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
     return `
     <header class="sh-head">
@@ -15545,14 +15687,14 @@ Reply with JSON only: {"summary": "..."}`;
 
     <div class="status">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
-      <button class="btn ${status === "want" ? "pri" : ""} ${ui2.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""} ${ui3.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
     ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
-      ${starInput(e.r, id, ui2.pop?.id === id ? ui2.pop.r : 0)}
+      ${starInput(e.r, id, ui3.pop?.id === id ? ui3.pop.r : 0)}
       <label for="review-${esc(id)}" class="h3">Your review</label>
       <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
       <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>
@@ -15572,13 +15714,13 @@ Reply with JSON only: {"summary": "..."}`;
   </div>`;
   }
   function detailsBlock(ctx2, id, d) {
-    const ui2 = ctx2.ui;
-    if (ui2.detailsLoading === id) return `<p class="sub pulse">Markey is writing a spoiler-free overview\u2026</p>`;
+    const ui3 = ctx2.ui;
+    if (ui3.detailsLoading === id) return `<p class="sub pulse">Markey is writing a spoiler-free overview\u2026</p>`;
     if (!d) {
       return `<h3>About this movie</h3>
       <button class="btn sm" data-action="get-details" data-id="${esc(id)}">${ICONS.spark}<span>Get overview & cast</span></button>
       <p class="meta">Spoiler-free. Looked up once, then saved for everyone.</p>
-      ${ui2.detailsError ? `<p class="sub err">${esc(ui2.detailsError)}</p>` : ""}`;
+      ${ui3.detailsError ? `<p class="sub err">${esc(ui3.detailsError)}</p>` : ""}`;
     }
     return `<h3>About this movie</h3>
     ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
@@ -15618,7 +15760,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/privacy.js
-  function privacyView(ui2, web = false) {
+  function privacyView(ui3, web = false) {
     return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
@@ -15663,8 +15805,8 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>Your copy</h3>
     <p class="sub">${web ? "Copy everything saved about you, as text. Useful for keeping a backup." : "Copy everything saved about you, as text. Useful for keeping a backup, or moving to MovieMarkey's own website later."}</p>
     <button class="btn sm" data-action="export">Copy my data</button>
-    ${ui2.exportText ? `<label class="h3" for="export-text">Couldn't copy automatically. Select it all and copy:</label>
-      <textarea id="export-text" rows="8" readonly>${esc(ui2.exportText)}</textarea>` : ""}
+    ${ui3.exportText ? `<label class="h3" for="export-text">Couldn't copy automatically. Select it all and copy:</label>
+      <textarea id="export-text" rows="8" readonly>${esc(ui3.exportText)}</textarea>` : ""}
   </article>`;
   }
 
@@ -15768,7 +15910,7 @@ Reply with JSON only: {"summary": "..."}`;
     const s = ctx2.settings;
     const ex = s.exclude;
     const shared = ctx2.state.mode === "shared";
-    const ui2 = ctx2.ui;
+    const ui3 = ctx2.ui;
     const web = ctx2.state.platform === "web";
     const movieName = (id) => ctx2.byId.get(id) ? `${ctx2.byId.get(id).title} (${ctx2.byId.get(id).year || "?"})` : id;
     return `<div class="sheet-bg" data-action="close"></div>
@@ -15793,7 +15935,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${peopleIndex(ctx2.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
       ${ctx2.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
     </datalist>
-    ${ui2.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui2.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
+    ${ui3.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui3.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
     <div class="fchips">
       ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}
       ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} \u2715</button>`).join("")}
@@ -15814,16 +15956,16 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
-    ${web ? tvBlock(ui2) : ""}
+    ${web ? tvBlock(ui3) : ""}
 
     <h3>Your data</h3>
     <div class="btns">
       <button class="btn sm" data-action="export">Copy my data</button>
       <button class="btn sm" data-action="privacy">What we store</button>
     </div>
-    ${ui2.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui2.exportText)}</textarea>` : ""}
-    ${web ? importBlock(ui2) : ""}
-    ${web ? webDelete(ui2) : ui2.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
+    ${ui3.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui3.exportText)}</textarea>` : ""}
+    ${web ? importBlock(ui3) : ""}
+    ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
     ${web ? `<h3>Account</h3>
     <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
@@ -15833,16 +15975,16 @@ Reply with JSON only: {"summary": "..."}`;
       <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>` : ""}
   </aside>`;
   }
-  function importBlock(ui2) {
-    const p = ui2.importPreview;
+  function importBlock(ui3) {
+    const p = ui3.importPreview;
     return `<h3>Bring your v1 movies</h3>
     <p class="meta">In the old MovieMarkey, open Settings and tap Copy my data. Paste it here.</p>
-    <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui2.importText)}</textarea>
-    ${ui2.importError ? `<p class="err">${esc(ui2.importError)}</p>` : ""}
+    <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui3.importText)}</textarea>
+    ${ui3.importError ? `<p class="err">${esc(ui3.importError)}</p>` : ""}
     ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
       <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>` : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
   }
-  function tvBlock(ui2) {
+  function tvBlock(ui3) {
     return `<h3 id="tv-title">Watch on your TV <span class="meta">Roku</span></h3>
     <p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
     <div class="btns">
@@ -15851,28 +15993,28 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     <label class="tvlabel" for="tv-code">Code on your TV</label>
     <div class="tvcode">
-      <input id="tv-code" value="${esc(ui2.tvCode || "")}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="tv-msg">
-      <button class="btn sm" data-action="tv-link" ${ui2.tvBusy ? "disabled" : ""}>${ui2.tvBusy ? "Linking..." : "Link TV"}</button>
+      <input id="tv-code" value="${esc(ui3.tvCode || "")}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="tv-msg">
+      <button class="btn sm" data-action="tv-link" ${ui3.tvBusy ? "disabled" : ""}>${ui3.tvBusy ? "Linking..." : "Link TV"}</button>
     </div>
-    <p id="tv-msg" class="${ui2.tvErr ? "err" : "meta"}">${esc(ui2.tvMsg || "Open MovieMarkey on the TV to see its code.")}</p>
+    <p id="tv-msg" class="${ui3.tvErr ? "err" : "meta"}">${esc(ui3.tvMsg || "Open MovieMarkey on the TV to see its code.")}</p>
     <button class="link" data-action="tv-unlink">Unlink all my TVs</button>`;
   }
-  function webDelete(ui2) {
-    return ui2.confirmDelete ? `<div class="danger"><p><b>Delete your account?</b> Your movies, ratings, reviews, friends and settings are erased, and you're signed out. This can't be undone. Copy your data first if you want a backup.</p>
+  function webDelete(ui3) {
+    return ui3.confirmDelete ? `<div class="danger"><p><b>Delete your account?</b> Your movies, ratings, reviews, friends and settings are erased, and you're signed out. This can't be undone. Copy your data first if you want a backup.</p>
        <div class="btns"><button class="btn sm danger-btn" data-action="delete-account">Yes, delete my account</button><button class="btn sm" data-action="delete-cancel">Keep my account</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my account</button>`;
   }
 
   // src/ui/signin.js
   var GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
-  function signInView(ui2) {
+  function signInView(ui3) {
     return `<section class="sec signin">
     <div class="signin-card">
       ${markey("happy", 96)}
       <h1>MovieMarkey</h1>
       <p class="sub">Track what you've watched, mark what you want to see, and swap picks with friends.</p>
-      <button class="btn pri big google" data-action="sign-in" data-provider="google"${ui2.signingIn ? " disabled" : ""}>
-        ${GOOGLE_G}<span>${ui2.signingIn ? "Opening Google\u2026" : "Continue with Google"}</span></button>
-      ${ui2.signInError ? `<p class="err">${esc(ui2.signInError)}</p>` : ""}
+      <button class="btn pri big google" data-action="sign-in" data-provider="google"${ui3.signingIn ? " disabled" : ""}>
+        ${GOOGLE_G}<span>${ui3.signingIn ? "Opening Google\u2026" : "Continue with Google"}</span></button>
+      ${ui3.signInError ? `<p class="err">${esc(ui3.signInError)}</p>` : ""}
       <p class="meta">We keep your name, photo and your movies. No ads, no tracking.<br>
         By continuing you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     </div>
@@ -15882,7 +16024,7 @@ Reply with JSON only: {"summary": "..."}`;
   // src/ui/app.js
   var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
   var store = createStore(chooseAdapter);
-  var ui = {
+  var ui2 = {
     tab: "home",
     q: "",
     filters: { ...EMPTY_FILTERS },
@@ -15919,6 +16061,8 @@ Reply with JSON only: {"summary": "..."}`;
     // movie id whose Mark it button just flipped
     focusSearch: false,
     // "/" was pressed: put the cursor in the search box on the next draw
+    billboard: { at: 0, id: null },
+    // Home's billboard: which of the top picks is showing (ui/billboard.js)
     starter: null,
     // the taste starter being edited: { love, skip, era }
     profileEdit: null,
@@ -15960,7 +16104,7 @@ Reply with JSON only: {"summary": "..."}`;
     }).finally(() => missing.forEach((id) => asking.delete(id)));
   }
   var $ = (s) => document.querySelector(s);
-  var getCtx = () => buildCtx({ store, ui, profiles });
+  var getCtx = () => buildCtx({ store, ui: ui2, profiles });
   var queued = false;
   var postersAsked = false;
   if (false) usePosters(store.state.posters);
@@ -15997,9 +16141,9 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function draw() {
-    if (ui.signIn) {
+    if (ui2.signIn) {
       document.body.classList.add("signed-out");
-      replaceKeeping($("#view"), signInView(ui));
+      replaceKeeping($("#view"), signInView(ui2));
       return;
     }
     const ctx2 = getCtx();
@@ -16009,11 +16153,11 @@ Reply with JSON only: {"summary": "..."}`;
     }
     const { state } = ctx2;
     lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
-    ui.ai.picks = state.me.picks?.items || [];
+    ui2.ai.picks = state.me.picks?.items || [];
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
-    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
+    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui2.tab ? "page" : "false");
     const badge = $("#inbox-badge");
     badge.hidden = !ctx2.inbox.length;
     badge.textContent = String(ctx2.inbox.length);
@@ -16022,16 +16166,16 @@ Reply with JSON only: {"summary": "..."}`;
     fbadge.textContent = String(ctx2.rel.incoming.length);
     let main;
     try {
-      main = VIEWS[ui.tab](ctx2);
+      main = VIEWS[ui2.tab](ctx2);
     } catch (e) {
       console.error(e);
       main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
     }
     const view = $("#view");
-    view.dataset.tab = ui.tab;
+    view.dataset.tab = ui2.tab;
     replaceKeeping(view, main);
-    if (ui.focusSearch && ui.tab === "search") {
-      ui.focusSearch = false;
+    if (ui2.focusSearch && ui2.tab === "search") {
+      ui2.focusSearch = false;
       const q2 = $("#q");
       if (q2) {
         q2.focus();
@@ -16039,41 +16183,41 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     updateRails();
-    const key = `${ui.tab}:${ui.friend || ""}`;
+    const key = `${ui2.tab}:${ui2.friend || ""}`;
     if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
       view.classList.remove("enter");
       void view.offsetWidth;
       view.classList.add("enter");
     }
     lastViewKey = key;
-    if (ui.tab === "search" && !searchReady) {
+    if (ui2.tab === "search" && !searchReady) {
       searchReady = true;
       (window.requestIdleCallback || setTimeout)(() => prepareSearch(ctx2.movies));
     }
     let sheet = "";
     try {
-      sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui, ctx2.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx2, ui.profileEdit) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
+      sheet = ui2.settings ? settingsView(ctx2) : ui2.privacy ? privacyView(ui2, ctx2.state.platform === "web") : ui2.starter ? starterView(ui2.starter) : ui2.profileEdit ? profileEditView(ctx2, ui2.profileEdit) : ui2.sheet ? sheetView(ctx2, ui2.sheet) : "";
     } catch (e) {
       console.error(e);
-      ui.sheet = null;
-      ui.settings = false;
+      ui2.sheet = null;
+      ui2.settings = false;
     }
     const slot = $("#sheet");
-    if (!ui.justOpened) slot.classList.remove("in");
+    if (!ui2.justOpened) slot.classList.remove("in");
     replaceKeeping(slot, sheet);
     document.body.classList.toggle("no-scroll", Boolean(sheet));
-    if (ui.justOpened && sheet) {
+    if (ui2.justOpened && sheet) {
       const panel2 = slot.querySelector(".sheet, .side");
-      if (panel2 && ui.sheetOrigin && ui.sheet) panel2.style.transformOrigin = `${ui.sheetOrigin.x}% ${ui.sheetOrigin.y}%`;
+      if (panel2 && ui2.sheetOrigin && ui2.sheet) panel2.style.transformOrigin = `${ui2.sheetOrigin.x}% ${ui2.sheetOrigin.y}%`;
       slot.classList.remove("in");
       void slot.offsetWidth;
       slot.classList.add("in");
     }
-    ui.justOpened = false;
+    ui2.justOpened = false;
     if (store.state.platform === "web") watchPosters2();
     checkAchievements({ store, ctx: ctx2, toast });
-    ui.pop = null;
-    ui.flip = null;
+    ui2.pop = null;
+    ui2.flip = null;
   }
   var posterSeen = null;
   var posterBatch = [];
@@ -16101,7 +16245,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function route() {
     const h = location.hash.slice(1);
-    ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+    ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
     render();
   }
   var toastTimer;
@@ -16115,20 +16259,21 @@ Reply with JSON only: {"summary": "..."}`;
     }, 2200);
   }
   applyMotion();
-  var markey2 = createMarkeyActions({ store, ui, render });
-  bindEvents({ store, ui, render, toast, markey: markey2, getCtx });
+  var markey2 = createMarkeyActions({ store, ui: ui2, render });
+  bindEvents({ store, ui: ui2, render, toast, markey: markey2, getCtx });
   bindRails();
+  bindBillboard(ui2);
   window.addEventListener("hashchange", route);
   store.subscribe(render);
   route();
   aiAvailable().then((ok) => {
-    ui.aiReady = ok;
+    ui2.aiReady = ok;
     render();
   }).catch(() => {
   });
   store.start().catch((e) => {
     if (e?.code === "not_signed_in") {
-      ui.signIn = true;
+      ui2.signIn = true;
       render();
       return;
     }
