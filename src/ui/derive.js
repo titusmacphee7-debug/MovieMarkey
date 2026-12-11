@@ -116,6 +116,9 @@ function work({ store, ui, profiles }) {
     recs,
     homeRows,
     upNext: upNext.slice(0, 20),
+    // "Pick for tonight" (logic/tonight.js): your whole Marked list, best guess first, and
+    // your picks to fall back on.
+    tonight: { marked: upNext, picks: unwatched },
     // No guesses until Markey has something to go on.
     guessFor: (id) => (guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null),
     nameOf,

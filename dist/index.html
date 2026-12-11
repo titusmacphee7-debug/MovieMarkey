@@ -352,6 +352,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .lbar .seg{margin-top:0}
 .lbar .ftools{margin:0 0 0 auto}
 .lib{padding-top:8px}
+/* "Pick for tonight": the button in the Library bar, and the panel it opens (ui/tonight.js) */
+.tn{margin-top:16px;padding:16px clamp(14px,2vw,24px) 20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.tn-h{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:18px}
+.tn-chips{padding-top:8px}
+.tn-pick{display:flex;gap:clamp(14px,2vw,24px);align-items:center;margin-top:14px}
+.tn-pick .poster{flex:none;width:clamp(120px,14vw,180px)}
+.tn-txt{min-width:0}
+.tn-t{margin:6px 0;font:900 clamp(28px,3vw,46px)/.95 var(--disp);text-transform:uppercase}
+.tn-meta{margin:0 0 14px;color:var(--muted)}
+.tn-meta .fit{margin-right:8px}
+.tn-none{padding-top:14px}
 .rvd svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .lib-empty{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;padding:24px 0}
 .lib-empty .says,.lib-empty .bubble{margin-bottom:0}
@@ -362,6 +373,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   .lbar .seg button{flex:1}
   .lbar .ftools{margin-left:0;flex:1}
   .lbar .ftools select{margin-left:auto}
+  .tn-open{flex:1 1 100%}
+  .tn-chips{flex-wrap:wrap}
+  .tn-pick{align-items:flex-start}
+  .tn-pick .poster{width:104px}
+  .tn-pick .btns .btn{flex:1 1 100%}
 }
 
 /* Taste profile */
@@ -13711,6 +13727,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       recs,
       homeRows,
       upNext: upNext2.slice(0, 20),
+      // "Pick for tonight" (logic/tonight.js): your whole Marked list, best guess first, and
+      // your picks to fall back on.
+      tonight: { marked: upNext2, picks: unwatched },
       // No guesses until Markey has something to go on.
       guessFor: (id) => guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null,
       nameOf,
@@ -14700,6 +14719,73 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
 
+  // src/logic/tonight.js
+  var TIMES = {
+    short: { label: "Under 1\xBD hours", max: 90 },
+    two: { label: "About 2 hours", max: 135 },
+    any: { label: "Any length", max: Infinity }
+  };
+  var POOL = 20;
+  function fitsTime(movie, time2) {
+    const t = TIMES[time2] || TIMES.any;
+    if (t.max === Infinity) return true;
+    return Number.isFinite(movie.runtime) && movie.runtime > 0 && movie.runtime <= t.max;
+  }
+  function pickTonight({ marked = [], picks = [], time: time2 = "any", skip = 0, entries = {}, hidden = {} }) {
+    const ok = (r) => r?.movie && entries?.[r.movie.id]?.s !== "watched" && !hidden?.[r.movie.id] && fitsTime(r.movie, time2);
+    let from = "marked";
+    let pool = marked.filter(ok);
+    if (!pool.length) {
+      from = "picks";
+      pool = [];
+      for (const r of picks) {
+        if (ok(r)) pool.push(r);
+        if (pool.length === POOL) break;
+      }
+    }
+    if (!pool.length) return null;
+    const at = ((Math.trunc(skip) || 0) % pool.length + pool.length) % pool.length;
+    return { movie: pool[at].movie, score: pool[at].score, from, at, total: pool.length };
+  }
+
+  // src/ui/tonight.js
+  var tonightButton = (ui3) => `<button class="btn pri tn-open" data-action="tonight" aria-expanded="${Boolean(ui3.tonight)}">Pick for tonight</button>`;
+  function tonightView(ctx2) {
+    const t = ctx2.ui.tonight;
+    if (!t) return "";
+    const pick = pickTonight({ ...ctx2.tonight, time: t.time, skip: t.skip, entries: ctx2.state.me.entries, hidden: ctx2.state.me.hidden });
+    const chips2 = Object.entries(TIMES).map(([k, v]) => `<button class="chip${k === t.time ? " on" : ""}" data-action="tonight-time" data-time="${k}" aria-pressed="${k === t.time}">${esc(v.label)}</button>`).join("");
+    let body;
+    if (!pick) {
+      body = `<div class="tn-none">${markeySays("Nothing fits that time. Try a longer one.", "sleepy", 56)}</div>`;
+    } else {
+      const m = pick.movie;
+      const g = ctx2.guessFor(m.id);
+      const where = pick.from === "marked" ? "From your Marked list" : ctx2.taste.wantCount ? "Nothing you Marked fits that time, so this is one of your top picks" : "Your Marked list is empty, so this is one of your top picks";
+      body = `<div class="tn-pick" data-tonight="${esc(m.id)}">
+      ${poster(m)}
+      <div class="tn-txt">
+        <p class="eyebrow">${markey("happy", 22)}<span>${esc(where)}</span></p>
+        <h2 class="tn-t">${esc(m.title)}</h2>
+        <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <div class="btns">
+          <button class="btn pri" data-open="${esc(m.id)}">Let's watch this</button>
+          ${pick.total > 1 ? `<button class="btn" data-action="tonight-next">Not this one</button>` : ""}
+        </div>
+        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}</p>` : ""}
+      </div>
+    </div>`;
+    }
+    return `<section class="tn" aria-label="Pick for tonight" aria-live="polite">
+    <div class="tn-h">
+      <b>How much time do you have?</b>
+      <button class="btn ghost" data-action="tonight-close" aria-label="Close Pick for tonight">Close</button>
+    </div>
+    <div class="chips tn-chips">${chips2}</div>
+    ${body}
+  </section>`;
+  }
+
   // src/ui/views/library.js
   var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
   var libKey = (ui3) => `${ui3.lib}|${ui3.sort}`;
@@ -14737,7 +14823,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <label class="sr" for="sort">Sort</label>
       <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
+    ${tonightButton(ui3)}
   </section>
+  ${tonightView(ctx2)}
   <section class="sec lib">
     ${list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
     ${left > 0 ? `<div class="btns center"><button class="btn" data-action="lib-more">Show more (${left} left)</button></div>` : ""}
@@ -15072,6 +15160,25 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       "lib-more": () => {
         const key = libKey(ui3);
         ui3.libMore = { key, shown: (ui3.libMore?.key === key ? ui3.libMore.shown : PAGE) + PAGE };
+        render2();
+      },
+      // Library: "Pick for tonight" (ui/tonight.js). Changing the time starts from the best pick again.
+      tonight: () => {
+        ui3.tonight = ui3.tonight ? null : { time: "any", skip: 0 };
+        render2();
+      },
+      "tonight-time": (d) => {
+        ui3.tonight = { time: d.time, skip: 0 };
+        render2();
+      },
+      "tonight-next": () => {
+        if (ui3.tonight) {
+          ui3.tonight = { ...ui3.tonight, skip: ui3.tonight.skip + 1 };
+          render2();
+        }
+      },
+      "tonight-close": () => {
+        ui3.tonight = null;
         render2();
       },
       // ---- v2 only ----
@@ -17023,6 +17130,8 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
     sort: "recent",
+    tonight: null,
+    // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
     libMore: null,
     // Library's "Show more": { key, shown } (views/library.js)
     friend: null,
