@@ -35,7 +35,7 @@ const result = await build({
 // "</script" inside the code would end the <script> tag early, so it's escaped.
 const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
-const css = (await Promise.all(["src/styles/base.css", "src/styles/components.css", "src/styles/sheet.css", "src/styles/person.css", "src/styles/series.css", "src/styles/swipe.css", "src/styles/game.css", "src/styles/letterboxd.css", "src/styles/hover-preview.css", "src/styles/settings.css", "src/styles/themes.css"].map((f) => readFile(f, "utf8")))).join("\n");
+const css = (await Promise.all(["src/styles/base.css", "src/styles/components.css", "src/styles/sheet.css", "src/styles/person.css", "src/styles/series.css", "src/styles/swipe.css", "src/styles/game.css", "src/styles/letterboxd.css", "src/styles/hover-preview.css", "src/styles/bracket.css", "src/styles/settings.css", "src/styles/themes.css"].map((f) => readFile(f, "utf8")))).join("\n");
 
 // The Stats page's own styles (ui/views/stats.js), kept in their own file and added after the rest.
 const statsCss = await readFile("src/styles/stats.css", "utf8");
