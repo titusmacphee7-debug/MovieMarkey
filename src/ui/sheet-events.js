@@ -14,6 +14,7 @@
 import { EMPTY_FILTERS } from "../logic/filter.js";
 import { movieLinkFor, movieFromLink } from "../logic/links.js";
 import { isTyping } from "./shortcuts.js";
+import { personHash } from "../logic/person.js";
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
 const OPEN_KEY = "moviemarkey:open-movie";
@@ -134,7 +135,13 @@ export function bindSheetEvents({ ui, render, getCtx, closeNow, toast = () => {}
       if (here) { ev.preventDefault(); here.scrollIntoView({ block: "center", behavior: "smooth" }); }
       return;
     }
-    const one = { person: "people", genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
+    // A name: close the movie and open that person's own page (ui/views/person.js).
+    if (d.sheet === "person") {
+      closeNow();
+      window.location.hash = personHash(d.v);
+      return;
+    }
+    const one = { genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
     if (one) {
       // Close the movie and show Search with just this one filter on.
       ui.q = "";
