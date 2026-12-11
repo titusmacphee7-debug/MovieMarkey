@@ -43,6 +43,13 @@ export const INSTALL_TAG = `<link rel="manifest" href="manifest.webmanifest">`;
 // The manifest carries the same colour; tests/install.test.js checks all three agree.
 export const THEME_COLOR = "#e8343e";
 
+// A head start on the two other places the page talks to: the database (your movies) and
+// TMDB's picture server (posters). "preconnect" opens the line while the page is still
+// being read, so the first poster and your saved movies arrive a little sooner.
+import { SUPABASE_URL } from "./v2/config.js";
+export const SPEED_TAGS = `<link rel="preconnect" href="${SUPABASE_URL}" crossorigin>
+<link rel="preconnect" href="https://image.tmdb.org">`;
+
 const attr = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 
 export function shareTags() {
@@ -65,5 +72,6 @@ ${INSTALL_TAG}
 <meta name="twitter:title" content="${attr(SHARE.title)}">
 <meta name="twitter:description" content="${attr(SHARE.description)}">
 <meta name="twitter:image" content="${image}">
-<meta name="twitter:image:alt" content="${attr(SHARE.imageAlt)}">`;
+<meta name="twitter:image:alt" content="${attr(SHARE.imageAlt)}">
+${SPEED_TAGS}`;
 }

@@ -26,12 +26,13 @@ import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
 import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
-import { usePosters, posterAsk } from "./dom.js";
+import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
 import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
+import { bindChrome, pageTitle, toTop } from "./chrome.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -138,6 +139,7 @@ function replaceKeeping(container, html) {
 }
 
 function draw() {
+  if (document.title !== pageTitle(ui)) document.title = pageTitle(ui); // the browser tab's name follows the tab you're on
   if (ui.signIn) {
     document.body.classList.add("signed-out");
     replaceKeeping($("#view"), signInView(ui));
@@ -152,18 +154,23 @@ function draw() {
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
+  $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
   for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
+  badge.setAttribute("aria-label", `${ctx.inbox.length} new in your inbox`); // read out as more than a bare number
   const fbadge = $("#friends-badge");
   fbadge.hidden = !ctx.rel.incoming.length;
   fbadge.textContent = String(ctx.rel.incoming.length);
+  fbadge.setAttribute("aria-label", `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}`);
 
   let main;
   try { main = VIEWS[ui.tab](ctx); } catch (e) {
     console.error(e);
-    main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
+    main = `<section class="sec oops">${markeyArt("sleepy", 88)}<h2>This tab tripped over something</h2>
+      <p class="sub">Your movies are safe. Reloading usually fixes it.</p>
+      <div class="btns"><button class="btn pri" data-reload>Reload</button>${ui.tab === "home" ? "" : `<a class="btn" href="#home">Go to Home</a>`}</div></section>`;
   }
   const view = $("#view");
   view.dataset.tab = ui.tab; // the page width and layout follow the tab (base.css)
@@ -243,7 +250,14 @@ function watchPosters() {
 // ---- routing ------------------------------------------------------------
 function route() {
   const h = location.hash.slice(1);
+  const before = ui.tab;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+  // A new tab starts at its top.
+  //
+  // If you do this: leave this out
+  // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
+  // down too, because the page never moved.
+  if (ui.tab !== before) { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -266,6 +280,7 @@ bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
 bindSearchEvents({ ui, render, getCtx });
+bindChrome({ ui, toast });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
