@@ -17,6 +17,9 @@ import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
 import { nameLinks } from "../person-link.js";
 import { lockedRows, shuffledPicks, SHUFFLE_PAGES } from "../../logic/home-extra.js";
+import { finishShelf, finishItems } from "../series.js";
+import { swipeEntry } from "./swipe.js";
+import { gameCard } from "./game.js"; // the daily game's card (views/game.js)
 import { QUICK_START_IDS, QUICK_RATINGS, QUICK_START_GOAL } from "../../data/movies.js";
 
 
@@ -49,6 +52,8 @@ export function homeView(ctx) {
   if (ready && !ctx.recs.length) {
     parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
   }
+  // The way into swipe mode (views/swipe.js), right under the billboard.
+  if (ready && ctx.recs.length) parts.push(swipeEntry());
   const undo = justHidden(ctx);
   if (undo) {
     parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
@@ -59,15 +64,23 @@ export function homeView(ctx) {
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
+  // The daily game. New people get it once the quick start is out of the way.
+  if (ready) parts.push(gameCard(ctx));
   if (ctx.notes?.length) parts.push(notesSection(ctx));
 
   const rows = ctx.homeRows();
   // Shuffle: each press shows the next 14 picks (movies in the rows below are left out, so
   // nothing shows twice). After the last batch it comes back round to the best ones.
   const page = ready ? (ctx.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
-  const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
+  // Finish the series (ui/series.js): the next movie of each series you're partway through.
+  // It gets first choice of those movies: Top picks leaves them out, and the rows further
+  // down already skip them (ui/derive.js). Only the billboard and Up next come before it.
+  const series = ready ? finishItems(ctx, new Set([...top, ...ctx.upNext].map((r) => r.movie.id))) : [];
+  const inSeries = new Set(series.map((x) => x.movie.id));
+  const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id), [...inSeries]));
   const fresh = page ? shuffledPicks({ pickAll: ctx.pickAll, page, skipFirst: top.length, taken }) : [];
-  const picks = fresh.length >= 6 ? fresh : ctx.recs.slice(top.length);
+  const usual = ctx.recs.slice(top.length).filter((r) => !inSeries.has(r.movie.id));
+  const picks = fresh.length >= 6 ? fresh : usual;
   const shuffled = picks === fresh;
   if (picks.length) {
     // The same reason 5 times in a row says nothing, so after twice it shows Markey's guess instead.
@@ -89,6 +102,7 @@ export function homeView(ctx) {
     parts.push(shelf({ id: "row-next", title: "Up next from your list", more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
       cards: ctx.upNext.map((r) => card(ctx, r.movie, `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime) || "Markey's guess")}</span>`)) }));
   }
+  if (series.length) parts.push(finishShelf(ctx, series));
   rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, note: seedNote(ctx, row.seed), title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
   if (rows.friendsLoved.length) {
