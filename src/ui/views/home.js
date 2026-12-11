@@ -2,16 +2,20 @@
 //   the billboard   Markey's top 5 picks, big, one at a time, each with Mark it / More info /
 //                   Not interested. It moves to the next every few seconds (ui/billboard.js).
 //   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks,
-//                   From directors you love, Hidden gems, Under 100 minutes, Your best decade
+//                   From directors you love, Hidden gems, Under 100 minutes, Your best decade,
+//                   and seven more from logic/home-extra.js (actors, recent, the big ones,
+//                   epics, something different, rate these, worth a rewatch)
+//   the end         Markey's sign-off, rows you can still unlock, Back to top
 //   onboarding      new people see a welcome and a one-tap "rate what you've seen" grid
 //                   instead of the billboard. Picks show under it after 3 ratings, and it
 //                   stays up until 8 so each tap sharpens them (NOD-412)
 // The billboard, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
 // sideways with arrows (ui/rails.js).
-import { esc, poster, reasonText, markeySays, ICONS } from "../dom.js";
+import { esc, poster, reasonText, markeySays, starText, timeAgo, ICONS } from "../dom.js";
 import { billboard, shelf, card, fit, runtimeText } from "../shelves.js";
 import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
+import { lockedRows, shuffledPicks, SHUFFLE_PAGES } from "../../logic/home-extra.js";
 import { QUICK_START_IDS, QUICK_RATINGS, QUICK_START_GOAL } from "../../data/movies.js";
 
 
@@ -56,7 +60,14 @@ export function homeView(ctx) {
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
   if (ctx.notes?.length) parts.push(notesSection(ctx));
 
-  const picks = ctx.recs.slice(top.length);
+  const rows = ctx.homeRows();
+  // Shuffle: each press shows the next 14 picks (movies in the rows below are left out, so
+  // nothing shows twice). After the last batch it comes back round to the best ones.
+  const page = ready ? (ctx.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
+  const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
+  const fresh = page ? shuffledPicks({ pickAll: ctx.pickAll, page, skipFirst: top.length, taken }) : [];
+  const picks = fresh.length >= 6 ? fresh : ctx.recs.slice(top.length);
+  const shuffled = picks === fresh;
   if (picks.length) {
     // The same reason 5 times in a row says nothing, so after twice it shows Markey's guess instead.
     const said = new Map();
@@ -66,32 +77,80 @@ export function homeView(ctx) {
       said.set(w, n);
       return w && n <= 2 ? esc(w) : fit(r.score);
     };
-    parts.push(shelf({ id: "row-recs", title: "Top picks for you", recs: true,
+    const n = taste.ratedCount;
+    parts.push(shelf({ id: "row-recs", title: shuffled ? "More picks for you" : "Top picks for you", recs: true,
+      note: shuffled ? `Batch ${page + 1} of ${SHUFFLE_PAGES}. Still good guesses, just further down Markey's list.`
+        : n ? `Worked out from your ${n} rating${n === 1 ? "" : "s"}. Every movie you rate sharpens these.` : "",
+      more: ready && ctx.pickAll ? `<button class="more link" id="recs-shuffle" data-home="shuffle" title="Show different picks">${shuffled && page === SHUFFLE_PAGES - 1 ? "Back to the best" : "Shuffle"}</button>` : "",
       cards: picks.map((r) => card(ctx, r.movie, caption(r), { quick: true })) }));
   }
   if (ctx.upNext.length) {
     parts.push(shelf({ id: "row-next", title: "Up next from your list", more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
       cards: ctx.upNext.map((r) => card(ctx, r.movie, `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime) || "Markey's guess")}</span>`)) }));
   }
-  const rows = ctx.homeRows();
-  rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
+  rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, note: seedNote(ctx, row.seed), title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
   if (rows.friendsLoved.length) {
     parts.push(shelf({ id: "row-friends", title: "Your friends loved these", more: `<a class="more" href="#friends">See friends</a>`,
       cards: rows.friendsLoved.map((r) => card(ctx, r.movie, esc(why(r)), { quick: true })) }));
   }
   rows.genres.forEach((row, i) => parts.push(shelf({ id: `row-genre-${i}`, title: `Your top ${esc(row.genre)} picks`,
+    more: `<a class="more" href="#search" data-home="genre" data-genre="${esc(row.genre)}" aria-label="See all ${esc(row.genre)} movies in Search">See all</a>`,
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
   // Directors you love, Hidden gems, Under 100 minutes, your best decade (logic/rows.js).
   // The line under each poster says the thing the row is about.
   const under = {
     directors: (r) => esc(r.movie.director),
     short: (r) => `${esc(r.movie.runtime)} min`,
+    actors: (r) => `With ${esc(r.actor)}`,
+    recent: (r) => `${fit(r.score)} <span>${esc(r.movie.year)}</span>`,
+    epic: (r) => `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime))}</span>`,
+    unrated: () => "Tap to rate it",
+    rewatch: (r) => `${esc(starText(r.rating))} <span>${esc(new Date(r.at).getFullYear())}</span>`,
   };
-  rows.more.forEach((row) => parts.push(shelf({ id: `row-${row.key}`, title: esc(row.title),
-    cards: row.items.map((r) => card(ctx, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick: true })) })));
+  const extra = (row, quick) => shelf({ id: `row-${row.key}`, title: esc(row.title), note: ROW_NOTES[row.key] || "",
+    cards: row.items.map((r) => card(ctx, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick })) });
+  rows.more.forEach((row) => parts.push(extra(row, true)));
+  // Rows made from movies you've watched: no Mark it or Not interested on those.
+  (rows.yours || []).forEach((row) => parts.push(extra(row, false)));
+  if (ready && ctx.recs.length) parts.push(homeEnd(ctx, rows));
   if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   return parts.join("");
+}
+
+// One quiet line under a row's title that says what the row is.
+const ROW_NOTES = {
+  directors: "Movies you haven't seen from directors you rate 4 stars or more.",
+  gems: "Less famous movies Markey thinks you'd rate high.",
+  short: "Short ones for a weeknight.",
+  decade: "Picks from the decade you rate the highest.",
+  actors: "Movies you haven't seen with actors you rate 4 stars or more.",
+  recent: "Good guesses from the last three years.",
+  big: "Famous movies that aren't on your Watched list yet.",
+  epic: "Long movies for when you've got the whole evening.",
+  fresh: "A genre you've barely tried. These are Markey's best guesses in it.",
+  unrated: "You marked these Watched without stars. Rating them sharpens your picks.",
+  rewatch: "You gave these 4½ or 5 stars over a year ago.",
+};
+
+// Under "Because you loved X": the stars you gave X.
+function seedNote(ctx, seed) {
+  const r = ctx.state.me.entries[seed.id]?.r;
+  return r ? `You gave it <span class="stars-note">${esc(starText(r))}</span>` : "";
+}
+
+// Home's last section: Markey says how many movies he looked through, which rows you can
+// still unlock and how, and a button back to the top (Home is long now).
+function homeEnd(ctx, rows) {
+  const has = new Set([...rows.more, ...(rows.yours || [])].map((r) => r.key));
+  const locked = lockedRows({ has, friendCount: ctx.friends.length, shared: ctx.state.mode === "shared" });
+  const looked = ctx.tonight.picks.length.toLocaleString("en-US");
+  return `<section class="sec home-end">
+    ${markeySays(`That's every row I've got for now. I went through <b>${looked}</b> movies to pick these.`, "happy", 52)}
+    ${locked.length ? `<div class="unlock"><h2>Rows you can still unlock</h2>
+      <ul>${locked.map((t) => `<li><b>${esc(t.row)}</b><span>${esc(t.how)}</span></li>`).join("")}</ul></div>` : ""}
+    <div class="btns"><button class="btn" data-home="top">Back to top</button><a class="btn" href="#search">Look around in Search</a></div>
+  </section>`;
 }
 
 // The movie you pressed "Not interested" on in the last half minute, if any: Home offers
@@ -198,14 +257,15 @@ function notesSection(ctx) {
 
 function inboxSection(ctx) {
   return `<section class="sec">
-    <div class="sec-h"><h2>From friends</h2><span class="count">${ctx.inbox.length} new</span></div>
+    <div class="sec-h"><h2>From friends</h2><span class="count">${ctx.inbox.length} new</span>
+      ${ctx.inbox.length >= 3 ? `<button class="more link" data-home="inbox-clear" data-recs="${esc(ctx.inbox.map((r) => r.id).join(","))}">Dismiss all</button>` : ""}</div>
     <div class="inbox">${ctx.inbox.map((r) => {
       const m = ctx.byId.get(r.movieId);
       if (!m) return "";
       return `<article class="rec">
         ${poster(m, { size: "sm" })}
         <div class="rec-b">
-          <p class="rec-who">${esc(ctx.nameOf(r.from))} recommends</p>
+          <p class="rec-who">${esc(ctx.nameOf(r.from))} recommends${r.at ? ` <span class="when">· ${esc(timeAgo(r.at))}</span>` : ""}</p>
           <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
           ${r.note ? `<p class="note">“${esc(r.note)}”</p>` : ""}
           <div class="btns">

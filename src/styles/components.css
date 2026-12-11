@@ -239,6 +239,27 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tip .says{margin:0}
 .tip .bubble{margin:0}
+/* Home, round 2 (NOD-424): row notes, Shuffle, the billboard's pause and "Next:", the end. */
+.shelf-note{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.35}
+.shelf-note .stars-note{color:var(--gold);letter-spacing:.04em}
+.shelf-h button.more.link,.sec-h button.more.link{background:none;border:0;padding:0;min-height:0;font:inherit;font-size:15px;font-weight:700;color:var(--gold);cursor:pointer}
+.shelf-h button.more.link:hover,.sec-h button.more.link:hover{text-decoration:underline}
+.rec-who .when{font-weight:400;color:var(--muted)}
+.bb-arrows{align-items:center}
+.bb-next{max-width:min(30vw,340px);margin-right:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:#ffffffb3;cursor:pointer}
+.bb-next b{color:#fff}
+.bb-pause svg{width:18px;height:18px}
+.bb-pause .ic-play,.bb-pause[aria-pressed="true"] .ic-pause{display:none}
+.bb-pause[aria-pressed="true"] .ic-play{display:grid}
+.bb-pause span{display:grid;place-items:center}
+.bb-pause[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.home-end{margin-top:clamp(18px,2.6vw,34px);border-top:1px solid var(--line);padding-top:26px}
+.home-end .says{margin:0 0 14px}
+.unlock h2{font:800 22px/1.1 var(--disp);margin:0 0 8px}
+.unlock ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.unlock li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}
+.unlock li b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:2px;background:var(--gold)}
+.unlock li span{color:var(--muted);font-size:15px}
 
 /* Markey and his speech bubble */
 .says{display:flex;align-items:flex-end;gap:10px;margin:8px 0 12px}

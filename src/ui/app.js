@@ -30,6 +30,7 @@ import { signInView } from "./signin.js";
 import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
+import { bindHome } from "./home-events.js";
 import { bindRecentSearches } from "./recent-searches.js";
 import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
@@ -82,6 +83,8 @@ const ui = {
   billboard: { at: 0, id: null }, // Home's billboard: which of the top picks is showing (ui/billboard.js)
   starter: null, // the taste starter being edited: { love, skip, era }
   quick: false,    // rating from the quick start right now: it stays up until 8 ratings or "Show my picks"
+  recsPage: 0,     // Home: which batch "Top picks for you" shows (the Shuffle button, ui/home-events.js)
+  bbPaused: false, // Home: the billboard's pause button is pressed (ui/billboard.js)
   quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
@@ -299,6 +302,7 @@ bindLibrary({ ui, render }); // before bindEvents: its Esc must see an open movi
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
+bindHome({ store, ui, render, toast });
 bindRecentSearches({ ui, render });
 bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });

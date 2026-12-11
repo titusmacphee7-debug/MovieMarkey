@@ -10,6 +10,7 @@ import { isExcluded } from "../logic/exclude.js";
 import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
 import { becauseRows, genreRows, directorRow, moreRows } from "../logic/rows.js";
 import { BILLBOARD_PICKS } from "./billboard.js";
+import { pickRows, watchedRows } from "../logic/home-extra.js";
 import { noteThreads, recOwnId } from "../logic/notes.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
@@ -96,7 +97,7 @@ function work({ store, ui, profiles }) {
   let rowsMemo = null;
   const homeRows = () => (rowsMemo ??= buildHomeRows());
   const buildHomeRows = () => {
-    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [] };
+    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [], yours: [] };
     const used = new Set(recs.map((r) => r.movie.id));
     const loved = Object.entries(state.me.entries)
       .filter(([, e]) => e.s === "watched" && e.r)
@@ -109,7 +110,11 @@ function work({ store, ui, profiles }) {
     friendsLoved.forEach((r) => used.add(r.movie.id));
     const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
     const more = [directors, ...moreRows({ ranked: unwatched, decades: taste.decades, fame, used })].filter(Boolean);
-    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres, more };
+    // Seven more rows (logic/home-extra.js): five of picks, worked out last so the older rows
+    // keep first choice of movies, and two made from movies you've already watched.
+    more.push(...pickRows({ ranked: unwatched, taste, fame, skip: starter?.skip || [], used }));
+    const yours = watchedRows({ entries: state.me.entries, byId });
+    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres, more, yours };
   };
 
   // A stand-in for a name that hasn't loaded (or was never set): "A friend" for your
@@ -125,6 +130,8 @@ function work({ store, ui, profiles }) {
     allMovies: movies,
     isExcluded: (m) => isExcluded(m, settings),
     recs,
+    // The first n picks, mixed: Home's Shuffle button asks for the batches after the first.
+    pickAll: (n) => diversify(unwatched, n),
     homeRows,
     upNext: upNext.slice(0, 20),
     // "Pick for tonight" (logic/tonight.js): your whole Marked list, best guess first, and
