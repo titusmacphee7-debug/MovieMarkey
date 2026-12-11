@@ -152,7 +152,8 @@ build.mjs                 joins src/ into one page: dist/index.html
 ```
 npm install      # once, to get the build tool
 npm test         # build, then run every test. If one fails, the thing it names is broken.
-npm run build    # make dist/index.html, the file that gets published
+npm run build    # make dist/index.html (not saved in git: GitHub builds it fresh when it publishes and tests)
+                 # running one test file by hand? run `npm run build && npm run build:v2` first, or `npm test` does it for you
 npm run movies:check -- waves/file.json   # check a wave of movies (changes nothing)
 npm run movies:add   -- waves/file.json   # add it to the catalog
 ```
