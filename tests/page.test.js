@@ -253,7 +253,7 @@ test("settings: excluding an actor removes their movies from For You", async () 
   window.close();
 });
 
-test("taste page: achievements unlock with a toast, and the page can be customized safely", async () => {
+test("taste page: badges unlock with a toast, get equipped, and the page can be customized safely", async () => {
   const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
   const errors = [];
   const vc = new VirtualConsole();
@@ -272,7 +272,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   await wait(50);
   $('[data-status="watched"]').click();
   await wait(120);
-  assert.match($("#toast").textContent, /Achievement unlocked|achievements unlocked/);
+  assert.match($("#toast").textContent, /Badge unlocked|badges unlocked/);
   let saved = await savedWhen(window, (s) => s.me.badges["watched-1"], "the first achievement");
   assert.ok(saved.me.badges["watched-1"] > 0, "earned badge is saved");
   assert.ok(saved.me.badgesSince > 0);
@@ -281,7 +281,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-action="close"]').click();
   window.location.hash = "#taste";
   await wait(250);
-  assert.match($(".achs .count").textContent, /^\d+ of \d+$/);
+  assert.match($(".bdgs .bdg-count").textContent, /^\d+$/, "the Badges button says how many are earned");
   $('[data-action="profile-edit"]').click();
   await wait(50);
   const line = $("#pe-tagline");
@@ -310,13 +310,23 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   assert.ok(!$(".panels")?.textContent.includes("Top genres"), "hidden section is gone");
   assert.ok($(".fav4 [data-open='the-dark-knight-2008']"));
 
-  // Pin an earned achievement.
-  $('[data-action="ach-group"][data-id="watching"]').click();
+  // Equip an earned badge: the shelf shows empty slots, the badge case opens over the page.
+  assert.equal(doc.querySelectorAll(".bdg-row .bdg").length, 0, "nothing equipped yet");
+  assert.ok($(".bdg-row .bdg-slot"), "an empty slot to equip into");
+  assert.ok(!$(".ach-group"), "the full list isn't on the Taste page any more");
+  $('.bdg-slot').click();
   await wait(50);
-  $('[data-action="badge-pin"][data-id="watched-1"]').click();
-  saved = await savedWhen(window, (s) => s.me.profile.showcase.length, "the pinned achievement");
+  assert.ok($("#sheet .bcase"), "the badge case opened");
+  assert.ok($(".bwall"), "earned badges show as a wall of medals");
+  $('[data-action="badge-equip"][data-id="watched-1"]').click();
+  saved = await savedWhen(window, (s) => s.me.profile.showcase.length, "the equipped badge");
   assert.deepEqual(saved.me.profile.showcase, ["watched-1"]);
-  assert.ok($(".ach-list.pins"));
+  await wait(50);
+  assert.equal($('[data-action="badge-equip"][data-id="watched-1"]').getAttribute("aria-pressed"), "true");
+  $('#sheet [data-action="close"].x').click();
+  await wait(300);
+  assert.equal(doc.querySelectorAll(".bdg-row .bdg").length, 1, "the equipped badge is on the Taste page");
+  assert.ok($(".bdg-row .bdg").textContent.includes("Opening Night"));
   assert.deepEqual(errors, []);
   window.close();
 });

@@ -23,6 +23,7 @@ import { sheetView } from "./sheet.js";
 import { privacyView } from "./privacy.js";
 import { starterView } from "./starter.js";
 import { profileEditView } from "./profile-edit.js";
+import { badgeCaseView } from "./views/achievements.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
 import { applyMotion, motionOff } from "./prefs.js";
@@ -88,6 +89,7 @@ const ui = {
   bbPaused: false, // Home: the billboard's pause button is pressed (ui/billboard.js)
   quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
+  badgeCase: null, // the badge case open over a Taste page: { who: "" for you, or a friend id }
   achFilter: "all", // achievements shown: all / earned / locked
   achOpen: new Set(), // achievement groups opened on the Taste page
   exportText: "",
@@ -221,7 +223,7 @@ function draw() {
 
   let sheet = "";
   try {
-    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx, ui.profileEdit) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx, ui.profileEdit) : ui.badgeCase ? badgeCaseView(ctx, ui.badgeCase) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
   } catch (e) { console.error(e); ui.sheet = null; ui.settings = false; }
   const slot = $("#sheet");
   if (!ui.justOpened) slot.classList.remove("in"); // the open animation plays once, not on every redraw

@@ -1,10 +1,10 @@
 // "Taste" tab: your taste profile, your way. tasteBlock() is also used for a friend's profile.
 // What's on it: a header you write yourself (a short line, a few paragraphs, an accent
 // colour), your favourite four, then the numbers, each section of which you can hide,
-// and your achievements (views/achievements.js). Your own page starts with the year's
+// and your equipped badges (views/achievements.js). Your own page starts with the year's
 // recap card (views/recap.js); a friend's page never shows it.
 import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
-import { achievementsBlock } from "./achievements.js";
+import { badgeShelf } from "./achievements.js";
 import { recapBlock } from "./recap.js";
 import { GENRES } from "../../data/genres.js";
 import { lengthText, dateText } from "../../logic/library.js";
@@ -18,7 +18,7 @@ export const ACCENT_COLOURS = {
 const SECTION_LABELS = {
   stats: "Numbers", style: "Critic style", genres: "Top genres", ratings: "How they rate", hours: "Hours by genre",
   decades: "Favourite decades", directors: "Go-to directors", actors: "Favourite actors", favourites: "Highest rated",
-  achievements: "Achievements",
+  achievements: "Badges",
 };
 export const sectionLabel = (key) => SECTION_LABELS[key] || key;
 
@@ -78,10 +78,10 @@ function favouriteFour(ctx, profile, isMe) {
     <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
 }
 
-// profile: their validated profile. earned: { badgeId: when }. evaluated: your own
-// achievements with progress (only on your page). isMe: show the edit controls.
+// profile: their validated profile. earned: { badgeId: when }. isMe: show the edit controls.
 // extraPanels: more panels for your own page only (Records, Not tried yet).
-export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false, extraPanels = "" } = {}) {
+// friendId: on a friend's page, whose badge case the Badges button opens.
+export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, isMe = false, friendId = "", extraPanels = "" } = {}) {
   const goGenre = isMe ? (g) => `data-genre="${esc(g.name)}"` : null;
   const goName = isMe ? (g) => `data-q="${esc(g.name)}"` : null;
   const unrated = taste.watchedCount - taste.ratedCount;
@@ -106,6 +106,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
   return `
     ${header(profile, taste)}
     ${favouriteFour(ctx, profile, isMe)}
+    ${show("achievements") ? badgeShelf({ earned, showcase: profile.showcase || [], isMe, friendId }) : ""}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
       ${stat(taste.hours, "hours")}
@@ -125,8 +126,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
       <div class="row">${taste.favourites.map((f) => {
         const m = ctx.byId.get(f.id);
         return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
-      }).join("")}</div>` : ""}
-    ${show("achievements") ? achievementsBlock(ctx, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
+      }).join("")}</div>` : ""}`;
 }
 
 // "3 movies to go until 50 watched. 12 this year, 20 last year."
@@ -188,7 +188,7 @@ export function meView(ctx) {
     ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
-    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true,
+    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
     <div class="panel starter">
       <h3>Your taste starter</h3>

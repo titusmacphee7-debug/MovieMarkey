@@ -886,21 +886,51 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .btn.xs{min-height:32px;padding:4px 10px;font-size:13px;border-radius:9px}
 .btn.xs.on{background:var(--accent,var(--gold));border-color:var(--accent,var(--gold));color:#1b0b10}
 /* Achievements */
-.achs{margin-top:22px}
 .ach-total{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
 .ach-total span{display:block;height:100%;background:linear-gradient(90deg,var(--accent,var(--red)),var(--gold))}
-.achs h4{margin:14px 0 4px}
+/* Badges: medals share one look in the shelf and the case. --m is the tier's metal. */
+.ach.bronze,.bdg.bronze{--m:#c8834d}.ach.silver,.bdg.silver{--m:#c9ced6}.ach.gold,.bdg.gold{--m:#f5b83d}.ach.platinum,.bdg.platinum{--m:#8fe3e0}.ach.diamond,.bdg.diamond{--m:linear-gradient(135deg,#9bd2ff,#e5b3ff)}
+.bdg-medal{flex:none;width:40px;height:40px;border-radius:50%;background:var(--m);box-shadow:inset 0 -3px 0 #0005,inset 0 2px 0 #fff6,0 0 0 2px #fff2;display:grid;place-items:center}
+.bdg-medal span{display:grid;place-items:center;width:72%;height:72%;border-radius:50%;background:var(--bg);font-size:15px;box-shadow:inset 0 1px 3px #0008}
+.ach.locked .bdg-medal{filter:grayscale(1);opacity:.35}
+.bcase h4{margin:16px 0 4px}
+.bcase-top{display:flex;flex-direction:column;gap:2px;margin:10px 0 4px}
+.bcase-top .ach-total{margin:4px 0}
+.bdgs{margin-top:22px}
+.bdg-count{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--accent,var(--red));color:var(--ink);font-size:12px;font-weight:800}
+.bdg-row{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:560px}
+.bdg{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 8px 12px;border-radius:14px;background:var(--raised);border:1px solid var(--line);overflow:hidden}
+.bdg::before{content:"";position:absolute;inset:0;background:var(--m);opacity:.12;pointer-events:none}
+.bdg .bdg-medal{width:58px;height:58px}
+.bdg .bdg-medal span{font-size:22px}
+.bdg b{font-size:14px;line-height:1.2;color:var(--ink)}
+.bdg-tier{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bdg-slot{width:100%;height:100%;min-height:138px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:14px;border:2px dashed var(--line);background:none;color:var(--muted);cursor:pointer;font:inherit;transition:border-color .15s,color .15s}
+.bdg-slot span{font-size:28px;line-height:1}
+.bdg-slot small{font-size:12px;font-weight:700}
+.bdg-slot:hover,.bdg-slot:focus-visible{border-color:var(--accent,var(--red));color:var(--ink)}
+.bwall-h{display:flex;align-items:center;gap:8px;margin:18px 0 8px}
+.bwall{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bwall .bdg{padding:0}
+.bdg-pick{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;height:100%;padding:14px 6px 10px;background:none;border:0;color:inherit;font:inherit;text-align:center;cursor:pointer;position:relative}
+div.bdg-pick{cursor:default}
+.bwall .bdg-medal{width:48px;height:48px}
+.bwall .bdg-medal span{font-size:18px}
+.bwall .bdg b{font-size:13px}
+button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transform:scale(1.08)}
+.bdg-medal{transition:transform .15s}
+.bdg.eq{border-color:var(--accent,var(--red));box-shadow:0 0 0 1px var(--accent,var(--red))}
+.bdg.eq .bdg-tier{color:var(--ink)}
+.bdg.eq::after{content:"✓";position:absolute;top:6px;right:8px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--accent,var(--red));color:var(--ink);font-size:12px;font-weight:800}
+.bdg-t{display:flex;flex-direction:column;gap:4px;min-width:0}
+@media (min-width:760px){.bdg-row{max-width:none}.bdg-row .bdg{flex-direction:row;text-align:left;gap:16px;padding:16px 18px}.bdg-row .bdg b{font-size:17px}.bdg-row .bdg .bdg-medal{width:60px;height:60px}.bdg-slot{min-height:92px;flex-direction:row;gap:10px}}
+@media (max-width:480px){.bdg-row{gap:8px}.bdg{padding:12px 4px 10px}.bdg .bdg-medal{width:46px;height:46px}.bdg b{font-size:12px}}
 .ach-list{list-style:none;margin:6px 0 0;padding:0}
 .ach{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .ach-b{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
-.ach-medal{flex:none;width:34px;height:34px;border-radius:50%;background:var(--m);box-shadow:inset 0 -3px 0 #0004,0 0 0 2px #fff2;position:relative}
-.ach-medal::after{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#1b0b10;font-size:15px}
-.ach.bronze{--m:#c8834d}.ach.silver{--m:#c9ced6}.ach.gold{--m:#f5b83d}.ach.platinum{--m:#8fe3e0}.ach.diamond{--m:linear-gradient(135deg,#9bd2ff,#e5b3ff)}
-.ach.locked .ach-medal{filter:grayscale(1);opacity:.35}
 .ach.locked strong{color:var(--muted)}
 .ach-bar{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:4px;max-width:220px}
 .ach-bar span{display:block;height:100%;background:var(--m)}
-.ach-list.pins .ach{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 .ach-group{border-bottom:1px solid var(--line)}
 .ach-head{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:48px;padding:8px 2px;background:none;border:0;font-weight:700;cursor:pointer;text-align:left}
 @media (max-width:520px){.fav4{grid-template-columns:repeat(4,1fr);gap:6px}}
@@ -14322,7 +14352,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   );
   ladder("social", "bio", (s) => s.bio, "", [[1, "About Me"]], () => "Write something about yourself on your Taste page");
   ladder("social", "favs", (s) => s.favs, "favourites", [[4, "Favourite Four"]], () => "Pick your four favourite movies");
-  ladder("social", "showcase", (s) => s.showcase, "pinned", [[1, "Show Off"]], () => "Pin an achievement to your profile");
+  ladder("social", "showcase", (s) => s.showcase, "equipped", [[1, "Show Off"]], () => "Equip a badge on your Taste page");
   var ACHIEVEMENTS = Object.freeze(defs);
   var ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));
   var byAchievementId = new Map(defs.map((d) => [d.id, d]));
@@ -16716,7 +16746,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
 
   // src/ui/closing.js
-  var panelOpen = (ui3) => Boolean(ui3.sheet || ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit);
+  var panelOpen = (ui3) => Boolean(ui3.sheet || ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit || ui3.badgeCase);
   var MARK = "mmPanel";
   var marked = () => {
     try {
@@ -16821,7 +16851,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
       const r = from?.getBoundingClientRect?.();
       ui3.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
-      Object.assign(ui3, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
+      Object.assign(ui3, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null, badgeCase: null });
       if (store2.state.platform === "web") {
         store2.getDetails(id).then((d) => {
           if (d) render2();
@@ -16835,7 +16865,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       render2();
     };
     const reallyClose = () => {
-      Object.assign(ui3, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
+      Object.assign(ui3, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null, badgeCase: null });
       render2();
     };
     let closeTimer = null;
@@ -16977,6 +17007,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           starter: null,
           settings: false,
           privacy: false,
+          badgeCase: null,
           justOpened: true
         });
         render2();
@@ -17027,15 +17058,33 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           render2();
         }
       },
-      "badge-pin": (d) => {
+      // Badges: open the badge case (yours, or a friend's when the button carries their id).
+      "badge-case": (d) => {
+        cancelClose();
+        const earnedAny = Object.keys(store2.state.me.badges || {}).length > 0;
+        Object.assign(ui3, {
+          badgeCase: { who: d.id || "" },
+          achFilter: !d.id && earnedAny ? "earned" : "all",
+          sheet: null,
+          starter: null,
+          settings: false,
+          privacy: false,
+          profileEdit: null,
+          justOpened: true
+        });
+        render2();
+      },
+      // Equip or take off one of your earned badges (up to 3, saved as profile.showcase).
+      "badge-equip": (d) => {
         const profile = store2.state.me.profile;
-        const pinned = profile.showcase.includes(d.id);
-        if (!pinned && profile.showcase.length >= 3) {
-          toast2("You can pin 3. Unpin one first.");
+        const on2 = profile.showcase.includes(d.id);
+        if (!on2 && !(d.id in (store2.state.me.badges || {}))) return;
+        if (!on2 && profile.showcase.length >= 3) {
+          toast2("All 3 slots are full. Take one off first.");
           return;
         }
-        const showcase = pinned ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
-        did(store2.patchMe({ profile: { ...profile, showcase } }), pinned ? "Unpinned" : "Pinned to your profile");
+        const showcase = on2 ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
+        did(store2.patchMe({ profile: { ...profile, showcase } }), on2 ? "Badge taken off" : "Badge equipped");
       },
       "ach-filter": (d) => {
         ui3.achFilter = d.id;
@@ -17473,7 +17522,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
     });
     document.addEventListener("keydown", (ev) => {
-      const panel2 = ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit;
+      const panel2 = ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit || ui3.badgeCase;
       if (ev.key === "Escape" && (ui3.sheet || panel2)) {
         close();
         return;
@@ -18353,37 +18402,90 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/achievements.js
+  var EQUIP_MAX = 3;
   var FILTERS2 = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
-  function tile(a, { isMe, pinned, earnedAt }) {
+  var ICON = Object.fromEntries(GROUPS.map(([g, , icon]) => [g, icon]));
+  var TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond" };
+  function equippedBadges(showcase = [], earned = {}) {
+    return showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned).slice(0, EQUIP_MAX);
+  }
+  var medal = (a) => `<span class="bdg-medal" aria-hidden="true"><span>${ICON[a.group] || "\u2605"}</span></span>`;
+  function badgeShelf({ earned = {}, showcase = [], isMe = false, friendId = "" }) {
+    const count2 = Object.keys(earned).filter((id) => byAchievementId.has(id)).length;
+    if (!isMe && !count2) return "";
+    const on2 = equippedBadges(showcase, earned);
+    if (!isMe && !on2.length) {
+      return `<div class="bdgs"><div class="sec-h"><h3 class="h3">Badges</h3></div>
+      <p class="sub">No badges equipped yet. <button class="link" data-action="badge-case" data-id="${esc(friendId)}">See all ${count2} earned</button></p></div>`;
+    }
+    const empty = isMe ? Array.from({ length: EQUIP_MAX - on2.length }, () => `<li><button class="bdg-slot" data-action="badge-case"
+      aria-label="Equip a badge"><span aria-hidden="true">+</span><small>${count2 ? "Equip a badge" : "Earn a badge"}</small></button></li>`).join("") : "";
+    return `<div class="bdgs">
+    <div class="sec-h"><h3 class="h3">Badges</h3>
+      <button class="btn sm" data-action="badge-case" data-id="${esc(friendId)}">${isMe ? "Badge case" : "All badges"} <span class="bdg-count">${count2}</span></button></div>
+    <ul class="bdg-row">${on2.map((a) => `<li class="bdg ${a.tier}" title="${esc(a.desc)}">
+      ${medal(a)}<span class="bdg-t"><b>${esc(a.name)}</b><span class="bdg-tier">${TIER_WORD[a.tier]}</span></span></li>`).join("")}${empty}</ul>
+  </div>`;
+  }
+  function tile(a, { isMe, equipped, earnedAt, full }) {
     const done = earnedAt != null || a.done;
     return `<li class="ach ${a.tier} ${done ? "done" : "locked"}">
-    <span class="ach-medal" aria-hidden="true"></span>
+    ${medal(a)}
     <span class="ach-b"><strong>${esc(a.name)}</strong>
       <span class="meta">${esc(a.desc)}</span>
       ${done ? `<span class="meta">${earnedAt ? `Earned ${esc(timeAgo(earnedAt))}` : "Earned"}</span>` : a.value != null ? `<span class="ach-bar" aria-label="${a.value} of ${a.goal}"><span style="width:${Math.round(a.progress * 100)}%"></span></span>
           <span class="meta">${a.value.toLocaleString("en-US")} / ${a.goal.toLocaleString("en-US")}</span>` : ""}
     </span>
-    ${isMe && done ? `<button class="btn xs${pinned ? " on" : ""}" data-action="badge-pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? "Pinned" : "Pin"}</button>` : ""}
+    ${isMe && done ? `<button class="btn xs${equipped ? " on" : ""}" data-action="badge-equip" data-id="${esc(a.id)}" aria-pressed="${equipped}"
+      ${!equipped && full ? `title="All ${EQUIP_MAX} slots are full. Take one off first."` : ""}>${equipped ? "Equipped" : "Equip"}</button>` : ""}
   </li>`;
   }
-  function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
+  function trophyGrid(done, { isMe, on: on2, earned }) {
+    const full = on2.length >= EQUIP_MAX;
+    return GROUPS.map(([g, label, icon]) => {
+      const items = done.filter((a) => a.group === g);
+      if (!items.length) return "";
+      return `<h4 class="bwall-h">${icon} ${esc(label)} <span class="meta">${items.length}</span></h4>
+      <ul class="bwall">${items.map((a) => {
+        const eq = on2.some((x) => x.id === a.id);
+        const when = earned[a.id];
+        const inner = `${medal(a)}<span class="bdg-t"><b>${esc(a.name)}</b><span class="bdg-tier">${eq ? "Equipped" : TIER_WORD[a.tier]}</span></span>`;
+        const tip = `${a.desc}${typeof when === "number" ? `. Earned ${timeAgo(when)}` : ""}`;
+        return `<li class="bdg ${a.tier}${eq ? " eq" : ""}">${isMe ? `<button class="bdg-pick" data-action="badge-equip" data-id="${esc(a.id)}" aria-pressed="${eq}" title="${esc(tip)}${!eq && full ? ". All 3 slots are full: take one off first" : ""}">${inner}</button>` : `<div class="bdg-pick" title="${esc(tip)}">${inner}</div>`}</li>`;
+      }).join("")}</ul>`;
+    }).join("");
+  }
+  function badgeCaseView(ctx2, { who = "" } = {}) {
     const ui3 = ctx2.ui;
+    const isMe = !who;
+    const doc = isMe ? ctx2.state.me : ctx2.state.people.get(who)?.doc || {};
+    const earned = doc.badges || {};
+    const showcase = doc.profile?.showcase || [];
+    const name = isMe ? "" : ctx2.profileOf?.(who)?.name || "Your friend";
+    const evaluated = isMe ? ctx2.achievements : null;
     const list2 = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
     const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list2.length;
     const total = ACHIEVEMENTS.length;
-    const pins = showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned);
-    const filter = ui3.achFilter || "all";
+    const on2 = equippedBadges(showcase, earned);
+    const filter = isMe ? ui3.achFilter || "all" : "all";
     const shown2 = list2.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
-    const next = evaluated ? upNext(evaluated, 4) : [];
+    const next = evaluated ? upNext(evaluated, 3) : [];
     const [latestId, latestAt] = Object.entries(earned).filter(([id, at]) => byAchievementId.has(id) && typeof at === "number").sort((a, b) => b[1] - a[1])[0] || [];
-    const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
-    return `<div class="achs">
-    <div class="sec-h"><h3 class="h3">Achievements</h3><span class="count">${earnedCount} of ${total}</span></div>
-    <span class="ach-total" role="img" aria-label="${Math.round(earnedCount / total * 100)}% of all achievements earned"><span style="width:${Math.round(earnedCount / total * 100)}%"></span></span>
+    const opts = (a) => ({ isMe, equipped: on2.some((x) => x.id === a.id), earnedAt: earned[a.id] ?? null, full: on2.length >= EQUIP_MAX });
+    const pct = Math.round(earnedCount / total * 100);
+    return `<div class="sheet-bg" data-action="close"></div>
+  <article class="sheet bcase" role="dialog" aria-modal="true" aria-labelledby="bcase-title">
+    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+    <h2 id="bcase-title">${isMe ? "Your badge case" : `${esc(name)}'s badges`}</h2>
+    <p class="sub">${isMe ? `Equip up to ${EQUIP_MAX} to flex on your Taste page. Friends see them.` : `The ones ${esc(name)} has earned.`}</p>
+    <div class="bcase-top">
+      <span class="ach-total" role="img" aria-label="${pct}% of all badges earned"><span style="width:${pct}%"></span></span>
+      <span class="meta"><b>${earnedCount}</b> of ${total} earned${isMe ? ` \xB7 <b>${on2.length}</b> of ${EQUIP_MAX} equipped` : ""}</span>
+    </div>
     ${latestId ? `<p class="meta ach-latest">Latest: <b>${esc(byAchievementId.get(latestId).name)}</b>, earned ${esc(timeAgo(latestAt))}</p>` : ""}
-    ${pins.length ? `<ul class="ach-list pins">${pins.map((a) => tile({ ...a, done: true }, opts(a))).join("")}</ul>` : isMe && earnedCount ? `<p class="meta">Pin up to 3 earned achievements to show them at the top of your profile.</p>` : ""}
-    ${next.length ? `<h4>Up next</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
-    ${evaluated ? `<div class="seg small">${FILTERS2.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
+    ${isMe ? `<div class="seg small">${FILTERS2.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
+    ${filter === "earned" || !isMe ? trophyGrid(list2.filter((a) => a.done), { isMe, on: on2, earned }) : `
+    ${next.length ? `<h4>Closest to earning</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
     ${GROUPS.map(([g, label, icon]) => {
       const items = shown2.filter((a) => a.group === g);
       if (!items.length) return "";
@@ -18395,9 +18497,9 @@ Reply with JSON only: {"summary": "..."}`;
           <span>${icon} ${esc(label)}</span><span class="meta">${doneHere}${allHere != null ? ` / ${allHere}` : ""} ${open ? "\u25B2" : "\u25BC"}</span></button>
         ${open ? `<ul class="ach-list">${items.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
       </div>`;
-    }).join("")}
-    ${!evaluated && !earnedCount ? `<p class="sub">No achievements yet.</p>` : ""}
-  </div>`;
+    }).join("")}`}
+    ${filter === "earned" && !earnedCount ? `<p class="sub">Nothing earned yet. Mark a movie Watched to get your first badge.</p>` : ""}
+  </article>`;
   }
 
   // src/logic/recap.js
@@ -18626,7 +18728,7 @@ Reply with JSON only: {"summary": "..."}`;
     directors: "Go-to directors",
     actors: "Favourite actors",
     favourites: "Highest rated",
-    achievements: "Achievements"
+    achievements: "Badges"
   };
   var sectionLabel = (key) => SECTION_LABELS[key] || key;
   function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null } = {}) {
@@ -18675,7 +18777,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `<h3 class="h3">Favourite four</h3>
     <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
   }
-  function tasteBlock(ctx2, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false, extraPanels = "" } = {}) {
+  function tasteBlock(ctx2, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, isMe = false, friendId = "", extraPanels = "" } = {}) {
     const goGenre = isMe ? (g) => `data-genre="${esc(g.name)}"` : null;
     const goName = isMe ? (g) => `data-q="${esc(g.name)}"` : null;
     const unrated = taste.watchedCount - taste.ratedCount;
@@ -18695,6 +18797,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `
     ${header(profile, taste)}
     ${favouriteFour(ctx2, profile, isMe)}
+    ${show("achievements") ? badgeShelf({ earned, showcase: profile.showcase || [], isMe, friendId }) : ""}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
       ${stat(taste.hours, "hours")}
@@ -18714,8 +18817,7 @@ Reply with JSON only: {"summary": "..."}`;
       <div class="row">${taste.favourites.map((f) => {
       const m = ctx2.byId.get(f.id);
       return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
-    }).join("")}</div>` : ""}
-    ${show("achievements") ? achievementsBlock(ctx2, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
+    }).join("")}</div>` : ""}`;
   }
   function progressLine(taste, entries, now) {
     if (!taste.watchedCount) return "";
@@ -18772,7 +18874,6 @@ Reply with JSON only: {"summary": "..."}`;
       summaryControl: control,
       profile,
       earned: state.me.badges,
-      evaluated: ctx2.achievements,
       isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx2, now) + blindSpotsPanel(taste) : ""
     })}
@@ -18828,7 +18929,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${vsList(ctx2, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
     </div>
 
-    ${tasteBlock(ctx2, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {} })}
+    ${tasteBlock(ctx2, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {}, friendId: id })}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">
@@ -19350,7 +19451,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
-      <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>
+      <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, the badges you've earned (and when), and the up to 3 you've equipped</li>
       ${web ? "<li>Your taste summary from the old MovieMarkey, if you brought your data over</li>" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
@@ -19373,12 +19474,12 @@ Reply with JSON only: {"summary": "..."}`;
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>
@@ -19479,7 +19580,7 @@ Reply with JSON only: {"summary": "..."}`;
       pending = false;
       if (store2.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh.length) return;
       const best = fresh[fresh.length - 1];
-      toast2(fresh.length === 1 ? `Achievement unlocked: ${best.name}` : `${fresh.length} achievements unlocked, including ${best.name}`);
+      toast2(fresh.length === 1 ? `Badge unlocked: ${best.name}` : `${fresh.length} badges unlocked, including ${best.name}`);
       play("mark");
       if (!motionOff()) popcorn();
     });
@@ -20318,6 +20419,8 @@ Reply with JSON only: {"summary": "..."}`;
     // quick-start posters on screen ("Show more movies" adds 12)
     profileEdit: null,
     // your taste page being customized (ui/profile-edit.js)
+    badgeCase: null,
+    // the badge case open over a Taste page: { who: "" for you, or a friend id }
     achFilter: "all",
     // achievements shown: all / earned / locked
     achOpen: /* @__PURE__ */ new Set(),
@@ -20459,7 +20562,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     let sheet = "";
     try {
-      sheet = ui2.settings ? settingsView(ctx2) : ui2.privacy ? privacyView(ui2, ctx2.state.platform === "web") : ui2.starter ? starterView(ui2.starter) : ui2.profileEdit ? profileEditView(ctx2, ui2.profileEdit) : ui2.sheet ? sheetView(ctx2, ui2.sheet) : "";
+      sheet = ui2.settings ? settingsView(ctx2) : ui2.privacy ? privacyView(ui2, ctx2.state.platform === "web") : ui2.starter ? starterView(ui2.starter) : ui2.profileEdit ? profileEditView(ctx2, ui2.profileEdit) : ui2.badgeCase ? badgeCaseView(ctx2, ui2.badgeCase) : ui2.sheet ? sheetView(ctx2, ui2.sheet) : "";
     } catch (e) {
       console.error(e);
       ui2.sheet = null;
