@@ -875,6 +875,48 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .ach-latest b{color:var(--ink)}
 .recap-month b{color:var(--ink)}
 
+/* Movie nights (ui/nights.js): the planner on a movie, and the list on the Friends tab */
+.night-set{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink)}
+.night-set svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--gold)}
+.night-set a{color:var(--gold)}
+.night-pick{border:0;margin:12px 0 0;padding:0;min-width:0}
+.night-pick legend{font-size:14px;color:var(--muted);padding:0;margin-bottom:6px}
+.night-pick{display:flex;flex-wrap:wrap;gap:8px}
+.night-pick legend{float:left;width:100%}
+.form label.night-friend{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 8px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer}
+.form label.night-friend input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gold)}
+.night-friend:has(input:checked){border-color:var(--gold);background:#ffd23f1f}
+.night-friend .av{width:26px;height:26px;font-size:13px}
+.nights{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.night{display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.night.new{border-color:var(--gold);box-shadow:0 0 0 4px #ffd23f1a}
+.night .poster.sm{width:92px}
+.night-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.night-when{display:flex;align-items:center;gap:8px;margin:0;color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.02em}
+.night-when svg{width:18px;height:18px;flex:none}
+.night-t{font-family:var(--disp);font-size:26px;line-height:1.1;letter-spacing:.01em}
+.night-note{margin:6px 0 0;color:var(--ink);font-style:italic;overflow-wrap:anywhere}
+.guests{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.guest{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+.guest .av{width:26px;height:26px;font-size:13px}
+.guest.going{border-color:#ffd23f80}
+.guest.no{opacity:.6}
+.night-chat{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.says-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px;max-height:220px;overflow-y:auto}
+.says-list li{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.says-list .say{color:var(--ink)}
+.says-list .meta{font-size:12.5px;margin-left:4px}
+.says-list .say-x{min-height:0;padding:0 0 0 6px;font-size:12.5px}
+.night-say{display:flex;gap:8px;align-items:center}
+.night-say input{flex:1;min-width:0}
+.night-say .btn{flex:none;padding:10px 12px}
+@media (max-width:520px){
+  .night{padding:12px;gap:12px}
+  .night .poster.sm{width:64px}
+  .night-t{font-size:22px}
+  .night .btns .btn{flex:1 1 auto}
+}
+
 /* The movie page (the sheet that opens over any tab). Only rules for things inside .sheet
    live here, so nothing in this file can change another screen. */
 .sheet:focus{outline:0}
@@ -1179,6 +1221,16 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (!raw || !isSafeId(raw.movieId) || typeof raw.to !== "string") return null;
     return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
   }
+  var REPLIES = /* @__PURE__ */ new Set(["invited", "going", "no"]);
+  function validateNight(raw, id) {
+    if (!raw || !isSafeId(id) || !isSafeId(raw.host) || !isSafeId(raw.movieId)) return null;
+    const at = num(raw.at, 1, 864e13);
+    if (!at) return null;
+    const seen = /* @__PURE__ */ new Set();
+    const invites = (Array.isArray(raw.invites) ? raw.invites : []).slice(0, 50).filter((i) => i && isSafeId(i.person) && i.person !== raw.host && !seen.has(i.person) && seen.add(i.person)).map((i) => ({ person: i.person, reply: REPLIES.has(i.reply) ? i.reply : "invited" }));
+    const comments = (Array.isArray(raw.comments) ? raw.comments : []).slice(-200).filter((c) => c && isSafeId(c.id) && isSafeId(c.person) && text(c.text, 280).trim()).map((c) => ({ id: c.id, person: c.person, text: text(c.text, 280).trim(), at: time(c.at) })).sort((a, b) => a.at - b.at);
+    return { id, host: raw.host, movieId: raw.movieId, at, note: text(raw.note, 280).trim(), invites, comments };
+  }
   var YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
   function youtubeId(v) {
     return typeof v === "string" && YOUTUBE_ID.test(v) ? v : "";
@@ -1336,6 +1388,68 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;
   }
 
+  // src/logic/nights.js
+  var NIGHT_LASTS = 4 * 60 * 60 * 1e3;
+  var NIGHT_KEPT = 24 * 60 * 60 * 1e3;
+  var MAX_GUESTS = 20;
+  var NOTE_MAX = 280;
+  var COMMENT_MAX = 280;
+  var YEAR = 365 * 24 * 60 * 60 * 1e3;
+  var isOver = (night, now = Date.now()) => night.at + NIGHT_LASTS < now;
+  function upcomingNights(nights, meId, now = Date.now()) {
+    return (nights || []).filter((n) => !isOver(n, now) && (n.host === meId || n.invites.some((i) => i.person === meId))).map((n) => {
+      const mine2 = n.invites.find((i) => i.person === meId);
+      return {
+        ...n,
+        hosting: n.host === meId,
+        myReply: mine2 ? mine2.reply : null,
+        going: n.invites.filter((i) => i.reply === "going").map((i) => i.person),
+        cant: n.invites.filter((i) => i.reply === "no").map((i) => i.person),
+        waiting: n.invites.filter((i) => i.reply === "invited").map((i) => i.person)
+      };
+    }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  }
+  function waitingOnMe(nights, meId, now = Date.now()) {
+    return upcomingNights(nights, meId, now).filter((n) => n.myReply === "invited").length;
+  }
+  function checkNight({ at, invite: invite2, friends }, now = Date.now()) {
+    if (!Number.isFinite(at)) return "Pick a day and a time.";
+    if (at < now - 5 * 60 * 1e3) return "That time has already passed. Pick a later one.";
+    if (at > now + YEAR) return "That's more than a year away. Pick a closer day.";
+    const list2 = [...new Set(invite2 || [])];
+    if (!list2.length) return "Pick at least one friend to invite.";
+    if (list2.length > MAX_GUESTS) return `You can invite up to ${MAX_GUESTS} friends.`;
+    const mine2 = new Set(friends || []);
+    if (!list2.every((id) => mine2.has(id))) return "You can only invite friends.";
+    return "";
+  }
+  var pad = (n) => String(n).padStart(2, "0");
+  function toLocalInput(ms) {
+    const d = new Date(ms);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function defaultNightTime(now = Date.now()) {
+    const d = new Date(now);
+    if (d.getHours() >= 19) d.setDate(d.getDate() + 1);
+    d.setHours(20, 0, 0, 0);
+    return toLocalInput(d.getTime());
+  }
+  function fromLocalInput(text2) {
+    return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(text2)) ? new Date(text2).getTime() : NaN;
+  }
+  function whenText(at, now = Date.now()) {
+    const d = new Date(at);
+    const time2 = d.toLocaleTimeString(void 0, { hour: "numeric", minute: "2-digit" });
+    const dayStart = (ms) => {
+      const x = new Date(ms);
+      x.setHours(0, 0, 0, 0);
+      return x.getTime();
+    };
+    const days = Math.round((dayStart(at) - dayStart(now)) / 864e5);
+    const day = days === 0 ? d.getHours() >= 17 ? "Tonight" : "Today" : days === 1 ? "Tomorrow" : d.toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric", ...days > 300 || days < 0 ? { year: "numeric" } : {} });
+    return `${day} \xB7 ${time2}`;
+  }
+
   // src/store/store.js
   var MAX_PEOPLE = 30;
   var SAVE_DELAY = 500;
@@ -1364,8 +1478,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       // movieId -> { link, stream, free, buy } or null: where to watch, this visit only (v2)
       posters: /* @__PURE__ */ new Map(),
       // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
-      tmdbIds: /* @__PURE__ */ new Map()
+      tmdbIds: /* @__PURE__ */ new Map(),
       // movieId -> its TMDB number, for the link on its card (v2 only)
+      nights: [],
+      // movie nights I host or am invited to (v2 only)
+      nightsOn: false
+      // can movie nights be planned here? (only where the database has them)
     };
     const listeners = /* @__PURE__ */ new Set();
     state.rev = 0;
@@ -1544,6 +1662,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           }
           emit();
         });
+        if (adapter.watchNights) {
+          state.nightsOn = true;
+          adapter.watchNights((rows) => {
+            state.nights = rows.map(({ id, data }) => validateNight(data, id)).filter(Boolean);
+            emit();
+          });
+        }
       },
       names: (ids) => adapter ? adapter.names(ids) : Promise.resolve({}),
       // Each change returns false if it couldn't be made (still loading, or read-only).
@@ -1595,6 +1720,82 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           await retryOnce(() => adapter.sendRec(state.meId, { to, movieId, note: String(note || "").slice(0, 280), at: Date.now() }));
           return true;
         } catch (e) {
+          problem(e);
+          return false;
+        }
+      },
+      // ---- movie nights (v2) ----
+      // Plan one: a movie, a time, a note and the friends to invite. Returns "" when it's
+      // saved, or what went wrong in plain words.
+      async planNight({ movieId, at, note, invite: invite2 }) {
+        if (!canChange() || !state.nightsOn) return "Movie nights can't be saved right now.";
+        if (!isSafeId(movieId)) return "That movie can't be planned.";
+        const friends = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
+        const list2 = [...new Set(invite2 || [])];
+        const wrong = checkNight({ at, invite: list2, friends });
+        if (wrong) return wrong;
+        const night = { id: crypto.randomUUID(), movieId, at, note: text(String(note || ""), 280).trim(), invite: list2 };
+        try {
+          await retryOnce(() => adapter.planNight(state.meId, night));
+          return "";
+        } catch (e) {
+          if (e?.code === "invalid_argument") return "That night couldn't be saved. Check everyone you picked is still your friend.";
+          problem(e);
+          return "That night didn't save. Check your connection and try again.";
+        }
+      },
+      // Your answer to an invite: "going", "no" (can't make it) or "invited" (undecided again).
+      async replyNight(nightId, reply) {
+        if (!canChange() || !["going", "no", "invited"].includes(reply)) return false;
+        const before = state.nights;
+        state.nights = before.map((n) => n.id !== nightId ? n : { ...n, invites: n.invites.map((i) => i.person === state.meId ? { ...i, reply } : i) });
+        emit();
+        try {
+          await retryOnce(() => adapter.replyNight(state.meId, nightId, reply));
+          return true;
+        } catch (e) {
+          state.nights = before;
+          problem(e);
+          return false;
+        }
+      },
+      async cancelNight(nightId) {
+        if (!canChange() || !state.nights.some((n) => n.id === nightId && n.host === state.meId)) return false;
+        const before = state.nights;
+        state.nights = before.filter((n) => n.id !== nightId);
+        emit();
+        try {
+          await retryOnce(() => adapter.cancelNight(state.meId, nightId));
+          return true;
+        } catch (e) {
+          state.nights = before;
+          problem(e);
+          return false;
+        }
+      },
+      // The night's chat: short text only, seen by the host and the people invited.
+      async sayInNight(nightId, words) {
+        const said = text(String(words || ""), 280).trim();
+        if (!canChange() || !said || !state.nights.some((n) => n.id === nightId)) return false;
+        try {
+          await retryOnce(() => adapter.sayInNight(state.meId, nightId, said));
+          return true;
+        } catch (e) {
+          problem(e);
+          return false;
+        }
+      },
+      async unsayInNight(nightId, commentId) {
+        const night = state.nights.find((n) => n.id === nightId);
+        if (!canChange() || !night?.comments.some((c) => c.id === commentId && c.person === state.meId)) return false;
+        const before = state.nights;
+        state.nights = before.map((n) => n.id !== nightId ? n : { ...n, comments: n.comments.filter((c) => c.id !== commentId) });
+        emit();
+        try {
+          await retryOnce(() => adapter.unsayInNight(state.meId, commentId));
+          return true;
+        } catch (e) {
+          state.nights = before;
           problem(e);
           return false;
         }
@@ -1673,6 +1874,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         }
         state.me = emptyMe();
         state.myReviews = {};
+        state.nights = [];
         emit();
         return true;
       },
@@ -12920,20 +13122,20 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
     const byId = new Map(movies.map((m) => [m.id, m]));
-    const mine = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
-    const myAvg = baseline(mine.map((x) => x.rating));
+    const mine2 = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
+    const myAvg = baseline(mine2.map((x) => x.rating));
     const dislikes = Object.keys(hidden || {}).map((id) => byId.get(id)).filter(Boolean).map((movie) => ({ movie, rating: myAvg + WEIGHTS.notInterested, w: WEIGHTS.notInterestedWeight }));
-    const signals = [...mine, ...dislikes];
+    const signals = [...mine2, ...dislikes];
     const seeds = starterSeeds(starter);
     const P2 = WEIGHTS.proof;
     const genreAff = affinity(signals, (m) => m.genres, myAvg, seeds.genres, P2.genre);
     const mixOf = mixScorer(affinity(signals, (m) => [mixKey(m.genres)], myAvg, {}, P2.genreMix));
     const directorAff = affinity(signals, (m) => [m.director], myAvg, {}, P2.director);
     const actorAff = affinity(signals, actorsOf, myAvg, {}, P2.actor);
-    const decadeAff = affinity(mine, (m) => [decadeOf(m.year)], myAvg, seeds.decades, P2.decade);
+    const decadeAff = affinity(mine2, (m) => [decadeOf(m.year)], myAvg, seeds.decades, P2.decade);
     const ageAff = affinity(signals, ageOf, myAvg, {}, P2.ageRating);
     const place = new Map(movies.map((m, i) => [m.id, i]));
-    const loved = mine.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
+    const loved = mine2.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
     const friendData = friends.map((f) => {
       const fr = rated(f.entries);
       return {
@@ -13224,6 +13426,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
     left: P('<path d="M15 5l-7 7 7 7"/>'),
     right: P('<path d="M9 5l7 7-7 7"/>'),
+    calendar: P('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
     spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
   };
 
@@ -13259,14 +13462,14 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/logic/friends.js
   function relationships(meId, me, people) {
-    const mine = new Set(me.friends || []);
+    const mine2 = new Set(me.friends || []);
     const ignored = new Set(me.ignored || []);
     const out = { friends: [], incoming: [], outgoing: [], others: [] };
     for (const [id, p] of people) {
       if (id === meId || !p.doc?.joinedAt) continue;
       const theyAdded = (p.doc.friends || []).includes(meId);
-      if (mine.has(id) && theyAdded) out.friends.push(id);
-      else if (mine.has(id)) out.outgoing.push(id);
+      if (mine2.has(id) && theyAdded) out.friends.push(id);
+      else if (mine2.has(id)) out.outgoing.push(id);
       else if (theyAdded && !ignored.has(id)) out.incoming.push(id);
       else out.others.push(id);
     }
@@ -13360,11 +13563,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var SAME_DIRECTOR_MAX = 4;
   function moreLikeThis(movie, movies, { skip = () => false, liking = () => 0, limit = 12 } = {}) {
     if (!movie) return [];
-    const mine = new Set(movie.genres || []);
+    const mine2 = new Set(movie.genres || []);
     const close = [];
     for (const m of movies) {
       if (!m || m.id === movie.id) continue;
-      if (!(m.genres || []).some((g) => mine.has(g))) continue;
+      if (!(m.genres || []).some((g) => mine2.has(g))) continue;
       const sim = similarity(movie, m);
       if (sim < ALIKE_ENOUGH || skip(m)) continue;
       close.push({ movie: m, sim: Math.round(sim * 100) / 100, like: Number(liking(m.id)) || 0 });
@@ -14877,6 +15080,200 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return key === "/" || key === "m" ? key : "";
   }
 
+  // src/ui/nights.js
+  var on = (ctx2) => ctx2.state.nightsOn && ctx2.state.mode === "shared";
+  var mine = (ctx2) => upcomingNights(ctx2.state.nights, ctx2.state.meId);
+  function nightQuick(ctx2, movie) {
+    if (!on(ctx2) || !ctx2.friends.length) return "";
+    return `<button class="qbtn" data-open="${esc(movie.id)}" data-night-plan="${esc(movie.id)}" aria-label="Plan a movie night for ${esc(movie.title)}" data-tip="Plan a movie night">${ICONS.calendar}</button>`;
+  }
+  function nightBlock(ctx2, id) {
+    if (!on(ctx2)) return "";
+    const planned = mine(ctx2).filter((n) => n.movieId === id);
+    const form = ctx2.ui.night?.id === id ? ctx2.ui.night : null;
+    const already = planned.map((n) => `<p class="night-set">${ICONS.calendar}<span><b>${esc(whenText(n.at))}</b> \xB7 ${n.hosting ? "you're hosting" : `${esc(ctx2.nameOf(n.host))} is hosting`}. <a href="#friends" data-night-go>See it on Friends</a></span></p>`).join("");
+    if (!ctx2.friends.length) {
+      return `<div class="blk"><h3>Movie night</h3>
+      <p class="sub">Plan a night to watch this with friends. <a href="#friends" data-night-go>Add a friend</a> first, then you can invite them.</p></div>`;
+    }
+    if (!form) {
+      return `<div class="blk"><h3>Movie night</h3>${already}
+      <p class="sub">Pick a night to watch this and invite friends.</p>
+      <button class="btn sm" data-night-plan="${esc(id)}">${ICONS.calendar}<span>Plan a movie night</span></button></div>`;
+    }
+    const picked = new Set(form.invite);
+    return `<form class="blk form night-form" id="night-form" data-night-form="${esc(id)}">
+    <h3>Plan a movie night</h3>
+    <div class="two">
+      <label>When<input id="night-when" type="datetime-local" data-night-field="when" value="${esc(form.when)}" min="${esc(toLocalInput(Date.now()))}" required></label>
+      <label>Note (optional)<input id="night-note" data-night-field="note" maxlength="${NOTE_MAX}" value="${esc(form.note)}" placeholder="My place. Bring snacks."></label>
+    </div>
+    <fieldset class="night-pick"><legend>Who's invited?</legend>
+      ${ctx2.friends.map((f) => `<label class="night-friend"><input type="checkbox" data-night-invite="${esc(f.id)}"${picked.has(f.id) ? " checked" : ""}>${avatar(ctx2.profileOf(f.id))}<span>${esc(ctx2.nameOf(f.id))}</span></label>`).join("")}
+    </fieldset>
+    ${form.error ? `<p class="sub err" role="alert">${esc(form.error)}</p>` : ""}
+    <div class="btns"><button class="btn sm pri" type="submit"${form.saving ? " disabled" : ""}>${ICONS.calendar}<span>${form.saving ? "Saving\u2026" : "Save movie night"}</span></button>
+      <button class="btn sm" type="button" data-night-act="form-close">Never mind</button></div>
+    <p class="meta">Only you and the friends you invite can see this night. They'll find it on their Friends tab.</p>
+  </form>`;
+  }
+  function nightsSection(ctx2) {
+    if (!on(ctx2)) return "";
+    const list2 = mine(ctx2);
+    if (!list2.length) {
+      return ctx2.friends.length ? `<h3 class="h3">Movie nights</h3>
+      <p class="sub">Nothing planned yet. Open any movie and tap <b>Plan a movie night</b> to pick a time and invite friends.</p>` : "";
+    }
+    return `<h3 class="h3" id="nights">Movie nights</h3><ul class="nights">${list2.map((n) => nightCard(ctx2, n)).join("")}</ul>`;
+  }
+  var REPLY_WORD = { going: "going", no: "can't make it", invited: "hasn't answered" };
+  function nightCard(ctx2, n) {
+    const m = ctx2.byId.get(n.movieId);
+    const id = esc(n.id);
+    const title = m ? esc(m.title) : "A movie";
+    const guests = n.invites.map((i) => {
+      const you = i.person === ctx2.state.meId;
+      return `<li class="guest ${i.reply}">${avatar(ctx2.profileOf(i.person))}<span><b>${you ? "You" : esc(ctx2.nameOf(i.person))}</b> <span class="meta">${you && i.reply === "invited" ? "haven't answered" : REPLY_WORD[i.reply]}</span></span></li>`;
+    }).join("");
+    const answer = n.hosting ? `<button class="btn sm" data-night-act="cancel" data-night="${id}">Cancel this night</button>` : `<button class="btn sm${n.myReply === "going" ? " pri" : ""}" data-night-act="reply" data-reply="going" data-night="${id}" aria-pressed="${n.myReply === "going"}">${n.myReply === "going" ? "\u2713 Going" : "Going"}</button>
+       <button class="btn sm${n.myReply === "no" ? " pri" : ""}" data-night-act="reply" data-reply="no" data-night="${id}" aria-pressed="${n.myReply === "no"}">${n.myReply === "no" ? "\u2713 Can't make it" : "Can't make it"}</button>`;
+    const confirm = ctx2.ui.nightCancel === n.id;
+    return `<li class="night${n.myReply === "invited" ? " new" : ""}">
+    ${m ? poster(m, { size: "sm" }) : ""}
+    <div class="night-b">
+      <p class="night-when">${ICONS.calendar}<span>${esc(whenText(n.at))}</span></p>
+      <strong class="night-t">${title}</strong>
+      <span class="meta">${n.hosting ? "You're hosting" : `${esc(ctx2.nameOf(n.host))} invited you`} \xB7 ${n.going.length} going${m?.runtime ? ` \xB7 ${m.runtime} min` : ""}</span>
+      ${n.note ? `<p class="night-note">\u201C${esc(n.note)}\u201D</p>` : ""}
+      <ul class="guests"><li class="guest going">${avatar(ctx2.profileOf(n.host))}<span><b>${n.hosting ? "You" : esc(ctx2.nameOf(n.host))}</b> <span class="meta">hosting</span></span></li>${guests}</ul>
+      ${confirm ? `<div class="btns"><span class="sub">Cancel it for everyone? The chat goes too.</span>
+          <button class="btn sm danger-btn" data-night-act="cancel-yes" data-night="${id}">Yes, cancel it</button>
+          <button class="btn sm" data-night-act="cancel-no">Keep it</button></div>` : `<div class="btns">${answer}</div>`}
+      ${chat(ctx2, n)}
+    </div>
+  </li>`;
+  }
+  function chat(ctx2, n) {
+    const id = esc(n.id);
+    const draft = ctx2.ui.nightDrafts?.[n.id] || "";
+    return `<div class="night-chat">
+    ${n.comments.length ? `<ul class="says-list" id="night-chat-${id}">${n.comments.map((c) => {
+      const you = c.person === ctx2.state.meId;
+      return `<li class="${you ? "me" : ""}"><b>${you ? "You" : esc(ctx2.nameOf(c.person))}</b> <span class="say">${esc(c.text)}</span>
+        <span class="meta">${esc(new Date(c.at).toLocaleTimeString(void 0, { hour: "numeric", minute: "2-digit" }))}</span>
+        ${you ? `<button class="link say-x" data-night-act="unsay" data-night="${id}" data-comment="${esc(c.id)}" aria-label="Delete your message">Delete</button>` : ""}</li>`;
+    }).join("")}</ul>` : ""}
+    <form class="night-say" data-night-say="${id}">
+      <label class="sr" for="night-say-${id}">Message everyone in this movie night</label>
+      <input id="night-say-${id}" data-night-draft="${id}" maxlength="${COMMENT_MAX}" autocomplete="off" placeholder="Say something about the night" value="${esc(draft)}">
+      <button class="btn sm" type="submit" aria-label="Send">${ICONS.send}</button>
+    </form>
+  </div>`;
+  }
+  function bindNights({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    const openForm = (id) => {
+      if (ui3.night?.id !== id) ui3.night = { id, when: defaultNightTime(), note: "", invite: [], saving: false, error: "" };
+      render2();
+      setTimeout(() => document.getElementById("night-form")?.scrollIntoView?.({ block: "center", behavior: "smooth" }), 260);
+    };
+    document.addEventListener("click", (ev) => {
+      const plan = ev.target.closest("[data-night-plan]");
+      if (plan) {
+        play("click");
+        openForm(plan.dataset.nightPlan);
+        return;
+      }
+      if (ev.target.closest("[data-night-go]")) {
+        Object.assign(ui3, { sheet: null, friend: null });
+        render2();
+        return;
+      }
+      const t = ev.target.closest("[data-night-act]");
+      if (!t) return;
+      const d = t.dataset;
+      play("click");
+      if (d.nightAct === "form-close") {
+        ui3.night = null;
+        render2();
+      }
+      if (d.nightAct === "reply") {
+        const now = mineOf(d.night)?.myReply;
+        const reply = now === d.reply ? "invited" : d.reply;
+        store2.replyNight(d.night, reply).then((ok) => toast2(!ok ? "That didn't save. Try again." : reply === "going" ? "You're going!" : reply === "no" ? "Marked as can't make it" : "Answer cleared"));
+      }
+      if (d.nightAct === "cancel") {
+        ui3.nightCancel = d.night;
+        render2();
+      }
+      if (d.nightAct === "cancel-no") {
+        ui3.nightCancel = null;
+        render2();
+      }
+      if (d.nightAct === "cancel-yes") {
+        ui3.nightCancel = null;
+        store2.cancelNight(d.night).then((ok) => toast2(ok ? "Movie night cancelled" : "That didn't cancel. Try again."));
+      }
+      if (d.nightAct === "unsay") store2.unsayInNight(d.night, d.comment);
+    });
+    const mineOf = (nightId) => upcomingNights(store2.state.nights, store2.state.meId).find((n) => n.id === nightId);
+    document.addEventListener("input", (ev) => {
+      const t = ev.target;
+      if (t.dataset?.nightField && ui3.night) ui3.night[t.dataset.nightField] = t.value;
+      if (t.dataset?.nightDraft) ui3.nightDrafts = { ...ui3.nightDrafts, [t.dataset.nightDraft]: t.value };
+    });
+    document.addEventListener("change", (ev) => {
+      const id = ev.target.dataset?.nightInvite;
+      if (!id || !ui3.night) return;
+      const set = new Set(ui3.night.invite);
+      if (ev.target.checked) set.add(id);
+      else set.delete(id);
+      ui3.night.invite = [...set];
+      ui3.night.error = set.size > MAX_GUESTS ? `You can invite up to ${MAX_GUESTS} friends.` : "";
+      render2();
+    });
+    document.addEventListener("submit", async (ev) => {
+      const form = ev.target;
+      if (form.dataset?.nightForm && ui3.night) {
+        ev.preventDefault();
+        const f = ui3.night;
+        const at = fromLocalInput(f.when);
+        const wrong = checkNight({ at, invite: f.invite, friends: getCtx2().rel.friends });
+        if (wrong) {
+          f.error = wrong;
+          render2();
+          return;
+        }
+        f.saving = true;
+        f.error = "";
+        render2();
+        const problem = await store2.planNight({ movieId: f.id, at, note: f.note, invite: f.invite });
+        if (problem) {
+          f.saving = false;
+          f.error = problem;
+          render2();
+          return;
+        }
+        ui3.night = null;
+        play("chime");
+        toast2("Movie night planned! Your friends will see it on their Friends tab.");
+        render2();
+      }
+      if (form.dataset?.nightSay) {
+        ev.preventDefault();
+        const nightId = form.dataset.nightSay;
+        const words = (ui3.nightDrafts?.[nightId] ?? form.querySelector("input")?.value ?? "").trim();
+        if (!words) return;
+        ui3.nightDrafts = { ...ui3.nightDrafts, [nightId]: "" };
+        render2();
+        if (!await store2.sayInNight(nightId, words)) {
+          ui3.nightDrafts = { ...ui3.nightDrafts, [nightId]: words };
+          toast2("That didn't send. Try again.");
+          render2();
+        }
+      }
+    });
+  }
+
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
   function runtimeText3(mins2) {
@@ -14951,6 +15348,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const markBtn = marked2 ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
     const qa = !quick || quick === "mark" && watched ? "" : `<div class="qa">${markBtn}
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
+      ${nightQuick(ctx2, movie)}
     </div>`;
     return `<div class="card">${poster(movie, { badge })}${qa}
     ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
@@ -15129,13 +15527,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const f = ctx2.ui.filters;
     const picked = f.people.map((p) => p.toLowerCase());
     return findPeople(ctx2.movies, q2).filter((p) => !picked.includes(p.name.toLowerCase())).map((p, i) => {
-      const mine = p.movies.filter((m) => matches(m, f, ctx2.state.me.entries, fame2));
-      if (!mine.length) return "";
+      const mine2 = p.movies.filter((m) => matches(m, f, ctx2.state.me.entries, fame2));
+      if (!mine2.length) return "";
       return shelf({
         id: `srow-p${i}`,
         title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
-        more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num2(mine.length)}</button>` : "",
-        cards: mine.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx2, m))
+        more: mine2.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num2(mine2.length)}</button>` : "",
+        cards: mine2.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx2, m))
       });
     }).join("");
   }
@@ -15172,7 +15570,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function panel(ctx2, total) {
     const f = ctx2.ui.filters;
-    const on = (cond) => cond ? "on" : "";
+    const on2 = (cond) => cond ? "on" : "";
     const extras = f.extras || [];
     return `<div class="fpanel">
     <div class="fhead2"><h3>Genres</h3>
@@ -15180,7 +15578,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
       </div>` : ""}</div>
-    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on2(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
     <h3>Actor or director</h3>
     <div class="padd">
@@ -15190,10 +15588,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
 
     <h3>Decade</h3>
-    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on2(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
     <h3>Quick picks</h3>
-    <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
+    <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on2(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
     ${extras.includes("gems") ? `<p class="meta fnote">Hidden gems are the less famous movies: not the ones everybody knows, not the ones nobody rated. Sort by Markey's guess to see yours first.</p>` : ""}
 
     <h3>Status</h3>
@@ -16643,10 +17041,10 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function rateCard(ctx2, m) {
     const e = ctx2.state.me.entries[m.id];
-    const mine = e?.s === "watched" ? e.r : null;
+    const mine2 = e?.s === "watched" ? e.r : null;
     const btn = (kind, label, icon) => {
-      const on = mine === QUICK_RATINGS[kind];
-      return `<button class="rbtn ${kind}${on ? " on" : ""}" data-quick="${kind}" data-id="${esc(m.id)}" aria-pressed="${on}" aria-label="${label}: ${esc(m.title)}" title="${label}">${icon}</button>`;
+      const on2 = mine2 === QUICK_RATINGS[kind];
+      return `<button class="rbtn ${kind}${on2 ? " on" : ""}" data-quick="${kind}" data-id="${esc(m.id)}" aria-pressed="${on2}" aria-label="${label}: ${esc(m.title)}" title="${label}">${icon}</button>`;
     };
     return `<div class="rate-card">${poster(m, { badge: ctx2.badge(m.id) })}
     <div class="rbtns">${btn("love", "Loved it", ICONS.heart)}${btn("like", "Liked it", ICONS.like)}${btn("nope", "Not for me", ICONS.nope)}</div></div>`;
@@ -16852,7 +17250,7 @@ Reply with JSON only: {"summary": "..."}`;
     while (bits.length % 8) bits.push(0);
     const data = [];
     for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
-    for (let pad = 236; data.length < cap; pad ^= 236 ^ 17) data.push(pad);
+    for (let pad2 = 236; data.length < cap; pad2 ^= 236 ^ 17) data.push(pad2);
     const nBlocks = BLOCKS[ver], eccLen = ECC_PER_BLOCK[ver];
     const total = Math.floor(rawModules(ver) / 8);
     const nShort = nBlocks - total % nBlocks;
@@ -17420,10 +17818,10 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="reviews">${shown2.slice(0, 60).map((r) => {
       const m = ctx2.byId.get(r.movieId);
       if (!m) return "";
-      const mine = ctx2.state.me.entries[r.movieId];
+      const mine2 = ctx2.state.me.entries[r.movieId];
       return `<li>${poster(m, { size: "xs" })}
         <div class="rv"><strong>${esc(m.title)}</strong> <span class="gold">${esc(starText(r.rating))}</span>
-          ${mine?.s === "watched" && mine.r ? `<span class="meta you-gave">you: ${esc(starText(mine.r))}</span>` : ""}
+          ${mine2?.s === "watched" && mine2.r ? `<span class="meta you-gave">you: ${esc(starText(mine2.r))}</span>` : ""}
           <span class="meta"> ${esc(timeAgo(r.at))}</span>
           ${r.locked ? `<p class="locked">${ICONS.lock}<span>Watch it to read this review</span></p>` : r.review ? `<p>${esc(r.review)}</p>` : ""}
         </div></li>`;
@@ -17463,6 +17861,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${ctx2.ui.friendLink ? `<input class="field" readonly value="${esc(ctx2.ui.friendLink)}" aria-label="Your friend link">` : ""}
     ${invitedCard(ctx2)}
     ${requests(ctx2)}
+    ${nightsSection(ctx2)}
     ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
     ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>`}
@@ -17575,8 +17974,8 @@ Reply with JSON only: {"summary": "..."}`;
     if (!feed.length) return ctx2.friends.length ? `<h3 class="h3">Lately</h3><p class="sub">Quiet lately. Nothing new from your friends in the last 30 days.</p>` : "";
     return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
       const m = ctx2.byId.get(e.movieId);
-      const mine = ctx2.state.me.entries[e.movieId];
-      const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine?.s === "watched" && mine.r ? ` <span class="meta">(you: ${esc(starText(mine.r))})</span>` : ""}` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
+      const mine2 = ctx2.state.me.entries[e.movieId];
+      const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine2?.s === "watched" && mine2.r ? ` <span class="meta">(you: ${esc(starText(mine2.r))})</span>` : ""}` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
       return `<li><button class="feed-i" data-open="${esc(m.id)}">
       ${avatar(ctx2.profileOf(e.who))}
       <span class="feed-t"><b>${esc(ctx2.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
@@ -17634,7 +18033,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/sheet.js
-  var whenText = (ms) => {
+  var whenText2 = (ms) => {
     const t = timeAgo(ms);
     return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
   };
@@ -17700,7 +18099,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(trailer)}" target="_blank" rel="noopener noreferrer" aria-label="Watch trailer (opens YouTube in a new tab)">${ICONS.play}<span>Watch trailer</span></a>` : ""}
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener noreferrer" ${state.watch?.get(id) ? `data-sheet="watch" title="See the list below"` : `title="Opens JustWatch in a new tab" aria-label="Where to watch (opens JustWatch in a new tab)"`}>${trailer ? "" : ICONS.play}<span>Where to watch</span><span class="ext" aria-hidden="true">${state.watch?.get(id) ? "\u2193" : "\u2197"}</span></a>
     </div>
-    ${status && e.at ? `<p class="meta when">${status === "watched" ? "You watched this" : "Marked"} ${esc(whenText(e.at))}</p>` : ""}
+    ${status && e.at ? `<p class="meta when">${status === "watched" ? "You watched this" : "Marked"} ${esc(whenText2(e.at))}</p>` : ""}
     ${status ? removeButton(ctx2, id, e) : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
@@ -17717,6 +18116,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
     ${triggersBlock(ctx2, id)}
     ${friendsBlock(ctx2, id, status)}
+    ${nightBlock(ctx2, id)}
     ${moreBlock(ctx2, m)}
     ${sendBlock(ctx2, id)}`;
   }
@@ -17840,6 +18240,7 @@ Reply with JSON only: {"summary": "..."}`;
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
+      ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
       ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
@@ -17859,6 +18260,7 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain">
       ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
+      <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
       <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
@@ -17937,8 +18339,8 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>What your page shows</h3>
     <p class="meta">Tap to hide or show a section.</p>
     <div class="gpick">${PROFILE_SECTIONS.map((s) => {
-      const on = !draft.hide.includes(s);
-      return `<button class="chip${on ? " on" : ""}" data-action="pe-section" data-id="${s}" aria-pressed="${on}">${on ? "\u2713 " : ""}${esc(sectionLabel(s))}</button>`;
+      const on2 = !draft.hide.includes(s);
+      return `<button class="chip${on2 ? " on" : ""}" data-action="pe-section" data-id="${s}" aria-pressed="${on2}">${on2 ? "\u2713 " : ""}${esc(sectionLabel(s))}</button>`;
     }).join("")}</div>
 
     <div class="btns"><button class="btn pri" data-action="pe-save">Save</button>
@@ -17970,9 +18372,9 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/settings.js
   var AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
-  var toggle2 = (id, on, label, sub = "") => `<label class="tgl" for="${id}">
+  var toggle2 = (id, on2, label, sub = "") => `<label class="tgl" for="${id}">
   <span><b>${label}</b>${sub ? `<span class="meta">${sub}</span>` : ""}</span>
-  <input type="checkbox" id="${id}" ${on ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
+  <input type="checkbox" id="${id}" ${on2 ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
   function settingsView(ctx2) {
     const prefs2 = getPrefs();
     const s = ctx2.settings;
@@ -18217,6 +18619,12 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: show everyone, not just the first few
     friendQr: null,
     // Friends: your friend link as a QR code, { link, at } while it's open
+    night: null,
+    // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
+    nightCancel: null,
+    // Friends: the movie night whose "Cancel it?" question is showing
+    nightDrafts: {},
+    // Friends: half-typed chat lines, by night
     inviteHidden: false,
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
@@ -18349,7 +18757,8 @@ Reply with JSON only: {"summary": "..."}`;
       store.loadPosters();
     }
     const { state } = ctx2;
-    lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
+    const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
+    lookUpNames([.../* @__PURE__ */ new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
     ui2.ai.picks = state.me.picks?.items || [];
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
     $("#note").hidden = !state.note;
@@ -18361,9 +18770,14 @@ Reply with JSON only: {"summary": "..."}`;
     badge.textContent = String(ctx2.inbox.length);
     badge.setAttribute("aria-label", `${ctx2.inbox.length} new in your inbox`);
     const fbadge = $("#friends-badge");
-    fbadge.hidden = !ctx2.rel.incoming.length;
-    fbadge.textContent = String(ctx2.rel.incoming.length);
-    fbadge.setAttribute("aria-label", `${ctx2.rel.incoming.length} friend request${ctx2.rel.incoming.length === 1 ? "" : "s"}`);
+    const nightsWaiting = waitingOnMe(state.nights, state.meId);
+    const waiting2 = ctx2.rel.incoming.length + nightsWaiting;
+    fbadge.hidden = !waiting2;
+    fbadge.textContent = String(waiting2);
+    fbadge.setAttribute("aria-label", [
+      ctx2.rel.incoming.length ? `${ctx2.rel.incoming.length} friend request${ctx2.rel.incoming.length === 1 ? "" : "s"}` : "",
+      nightsWaiting ? `${nightsWaiting} movie night invite${nightsWaiting === 1 ? "" : "s"}` : ""
+    ].filter(Boolean).join(", "));
     let main;
     try {
       main = VIEWS[ui2.tab](ctx2);
@@ -18474,6 +18888,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindRails();
   bindBillboard(ui2);
   bindRecentSearches({ ui: ui2, render });
+  bindNights({ store, ui: ui2, render, toast, getCtx });
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   window.addEventListener("hashchange", route);
