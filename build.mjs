@@ -5,6 +5,7 @@
 // The two differ in two files: v2 swaps store/connect.js and store/auth.js for their
 // -v2 versions, so v1 never carries the Supabase code and v2 never asks Claude.
 import { build } from "esbuild";
+import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { markey, ICONS } from "./src/ui/dom.js";
 import { shareTags } from "./src/share.js";
@@ -64,4 +65,12 @@ if (V2) {
   await mkdir(`${out}/roku`, { recursive: true });
   await writeFile(`${out}/roku/MovieMarkey-Roku.zip`, await rokuZip());
   console.log(`Built ${out}/roku/MovieMarkey-Roku.zip`);
+  // Offline mode: the service worker, stamped with a fingerprint of this page. A new page
+  // means a new fingerprint, so browsers swap in the new worker and drop the old copy.
+  // If you do this: publish sw.js without the stamp (or with the same one every time)
+  // Then this happens: phones can hold on to an old copy of the site. tests/offline.test.js checks.
+  const version = createHash("sha256").update(html).digest("hex").slice(0, 12);
+  const sw = (await readFile("site/sw.js", "utf8")).replace("__VERSION__", version);
+  await writeFile(`${out}/sw.js`, sw);
+  console.log(`Built ${out}/sw.js (version ${version})`);
 }

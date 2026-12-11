@@ -29,6 +29,7 @@ export function privacyView(ui, web = false) {
     <ul class="plain">
       <li>Sound volume, mute and Reduce animations</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      ${web ? "<li>A copy of your own movies, ratings, reviews and settings, and posters you've seen, so the app opens with no internet. Marks made offline wait here until you're back online. Signing out forgets it.</li>" : ""}
       <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
     </ul>
     <h3>Never saved</h3>

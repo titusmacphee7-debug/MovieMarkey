@@ -2484,6 +2484,39 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     return `${day} \xB7 ${time2}`;
   }
 
+  // src/store/offline.js
+  var COPY_KEY = "moviemarkey:offline";
+  function box() {
+    try {
+      return window.localStorage;
+    } catch {
+      return null;
+    }
+  }
+  function forgetCopy(storage = box()) {
+    try {
+      storage?.removeItem(COPY_KEY);
+    } catch {
+    }
+  }
+  function mergePending(entries = {}, pending2 = {}) {
+    const out = { ...entries };
+    for (const [id, e] of Object.entries(pending2)) {
+      if (e) out[id] = e;
+      else delete out[id];
+    }
+    return out;
+  }
+  function registerOffline(isWebsite) {
+    if (!isWebsite) return;
+    try {
+      if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
+      navigator.serviceWorker.register("sw.js").catch(() => {
+      });
+    } catch {
+    }
+  }
+
   // src/store/store.js
   var MAX_PEOPLE = 30;
   var SAVE_DELAY = 500;
@@ -2530,8 +2563,15 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const emit = () => {
       state.rev += 1;
       listeners.forEach((fn) => fn(state));
+      copySoon();
     };
     let adapter = null;
+    let copyTimer = null;
+    function copySoon() {
+      if (!adapter?.keepCopy || state.mode !== "shared") return;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => adapter.keepCopy(state), 1e3);
+    }
     let dirty = false;
     let saving = false;
     let timer = null;
@@ -2546,6 +2586,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       dirty = false;
       try {
         await retryOnce(() => adapter.saveMe(state.meId, JSON.parse(JSON.stringify(state.me))));
+        adapter.clearPending?.(state.meId);
         if (state.note.startsWith("A change didn't save")) state.note = "";
       } catch (e) {
         dirty = e?.code !== "invalid_argument";
@@ -2568,6 +2609,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (e?.code === "invalid_argument") {
         state.canWrite = false;
         state.note = state.platform === "web" ? "MovieMarkey isn't letting you save right now. Sign out and back in, then try again." : "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
+      } else if (state.mode === "offline") {
+        state.note = "You're offline, so that needs the internet. Marks still save, and send when you're back.";
       } else if (e?.code === "quota_exceeded") {
         state.note = "The site's storage is full, so that change wasn't saved.";
       } else {
@@ -2660,6 +2703,11 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (state.mode === "loading") {
         state.mode = adapter.kind;
         watchPerson(state.meId);
+        const pending2 = adapter.pendingFor?.(state.meId) || {};
+        if (iExist && Object.keys(pending2).length) {
+          state.me = { ...state.me, entries: mergePending(state.me.entries, pending2) };
+          scheduleSave();
+        }
         if (!iExist && state.canWrite && adapter.kind === "shared") {
           state.me = { ...state.me, joinedAt: Date.now() };
           scheduleSave();
@@ -2962,6 +3010,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
           problem(e);
           return false;
         }
+        adapter.forgetCopy?.();
         state.me = emptyMe();
         state.myReviews = {};
         state.nights = [];
@@ -3060,6 +3109,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         return true;
       },
       askPosters: (asks) => askPosters(asks),
+      // Back online after a save failed: try it again now instead of waiting for the next tap.
+      retrySave() {
+        if (dirty) scheduleSave();
+      },
       clearNote() {
         state.note = "";
         emit();
@@ -14417,16 +14470,16 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var loaded = /* @__PURE__ */ new Set();
   function watchPosters(doc) {
     doc.addEventListener("load", (ev) => {
-      const box = posterBox(ev.target);
-      if (!box) return;
+      const box2 = posterBox(ev.target);
+      if (!box2) return;
       loaded.add(ev.target.getAttribute("src"));
-      box.classList.add("ploaded");
+      box2.classList.add("ploaded");
     }, true);
     doc.addEventListener("error", (ev) => {
-      const box = posterBox(ev.target);
-      if (!box) return;
+      const box2 = posterBox(ev.target);
+      if (!box2) return;
       ev.target.remove();
-      box.classList.remove("img", "ploaded");
+      box2.classList.remove("img", "ploaded");
     }, true);
   }
   function posterBox(el) {
@@ -17628,10 +17681,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var escAttr = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   var SCROLLED_AT = 170;
   var FOCUSABLE = "a[href], button:not([disabled]), textarea, input, select";
-  function fitBox(box) {
-    if (!box) return;
-    box.style.height = "auto";
-    if (box.scrollHeight > box.clientHeight) box.style.height = `${Math.min(box.scrollHeight + 2, 320)}px`;
+  function fitBox(box2) {
+    if (!box2) return;
+    box2.style.height = "auto";
+    if (box2.scrollHeight > box2.clientHeight) box2.style.height = `${Math.min(box2.scrollHeight + 2, 320)}px`;
   }
   function bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow, toast: toast2 = () => {
   }, open = () => {
@@ -17779,26 +17832,26 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       }
     });
     document.addEventListener("input", (ev) => {
-      const box = ev.target;
-      if (box.id === "send-note" && slot.contains(box)) {
+      const box2 = ev.target;
+      if (box2.id === "send-note" && slot.contains(box2)) {
         const n2 = document.getElementById("send-count");
         if (n2) {
-          n2.hidden = !box.value.length;
-          n2.textContent = `${box.value.length} / 280`;
+          n2.hidden = !box2.value.length;
+          n2.textContent = `${box2.value.length} / 280`;
         }
         return;
       }
-      if (!box.dataset?.draft || !slot.contains(box)) return;
-      fitBox(box);
+      if (!box2.dataset?.draft || !slot.contains(box2)) return;
+      fitBox(box2);
       const count3 = document.getElementById("rv-count");
       if (count3) {
-        count3.textContent = `${box.value.length} / 4000`;
-        count3.classList.toggle("near", box.value.length >= 3600);
+        count3.textContent = `${box2.value.length} / 4000`;
+        count3.classList.toggle("near", box2.value.length >= 3600);
       }
       const state = document.getElementById("rv-state");
-      if (state) state.textContent = box.value !== (box.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
+      if (state) state.textContent = box2.value !== (box2.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
       const save3 = document.getElementById("rv-save");
-      if (save3) save3.disabled = box.value === (box.dataset.saved || "");
+      if (save3) save3.disabled = box2.value === (box2.dataset.saved || "");
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.draft) {
@@ -18164,13 +18217,16 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       // the next person to sign in on this device shouldn't see what you searched.
       "sign-out": () => {
         clearRecent();
+        forgetCopy();
         return auth.signOut();
       },
+      // forgetCopy: the offline copy of your movies
       "delete-account": async () => {
         ui3.confirmDelete = false;
         try {
           await auth.deleteAccount();
           clearRecent();
+          forgetCopy();
           location.reload();
         } catch {
           toast2("Your account wasn't deleted. Try again.");
@@ -20081,15 +20137,15 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       }
       if (form.dataset.form === "reply") {
         const rec = form.dataset.rec;
-        const box = form.querySelector("input");
-        const words = (box?.value || "").trim();
+        const box2 = form.querySelector("input");
+        const words = (box2?.value || "").trim();
         if (!words || form.dataset.busy) return;
         form.dataset.busy = "1";
         const ok = await store2.sendReply(rec, words);
         delete form.dataset.busy;
         if (ok) {
           delete ui3.drafts[`reply:${rec}`];
-          if (box) box.value = "";
+          if (box2) box2.value = "";
         } else toast2("That didn't send. Try again.");
         render2();
       }
@@ -22714,6 +22770,7 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain">
       <li>Sound volume, mute and Reduce animations</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      ${web ? "<li>A copy of your own movies, ratings, reviews and settings, and posters you've seen, so the app opens with no internet. Marks made offline wait here until you're back online. Signing out forgets it.</li>" : ""}
       <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
     </ul>
     <h3>Never saved</h3>
@@ -23010,10 +23067,10 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/search-events.js
   function bindSearchEvents({ ui: ui3, render: render2, getCtx: getCtx2 }) {
-    const emptyBox = (box, focus = true) => {
-      box.value = "";
-      box.dispatchEvent(new Event("input", { bubbles: true }));
-      if (focus) box.focus();
+    const emptyBox = (box2, focus = true) => {
+      box2.value = "";
+      box2.dispatchEvent(new Event("input", { bubbles: true }));
+      if (focus) box2.focus();
     };
     const toTop2 = () => {
       try {
@@ -23025,8 +23082,8 @@ Reply with JSON only: {"summary": "..."}`;
       const t = ev.target.closest("[data-s]");
       if (!t) return;
       if (t.dataset.s === "q-clear") {
-        const box = document.getElementById("q");
-        if (box) emptyBox(box);
+        const box2 = document.getElementById("q");
+        if (box2) emptyBox(box2);
         play("click");
       }
       const v = t.dataset.v;
@@ -23034,9 +23091,9 @@ Reply with JSON only: {"summary": "..."}`;
       if (t.dataset.s === "typed-genre" || t.dataset.s === "typed-decade") {
         const key = t.dataset.s === "typed-genre" ? "genres" : "decades";
         if (!f[key].includes(v)) ui3.filters = { ...f, [key]: [...f[key], v] };
-        const box = document.getElementById("q");
+        const box2 = document.getElementById("q");
         ui3.q = "";
-        if (box) emptyBox(box, false);
+        if (box2) emptyBox(box2, false);
         play("click");
         render2();
       }
@@ -24092,9 +24149,9 @@ Reply with JSON only: {"summary": "..."}`;
     });
     root.addEventListener("dragstart", (ev) => ev.preventDefault());
     const preview = (r) => {
-      const box = root.querySelector("#sw-stars");
-      if (!box) return;
-      box.querySelectorAll(".star").forEach((el, i) => {
+      const box2 = root.querySelector("#sw-stars");
+      if (!box2) return;
+      box2.querySelectorAll(".star").forEach((el, i) => {
         el.classList.toggle("full", r >= i + 1);
         el.classList.toggle("half", r === i + 0.5);
       });
@@ -24254,15 +24311,15 @@ Reply with JSON only: {"summary": "..."}`;
     const onGame = () => ui3.tab === "game" && !ui3.signIn;
     const g = () => ui3.game || (ui3.game = { q: "", pick: null, at: 0, fresh: false, shareText: "" });
     const drawList = () => {
-      const box = $2("#game-q");
+      const box2 = $2("#game-q");
       const list2 = $2("#game-sug");
-      if (!box || !list2) return;
+      if (!box2 || !list2) return;
       const html = suggestionsHtml(getCtx2(), todayGame(getCtx2()), g().q, g().at);
       list2.innerHTML = html;
       list2.hidden = !html;
-      box.setAttribute("aria-expanded", String(Boolean(html)));
-      if (html && !html.includes("gm-none")) box.setAttribute("aria-activedescendant", `gm-opt-${g().at}`);
-      else box.removeAttribute("aria-activedescendant");
+      box2.setAttribute("aria-expanded", String(Boolean(html)));
+      if (html && !html.includes("gm-none")) box2.setAttribute("aria-activedescendant", `gm-opt-${g().at}`);
+      else box2.removeAttribute("aria-activedescendant");
       list2.querySelector(".gm-opt.gm-on")?.scrollIntoView?.({ block: "nearest" });
     };
     const choose = (id) => {
@@ -24961,9 +25018,9 @@ Reply with JSON only: {"summary": "..."}`;
       else html = pickView(lb, { blocked: blocked() });
       root.innerHTML = html;
       root.dataset.step = lb.step;
-      const box = root.querySelector(".lb-scroll");
+      const box2 = root.querySelector(".lb-scroll");
       if (stepWas === lb.step) {
-        if (box) box.scrollTop = scroll;
+        if (box2) box2.scrollTop = scroll;
       }
       const back = fk && root.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
       if (back && stepWas === lb.step) back.focus({ preventScroll: true });
@@ -25725,7 +25782,7 @@ Reply with JSON only: {"summary": "..."}`;
       return;
     }
     const ctx2 = getCtx();
-    if (ctx2.state.mode === "shared" && !postersAsked) {
+    if ((ctx2.state.mode === "shared" || ctx2.state.mode === "offline") && !postersAsked) {
       postersAsked = true;
       store.loadPosters();
     }
@@ -25733,7 +25790,7 @@ Reply with JSON only: {"summary": "..."}`;
     const inNights = state.nights.flatMap((n2) => [n2.host, ...n2.invites.map((i) => i.person)]);
     lookUpNames([.../* @__PURE__ */ new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
     ui2.ai.picks = state.me.picks?.items || [];
-    $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
+    $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading\u2026" : "";
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
     $("#note-reload").hidden = !/reload/i.test(state.note);
@@ -25887,6 +25944,11 @@ Reply with JSON only: {"summary": "..."}`;
     render();
   }).catch(() => {
   });
+  window.addEventListener("online", () => {
+    if (store.state.mode === "offline") setTimeout(() => location.reload(), 800);
+    else store.retrySave();
+  });
+  registerOffline(false);
   store.start().catch((e) => {
     if (e?.code === "not_signed_in") {
       ui2.signIn = true;

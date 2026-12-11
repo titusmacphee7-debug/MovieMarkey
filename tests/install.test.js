@@ -82,6 +82,11 @@ test("the publish step copies the install file and every icon it names", async (
   for (const i of (await manifest()).icons) assert.ok(copies.includes(`site/${i.src} `), `${i.src} is published`);
 });
 
-test("no service worker: nothing saves an old copy of the site on the phone", async () => {
-  assert.equal((await read("dist/v2/index.html", "utf8")).includes("serviceWorker"), false);
+// Offline mode (NOD-441) added a service worker. It fetches the page fresh first and is
+// re-stamped every build, so it can't keep an old site on the phone (tests/offline.test.js).
+test("the service worker never serves an old copy first", async () => {
+  assert.equal((await read("dist/v2/index.html", "utf8")).includes("serviceWorker"), true);
+  const sw = await read("site/sw.js", "utf8");
+  assert.match(sw, /const VERSION = "__VERSION__"/);
+  assert.match(sw, /fresh\(req, "\.\/"\)/, "page visits go to the internet first");
 });

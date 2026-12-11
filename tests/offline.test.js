@@ -1,0 +1,214 @@
+// Offline mode (NOD-441): the copy of your movies on this device (src/store/offline.js),
+// the store sending offline marks once you're back, and the service worker (site/sw.js).
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import vm from "node:vm";
+import { createStore } from "../src/store/store.js";
+import { COPY_KEY, readCopy, keepCopy, forgetCopy, diffEntries, mergePending, pendingFor, clearPending, createOfflineAdapter } from "../src/store/offline.js";
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function memoryStorage() {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), m };
+}
+
+const want = (at) => ({ s: "want", r: null, at });
+const seen = (r, at) => ({ s: "watched", r, at });
+
+function fakeState(entries) {
+  return {
+    meId: "u_me",
+    me: { joinedAt: 1, entries },
+    myReviews: { "heat-1995": { text: "Great", at: 5 } },
+    added: new Map([["my-film-2020", { id: "my-film-2020", title: "My Film" }], ["other-2021", { id: "other-2021", title: "Not mine" }]]),
+    posters: new Map([["heat-1995", "/heat.jpg"], ["other-2021", "/other.jpg"]]),
+  };
+}
+
+test("the copy keeps only your own movies, and forgetting it erases it", () => {
+  const box = memoryStorage();
+  assert.equal(keepCopy(fakeState({ "heat-1995": want(1), "my-film-2020": want(2) }), box), true);
+  const c = readCopy(box);
+  assert.equal(c.meId, "u_me");
+  assert.deepEqual(c.added.map((m) => m.id), ["my-film-2020"]);
+  assert.deepEqual(c.posters, { "heat-1995": "/heat.jpg" });
+  assert.equal(c.reviews["heat-1995"].text, "Great");
+  forgetCopy(box);
+  assert.equal(readCopy(box), null);
+});
+
+test("a broken or old copy is ignored, not trusted", () => {
+  const box = memoryStorage();
+  box.setItem(COPY_KEY, "{not json");
+  assert.equal(readCopy(box), null);
+  box.setItem(COPY_KEY, JSON.stringify({ v: 999, meId: "u_me", me: {} }));
+  assert.equal(readCopy(box), null);
+});
+
+test("diffEntries and mergePending: marks made offline win for their movie only", () => {
+  const before = { a: want(1), b: seen(4, 2) };
+  const after = { b: seen(5, 2), c: want(3) };
+  const d = diffEntries(before, after);
+  assert.deepEqual(d, { a: null, b: seen(5, 2), c: want(3) });
+  const server = { a: want(1), b: seen(4, 2), z: want(9) };
+  assert.deepEqual(mergePending(server, d), { b: seen(5, 2), c: want(3), z: want(9) });
+});
+
+test("offline adapter: opens from the copy and keeps marks as pending", async () => {
+  const box = memoryStorage();
+  keepCopy(fakeState({ "heat-1995": want(1), "my-film-2020": want(2) }), box);
+  const a = createOfflineAdapter(readCopy(box), box);
+  assert.equal(a.kind, "offline");
+  const store = createStore(async () => a);
+  await store.start();
+  await wait(10);
+  assert.equal(store.state.mode, "offline");
+  assert.equal(store.state.me.entries["heat-1995"].s, "want");
+  assert.equal(store.state.added.get("my-film-2020").title, "My Film");
+  store.setStatus("up-2009", "want");
+  store.setRating("heat-1995", 4);
+  await wait(700);
+  const pending = pendingFor("u_me", box);
+  assert.equal(pending["up-2009"].s, "want");
+  assert.equal(pending["heat-1995"].r, 4);
+  // Marking it back the way it was means nothing is waiting for it.
+  store.setStatus("up-2009", null);
+  await wait(700);
+  assert.equal("up-2009" in pendingFor("u_me", box), false);
+  // Reviews need the internet: refused, with a plain note.
+  assert.equal(await store.setReview("heat-1995", "Changed"), false);
+  assert.match(store.state.note, /offline/i);
+});
+
+test("back online: offline marks go on top of the saved record, save, then clear", async () => {
+  const box = memoryStorage();
+  keepCopy(fakeState({ "heat-1995": want(1) }), box);
+  const off = createOfflineAdapter(readCopy(box), box);
+  await off.saveMe("u_me", { entries: { "heat-1995": seen(5, 7), "up-2009": want(8) } });
+
+  let peopleCb = null;
+  const saved = [];
+  const online = {
+    kind: "shared",
+    async connect() { return { meId: "u_me", canWrite: true }; },
+    watchPeople(cb) { peopleCb = cb; },
+    watchReviews() {}, watchSentTo() {}, watchMovies() {},
+    async saveMe(id, doc) { saved.push(doc); },
+    async names() { return {}; },
+    keepCopy: (s) => keepCopy(s, box),
+    pendingFor: (id) => pendingFor(id, box),
+    clearPending: (id) => clearPending(id, box),
+  };
+  const store = createStore(async () => online);
+  await store.start();
+  // The server meanwhile has a movie added from another device.
+  peopleCb([{ id: "u_me", data: { joinedAt: 1, entries: { "heat-1995": want(1), "jaws-1975": want(6) } } }], { confirmed: true });
+  assert.equal(store.state.me.entries["heat-1995"].r, 5);
+  assert.equal(store.state.me.entries["up-2009"].s, "want");
+  assert.equal(store.state.me.entries["jaws-1975"].s, "want");
+  await wait(1200);
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].entries["up-2009"].s, "want");
+  assert.deepEqual(pendingFor("u_me", box), {});
+  // And the copy now matches what was saved.
+  assert.ok(readCopy(box).me.entries["jaws-1975"]);
+});
+
+test("another person's offline marks are never sent from your account", async () => {
+  const box = memoryStorage();
+  keepCopy({ ...fakeState({}), meId: "u_other" }, box);
+  const off = createOfflineAdapter(readCopy(box), box);
+  await off.saveMe("u_other", { entries: { "up-2009": want(8) } });
+  assert.deepEqual(pendingFor("u_me", box), {});
+});
+
+test("the published service worker is stamped with this build's page", async () => {
+  const html = await readFile("dist/v2/index.html", "utf8");
+  const sw = await readFile("dist/v2/sw.js", "utf8");
+  assert.ok(!sw.includes("__VERSION__"), "sw.js still has the placeholder");
+  const version = createHash("sha256").update(html).digest("hex").slice(0, 12);
+  assert.ok(sw.includes(`"${version}"`), "the version should be a fingerprint of index.html");
+  const workflow = await readFile(".github/workflows/pages.yml", "utf8");
+  assert.match(workflow, /cp dist\/v2\/sw\.js public\//, "publishing must copy sw.js, or it never goes live");
+});
+
+// Runs site/sw.js with a pretend browser: caches, fetch and the worker's events.
+async function worker({ online = true } = {}) {
+  const store = new Map(); // cache name -> Map(key -> response)
+  const keyOf = (r) => (typeof r === "string" ? new URL(r, "https://moviemarkey.com/").href : r.url);
+  const caches = {
+    async open(name) {
+      if (!store.has(name)) store.set(name, new Map());
+      const c = store.get(name);
+      return {
+        async put(r, res) { c.set(keyOf(r), res); },
+        async match(r) { return c.get(keyOf(r)); },
+        async addAll(list) { for (const r of list) c.set(keyOf(r), { ok: true, body: `start ${r}`, clone() { return this; } }); },
+        async keys() { return [...c.keys()].map((url) => ({ url })); },
+        async delete(r) { return c.delete(keyOf(r)); },
+      };
+    },
+    async keys() { return [...store.keys()]; },
+    async delete(n) { return store.delete(n); },
+  };
+  const fetched = [];
+  const handlers = {};
+  const self = {
+    location: new URL("https://moviemarkey.com/sw.js"),
+    addEventListener: (t, fn) => { handlers[t] = fn; },
+    skipWaiting: async () => {},
+    clients: { claim: async () => {} },
+  };
+  const fetch = async (req) => {
+    fetched.push(req.url);
+    if (!online) throw new TypeError("Failed to fetch");
+    return { ok: true, type: "basic", body: `net ${req.url}`, clone() { return this; } };
+  };
+  const src = (await readFile("site/sw.js", "utf8")).replace("__VERSION__", "v2");
+  vm.runInNewContext(src, { self, caches, fetch, URL, Promise });
+  const send = async (url, mode = "no-cors") => {
+    let answer = null;
+    handlers.fetch({ request: { url, method: "GET", mode }, respondWith: (p) => { answer = p; } });
+    return answer ? await answer : "untouched";
+  };
+  return { store, handlers, send, fetched, setOnline: (v) => { online = v; } };
+}
+
+test("service worker: the page comes from the internet first, the saved copy only offline", async () => {
+  const w = await worker();
+  const a = await w.send("https://moviemarkey.com/?friend=x#library", "navigate");
+  assert.match(a.body, /^net /);
+  w.setOnline(false);
+  const b = await w.send("https://moviemarkey.com/#search", "navigate");
+  assert.equal(b.body, a.body, "offline, any page address opens the saved page");
+});
+
+test("service worker: Supabase and the Roku files are left alone", async () => {
+  const w = await worker();
+  assert.equal(await w.send("https://abc.supabase.co/rest/v1/people"), "untouched");
+  assert.equal(await w.send("https://moviemarkey.com/catalog.json"), "untouched");
+});
+
+test("service worker: posters are kept, at most 200", async () => {
+  const w = await worker();
+  for (let i = 0; i < 205; i++) await w.send(`https://image.tmdb.org/t/p/w342/p${i}.jpg`);
+  await wait(10);
+  assert.ok(w.store.get("mm-posters").size <= 200);
+  const before = w.fetched.length;
+  await w.send("https://image.tmdb.org/t/p/w342/p204.jpg");
+  assert.equal(w.fetched.length, before, "a poster already kept isn't downloaded again");
+});
+
+test("service worker: a new version throws the old page copy away, keeps posters", async () => {
+  const w = await worker();
+  w.store.set("mm-page-old", new Map());
+  w.store.set("mm-posters", new Map());
+  let done;
+  w.handlers.activate({ waitUntil: (p) => { done = p; } });
+  await done;
+  assert.equal(w.store.has("mm-page-old"), false);
+  assert.equal(w.store.has("mm-posters"), true);
+});

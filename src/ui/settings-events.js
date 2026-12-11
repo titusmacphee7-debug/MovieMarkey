@@ -6,6 +6,7 @@ import { play } from "./sound.js";
 import { auth } from "../store/auth.js";
 import { parseV1Export } from "../v2/import-v1.js";
 import { clearRecent } from "./recent-searches.js";
+import { forgetCopy } from "../store/offline.js";
 
 export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
@@ -29,10 +30,10 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     // ---- v2 only ----
     // Recent searches live in this browser, not your account, so leaving forgets them:
     // the next person to sign in on this device shouldn't see what you searched.
-    "sign-out": () => { clearRecent(); return auth.signOut(); },
+    "sign-out": () => { clearRecent(); forgetCopy(); return auth.signOut(); }, // forgetCopy: the offline copy of your movies
     "delete-account": async () => {
       ui.confirmDelete = false;
-      try { await auth.deleteAccount(); clearRecent(); location.reload(); }
+      try { await auth.deleteAccount(); clearRecent(); forgetCopy(); location.reload(); }
       catch { toast("Your account wasn't deleted. Try again."); render(); }
     },
     "import-check": () => {
