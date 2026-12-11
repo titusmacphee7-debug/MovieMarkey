@@ -12,6 +12,7 @@ import { lookOf } from "./look.js";
 import { triggersView } from "./triggers.js";
 import { shelf, card } from "./shelves.js";
 import { moreLikeThis } from "../logic/rows.js";
+import { nightBlock } from "./nights.js";
 import { peopleIndex, isShort, isGem } from "../logic/filter.js";
 import { decadeOf } from "../logic/catalog.js";
 import { vsFriendsText, endsAround } from "../logic/sheet-text.js";
@@ -142,6 +143,7 @@ function movieView(ctx, m) {
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${triggersBlock(ctx, id)}
     ${friendsBlock(ctx, id, status)}
+    ${nightBlock(ctx, id)}
     ${moreBlock(ctx, m)}
     ${directorBlock(ctx, m)}
     ${sendBlock(ctx, id)}`;
