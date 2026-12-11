@@ -38,6 +38,7 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
@@ -309,6 +310,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
 bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
