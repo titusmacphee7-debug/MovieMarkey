@@ -196,6 +196,14 @@ export function validateRec(raw, id, from) {
   return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
 }
 
+// A reply under a sent movie (movie notes). `recId` is the sent movie it hangs off.
+export const REPLY_MAX = 280;
+export function validateReply(raw, id) {
+  const t = text(raw?.text, REPLY_MAX).trim();
+  if (!t || typeof id !== "string" || typeof raw.recId !== "string" || typeof raw.from !== "string") return null;
+  return { id, recId: raw.recId, from: raw.from, text: t, at: time(raw.at) };
+}
+
 // A YouTube video id (the part after watch?v=). Anything else is not a trailer.
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 export function youtubeId(v) {

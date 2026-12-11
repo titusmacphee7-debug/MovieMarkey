@@ -328,6 +328,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .yr{color:var(--muted);font-weight:400}
 .rec-who{color:var(--gold);font-weight:700;font-size:14px;margin:0 0 2px}
 .note{font-style:italic}
+/* Inside a sent-movie card the note is a plain quote, not the page-wide warning bar (.note in base.css). */
+.rec .note{display:block;width:auto;max-width:none;margin:4px 0 0;background:none;border:0;padding:0;font-size:15px}
+.replies{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px;line-height:1.4}
+.replies li{background:var(--raised);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
+.replies li.mine{background:#3a1220}
+.replies b{color:var(--gold)}
+.replies .link{font-size:12px;margin-left:6px;min-height:0;padding:4px 0}
+.reply{display:flex;gap:8px;margin-top:10px}
+.reply input{flex:1;min-width:0}
+.turn{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .ask{margin-top:clamp(28px,3vw,44px);padding:6px clamp(16px,2vw,28px) 22px;background:linear-gradient(135deg,#3a1220,var(--surface) 60%);border:1px solid var(--line);border-radius:18px}
 .addbox{margin-top:18px;padding:16px;background:var(--surface);border:1px dashed #6b3d4f;border-radius:14px}
 .av{width:44px;height:44px;border-radius:50%;flex:none;background:var(--raised);object-fit:cover}
@@ -990,6 +1000,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     if (!raw || !isSafeId(raw.movieId) || typeof raw.to !== "string") return null;
     return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
   }
+  var REPLY_MAX = 280;
+  function validateReply(raw, id) {
+    const t = text(raw?.text, REPLY_MAX).trim();
+    if (!t || typeof id !== "string" || typeof raw.recId !== "string" || typeof raw.from !== "string") return null;
+    return { id, recId: raw.recId, from: raw.from, text: t, at: time(raw.at) };
+  }
   var YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
   function youtubeId(v) {
     return typeof v === "string" && YOUTUBE_ID.test(v) ? v : "";
@@ -1024,6 +1040,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       myReviews: {},
       people: /* @__PURE__ */ new Map(),
       // friendId -> { doc, reviews: {}, sentToMe: [] }
+      mySent: [],
+      // movies I sent to friends (v2 only; for movie notes)
+      replies: /* @__PURE__ */ new Map(),
+      // sent movie's own id -> replies under it, oldest first (v2 only)
+      canReply: false,
+      // movie notes work here (v2 website only)
       added: /* @__PURE__ */ new Map(),
       // movieId -> movie someone added
       details: /* @__PURE__ */ new Map(),
@@ -1205,6 +1227,25 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           state.note = "Saved movies couldn't load. Reload the page to try again.";
           emit();
         });
+        if (adapter.watchReplies && adapter.watchMySent) {
+          state.canReply = true;
+          adapter.watchMySent(state.meId, (rows) => {
+            state.mySent = rows.map(({ id: recId, data }) => validateRec(data, `${state.meId}:${recId}`, state.meId)).filter(Boolean);
+            emit();
+          });
+          adapter.watchReplies((rows) => {
+            const by = /* @__PURE__ */ new Map();
+            for (const { id, data } of rows) {
+              const r = validateReply(data, id);
+              if (!r) continue;
+              if (!by.has(r.recId)) by.set(r.recId, []);
+              by.get(r.recId).push(r);
+            }
+            for (const list2 of by.values()) list2.sort((a, b) => a.at - b.at);
+            state.replies = by;
+            emit();
+          });
+        }
         adapter.watchMovies((rows) => {
           for (const { id, data } of rows) {
             const m = validateMovie(data, id);
@@ -1261,6 +1302,37 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         if (!canChange() || state.mode !== "shared" || !isSafeId(movieId) || !state.people.has(to)) return false;
         try {
           await retryOnce(() => adapter.sendRec(state.meId, { to, movieId, note: String(note || "").slice(0, 280), at: Date.now() }));
+          return true;
+        } catch (e) {
+          problem(e);
+          return false;
+        }
+      },
+      // Movie notes: reply under a sent movie. `recKey` is the id the screens use
+      // ("<sender>:<its own id>"); the database wants the part after the colon.
+      //
+      // If you do this: send a reply under a sent movie you're not on
+      // Then this happens: the database refuses it, and "That didn't send" shows.
+      async sendReply(recKey, words) {
+        const recId = String(recKey || "").split(":").pop();
+        const t = String(words || "").trim().slice(0, 280);
+        if (!canChange() || state.mode !== "shared" || !adapter.sendReply || !recId || !t) return false;
+        try {
+          await retryOnce(() => adapter.sendReply(state.meId, { recId, text: t, at: Date.now() }));
+          return true;
+        } catch (e) {
+          problem(e);
+          return false;
+        }
+      },
+      async deleteReply(replyId) {
+        if (!canChange() || !adapter.deleteReply) return false;
+        const mine = [...state.replies.values()].flat().find((r) => r.id === replyId && r.from === state.meId);
+        if (!mine) return false;
+        try {
+          await retryOnce(() => adapter.deleteReply(state.meId, replyId));
+          state.replies = new Map([...state.replies].map(([k, v]) => [k, v.filter((r) => r.id !== replyId)]));
+          emit();
           return true;
         } catch (e) {
           problem(e);
@@ -13674,6 +13746,25 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     }, { passive: true });
   }
 
+  // src/logic/notes.js
+  var NOTES_DAYS = 30;
+  var NOTES_ON_HOME = 6;
+  var recOwnId = (recKey) => String(recKey || "").split(":").pop();
+  function noteThreads({ recs, replies, meId, friendIds, skip = /* @__PURE__ */ new Set(), knows = () => true, now = Date.now() }) {
+    const out = [];
+    for (const rec of recs) {
+      if (skip.has(rec.id)) continue;
+      const list2 = replies.get(recOwnId(rec.id)) || [];
+      if (!list2.length) continue;
+      const other = rec.from === meId ? rec.to : rec.from;
+      if (!friendIds.has(other) || !knows(rec.movieId)) continue;
+      const last = list2[list2.length - 1];
+      if (now - last.at > NOTES_DAYS * 864e5) continue;
+      out.push({ rec, other, replies: list2, lastAt: last.at, yourTurn: last.from !== meId });
+    }
+    return out.sort((a, b) => b.lastAt - a.lastAt).slice(0, NOTES_ON_HOME);
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var fame = new Map(CATALOG.map((m, i) => [m.id, i]));
@@ -13708,6 +13799,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const settings = state.me.settings;
     const allowed = movies.filter((m) => !isExcluded(m, settings));
     const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings)).sort((a, b) => b.at - a.at);
+    const replies = state.replies || /* @__PURE__ */ new Map();
+    const repliesFor = (recKey) => replies.get(recOwnId(recKey)) || [];
+    const notes = state.canReply ? noteThreads({
+      recs: [...state.mySent || [], ...friends.flatMap((f) => state.people.get(f.id)?.sentToMe || [])],
+      replies,
+      meId: state.meId,
+      friendIds: new Set(rel.friends),
+      skip: new Set(inbox.map((r) => r.id)),
+      knows: (id) => byId.has(id)
+    }) : [];
     const starter = state.me.starter;
     const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
     const unwatched = recommend({ ...base, limit: 1e6 });
@@ -13739,6 +13840,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       taste,
       friends,
       inbox,
+      notes,
+      repliesFor,
       starter,
       rel,
       publicPeople,
@@ -15104,6 +15207,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       },
       "inbox-dismiss": (d) => did(store2.setSeen(d.rec, "dismissed")),
+      "reply-delete": async (d) => {
+        if (await store2.deleteReply(d.id)) toast2("Reply deleted");
+      },
       "add-lookup": () => markey3.lookUp(ui3.q.trim()),
       "add-manual": () => {
         ui3.add = { ...RESET_ADD(), manual: true };
@@ -15543,6 +15649,20 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           open(movie.id);
         }
       }
+      if (form.dataset.form === "reply") {
+        const rec = form.dataset.rec;
+        const box = form.querySelector("input");
+        const words = (box?.value || "").trim();
+        if (!words || form.dataset.busy) return;
+        form.dataset.busy = "1";
+        const ok = await store2.sendReply(rec, words);
+        delete form.dataset.busy;
+        if (ok) {
+          delete ui3.drafts[`reply:${rec}`];
+          if (box) box.value = "";
+        } else toast2("That didn't send. Try again.");
+        render2();
+      }
       if (form.dataset.form === "send") {
         const id = form.dataset.id;
         if (!getCtx2().rel.friends.includes($2("#send-to").value)) {
@@ -15872,6 +15992,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
     }
     if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
+    if (ctx2.notes?.length) parts.push(notesSection(ctx2));
     const picks = ctx2.recs.slice(top.length);
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
@@ -15966,6 +16087,40 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
   </section>`;
   }
+  function thread(ctx2, recKey, replies) {
+    if (!ctx2.state.canReply) return "";
+    const me = ctx2.state.meId;
+    const draft = ctx2.ui.drafts?.[`reply:${recKey}`] || "";
+    return `${replies.length ? `<ul class="replies">${replies.map((r) => `<li class="${r.from === me ? "mine" : ""}">
+      <b>${r.from === me ? "You" : esc(ctx2.nameOf(r.from))}</b> <span>${esc(r.text)}</span>
+      ${r.from === me ? `<button class="link" data-action="reply-delete" data-id="${esc(r.id)}" aria-label="Delete your reply">Delete</button>` : ""}
+    </li>`).join("")}</ul>` : ""}
+    <form class="reply" data-form="reply" data-rec="${esc(recKey)}">
+      <input id="reply-${esc(recKey.replace(/[^a-z0-9-]/gi, "-"))}" data-draft="reply:${esc(recKey)}" value="${esc(draft)}" maxlength="280" placeholder="Reply\u2026" aria-label="Reply about this movie" autocomplete="off">
+      <button class="btn sm" type="submit">Reply</button>
+    </form>`;
+  }
+  function notesSection(ctx2) {
+    const me = ctx2.state.meId;
+    return `<section class="sec">
+    <div class="sec-h"><h2>Movie notes</h2><span class="count">${ctx2.notes.length}</span></div>
+    <div class="inbox">${ctx2.notes.map((t) => {
+      const r = t.rec;
+      const m = ctx2.byId.get(r.movieId);
+      if (!m) return "";
+      const who = r.from === me ? `You sent this to ${esc(ctx2.nameOf(r.to))}` : `${esc(ctx2.nameOf(r.from))} sent you this`;
+      return `<article class="rec">
+        ${poster(m, { size: "sm" })}
+        <div class="rec-b">
+          <p class="rec-who">${who}${t.yourTurn ? ` <span class="turn">New reply</span>` : ""}</p>
+          <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+          ${r.note ? `<p class="note">\u201C${esc(r.note)}\u201D</p>` : ""}
+          ${thread(ctx2, r.id, t.replies)}
+        </div>
+      </article>`;
+    }).join("")}</div>
+  </section>`;
+  }
   function inboxSection(ctx2) {
     return `<section class="sec">
     <div class="sec-h"><h2>From friends</h2><span class="count">${ctx2.inbox.length} new</span></div>
@@ -15982,6 +16137,7 @@ Reply with JSON only: {"summary": "..."}`;
             <button class="btn sm pri" data-action="inbox-add" data-rec="${esc(r.id)}" data-id="${esc(m.id)}">Mark it</button>
             <button class="btn sm" data-action="inbox-dismiss" data-rec="${esc(r.id)}">Dismiss</button>
           </div>
+          ${thread(ctx2, r.id, ctx2.repliesFor?.(r.id) || [])}
         </div>
       </article>`;
     }).join("")}</div>
@@ -16965,6 +17121,7 @@ Reply with JSON only: {"summary": "..."}`;
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
+      ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>

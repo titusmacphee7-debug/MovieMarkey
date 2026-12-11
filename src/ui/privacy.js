@@ -12,6 +12,7 @@ export function privacyView(ui, web = false) {
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
+      ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>

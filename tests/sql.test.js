@@ -104,6 +104,48 @@ test("recommendations: only to friends, only seen by sender and receiver", async
   assert.equal((await as(db, STRANGER, "select id from recs")).rows.length, 0);
 });
 
+test("movie notes: only the two people on a sent movie can read or reply, and only as friends", async () => {
+  const db = await setup();
+  await db.query("insert into friendships values ($1, $2, 'accepted')", [TITUS, SAM]);
+  const rec = (await as(db, TITUS, "insert into recs (from_id, to_id, movie_id, note, at) values ($1, $2, 'up-2009', 'cry', 1) returning id", [TITUS, SAM])).rows[0].id;
+  const reply = "insert into rec_replies (rec_id, from_id, text, at) values ($1, $2, $3, 2) returning id";
+
+  // Both people on it can reply; each sees both replies.
+  const samsReply = (await as(db, SAM, reply, [rec, SAM, "I did cry"])).rows[0].id;
+  await as(db, TITUS, reply, [rec, TITUS, "Told you"]);
+  assert.equal((await as(db, SAM, "select id from rec_replies")).rows.length, 2);
+  assert.equal((await as(db, TITUS, "select id from rec_replies")).rows.length, 2);
+
+  // A stranger can't read them, can't reply, and can't reply pretending to be Sam.
+  assert.equal((await as(db, STRANGER, "select id from rec_replies")).rows.length, 0);
+  await fails(as(db, STRANGER, reply, [rec, STRANGER, "hi"]));
+  await fails(as(db, STRANGER, reply, [rec, SAM, "hi"]));
+  await fails(as(db, TITUS, reply, [rec, SAM, "words in Sam's mouth"]));
+  // Signed-out visitors get nothing at all.
+  await fails(as(db, null, "select id from rec_replies", [], "anon"));
+
+  // Empty, spaces-only and too-long replies are refused. Nobody can edit a reply.
+  await fails(as(db, SAM, reply, [rec, SAM, ""]));
+  await fails(as(db, SAM, reply, [rec, SAM, "   "]));
+  await fails(as(db, SAM, reply, [rec, SAM, "x".repeat(281)]));
+  await fails(as(db, SAM, "update rec_replies set text = 'changed' where id = $1", [samsReply]));
+
+  // You can delete your own reply, not your friend's.
+  await as(db, TITUS, "delete from rec_replies where id = $1", [samsReply]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 2);
+  await as(db, SAM, "delete from rec_replies where id = $1", [samsReply]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 1);
+
+  // Once they stop being friends, no new replies. The old ones can still be read and deleted.
+  await db.query("delete from friendships");
+  await fails(as(db, SAM, reply, [rec, SAM, "still there?"]));
+  assert.equal((await as(db, SAM, "select id from rec_replies")).rows.length, 1);
+
+  // Deleting the sent movie takes its replies with it.
+  await as(db, TITUS, "delete from recs where id = $1", [rec]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 0);
+});
+
 test("bad data is refused by the database too", async () => {
   const db = await setup();
   await fails(as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, '__proto__/../x', 'hi', 1)", [TITUS]));

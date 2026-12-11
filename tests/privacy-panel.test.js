@@ -5,7 +5,7 @@ import { privacyView } from "../src/ui/privacy.js";
 
 test("what we store: the website lists the taste page and nothing from Markey's AI", () => {
   const html = privacyView({}, true);
-  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "achievements you've earned", "Roku TVs you link", "name, photo and email", "taste summary from the old MovieMarkey"]) {
+  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "achievements you've earned", "Roku TVs you link", "name, photo and email", "taste summary from the old MovieMarkey", "Movie notes"]) {
     assert.ok(html.includes(words), `the website panel should mention "${words}"`);
   }
   // Markey's AI is off on the website, so no new summary, picks or daily count is saved there.
@@ -20,4 +20,6 @@ test("what we store: the Claude artifact version still lists what Markey's AI sa
   for (const words of ["taste page", "taste summary", "Ask Markey picks", "used Markey today"]) {
     assert.ok(html.includes(words), `the artifact panel should mention "${words}"`);
   }
+  // Movie notes only exist on the website, so the artifact must not claim to store them.
+  assert.ok(!html.includes("Movie notes"));
 });
