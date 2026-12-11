@@ -29,6 +29,7 @@ export function profileEditView(ctx, draft) {
 
     <label class="h3" for="pe-tagline">Your line</label>
     <input id="pe-tagline" maxlength="60" value="${esc(draft.tagline)}" placeholder="e.g. Horror at night, cartoons in the morning">
+    <p class="meta"><span id="pe-tagline-count">${draft.tagline.length}</span> / 60</p>
 
     <label class="h3" for="pe-bio">About your taste</label>
     <textarea id="pe-bio" rows="6" maxlength="${BIO_MAX}" placeholder="What do you love in a movie? What do you always skip? Leave a blank line between paragraphs.">${esc(draft.bio)}</textarea>
@@ -38,8 +39,10 @@ export function profileEditView(ctx, draft) {
     <div class="swatches">${ACCENTS.map((a) => `<button class="swatch${draft.accent === a ? " on" : ""}" data-action="pe-accent" data-id="${a}" style="--c:${ACCENT_COLOURS[a]}" aria-label="${a}" aria-pressed="${draft.accent === a}"></button>`).join("")}</div>
 
     <h3>Favourite four</h3>
-    ${favs.length ? `<ol class="fav-picked">${favs.map((m) => `<li><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
-      <button class="btn xs" data-action="pe-fav-remove" data-id="${esc(m.id)}">Remove</button></li>`).join("")}</ol>`
+    ${favs.length ? `<ol class="fav-picked">${favs.map((m, i) => `<li><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
+      <span class="btns tight">${i ? `<button class="btn xs" data-action="pe-fav-up" data-id="${esc(m.id)}" aria-label="Move ${esc(m.title)} up">↑</button>` : ""}
+      <button class="btn xs" data-action="pe-fav-remove" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.title)}">Remove</button></span></li>`).join("")}</ol>
+      ${favs.length > 1 ? `<p class="meta">They show on your page in this order. Tap ↑ to move one up.</p>` : ""}`
       : `<p class="sub">Pick up to four from the movies you've watched.</p>`}
     ${favs.length < 4 ? `<input id="pe-favq" value="${esc(draft.favQuery || "")}" placeholder="Find one of your watched movies" aria-label="Find one of your watched movies">
       ${choices.length ? `<ul class="pick-list">${choices.map(({ m, r }) => `<li>
