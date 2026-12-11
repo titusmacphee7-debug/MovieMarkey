@@ -196,6 +196,45 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .qbtn.on{background:var(--gold);border-color:var(--gold);color:#1b0b10;cursor:default}
 @media (hover:none){.qa{display:none}}
 @media (hover:hover) and (pointer:fine){.shelf .card:hover .qa{top:calc(8px - var(--cw) * .045);right:calc(8px - var(--cw) * .03)}}
+/* Home polish (the "17 improvements" pass). Everything here is scoped to the billboard, rows and cards.
+   - the showing pick's dot fills up as its 8 seconds run out (--p is set by ui/billboard.js)
+   - the pick's words rise a little as it fades in
+   - previous / next arrows at the bottom right, on computers
+   - dashes beside a row's title show which screenful of posters you're on (ui/rails.js)
+   - keyboard: a focused poster grows like a pointed-at one, and the row's arrows show
+   - the quick buttons on a poster say what they do at once, instead of after the browser's slow tooltip */
+.bb-dot{position:relative}
+.bb-dot.on::before{background:#ffd23f4d}
+.bb-dot.on::after{content:"";position:absolute;left:10px;top:10px;height:8px;width:calc(8px + 14px * var(--p,1));border-radius:999px;background:var(--gold);transition:width .5s linear}
+.bb-slide .hero-txt{transform:translateY(14px);transition:transform 0s .7s}
+.bb-slide.on .hero-txt{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.bb-arrows{position:absolute;z-index:2;right:var(--g);bottom:clamp(10px,2.2vh,24px);display:none;gap:8px;opacity:0;transition:opacity .2s}
+.bb-arrow{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffffff40;background:#0d060999;color:#fff;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.bb-arrow svg{width:20px;height:20px}
+.bb-arrow:hover{border-color:#fff;background:#ffffff1f}
+.bb-arrow:active{transform:scale(.92)}
+.pages{display:none;margin-left:auto;align-self:center;gap:3px;opacity:0;transition:opacity .2s}
+.pages i{width:14px;height:3px;border-radius:2px;background:#ffffff40}
+.pages i.on{background:var(--ink)}
+.shelf-h .seed{color:inherit;text-decoration:none}
+.shelf-h .seed:hover em,.shelf-h .seed:focus-visible em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+.shelf .card:has(.poster:focus-visible){z-index:2}
+.shelf .card .poster:focus-visible{transform:scale(1.06);box-shadow:inset 0 0 0 1px #ffffff26,0 14px 34px #000c}
+.qbtn{position:relative;transition:transform .12s,background .15s,border-color .15s}
+.qbtn:active{transform:scale(.9)}
+.qbtn[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 9px;border-radius:6px;background:var(--ink);color:#1b0b10;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.qbtn[data-tip]:hover::after,.qbtn[data-tip]:focus-visible::after{opacity:1}
+.tip.undo{gap:10px 12px}
+.tip.undo>svg{width:20px;height:20px;flex:none;color:var(--gold)}
+@media (hover:hover) and (pointer:fine){
+  .pages{display:flex}
+  .shelf:hover .pages,.shelf:focus-within .pages{opacity:1}
+  .rail:focus-within .rail-btn{opacity:1}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:760px){
+  .bb-arrows{display:flex}
+  .billboard:hover .bb-arrows,.bb-arrows:focus-within{opacity:1}
+}
 
 .tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tip .says{margin:0}
@@ -421,6 +460,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .grail::-webkit-scrollbar{display:none}
 .grail .chip{flex:none}
 .sbar + .fpanel{max-width:1240px}
+/* Search box: our own clear button (the browser's is hidden so there's never two) */
+.sbar .search{position:relative}
+.sbar .search input{padding-right:52px}
+.sbar .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.qclear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:16px;cursor:pointer}
+.qclear:hover,.qclear:focus-visible{color:var(--ink);background:#ffffff14}
+.fpanel .fnote{margin:8px 0 0;max-width:60ch}
+.results .empty .btn{margin-left:8px;vertical-align:baseline}
+#did-you-mean{margin-top:10px}
 /* Recent searches: quieter than the genres under them, so the two rows don't look alike.
    On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
 .recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}
@@ -430,6 +478,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .recent .chip{flex:none;display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis;background:none;color:var(--muted)}
 .recent .chip:hover,.recent .chip:focus-visible{color:var(--ink);border-color:var(--muted)}
 .recent .link{flex:none;font-size:14px}
+/* One recent search: the words, then a small ✕ that forgets just that one */
+.rchip{display:inline-flex;flex:none;align-items:center;border:1px solid var(--line);border-radius:999px}
+.rchip:hover,.rchip:focus-within{border-color:var(--muted)}
+.rchip .chip{border:0;padding-right:4px}
+.rx{flex:none;width:32px;min-height:36px;border:0;border-radius:0 999px 999px 0;background:none;color:var(--muted);font-size:12px;cursor:pointer}
+.rx:hover,.rx:focus-visible{color:var(--ink)}
 .hero.compact{min-height:0;margin-top:14px}
 .hero.compact .hero-in{padding-block:clamp(20px,3vh,36px)}
 .hero.compact .hero-t{font-size:clamp(36px,4.4vw,72px)}
