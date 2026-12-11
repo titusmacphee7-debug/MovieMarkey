@@ -13,7 +13,20 @@ import { becauseRows, genreRows } from "../logic/rows.js";
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
 
+// Working all this out takes a while with ~10,000 movies (the For You picks alone run
+// twice over every movie). So it's done once per change of saved data, and reused while
+// only the screen changes: typing in Search, opening Filters, switching tabs.
+let cached = null;
 export function buildCtx({ store, ui, profiles }) {
+  const s = store.state;
+  const key = `${s.rev}:${s.mode}:${s.meId}`;
+  if (cached && cached.key === key && cached.me === s.me && cached.ui === ui && cached.profiles === profiles) return cached.ctx;
+  const ctx = work({ store, ui, profiles });
+  cached = { key, me: s.me, ui, profiles, ctx };
+  return ctx;
+}
+
+function work({ store, ui, profiles }) {
   const state = store.state;
   const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
   const movies = [...CATALOG, ...added];
@@ -66,7 +79,9 @@ export function buildCtx({ store, ui, profiles }) {
 
   // Home's extra rows, worked out only when Home asks (the other tabs don't need them).
   // Each row skips movies already shown above it, so nothing repeats down the page.
-  const homeRows = () => {
+  let rowsMemo = null;
+  const homeRows = () => (rowsMemo ??= buildHomeRows());
+  const buildHomeRows = () => {
     if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
     const used = new Set(recs.map((r) => r.movie.id));
     const loved = Object.entries(state.me.entries)

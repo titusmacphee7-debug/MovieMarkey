@@ -1,8 +1,17 @@
-// Friends tab: requests, friends' activity, your friends, requests you sent,
-// and everyone else on MovieMarkey (name only, with Add friend).
+// Friends tab, built so adding someone takes as few taps as possible:
+//   invited card    opened someone's friend link? Their name and one Add button, at the top
+//   requests        Accept (or Accept all), straight away
+//   Lately          friends' activity
+//   your friends    with taste match
+//   add friends     a box to find people by name, the first few people, "Show all"
+//   invite          your friend link (v2) or how to invite (v1). At the top until you have
+//                   a friend, then at the bottom.
 import { esc, avatar, starText, timeAgo, ICONS } from "../dom.js";
 import { activityFeed } from "../../logic/friends.js";
+import { invitedBy } from "../../v2/friend-link.js";
 import { friendProfile } from "./friend-profile.js";
+
+const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
 
 export function friendsView(ctx) {
   const open = ctx.ui.friend && (ctx.friends.find((f) => f.id === ctx.ui.friend) || ctx.publicPeople.find((f) => f.id === ctx.ui.friend));
@@ -12,30 +21,86 @@ export function friendsView(ctx) {
       <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
   }
   const { rel } = ctx;
+  const web = ctx.state.platform === "web";
+  const none = !ctx.friends.length;
   return `<section class="sec">
-    <div class="sec-h"><h2>Friends</h2><span class="count">${ctx.friends.length}</span></div>
-    ${rel.incoming.length ? `<h3 class="h3">Friend requests</h3><ul class="people">${rel.incoming.map((id) => personRow(ctx, id, `
-      <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
-      <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
+    <div class="sec-h"><h2>Friends</h2>
+      <span class="sec-tools"><span class="count">${ctx.friends.length}</span>
+      ${web ? `<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+    ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
+    ${invitedCard(ctx)}
+    ${requests(ctx)}
+    ${none ? invite(ctx) : ""}
     ${activity(ctx)}
-    ${ctx.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>`
-      : `<p class="empty">No friends yet. ${ctx.state.platform === "web" ? "Send someone your friend link below." : "Add someone below, or invite people to this page."}</p>`}
+    ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>`}
     ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
-    ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx, id, `
-      ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
-      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
-    ${ctx.state.platform === "web" ? `<div class="invite">
-      <h3>Invite people</h3>
-      <p class="sub">Send someone your friend link. When they open it and sign in, you'll show up with an <b>Add friend</b> button. You're friends once you've both added each other.</p>
-      <button class="btn sm pri" data-action="copy-friend-link">${typeof navigator !== "undefined" && navigator.share ? "Share my friend link" : "Copy my friend link"}</button>
-      ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
-    </div>` : `<div class="invite">
-      <h3>Invite people</h3>
-      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, add them as a friend.</p>
-      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
-    </div>`}
+    ${addFriends(ctx)}
+    ${none ? "" : invite(ctx)}
   </section>`;
+}
+
+const shareWord = () => (typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy");
+
+// You opened someone's friend link: show them first, with one button.
+function invitedCard(ctx) {
+  const id = invitedBy();
+  const { rel } = ctx;
+  if (!id || ctx.ui.inviteHidden || id === ctx.state.meId || rel.friends.includes(id)) return "";
+  const p = ctx.profileOf(id);
+  const name = esc(p.name === "A friend" ? "Someone" : p.name);
+  if (rel.outgoing.includes(id)) {
+    return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>Request sent to ${name}</strong>
+      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span></div></div>`;
+  }
+  const accept = rel.incoming.includes(id);
+  return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>${name} invited you</strong>
+      <span class="meta">Be friends to see each other's taste and send recommendations.</span>
+      <span class="btns"><button class="btn pri" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>${accept ? "Accept" : "Add"} ${name}</span></button>
+      <button class="link" data-action="invite-hide">Not now</button></span></div></div>`;
+}
+
+function requests(ctx) {
+  const { incoming } = ctx.rel;
+  const list = incoming.filter((id) => id !== invitedBy() || ctx.ui.inviteHidden);
+  if (!list.length) return "";
+  return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
+    ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
+    <ul class="people">${list.map((id) => personRow(ctx, id, `
+      <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
+      <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
+}
+
+// Everyone you could add, with a box to find someone by name.
+function addFriends(ctx) {
+  const others = ctx.rel.others.filter((id) => id !== invitedBy() || ctx.ui.inviteHidden);
+  if (!others.length) return "";
+  const q = ctx.ui.peopleQ.trim().toLowerCase();
+  const found = q ? others.filter((id) => ctx.nameOf(id).toLowerCase().includes(q)) : others;
+  const shown = q || ctx.ui.peopleAll ? found : found.slice(0, FIRST_PEOPLE);
+  return `<h3 class="h3">Add friends</h3>
+    ${others.length > FIRST_PEOPLE ? `<label class="search small" for="people-q"><span class="sr">Find someone</span>
+      <input id="people-q" type="search" autocomplete="off" placeholder="Find someone by name" value="${esc(ctx.ui.peopleQ)}"></label>` : ""}
+    ${shown.length ? `<ul class="people">${shown.map((id) => personRow(ctx, id, `
+      ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, "")).join("")}</ul>`
+      : `<p class="empty">No one called “${esc(ctx.ui.peopleQ.trim())}” here yet. Send them your friend link instead.</p>`}
+    ${!q && found.length > shown.length ? `<button class="link" data-action="people-all">Show all ${found.length}</button>` : ""}`;
+}
+
+function invite(ctx) {
+  if (ctx.state.platform === "web") {
+    return `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Send someone your friend link (Messages, Snapchat, anywhere). When they open it and sign in, your name is waiting at the top of their Friends tab with one <b>Add</b> button. Accept their request and you're friends.</p>
+      <button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+    </div>`;
+  }
+  return `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, they show up under <b>Add friends</b>.</p>
+      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
+    </div>`;
 }
 
 function personRow(ctx, id, buttons, note) {
