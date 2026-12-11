@@ -896,6 +896,56 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   .night-t{font-size:22px}
   .night .btns .btn{flex:1 1 auto}
 }
+
+/* The movie page (the sheet that opens over any tab). Only rules for things inside .sheet
+   live here, so nothing in this file can change another screen. */
+.sheet:focus{outline:0}
+.sheet .plink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#ffffff59;text-underline-offset:3px}
+.sheet .plink:hover{color:#fff;text-decoration-color:currentColor}
+.sheet button.tag{border:0;font-family:inherit;cursor:pointer;transition:filter .15s,transform .15s}
+.sheet button.tag:hover{filter:brightness(1.25);transform:translateY(-1px)}
+.sheet .sh-head > .poster{cursor:default}
+.sheet .fr-avg{margin-top:10px}
+.sheet .fr-avg + .guess{margin-top:4px}
+.sheet .status .ext{font-size:13px;opacity:.7}
+.sheet .when{margin:10px 0 -6px}
+.sheet .link.warn{color:#ff8a8f;font-weight:700}
+.sheet .rv-count{margin-left:auto;font-variant-numeric:tabular-nums}
+.sheet .rv-count.near{color:var(--gold);font-weight:700}
+.sheet textarea[data-draft]{resize:vertical;min-height:104px}
+.sheet .h-n{font:700 13px/1 "DM Sans",system-ui,sans-serif;letter-spacing:0;color:var(--muted);background:var(--raised);border-radius:999px;padding:3px 9px;margin-left:6px;vertical-align:middle}
+.sheet .rv-when::before{content:"· "}
+.sheet .also{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--muted);font-size:14px}
+.sheet .also .av{flex:none;margin-right:-14px;box-shadow:0 0 0 2px var(--mm-bg,var(--surface))}
+.sheet .also span{margin-left:10px}
+/* Stars: on a laptop, pointing at a star lights it and the ones before it, so you see the
+   rating you're about to give. Phones have no pointer, so this is skipped there. */
+@media (hover:hover){
+  .sheet .stars:has(.star:hover) .star{background:none;color:var(--gold)}
+  .sheet .stars .star:hover ~ .star{color:#4f3240}
+  .sheet .star{transition:transform .12s}
+  .sheet .star:hover{transform:scale(1.12)}
+}
+/* Where to watch: rows of service logos (Stream, Free, Rent or buy). */
+.sheet .wt-row{display:flex;align-items:flex-start;gap:12px;margin-top:12px}
+.sheet .wt-kind{flex:none;width:92px;padding-top:14px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sheet .wt-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.sheet .wt-list li{width:64px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center}
+.sheet .wt-list img,.sheet .wt-none{width:46px;height:46px;border-radius:11px;background:var(--raised);box-shadow:0 2px 10px #0006}
+.sheet .wt-none{display:grid;place-items:center;font-weight:800;font-size:20px}
+.sheet .wt-list li span:last-child{font-size:11px;line-height:1.2;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .watch .meta{margin-top:12px}
+.sheet .watch .meta a{color:inherit}
+@media (max-width:759px){.sheet .wt-row{flex-direction:column;gap:6px}.sheet .wt-kind{width:auto;padding-top:0}}
+@media (prefers-reduced-motion:reduce){.sheet button.tag,.sheet .star{transition:none}}
+.sheet .also .av{width:28px;height:28px;font-size:12px}
+/* Four buttons in the row (when there's a trailer): a little less padding so the words fit.
+   On a phone the trailer and Where to watch share one row instead of taking one each. */
+.sheet .status .btn{padding-inline:10px;white-space:nowrap}
+@media (max-width:759px){
+  .sheet .status.duo a.btn{grid-column:auto;font-size:15px;padding-inline:6px;gap:6px}
+  .sheet .status.duo .ext{display:none}
+}
 </style>
 </head>
 <body>
@@ -1177,6 +1227,147 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     };
   }
 
+  // src/logic/catalog.js
+  function makeMovieId(title, year) {
+    const slug = String(title).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+    return year ? `${slug}-${year}` : slug;
+  }
+  function decadeOf(year) {
+    return year ? `${Math.floor(year / 10) * 10}s` : "Unknown";
+  }
+  function norm(s) {
+    return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  }
+  var texts = /* @__PURE__ */ new WeakMap();
+  var squish = (s) => s.replace(/[^a-z0-9]+/g, "");
+  var SQUISH_MIN = 4;
+  function textOf(m) {
+    let t = texts.get(m);
+    if (!t) {
+      const title = norm(m.title);
+      const director = norm(m.director);
+      const cast = (m.cast || []).map(norm);
+      t = {
+        title,
+        director,
+        cast,
+        hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
+        squish: squish(title),
+        // "spider-man" -> "spiderman"
+        words: title.split(/[^a-z0-9]+/).filter(Boolean)
+        // for "Did you mean"
+      };
+      texts.set(m, t);
+    }
+    return t;
+  }
+  function prepareSearch(movies) {
+    for (const m of movies) textOf(m);
+  }
+  function searchMovies(movies, query, limit = 40) {
+    const q2 = norm(query).trim();
+    if (!q2) return [];
+    const words = q2.split(/\s+/);
+    const qs = squish(q2);
+    const scored = [];
+    for (const m of movies) {
+      const t = textOf(m);
+      const { title, director, cast, hay } = t;
+      const plain = words.every((w) => hay.includes(w));
+      const squished = qs.length >= SQUISH_MIN && t.squish.includes(qs);
+      if (!plain && !squished) continue;
+      let score = 0;
+      if (title === q2) score += 100;
+      else if (title.startsWith(q2)) score += 60;
+      else if (title.includes(q2)) score += 40;
+      else if (squished) score += t.squish === qs ? 90 : t.squish.startsWith(qs) ? 55 : 35;
+      if (director.includes(q2)) score += 20;
+      if (cast.some((c) => c.includes(q2))) score += 20;
+      scored.push({ m, score });
+    }
+    scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
+    return scored.slice(0, limit).map((s) => s.m);
+  }
+  function oneSlipApart(a, b) {
+    if (a === b) return true;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0;
+    while (i < la && i < lb && a[i] === b[i]) i++;
+    if (la === lb) {
+      if (a.slice(i + 1) === b.slice(i + 1)) return true;
+      return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+    }
+    return la < lb ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
+  }
+  var SLIP_MIN = 4;
+  function didYouMean(movies, query, limit = 6) {
+    const typed = norm(query).split(/[^a-z0-9]+/).filter(Boolean);
+    if (!typed.length || !typed.some((w) => w.length >= SLIP_MIN)) return [];
+    const squished = typed.join("");
+    const out = [];
+    for (const m of movies) {
+      const t = textOf(m);
+      let slips = 0;
+      const ok = typed.every((w, i) => {
+        if (t.words.includes(w)) return true;
+        if (i === typed.length - 1 && w.length >= 2 && t.words.some((x) => x.startsWith(w))) return true;
+        if (w.length >= SLIP_MIN && t.words.some((x) => oneSlipApart(w, x))) {
+          slips++;
+          return true;
+        }
+        return false;
+      });
+      const whole = !ok && squished.length >= SLIP_MIN && oneSlipApart(squished, t.squish);
+      if (!(ok && slips) && !whole) continue;
+      out.push({ m, slips: whole ? 1 : slips, extra: Math.abs(t.words.length - typed.length) });
+    }
+    out.sort((a, b) => a.slips - b.slips || a.extra - b.extra);
+    return out.slice(0, limit).map((x) => x.m);
+  }
+  function cleanMovie(raw) {
+    const title = typeof raw?.title === "string" ? raw.title.trim() : "";
+    if (!title) return null;
+    const year = Number.parseInt(raw?.year, 10);
+    const okYear = year >= 1880 && year <= 2100 ? year : null;
+    const runtime = Number.parseInt(raw?.runtime, 10);
+    const genres = (Array.isArray(raw?.genres) ? raw.genres : []).map((g) => GENRES.find((x) => x.toLowerCase() === String(g).toLowerCase().trim())).filter(Boolean);
+    return validateMovie(
+      { title, year: okYear, genres, director: typeof raw?.director === "string" ? raw.director : "", runtime: Number.isFinite(runtime) ? runtime : null },
+      makeMovieId(title.slice(0, 120), okYear)
+    );
+  }
+
+  // src/v2/tmdb.js
+  var TMDB_CREDIT = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
+  function posterUrl(path, size = "w342") {
+    if (typeof path !== "string" || !/^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(path)) return null;
+    if (!/^(w92|w154|w185|w342|w500|w780|original)$/.test(size)) return null;
+    return `https://image.tmdb.org/t/p/${size}${path}`;
+  }
+  var WATCH_MAX = 8;
+  function watchList(list2) {
+    const seen = /* @__PURE__ */ new Set();
+    const out = [];
+    for (const p of [...Array.isArray(list2) ? list2 : []].sort((a, b) => (a?.display_priority ?? a?.rank ?? 999) - (b?.display_priority ?? b?.rank ?? 999))) {
+      const name = typeof (p?.provider_name ?? p?.name) === "string" ? String(p.provider_name ?? p.name).trim().slice(0, 40) : "";
+      const logo = p?.logo_path ?? p?.logo;
+      if (!name || seen.has(name) || out.length >= WATCH_MAX) continue;
+      seen.add(name);
+      out.push({ name, logo: posterUrl(logo, "w92") ? logo : null });
+    }
+    return out;
+  }
+  var watchLink = (link) => typeof link === "string" && /^https:\/\/www\.themoviedb\.org\/movie\/[A-Za-z0-9%/_.?=&-]{1,200}$/.test(link) ? link : null;
+  function cleanWatch(doc) {
+    if (!doc || typeof doc !== "object") return null;
+    const out = { link: watchLink(doc.link), stream: watchList(doc.stream), free: watchList(doc.free), buy: watchList(doc.buy) };
+    return out.stream.length || out.free.length || out.buy.length ? out : null;
+  }
+  function tmdbPage(id) {
+    return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;
+  }
+
   // src/logic/nights.js
   var NIGHT_LASTS = 4 * 60 * 60 * 1e3;
   var NIGHT_KEPT = 24 * 60 * 60 * 1e3;
@@ -1263,6 +1454,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       // movieId -> { overview, cast, tags }
       triggers: /* @__PURE__ */ new Map(),
       // movieId -> { found, dtddId, topics } (v2, read when asked for)
+      watch: /* @__PURE__ */ new Map(),
+      // movieId -> { link, stream, free, buy } or null: where to watch, this visit only (v2)
       posters: /* @__PURE__ */ new Map(),
       // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
       tmdbIds: /* @__PURE__ */ new Map(),
@@ -1611,6 +1804,20 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         if (found2 && (found2.overview || found2.cast.length)) state.details.set(movieId, found2);
         return state.details.get(movieId) || null;
       },
+      // v2: where to watch, asked once per movie per visit and kept only in this tab's memory.
+      // Resolves to the list, or null when there's nothing to show (or it couldn't be had).
+      async getWatch(movieId) {
+        if (state.watch.has(movieId)) return state.watch.get(movieId);
+        if (!adapter?.getWatch) return null;
+        let found2 = null;
+        try {
+          found2 = cleanWatch(await adapter.getWatch(movieId));
+        } catch {
+          return null;
+        }
+        state.watch.set(movieId, found2);
+        return found2;
+      },
       // v2: trigger warnings, looked up only when someone asks (each lookup counts against
       // DoesTheDogDie's monthly limit). Throws { code, message } when they can't be had.
       async getTriggers(movieId) {
@@ -1855,117 +2062,6 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     ]);
     if (shared) return shared;
     return createBrowserAdapter(timedOut ? "Couldn't reach your account, so changes are saved on this device only. Reload to try again." : "");
-  }
-
-  // src/logic/catalog.js
-  function makeMovieId(title, year) {
-    const slug = String(title).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
-    return year ? `${slug}-${year}` : slug;
-  }
-  function decadeOf(year) {
-    return year ? `${Math.floor(year / 10) * 10}s` : "Unknown";
-  }
-  function norm(s) {
-    return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  }
-  var texts = /* @__PURE__ */ new WeakMap();
-  var squish = (s) => s.replace(/[^a-z0-9]+/g, "");
-  var SQUISH_MIN = 4;
-  function textOf(m) {
-    let t = texts.get(m);
-    if (!t) {
-      const title = norm(m.title);
-      const director = norm(m.director);
-      const cast = (m.cast || []).map(norm);
-      t = {
-        title,
-        director,
-        cast,
-        hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
-        squish: squish(title),
-        // "spider-man" -> "spiderman"
-        words: title.split(/[^a-z0-9]+/).filter(Boolean)
-        // for "Did you mean"
-      };
-      texts.set(m, t);
-    }
-    return t;
-  }
-  function prepareSearch(movies) {
-    for (const m of movies) textOf(m);
-  }
-  function searchMovies(movies, query, limit = 40) {
-    const q2 = norm(query).trim();
-    if (!q2) return [];
-    const words = q2.split(/\s+/);
-    const qs = squish(q2);
-    const scored = [];
-    for (const m of movies) {
-      const t = textOf(m);
-      const { title, director, cast, hay } = t;
-      const plain = words.every((w) => hay.includes(w));
-      const squished = qs.length >= SQUISH_MIN && t.squish.includes(qs);
-      if (!plain && !squished) continue;
-      let score = 0;
-      if (title === q2) score += 100;
-      else if (title.startsWith(q2)) score += 60;
-      else if (title.includes(q2)) score += 40;
-      else if (squished) score += t.squish === qs ? 90 : t.squish.startsWith(qs) ? 55 : 35;
-      if (director.includes(q2)) score += 20;
-      if (cast.some((c) => c.includes(q2))) score += 20;
-      scored.push({ m, score });
-    }
-    scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
-    return scored.slice(0, limit).map((s) => s.m);
-  }
-  function oneSlipApart(a, b) {
-    if (a === b) return true;
-    const la = a.length, lb = b.length;
-    if (Math.abs(la - lb) > 1) return false;
-    let i = 0;
-    while (i < la && i < lb && a[i] === b[i]) i++;
-    if (la === lb) {
-      if (a.slice(i + 1) === b.slice(i + 1)) return true;
-      return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
-    }
-    return la < lb ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
-  }
-  var SLIP_MIN = 4;
-  function didYouMean(movies, query, limit = 6) {
-    const typed = norm(query).split(/[^a-z0-9]+/).filter(Boolean);
-    if (!typed.length || !typed.some((w) => w.length >= SLIP_MIN)) return [];
-    const squished = typed.join("");
-    const out = [];
-    for (const m of movies) {
-      const t = textOf(m);
-      let slips = 0;
-      const ok = typed.every((w, i) => {
-        if (t.words.includes(w)) return true;
-        if (i === typed.length - 1 && w.length >= 2 && t.words.some((x) => x.startsWith(w))) return true;
-        if (w.length >= SLIP_MIN && t.words.some((x) => oneSlipApart(w, x))) {
-          slips++;
-          return true;
-        }
-        return false;
-      });
-      const whole = !ok && squished.length >= SLIP_MIN && oneSlipApart(squished, t.squish);
-      if (!(ok && slips) && !whole) continue;
-      out.push({ m, slips: whole ? 1 : slips, extra: Math.abs(t.words.length - typed.length) });
-    }
-    out.sort((a, b) => a.slips - b.slips || a.extra - b.extra);
-    return out.slice(0, limit).map((x) => x.m);
-  }
-  function cleanMovie(raw) {
-    const title = typeof raw?.title === "string" ? raw.title.trim() : "";
-    if (!title) return null;
-    const year = Number.parseInt(raw?.year, 10);
-    const okYear = year >= 1880 && year <= 2100 ? year : null;
-    const runtime = Number.parseInt(raw?.runtime, 10);
-    const genres = (Array.isArray(raw?.genres) ? raw.genres : []).map((g) => GENRES.find((x) => x.toLowerCase() === String(g).toLowerCase().trim())).filter(Boolean);
-    return validateMovie(
-      { title, year: okYear, genres, director: typeof raw?.director === "string" ? raw.director : "", runtime: Number.isFinite(runtime) ? runtime : null },
-      makeMovieId(title.slice(0, 120), okYear)
-    );
   }
 
   // src/data/cast.js
@@ -13167,7 +13263,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return wanted.get(id) || null;
   }
   var TMDB_IMG = /^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/;
-  function posterUrl(id, size = "w342") {
+  function posterUrl2(id, size = "w342") {
     const path = posterPaths?.get(id);
     return typeof path === "string" && TMDB_IMG.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : "";
   }
@@ -13193,7 +13289,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function poster(movie, { badge = "", size = "", later = false, first = false } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
-    const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
+    const src = posterUrl2(movie.id, POSTER_SIZE[size] || "w342");
     const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : first ? ` fetchpriority="high"` : ""} decoding="async">` : "";
     const arrived = img && loaded.has(src) ? " ploaded" : "";
     const h = hash(movie.id);
@@ -13214,17 +13310,18 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (typeof r !== "number") return "";
     return "\u2605".repeat(Math.floor(r)) + (r % 1 ? "\xBD" : "");
   }
+  var RATING_WORDS = { 0.5: "Awful", 1: "Bad", 1.5: "Weak", 2: "Not for me", 2.5: "So-so", 3: "It's okay", 3.5: "Good", 4: "Liked it", 4.5: "Great", 5: "Loved it" };
   function starInput(current, movieId, popTo = 0) {
     let html = `<div class="stars" role="group" aria-label="Your rating">`;
     for (let i = 1; i <= 5; i++) {
       const fill2 = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
       const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
       html += `<span class="star ${fill2}${pop}" style="--i:${i}">\u2605
-      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
-      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
+      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars" aria-pressed="${current === i - 0.5}"></button>
+      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} ${i === 1 ? "star" : "stars"}" aria-pressed="${current === i}"></button>
     </span>`;
     }
-    return html + `<span class="star-n">${current ? `${current} / 5` : "Tap to rate"}</span></div>`;
+    return html + `<span class="star-n">${current ? `${current} / 5${RATING_WORDS[current] ? ` \xB7 ${RATING_WORDS[current]}` : ""}` : "Tap to rate"}</span></div>`;
   }
   function reasonText(reason, movieTitle, nameOf) {
     switch (reason.type) {
@@ -13246,6 +13343,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         return "";
     }
   }
+  var runtimeText = (min) => min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min}m`;
   function timeAgo(ms) {
     const d = Math.round((Date.now() - ms) / 864e5);
     if (d < 1) return "today";
@@ -13566,7 +13664,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return t;
   }
-  function runtimeText(min) {
+  function runtimeText2(min) {
     if (!(min > 0)) return "";
     const h = Math.floor(min / 60), m = min % 60;
     return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
@@ -14380,6 +14478,110 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
   }
 
+  // src/ui/sheet-events.js
+  var FOCUSABLE = "a[href], button:not([disabled]), textarea, input, select";
+  function fitBox(box) {
+    if (!box) return;
+    box.style.height = "auto";
+    if (box.scrollHeight > box.clientHeight) box.style.height = `${Math.min(box.scrollHeight + 2, 320)}px`;
+  }
+  function bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow }) {
+    const slot = document.querySelector("#sheet");
+    if (!slot) return;
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest?.("[data-sheet]");
+      if (!t) return;
+      const d = t.dataset;
+      if (d.sheet === "remove") {
+        ui3.removeAsk = d.id;
+        render2();
+        return;
+      }
+      if (d.sheet === "watch") {
+        const here = document.getElementById("watch-here");
+        if (here) {
+          ev.preventDefault();
+          here.scrollIntoView({ block: "center", behavior: "smooth" });
+        }
+        return;
+      }
+      if (d.sheet === "person" || d.sheet === "genre") {
+        ui3.q = "";
+        ui3.filters = { ...EMPTY_FILTERS, ...d.sheet === "person" ? { people: [d.v] } : { genres: [d.v] } };
+        closeNow();
+        window.scrollTo(0, 0);
+        if (ui3.tab === "search") render2();
+        else location.hash = "#search";
+      }
+    });
+    document.addEventListener("input", (ev) => {
+      const box = ev.target;
+      if (!box.dataset?.draft || !slot.contains(box)) return;
+      fitBox(box);
+      const count2 = document.getElementById("rv-count");
+      if (count2) {
+        count2.textContent = `${box.value.length} / 4000`;
+        count2.classList.toggle("near", box.value.length >= 3600);
+      }
+      const state = document.getElementById("rv-state");
+      if (state) state.textContent = box.value !== (box.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.draft) {
+        ev.preventDefault();
+        document.getElementById("rv-save")?.click();
+        return;
+      }
+      if (ev.key !== "Tab" || !ui3.sheet) return;
+      const panel2 = document.getElementById("movie-sheet");
+      if (!panel2) return;
+      const stops = [...panel2.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      if (!stops.length) return;
+      const first = stops[0];
+      const last = stops[stops.length - 1];
+      const at = document.activeElement;
+      if (!panel2.contains(at) || at === panel2) {
+        ev.preventDefault();
+        (ev.shiftKey ? last : first).focus();
+      } else if (ev.shiftKey && at === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && at === last) {
+        ev.preventDefault();
+        first.focus();
+      }
+    });
+    let shown2 = null;
+    let cameFrom = null;
+    const afterDraw = () => {
+      const id = ui3.sheet || null;
+      if (id !== shown2) {
+        ui3.removeAsk = null;
+        const panel2 = document.getElementById("movie-sheet");
+        if (id && !shown2) {
+          const from = document.activeElement?.closest?.("#view [data-open]");
+          cameFrom = from ? { id: from.dataset.open, n: [...document.querySelectorAll(`#view [data-open="${CSS.escape(from.dataset.open)}"]`)].indexOf(from) } : null;
+        }
+        if (id && panel2) panel2.focus({ preventScroll: true });
+        if (!id && shown2 && cameFrom && !slot.firstElementChild) {
+          document.querySelectorAll(`#view [data-open="${CSS.escape(cameFrom.id)}"]`)[cameFrom.n]?.focus({ preventScroll: true });
+          cameFrom = null;
+        }
+        shown2 = id;
+      }
+      if (id) {
+        fitBox(slot.querySelector("textarea[data-draft]"));
+        const m = getCtx2().byId.get(id);
+        const name = m ? `${m.title}${m.year ? ` (${m.year})` : ""} \xB7 MovieMarkey` : "";
+        if (name && document.title !== name) document.title = name;
+      }
+    };
+    try {
+      new MutationObserver(afterDraw).observe(slot, { childList: true });
+    } catch {
+    }
+  }
+
   // src/ui/sound.js
   var ctx = null;
   function audio() {
@@ -15054,7 +15256,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
-  function runtimeText2(mins) {
+  function runtimeText3(mins) {
     const n = Math.round(Number(mins));
     if (!(n > 0)) return "";
     const h = Math.floor(n / 60);
@@ -15065,7 +15267,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
   }
   function hero(ctx2, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false, slide = null }) {
-    const bg = posterUrl(m.id, "w92");
+    const bg = posterUrl2(m.id, "w92");
     const a = genreColour(m.genres[0]);
     const b = genreColour(m.genres[1] || m.genres[0]);
     const len = m.title.length;
@@ -15081,7 +15283,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       <div class="hero-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText2(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText3(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
@@ -15259,7 +15461,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function caption(ctx2, m) {
     const g = ctx2.guessFor(m.id);
     const byLength = ctx2.ui.searchSort === "shortest" || ctx2.ui.filters.extras?.includes("short");
-    const second = byLength && m.runtime ? runtimeText(m.runtime) : m.director && m.director !== "Unknown" ? m.director : "";
+    const second = byLength && m.runtime ? runtimeText2(m.runtime) : m.director && m.director !== "Unknown" ? m.director : "";
     const rest = [m.year, second].filter(Boolean).map(esc).join(" \xB7 ");
     return g != null ? `${fit(g)} <span>${rest}</span>` : `<span>${rest}</span>`;
   }
@@ -15701,6 +15903,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     };
     const open = (id, from) => {
       cancelClose();
+      if (ui3.sheet === id && document.querySelector("#sheet .sheet")) return;
       const openNow = document.querySelector("#sheet .sheet");
       if (openNow && ui3.sheet && ui3.sheet !== id) {
         openNow.scrollTop = 0;
@@ -15714,6 +15917,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           if (d) render2();
         });
         loadLook(id, store2.state.posters.get(id), render2);
+        store2.getWatch?.(id).then((w) => {
+          if (w && ui3.sheet === id) render2();
+        });
       }
       play("whoosh");
       render2();
@@ -16373,6 +16579,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
     });
     bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did });
+    bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow: () => {
+      cancelClose();
+      reallyClose();
+    } });
   }
 
   // src/logic/limits.js
@@ -16643,7 +16853,7 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-next",
         title: "Up next from your list",
         more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
-        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText2(r.movie.runtime) || "Markey's guess")}</span>`))
+        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText3(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
     const rows = ctx2.homeRows();
@@ -17574,12 +17784,6 @@ Reply with JSON only: {"summary": "..."}`;
     return `https://www.justwatch.com/us/search?q=${encodeURIComponent(q2)}`;
   }
 
-  // src/v2/tmdb.js
-  var TMDB_CREDIT = "This product uses the TMDB API but is not endorsed or certified by TMDB.";
-  function tmdbPage(id) {
-    return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;
-  }
-
   // src/assets/tmdb-logo.svg
   var tmdb_logo_default = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 273.42 35.52"><defs><style>.cls-1{fill:url(#linear-gradient);}</style><linearGradient id="linear-gradient" y1="17.76" x2="273.42" y2="17.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><title>Asset 3</title><g id="Layer_2" data-name="Layer 2"><g id="Layer_1-2" data-name="Layer 1"><path class="cls-1" d="M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z"/></g></g></svg>';
 
@@ -17624,15 +17828,36 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/sheet.js
+  var whenText2 = (ms) => {
+    const t = timeAgo(ms);
+    return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
+  };
+  var peopleCache = /* @__PURE__ */ new WeakMap();
+  function knownPeople(ctx2) {
+    let known = peopleCache.get(ctx2);
+    if (!known) {
+      known = new Set(peopleIndex(ctx2.movies).filter((p) => p.n >= 2).map((p) => p.name.toLowerCase()));
+      peopleCache.set(ctx2, known);
+    }
+    return known;
+  }
+  var personLink = (ctx2, name) => knownPeople(ctx2).has(String(name).toLowerCase()) ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See their movies in Search">${esc(name)}</button>` : esc(name);
+  var directorLinks = (ctx2, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n) => personLink(ctx2, n)).join(" & ");
+  function friendsLine(ctx2, id) {
+    const rs = ctx2.friends.map((f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]).filter((e) => e?.s === "watched" && typeof e.r === "number").map((e) => e.r);
+    if (!rs.length) return "";
+    const avg = rs.reduce((a, b) => a + b, 0) / rs.length;
+    return `<p class="guess fr-avg">${rs.length === 1 ? "1 friend rated it" : `${rs.length} friends rate it`} <b>\u2605 ${avg.toFixed(1)}</b>${rs.length > 1 ? " on average" : ""}</p>`;
+  }
   function sheetView(ctx2, id) {
     const m = ctx2.byId.get(id);
     if (!m) return "";
     const look = lookOf(id);
     const lookStyle = look ? ` style="--mm-bg:${look.bg};--mm-glow:${look.glow};--mm-accent:${look.accent};--mm-on:${look.onAccent}"` : "";
     return `<div class="sheet-bg" data-action="close"></div>
-  <article class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
-    <div class="sh-bg" aria-hidden="true" style="--a:${genreColour(m.genres[0])};--b:${genreColour(m.genres[1] || m.genres[0])}">${posterUrl(id) ? `<img src="${posterUrl(id)}" alt="">` : ""}</div>
-    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
+  <article id="movie-sheet" tabindex="-1" class="sheet t-${titleStyle(m.genres)}${look ? " themed" : ""}"${lookStyle} role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <div class="sh-bg" aria-hidden="true" style="--a:${genreColour(m.genres[0])};--b:${genreColour(m.genres[1] || m.genres[0])}">${posterUrl2(id) ? `<img src="${posterUrl2(id)}" alt="">` : ""}</div>
+    <button class="x" data-action="close" aria-label="Close" title="Close (Esc)">${ICONS.close}</button>
     ${ctx2.ui.triggers?.id === id ? triggersView(ctx2, m) : movieView(ctx2, m)}
   </article>`;
   }
@@ -17644,44 +17869,68 @@ Reply with JSON only: {"summary": "..."}`;
     const details = state.details.get(id);
     const review = ui3.drafts[id] ?? state.myReviews[id]?.text ?? "";
     const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
+    const trailer = details?.trailer || "";
+    const saved = state.myReviews[id]?.text ?? "";
     return `
     <header class="sh-head">
       ${poster(m, { size: "md" })}
       <div class="sh-info">
         <h2 id="sheet-title">${esc(m.title)}</h2>
-        <p class="meta">${esc(m.year || "")}${m.runtime ? ` \xB7 ${m.runtime} min` : ""}</p>
-        <p class="meta">Directed by ${esc(m.director)}</p>
+        <p class="meta">${esc(m.year || "")}${m.runtime ? ` \xB7 <span title="${m.runtime} minutes">${runtimeText(m.runtime)}</span>` : ""}</p>
+        <p class="meta">Directed by ${directorLinks(ctx2, m.director)}</p>
         <div class="tags">
-          ${m.genres.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}
+          ${m.genres.map((g) => `<button class="tag" data-sheet="genre" data-v="${esc(g)}" title="See ${esc(g)} movies in Search" style="--c:${genreColour(g)}">${esc(g)}</button>`).join("")}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
         ${tmdbLink(ctx2, id)}
+        ${friendsLine(ctx2, id)}
         ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
       </div>
     </header>
 
-    <div class="status">
+    <div class="status${trailer ? " duo" : ""}">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
       <button class="btn ${status === "want" ? "pri" : ""} ${ui3.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
-      <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
+      ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(trailer)}" target="_blank" rel="noopener noreferrer" aria-label="Watch trailer (opens YouTube in a new tab)">${ICONS.play}<span>Watch trailer</span></a>` : ""}
+      <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener noreferrer" ${state.watch?.get(id) ? `data-sheet="watch" title="See the list below"` : `title="Opens JustWatch in a new tab" aria-label="Where to watch (opens JustWatch in a new tab)"`}>${trailer ? "" : ICONS.play}<span>Where to watch</span><span class="ext" aria-hidden="true">${state.watch?.get(id) ? "\u2193" : "\u2197"}</span></a>
     </div>
-    ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
+    ${status && e.at ? `<p class="meta when">${status === "watched" ? "You watched this" : "Marked"} ${esc(whenText2(e.at))}</p>` : ""}
+    ${status ? removeButton(ctx2, id, e) : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
       ${starInput(e.r, id, ui3.pop?.id === id ? ui3.pop.r : 0)}
       <label for="review-${esc(id)}" class="h3">Your review</label>
-      <textarea id="review-${esc(id)}" data-draft="${esc(id)}" rows="4" maxlength="4000" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
-      <div class="btns"><button class="btn sm pri" data-action="save-review" data-id="${esc(id)}">Save review</button>
-      ${state.myReviews[id] ? `<span class="meta">Saved ${esc(timeAgo(state.myReviews[id].at))}</span>` : ""}</div>
+      <textarea id="review-${esc(id)}" data-draft="${esc(id)}" data-saved="${esc(saved)}" rows="4" maxlength="4000" aria-keyshortcuts="Control+Enter Meta+Enter" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
+      <div class="btns"><button class="btn sm pri" id="rv-save" data-action="save-review" data-id="${esc(id)}" title="Shortcut: Ctrl+Enter (\u2318+Enter on a Mac)">${saved ? "Update review" : "Save review"}</button>
+      <span class="meta" id="rv-state" aria-live="polite" data-when="${state.myReviews[id] ? `Saved ${esc(timeAgo(state.myReviews[id].at))}` : ""}">${review !== saved ? "Not saved yet" : state.myReviews[id] ? `Saved ${esc(timeAgo(state.myReviews[id].at))}` : ""}</span>
+      <span class="meta rv-count${review.length >= 3600 ? " near" : ""}" id="rv-count">${review.length} / 4000</span></div>
     </div>` : ""}
 
+    ${watchBlock(ctx2, m)}
     ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
     ${triggersBlock(ctx2, id)}
     ${friendsBlock(ctx2, id, status)}
     ${nightBlock(ctx2, id)}
     ${moreBlock(ctx2, m)}
     ${sendBlock(ctx2, id)}`;
+  }
+  var WATCH_GROUPS = [["stream", "Stream"], ["free", "Free"], ["buy", "Rent or buy"]];
+  function watchBlock(ctx2, m) {
+    const w = ctx2.state.watch?.get(m.id);
+    if (!w) return "";
+    const logo = (p) => posterUrl(p.logo, "w92") ? `<img src="${posterUrl(p.logo, "w92")}" alt="" width="46" height="46" loading="lazy" decoding="async">` : `<span class="wt-none" aria-hidden="true">${esc(p.name.slice(0, 1))}</span>`;
+    return `<div class="blk watch" id="watch-here">
+    <h3>Where to watch</h3>
+    ${WATCH_GROUPS.filter(([k]) => w[k].length).map(([k, label]) => `<div class="wt-row"><span class="wt-kind">${label}</span>
+      <ul class="wt-list" aria-label="${label}">${w[k].map((p) => `<li title="${esc(p.name)}">${logo(p)}<span>${esc(p.name)}</span></li>`).join("")}</ul></div>`).join("")}
+    <p class="meta">In the US. Streaming data from <a href="https://www.justwatch.com/" target="_blank" rel="noopener noreferrer">JustWatch</a>${w.link ? `. <a href="${esc(w.link)}" target="_blank" rel="noopener noreferrer">Prices and links</a>` : ""}</p>
+  </div>`;
+  }
+  function removeButton(ctx2, id, e) {
+    const loses = e.s === "watched" && (e.r || ctx2.state.myReviews[id]);
+    if (!loses) return `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>`;
+    return ctx2.ui.removeAsk === id ? `<button class="link warn" data-status="" data-id="${esc(id)}">Tap again to remove. Your ${e.r && ctx2.state.myReviews[id] ? "rating and review go" : e.r ? "rating goes" : "review goes"} too.</button>` : `<button class="link" data-sheet="remove" data-id="${esc(id)}">Remove from my lists</button>`;
   }
   var moreCache = /* @__PURE__ */ new WeakMap();
   function similarTo(ctx2, m) {
@@ -17726,8 +17975,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return `<h3>About this movie</h3>
     ${d.overview ? `<p>${esc(d.overview)}</p>` : `<p class="sub">Markey doesn't know this one well enough to describe it.</p>`}
-    ${d.trailer ? `<p><a class="btn sm" href="https://www.youtube.com/watch?v=${esc(d.trailer)}" target="_blank" rel="noopener noreferrer">${ICONS.play}<span>Watch trailer</span></a></p>` : ""}
-    ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${esc(c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
+    ${d.cast?.length ? `<h3>Key cast</h3><ul class="cast">${d.cast.map((c) => `<li><b>${personLink(ctx2, c.name)}</b>${c.role ? `<span class="meta">${esc(c.role)}</span>` : ""}</li>`).join("")}</ul>` : ""}
     <p class="meta">${ctx2.state.platform === "web" ? "From TMDB." : "Written by AI. It can get details wrong."}</p>`;
   }
   function tmdbLink(ctx2, id) {
@@ -17735,16 +17983,23 @@ Reply with JSON only: {"summary": "..."}`;
     return url ? `<a class="tmdb-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See this movie on TMDB">${tmdb_logo_default}</a>` : "";
   }
   function friendsBlock(ctx2, id, myStatus) {
-    const seen = ctx2.friends.map((f) => ({ f, e: ctx2.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx2.state.people.get(f.id)?.reviews?.[id] })).filter((x) => x.e?.s === "watched");
-    if (!seen.length) return "";
+    const all = ctx2.friends.map((f) => ({ f, e: ctx2.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx2.state.people.get(f.id)?.reviews?.[id] }));
+    const seen = all.filter((x) => x.e?.s === "watched").sort((a, b) => Boolean(b.rv?.text) - Boolean(a.rv?.text) || (b.e.r || 0) - (a.e.r || 0));
+    const want = all.filter((x) => x.e?.s === "want");
+    if (!seen.length && !want.length) return "";
     const unlocked = canReadReview(ctx2.state.me.entries, id);
-    return `<div class="blk"><h3>Friends who've seen it</h3>
+    const written = seen.filter((x) => x.rv?.text).length;
+    const names = want.map((x) => ctx2.nameOf(x.f.id));
+    const wantLine = names.length ? `<p class="also">${want.slice(0, 5).map((x) => avatar(ctx2.profileOf(x.f.id))).join("")}<span>${esc(names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more want` : names.length === 2 ? `${names.join(" and ")} want` : `${names[0]} wants`)} to watch this too</span></p>` : "";
+    if (!seen.length) return `<div class="blk"><h3>Friends</h3>${wantLine}</div>`;
+    return `<div class="blk"><h3>Friends who've seen it <span class="h-n">${seen.length}</span></h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
       ${avatar(ctx2.profileOf(f.id))}
-      <div class="rv"><strong>${esc(ctx2.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>
+      <div class="rv"><strong>${esc(ctx2.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
         ${rv?.text ? unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
       </div></li>`).join("")}</ul>
-    ${!unlocked && myStatus !== "watched" && seen.some((x) => x.rv?.text) ? `<p class="meta">Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
+    ${!unlocked && myStatus !== "watched" && written ? `<p class="meta">${written === 1 ? "1 review is" : `${written} reviews are`} waiting for you. Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
+    ${wantLine}
   </div>`;
   }
   function sendBlock(ctx2, id) {

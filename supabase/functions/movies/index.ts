@@ -11,12 +11,15 @@
 //        saved to the posters table so each movie is only ever looked up once, for everyone
 //   POST { "triggers": "heat-1995" } -> { found, dtddId, topics: [{ name, yes, no }] }: trigger
 //        warnings from DoesTheDogDie.com, saved in the triggers table for TRIGGER_DAYS
+//   POST { "watch": "heat-1995" } -> { watch: { link, stream, free, buy } } or { watch: null }: the
+//        services showing the movie in the US, from TMDB (their list comes from JustWatch).
+//        Read fresh each time and saved nowhere: it's about the movie, never about who asked.
 //   POST { "deleteAccount": true } -> deletes the signed-in person's account. Every table
 //        points at the account with "on delete cascade", so all their data goes with it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
 import { SITE, withSite } from "../_lib/site.ts";
-import { fromTmdbMovie, fromTmdbSearch, cleanPosterAsks, posterMatch } from "../_shared/src/v2/tmdb.js";
+import { fromTmdbMovie, fromTmdbSearch, cleanPosterAsks, posterMatch, fromTmdbWatch } from "../_shared/src/v2/tmdb.js";
 import { pickDtddItem, fromDtdd, needsTopicNames } from "../_shared/src/v2/triggers.js";
 
 // DoesTheDogDie's free plan: 5,000 lookups a month, data kept only to make things faster.
@@ -65,7 +68,7 @@ async function handle(req: Request): Promise<Response> {
   const { data: auth } = await asUser.auth.getUser();
   if (!auth?.user) return reply(401, { error: "Sign in first." });
 
-  let body: { search?: unknown; tmdbId?: unknown; posters?: unknown; deleteAccount?: unknown; triggers?: unknown };
+  let body: { search?: unknown; tmdbId?: unknown; posters?: unknown; deleteAccount?: unknown; triggers?: unknown; watch?: unknown };
   try { body = await req.json(); } catch { return reply(400, { error: "Bad request" }); }
 
   if (typeof body.triggers === "string") {
@@ -99,6 +102,25 @@ async function handle(req: Request): Promise<Response> {
       return (e as Error)?.message === BUSY
         ? reply(429, { error: "Triggers are taking a break. Try again in a minute." })
         : reply(502, { error: "Triggers aren't reachable right now." });
+    }
+  }
+
+  if (typeof body.watch === "string") {
+    const id = body.watch;
+    if (!MOVIE_ID.test(id)) return reply(400, { error: "Bad request" });
+    const admin = createClient(SUPABASE_URL, secretKey());
+    // The movie's TMDB number: built-in movies have it in posters, added ones in their own record.
+    const { data: p } = await admin.from("posters").select("tmdb_id").eq("movie_id", id).maybeSingle();
+    let tmdbId = p?.tmdb_id;
+    if (!Number.isInteger(tmdbId)) {
+      const { data: m } = await admin.from("movies").select("doc").eq("id", id).maybeSingle();
+      tmdbId = m?.doc?.tmdbId;
+    }
+    if (!Number.isInteger(tmdbId)) return reply(200, { watch: null });
+    try {
+      return reply(200, { watch: fromTmdbWatch(await tmdb(`/movie/${tmdbId}/watch/providers`, {}), "US") });
+    } catch {
+      return reply(502, { error: "Where to watch isn't reachable right now." });
     }
   }
 
