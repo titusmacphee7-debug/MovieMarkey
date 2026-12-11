@@ -32,6 +32,16 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   // Opening a movie: the sheet grows out of the poster you tapped.
   const open = (id, from) => {
     cancelClose();
+    // Opening a movie from inside another one (More like this): the new one starts at the top.
+    //
+    // If you do this: leave this out
+    // Then this happens: a redraw keeps scroll spots, so the new movie opens scrolled down
+    // to where the row was, and you never see its title.
+    const openNow = document.querySelector("#sheet .sheet");
+    if (openNow && ui.sheet && ui.sheet !== id) {
+      openNow.scrollTop = 0;
+      for (const row of openNow.querySelectorAll(".row")) row.scrollLeft = 0;
+    }
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
     Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });

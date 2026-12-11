@@ -367,6 +367,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .sheet.themed .btn.pri{background:var(--mm-accent);border-color:var(--mm-accent);color:var(--mm-on)}
 .sheet.themed .btn.pri:hover{filter:brightness(1.08)}
 .sheet.themed .x{background:color-mix(in oklab,var(--mm-glow) 60%,#0000)}
+/* More like this: a Home-style row inside the movie sheet. Inside it, --g is the sheet's own
+   padding, so the row runs to the sheet's edges; --scw is the poster width (smaller than Home's).
+   If you do this: delete the --g line
+   Then this happens: the row uses the page's gutter (up to 64px) and pokes out of the sheet. */
+.sheet .shelf{--g:18px;--scw:clamp(104px,27vw,128px);border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
+.sheet .shelf-h h3{font:800 24px/1.05 var(--disp);letter-spacing:.005em;margin:18px 0 0}
+.sheet .shelf .card{--cw:var(--scw)}
+.sheet .shelf .rail .row{padding-bottom:4px}
+.sheet .rail-btn{height:calc(var(--scw) * 1.5)}
+.sheet .rail-btn.prev{background:linear-gradient(90deg,var(--mm-bg,var(--surface)),transparent)}
+.sheet .rail-btn.next{background:linear-gradient(270deg,var(--mm-bg,var(--surface)),transparent)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
 .tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
@@ -12544,9 +12555,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function explain({ movie, loved, genreAff, sender, fan, starter }) {
     const reasons = [];
     if (sender) reasons.push({ type: "sent", who: sender });
-    const sameDirector = loved.find((x) => x.movie.director === movie.director && x.movie.id !== movie.id);
-    if (sameDirector) reasons.push({ type: "director", movieId: sameDirector.movieId, director: movie.director });
-    if (!sameDirector) {
+    const sameDirector2 = loved.find((x) => x.movie.director === movie.director && x.movie.id !== movie.id);
+    if (sameDirector2) reasons.push({ type: "director", movieId: sameDirector2.movieId, director: movie.director });
+    if (!sameDirector2) {
       const actor = (movie.cast || []).find((c) => loved.filter((x) => x.movie.id !== movie.id && (x.movie.cast || []).includes(c)).length >= 2);
       if (actor) reasons.push({ type: "actor", actor });
     }
@@ -13245,7 +13256,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function similarity(a, b) {
     if (!a || !b || a.id === b.id) return 0;
     let s = 0;
-    if (a.director && a.director === b.director) s += 3.5;
+    if (sameDirector(a, b)) s += 3.5;
     const castB = new Set(b.cast || []);
     s += Math.min(3, (a.cast || []).filter((c) => castB.has(c)).length * 1.5);
     const ga = new Set(a.genres || []);
@@ -13255,6 +13266,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     if (a.year && b.year && decadeOf(a.year) === decadeOf(b.year)) s += 0.5;
     return s;
   }
+  var sameDirector = (a, b) => Boolean(a.director) && a.director !== "Unknown" && a.director === b.director;
   var SIMILAR_ENOUGH = 2.5;
   var LOOK_AT = 800;
   function becauseRows({ loved, ranked, used = /* @__PURE__ */ new Set(), rows = 3, per = 14, min = 5 }) {
@@ -13269,6 +13281,37 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       out.push({ seed: seed.movie, items });
     }
     return out;
+  }
+  var ALIKE_ENOUGH = 1.25;
+  var SAME_DIRECTOR_MAX = 4;
+  function moreLikeThis(movie, movies, { skip = () => false, liking = () => 0, limit = 12 } = {}) {
+    if (!movie) return [];
+    const mine = new Set(movie.genres || []);
+    const close = [];
+    for (const m of movies) {
+      if (!m || m.id === movie.id) continue;
+      if (!(m.genres || []).some((g) => mine.has(g))) continue;
+      const sim = similarity(movie, m);
+      if (sim < ALIKE_ENOUGH || skip(m)) continue;
+      close.push({ movie: m, sim: Math.round(sim * 100) / 100, like: Number(liking(m.id)) || 0 });
+    }
+    close.sort((a, b) => b.sim - a.sim || b.like - a.like);
+    const out = [];
+    let byDirector = 0;
+    for (const x of close) {
+      if (out.length >= limit) break;
+      if (sameDirector(movie, x.movie) && ++byDirector > SAME_DIRECTOR_MAX) continue;
+      out.push({ movie: x.movie, sim: x.sim, why: whyAlike(movie, x.movie) });
+    }
+    return out;
+  }
+  function whyAlike(a, b) {
+    if (sameDirector(a, b)) return { type: "director", director: b.director };
+    const cast = new Set(b.cast || []);
+    const actor = (a.cast || []).find((c) => cast.has(c));
+    if (actor) return { type: "actor", actor };
+    const theirs = new Set(b.genres || []);
+    return { type: "genre", genres: (a.genres || []).filter((g) => theirs.has(g)) };
   }
   function genreRows({ genres, avg, ranked, used = /* @__PURE__ */ new Set(), rows = 2, per = 14, min = 5 }) {
     const out = [];
@@ -14080,9 +14123,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     </div>
   </section>`;
   }
-  function shelf({ id, title, more = "", cards, recs = false }) {
+  function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
+    const h = level === 3 ? "h3" : "h2";
     return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
@@ -14392,6 +14436,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     };
     const open = (id, from) => {
       cancelClose();
+      const openNow = document.querySelector("#sheet .sheet");
+      if (openNow && ui2.sheet && ui2.sheet !== id) {
+        openNow.scrollTop = 0;
+        for (const row of openNow.querySelectorAll(".row")) row.scrollLeft = 0;
+      }
       const r = from?.getBoundingClientRect?.();
       ui2.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
       Object.assign(ui2, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
@@ -15923,7 +15972,33 @@ Reply with JSON only: {"summary": "..."}`;
     ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
     ${triggersBlock(ctx2, id)}
     ${friendsBlock(ctx2, id, status)}
+    ${moreBlock(ctx2, m)}
     ${sendBlock(ctx2, id)}`;
+  }
+  var moreCache = /* @__PURE__ */ new WeakMap();
+  function similarTo(ctx2, m) {
+    let byMovie = moreCache.get(ctx2);
+    if (!byMovie) moreCache.set(ctx2, byMovie = /* @__PURE__ */ new Map());
+    if (!byMovie.has(m.id)) {
+      const me = ctx2.state.me;
+      byMovie.set(m.id, moreLikeThis(m, ctx2.allMovies, {
+        skip: (x) => Boolean(me.hidden?.[x.id]) || ctx2.isExcluded(x),
+        // Ties go to the movie you'd like more: Markey's guess, or your own rating if you've seen it.
+        liking: (id) => ctx2.guessFor(id) ?? me.entries[id]?.r ?? 0
+      }));
+    }
+    return byMovie.get(m.id);
+  }
+  var whyText = (why) => why.type === "director" ? "Same director" : why.type === "actor" ? `With ${why.actor}` : why.genres.join(" \xB7 ");
+  function moreBlock(ctx2, m) {
+    const items = similarTo(ctx2, m);
+    if (!items.length) return "";
+    return shelf({
+      id: "row-more",
+      title: "More like this",
+      level: 3,
+      cards: items.map((x) => card(ctx2, x.movie, esc(whyText(x.why)), { quick: "mark", badge: ctx2.badge(x.movie.id) }))
+    });
   }
   function triggersBlock(ctx2, id) {
     if (ctx2.state.platform !== "web") return "";

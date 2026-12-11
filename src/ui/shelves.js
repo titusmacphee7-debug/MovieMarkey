@@ -51,9 +51,12 @@ export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey'
 
 // A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
 // scroll spot when the page redraws. more: an optional link or button beside the title.
-export function shelf({ id, title, more = "", cards, recs = false }) {
+// level: the title's heading level. 2 on a tab; 3 inside the movie sheet, where the
+// movie's own title is the 2.
+export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
+  const h = level === 3 ? "h3" : "h2";
   return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
