@@ -120,7 +120,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 .poster.l .pt{font-size:clamp(8px,12cqw,24px)}
 .poster.xl .pt{font-size:clamp(7px,9.5cqw,19px)}
 .pm{position:relative;z-index:1;font-size:clamp(8px,9cqw,13px);opacity:.85;margin-top:3%}
-.pb{position:absolute;z-index:2;top:6px;right:6px;background:#0d0609d9;color:var(--gold);font-size:clamp(9px,10cqw,13px);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.pb{position:absolute;z-index:2;top:6px;right:6px;background:#0d0609d9;color:var(--gold);font-size:clamp(11px,10cqw,13px);font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}
 /* v2: a real TMDB poster covers the drawn one. The title is already on the poster art,
    so the drawn title hides (screen readers still get the button's label). */
 .poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent}
@@ -334,7 +334,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .plain li::before{content:"";position:absolute;left:2px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--red)}
 
 /* Library */
-.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-top:4px}
+/* A switch never gets wider than its place: on a narrow phone its choices wrap onto a second
+   line (Search's Status, Settings' Privacy) instead of making the whole page wider than the screen. */
+.seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-top:4px}
 .seg button{min-height:44px;padding:8px 16px;border:0;border-radius:10px;background:none;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
 .seg button[aria-selected=true]{background:var(--red);color:#fff}
 .seg b{font-weight:400;opacity:.8;margin-left:4px}
@@ -390,7 +392,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .sheet > :not(.sh-bg):not(.x){position:relative;z-index:1}
 .sheet .x{z-index:2}
 .sheet .poster.md{width:clamp(116px,20vw,150px)}
-.x{position:absolute;top:10px;right:10px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer}
+/* The close button stays at the top right while you scroll a movie or Settings (sticky), so
+   there's always a way out. The margins put it where it always was and make it take up no room.
+   If you do this: change it back to position:absolute
+   Then this happens: it scrolls away with the page, and on a phone Settings fills the whole
+   screen, so the only way to close it is to scroll all the way back up.
+   top is measured from inside the panel's 20px padding, so -10px means 10px from its edge. */
+.x{position:sticky;top:-10px;z-index:2;width:44px;height:44px;margin:-10px -8px -34px auto;display:grid;place-items:center;border-radius:50%;border:0;background:var(--raised);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .sh-head{display:flex;gap:16px;align-items:flex-start;padding-right:40px}
 .sh-info{flex:1}
 .sh-info h2{font-size:30px}
@@ -422,6 +430,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .guess{margin-top:10px;font-size:14px;color:var(--muted)}
 .guess b{color:var(--gold)}
 .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin-top:18px}
+/* Phones: Where to watch gets a row to itself. In half a row its words spill out of the button. */
+@media (max-width:759px){.status a.btn{grid-column:1/-1}}
 .blk{border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
 .stars{display:flex;align-items:center;gap:0;flex-wrap:wrap}
 .star{position:relative;width:42px;height:46px;display:grid;place-items:center;font-size:36px;line-height:1;color:#4f3240}
@@ -577,6 +587,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hint-card{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;background:var(--surface);border:1px dashed var(--accent);border-radius:14px;padding:14px 16px;margin:12px 0;cursor:pointer}
 .hint-card b{color:var(--accent)}
 .fav4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
+/* Each favourite takes a quarter of the row, whatever the screen.
+   If you do this: remove the next line
+   Then this happens: each one goes back to a card's fixed 128px, four of them are 546px,
+   and on a phone the row runs off the side and drags the bottom tabs off the screen with it. */
+.fav4 .card{width:auto}
 .taste-page .stats .stat b{color:var(--accent)}
 /* Your year at the movies: the recap card at the top of your Taste tab (ui/views/recap.js).
    A marquee sign: a row of bulbs top and bottom, one huge gold number, four cards.
@@ -676,6 +691,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .side .tvcode{display:flex;gap:8px;margin-top:6px}
 .side .tvcode input{flex:1;min-width:0;font:700 22px/1 var(--disp);letter-spacing:.18em;text-transform:uppercase}
 .side a.btn{text-decoration:none}
+
+/* Touch screens: a bigger place to tap, without changing how anything looks. The invisible
+   ::after reaches past the edges, so a 36px genre chip and a small "See all" both answer to
+   a 44px thumb (Apple's minimum). */
+@media (pointer:coarse){
+  .chip,.more{position:relative}
+  .chip::after{content:"";position:absolute;inset:-5px -1px}
+  .more{z-index:1}
+  .more::after{content:"";position:absolute;inset:-12px -8px}
+  .grail{padding-block:4px}
+}
 </style>
 </head>
 <body>
