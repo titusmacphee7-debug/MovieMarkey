@@ -178,8 +178,10 @@ Deno.serve(async (req) => {
       case "devices": {
         const userId = await siteUser(req);
         if (!userId) return reply(401, { error: "Sign in first." });
-        const { count } = await db.from("tv_devices").select("token_hash", { count: "exact", head: true }).eq("user_id", userId);
-        return reply(200, { count: count ?? 0 });
+        // The dates are for "Copy my data". The scrambled key never leaves the server.
+        const { data } = await db.from("tv_devices").select("created_at, last_seen").eq("user_id", userId).order("created_at");
+        const tvs = (data ?? []).map((d) => ({ linkedAt: d.created_at, lastOpened: d.last_seen }));
+        return reply(200, { count: tvs.length, tvs });
       }
       case "unlink": {
         const userId = await siteUser(req);
