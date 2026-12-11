@@ -27,6 +27,7 @@ src/
     validate.js           THE CHECKPOINT: every piece of data we didn't write goes through here
     catalog.js            movie ids, search, cleaning up added movies
     taste.js              taste profile math and taste match %
+    taste-extras.js       your own Taste page's extras: next milestone, this year vs last, records, genres not tried
     privacy.js            the review privacy gate
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
     rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks", directors you love, Hidden gems, Under 100 minutes, your best decade) and a movie's "More like this"
@@ -87,6 +88,7 @@ tests/
   billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
   recap.test.js           Your year at the movies: the math, and the card on the real page
+  taste-extras.test.js    the Taste extras, and the shortcuts from Taste into the Library
   library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/

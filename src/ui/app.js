@@ -54,7 +54,8 @@ const ui = {
   lib: "watched",
   sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
   libQ: "",             // Library: the find box
-  libFilter: "all",     // Library: the quick filter on Watched (All, Loved, Reviewed...)
+  libFilter: "all",     // Library: the quick filter (All, Loved, Reviewed... / Great match, Under 2 hours...)
+  libGenre: "",         // Library: the genre menu ("" = all genres)
   ciSkip: {},           // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
   tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
   libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
