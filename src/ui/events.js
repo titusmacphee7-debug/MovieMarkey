@@ -512,5 +512,5 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
   bindSettingsEvents({ store, ui, render, toast, getCtx, did });
-  bindSheetEvents({ ui, render, getCtx, closeNow: () => { cancelClose(); reallyClose(); } });
+  bindSheetEvents({ ui, render, getCtx, toast, open, store, closeNow: () => { cancelClose(); reallyClose(); } });
 }

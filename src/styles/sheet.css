@@ -47,3 +47,39 @@
   .sheet .status.duo a.btn{grid-column:auto;font-size:15px;padding-inline:6px;gap:6px}
   .sheet .status.duo .ext{display:none}
 }
+/* ---- round 2 ---- */
+/* The slim title bar: takes no room itself, and slides in once you've scrolled past the header. */
+/* top:-20px because the movie has 20px of padding at its top, and "sticky" measures from inside it. */
+.sheet > .sh-bar.sh-bar{position:sticky;top:-20px;height:0;z-index:2}
+.sheet > .x.x{z-index:3}
+.sheet .sh-bar-in{position:absolute;top:0;left:-18px;right:-18px;display:flex;align-items:baseline;gap:10px;padding:19px 64px 17px 18px;border:0;border-bottom:1px solid var(--line);background:var(--mm-bg,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .18s,transform .18s}
+.sheet.scrolled .sh-bar-in{opacity:1;pointer-events:auto;transform:none}
+.sheet .sh-bar-in b{font:800 20px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sheet .sh-bar-in span{flex:none;font-size:13px;color:var(--muted)}
+.sheet .tag.extra{background:none;box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.sheet .sent{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.sheet .sent .av{flex:none;width:28px;height:28px;font-size:12px}
+.sheet .sent b{color:inherit}
+.sheet .ends b{color:var(--ink)}
+.sheet .when + .when{margin-top:10px}
+.sheet .sh-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.sheet .vs{margin-top:8px}
+.sheet .keys{display:none;margin-top:4px;opacity:.75}
+@media (hover:hover) and (min-width:760px){.sheet .keys{display:block}}
+.sheet #rv-save:disabled{opacity:.45;cursor:default}
+.sheet .same{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:2px}
+.sheet .reviews p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .link.more{min-height:32px;padding:4px 0;font-size:14px}
+.sheet .none{margin-top:8px}
+.sheet #send-count{font-variant-numeric:tabular-nums}
+.sheet .sh-head > .poster.img{cursor:zoom-in}
+/* The layer over the movie: trailer player or big poster. */
+.sheet-over{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:56px 14px 24px;background:#000d;animation:sheet-over-in .18s ease-out}
+.sheet-over-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff2;color:#fff;font-size:18px;cursor:pointer}
+.sheet-over-x:hover{background:#fff4}
+.sheet-over-video{width:min(100%,960px,calc((100vh - 150px) * 16 / 9));aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #000}
+.sheet-over-video iframe{width:100%;height:100%;border:0;display:block}
+.sheet-over-link{color:#fffc;font-size:14px}
+.sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
+@keyframes sheet-over-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}

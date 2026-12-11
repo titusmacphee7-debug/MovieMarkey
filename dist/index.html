@@ -1037,6 +1037,42 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   .sheet .status.duo a.btn{grid-column:auto;font-size:15px;padding-inline:6px;gap:6px}
   .sheet .status.duo .ext{display:none}
 }
+/* ---- round 2 ---- */
+/* The slim title bar: takes no room itself, and slides in once you've scrolled past the header. */
+/* top:-20px because the movie has 20px of padding at its top, and "sticky" measures from inside it. */
+.sheet > .sh-bar.sh-bar{position:sticky;top:-20px;height:0;z-index:2}
+.sheet > .x.x{z-index:3}
+.sheet .sh-bar-in{position:absolute;top:0;left:-18px;right:-18px;display:flex;align-items:baseline;gap:10px;padding:19px 64px 17px 18px;border:0;border-bottom:1px solid var(--line);background:var(--mm-bg,var(--surface));color:var(--ink);font:inherit;text-align:left;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(-8px);transition:opacity .18s,transform .18s}
+.sheet.scrolled .sh-bar-in{opacity:1;pointer-events:auto;transform:none}
+.sheet .sh-bar-in b{font:800 20px/1.1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sheet .sh-bar-in span{flex:none;font-size:13px;color:var(--muted)}
+.sheet .tag.extra{background:none;box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.sheet .sent{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.sheet .sent .av{flex:none;width:28px;height:28px;font-size:12px}
+.sheet .sent b{color:inherit}
+.sheet .ends b{color:var(--ink)}
+.sheet .when + .when{margin-top:10px}
+.sheet .sh-links{display:flex;flex-wrap:wrap;align-items:center;gap:0 20px}
+.sheet .vs{margin-top:8px}
+.sheet .keys{display:none;margin-top:4px;opacity:.75}
+@media (hover:hover) and (min-width:760px){.sheet .keys{display:block}}
+.sheet #rv-save:disabled{opacity:.45;cursor:default}
+.sheet .same{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:2px}
+.sheet .reviews p.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.sheet .link.more{min-height:32px;padding:4px 0;font-size:14px}
+.sheet .none{margin-top:8px}
+.sheet #send-count{font-variant-numeric:tabular-nums}
+.sheet .sh-head > .poster.img{cursor:zoom-in}
+/* The layer over the movie: trailer player or big poster. */
+.sheet-over{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:56px 14px 24px;background:#000d;animation:sheet-over-in .18s ease-out}
+.sheet-over-x{position:absolute;top:max(12px,env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#fff2;color:#fff;font-size:18px;cursor:pointer}
+.sheet-over-x:hover{background:#fff4}
+.sheet-over-video{width:min(100%,960px,calc((100vh - 150px) * 16 / 9));aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px #000}
+.sheet-over-video iframe{width:100%;height:100%;border:0;display:block}
+.sheet-over-link{color:#fffc;font-size:14px}
+.sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
+@keyframes sheet-over-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 </style>
 </head>
 <body>
@@ -13311,7 +13347,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
-      const fame3 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
+      const fame4 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
       let num3 = 0;
       let den = 0;
       let fan = null;
@@ -13324,7 +13360,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
       const social = den ? num3 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
-      const rank = myAvg + content + fame3 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
+      const rank = myAvg + content + fame4 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
       return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
     results3.sort((a, b) => b.rank - a.rank || a.index - b.index);
@@ -13777,7 +13813,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
     return takeRow("directors", "From directors you love", picks, used, per, min);
   }
-  function moreRows({ ranked, decades = [], fame: fame3 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
+  function moreRows({ ranked, decades = [], fame: fame4 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
     const pool = ranked.slice(0, LOOK_AT);
     const free = (r) => !used.has(r.movie.id);
     const out = [];
@@ -13785,7 +13821,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const row = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
       if (row) out.push(row);
     };
-    add("gems", "Hidden gems for you", (m) => fame3.get(m.id) >= GEM_FROM && fame3.get(m.id) < GEM_TO);
+    add("gems", "Hidden gems for you", (m) => fame4.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO);
     add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
     const decade = decades.find((d) => d.name !== "Unknown" && d.count >= 3 && d.score > 0);
     if (decade) add("decade", `Your best decade: the ${decade.name}`, (m) => decadeOf(m.year) === decade.name);
@@ -13808,7 +13844,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var isLong = (m) => m.runtime >= LONG_FROM_MIN;
   var isFresh = (m, thisYear = (/* @__PURE__ */ new Date()).getFullYear()) => m.year >= thisYear - 1;
   var LENGTH_EXTRAS = ["quick", "short", "long"];
-  var isGem = (m, fame3) => fame3?.get(m.id) >= GEM_FROM && fame3.get(m.id) < GEM_TO;
+  var isGem = (m, fame4) => fame4?.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO;
   var lower = (s) => String(s || "").toLowerCase();
   function hasPerson(movie, name) {
     const n = lower(name);
@@ -13817,7 +13853,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function activeCount(f) {
     return f.genres.length + f.people.length + f.decades.length + (f.status !== "all" ? 1 : 0) + (f.extras?.length || 0);
   }
-  function matches(movie, f, entries, fame3) {
+  function matches(movie, f, entries, fame4) {
     if (f.genres.length) {
       const has = (g) => movie.genres.includes(g);
       if (f.genreMode === "all" ? !f.genres.every(has) : !f.genres.some(has)) return false;
@@ -13828,7 +13864,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (f.extras?.includes("quick") && !isQuick(movie)) return false;
     if (f.extras?.includes("long") && !isLong(movie)) return false;
     if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
-    if (f.extras?.includes("gems") && !isGem(movie, fame3)) return false;
+    if (f.extras?.includes("gems") && !isGem(movie, fame4)) return false;
     const s = entries?.[movie.id]?.s;
     if (f.status === "unseen" && s === "watched") return false;
     if (f.status === "want" && s !== "want") return false;
@@ -13854,10 +13890,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (q2.length < 3) return null;
     return people.find((p) => lower(p.name) === q2) || people.find((p) => lower(p.name).startsWith(q2)) || people.find((p) => lower(p.name).includes(q2)) || null;
   }
-  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame3 } = {}) {
+  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame4 } = {}) {
     const text2 = q2.trim();
     let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
-    list2 = list2.filter((m) => matches(m, filters, entries, fame3));
+    list2 = list2.filter((m) => matches(m, filters, entries, fame4));
     if (text2 && sort === "relevance") return list2;
     const by = {
       newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
@@ -13896,7 +13932,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return null;
   }
-  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame3 } = {}, max = 3) {
+  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame4 } = {}, max = 3) {
     const f = filters;
     const tries = [
       ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
@@ -13911,7 +13947,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       kind,
       value,
       label,
-      n: base.filter((m) => matches(m, without, entries, fame3)).length
+      n: base.filter((m) => matches(m, without, entries, fame4)).length
     })).filter((w) => w.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
   }
 
@@ -14722,20 +14758,166 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return existing.find((m) => m.id === movie.id || titleKey(m.title) === key && (!movie.year || !m.year || Math.abs(m.year - movie.year) <= 1)) || null;
   }
 
+  // src/logic/links.js
+  function whereToWatchUrl(movie) {
+    const q2 = movie.year ? `${movie.title} ${movie.year}` : movie.title;
+    return `https://www.justwatch.com/us/search?q=${encodeURIComponent(q2)}`;
+  }
+  var MOVIE_ID = /^[a-z0-9][a-z0-9-]{0,119}$/;
+  function movieLinkFor(id, href) {
+    if (!MOVIE_ID.test(String(id))) return null;
+    const u = new URL(href);
+    u.search = `?movie=${id}`;
+    u.hash = "";
+    return u.toString();
+  }
+  function movieFromLink(href) {
+    try {
+      const id = new URL(href).searchParams.get("movie");
+      return id && MOVIE_ID.test(id) ? id : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // src/ui/shortcuts.js
+  function isTyping(el) {
+    return Boolean(el?.closest?.("input, textarea, select, [contenteditable]"));
+  }
+  function shortcutKey(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return "";
+    const key = String(ev.key || "").toLowerCase();
+    return key === "/" || key === "m" ? key : "";
+  }
+
   // src/ui/sheet-events.js
+  var YOUTUBE_ID2 = /^[A-Za-z0-9_-]{6,20}$/;
+  var OPEN_KEY = "moviemarkey:open-movie";
+  var escAttr = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  var SCROLLED_AT = 170;
   var FOCUSABLE = "a[href], button:not([disabled]), textarea, input, select";
   function fitBox(box) {
     if (!box) return;
     box.style.height = "auto";
     if (box.scrollHeight > box.clientHeight) box.style.height = `${Math.min(box.scrollHeight + 2, 320)}px`;
   }
-  function bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow }) {
+  function bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow, toast: toast2 = () => {
+  }, open = () => {
+  }, store: store2 = null }) {
     const slot = document.querySelector("#sheet");
     if (!slot) return;
-    document.addEventListener("click", (ev) => {
+    let over = null;
+    const closeOver = () => {
+      if (over) {
+        over.remove();
+        over = null;
+      }
+    };
+    const showOver = (label, inner) => {
+      closeOver();
+      over = document.createElement("div");
+      over.className = "sheet-over";
+      over.setAttribute("role", "dialog");
+      over.setAttribute("aria-modal", "true");
+      over.setAttribute("aria-label", label);
+      over.innerHTML = `<button class="sheet-over-x" aria-label="Close" title="Close (Esc)">\u2715</button>${inner}`;
+      over.addEventListener("click", (ev) => {
+        if (ev.target === over || ev.target.closest(".sheet-over-x")) closeOver();
+      });
+      document.body.append(over);
+      over.querySelector(".sheet-over-x").focus();
+    };
+    window.addEventListener("keydown", (ev) => {
+      if (!over) return;
+      if (ev.key === "Escape") {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        closeOver();
+      } else if (ev.key === "Tab") {
+        ev.stopImmediatePropagation();
+        ev.preventDefault();
+        over.querySelector(".sheet-over-x").focus();
+      }
+    }, true);
+    window.addEventListener("popstate", closeOver);
+    let pending2 = movieFromLink(location.href);
+    try {
+      if (pending2) window.sessionStorage.setItem(OPEN_KEY, pending2);
+      else pending2 = movieFromLink(`https://x/?movie=${window.sessionStorage.getItem(OPEN_KEY) || ""}`);
+    } catch {
+    }
+    if (pending2) {
+      try {
+        const u = new URL(location.href);
+        if (u.searchParams.has("movie")) {
+          u.searchParams.delete("movie");
+          window.history.replaceState(window.history.state, "", u);
+        }
+      } catch {
+      }
+      const tryOpen = () => {
+        if (!pending2) return;
+        const ctx2 = getCtx2();
+        if (ui3.signIn || ctx2.state.mode === "loading") return;
+        const id = pending2;
+        pending2 = null;
+        try {
+          window.sessionStorage.removeItem(OPEN_KEY);
+        } catch {
+        }
+        if (ctx2.byId.has(id)) open(id);
+        else toast2("That movie isn't on MovieMarkey");
+      };
+      store2?.subscribe?.(tryOpen);
+      setTimeout(tryOpen, 0);
+    }
+    document.addEventListener("click", async (ev) => {
+      const pic = ev.target.closest?.("#movie-sheet .sh-head > .poster")?.querySelector("img");
+      if (pic?.src) {
+        showOver("Poster", `<img class="sheet-over-poster" src="${escAttr(pic.src.replace(/\/t\/p\/w\d+\//, "/t/p/w780/"))}" alt="${escAttr(pic.alt || "Poster")}">`);
+        return;
+      }
       const t = ev.target.closest?.("[data-sheet]");
       if (!t) return;
       const d = t.dataset;
+      if (d.sheet === "trailer") {
+        if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button || !YOUTUBE_ID2.test(d.v)) return;
+        ev.preventDefault();
+        showOver(`Trailer for ${d.name || "this movie"}`, `<div class="sheet-over-video"><iframe src="https://www.youtube-nocookie.com/embed/${d.v}?autoplay=1&rel=0&playsinline=1" title="Trailer for ${escAttr(d.name || "this movie")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <a class="sheet-over-link" href="https://www.youtube.com/watch?v=${d.v}" target="_blank" rel="noopener noreferrer">Not playing? Open it on YouTube \u2197</a>`);
+        return;
+      }
+      if (d.sheet === "top") {
+        document.getElementById("movie-sheet")?.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (d.sheet === "more") {
+        const set = ui3.sheetOpen || (ui3.sheetOpen = /* @__PURE__ */ new Set());
+        if (set.has(d.v)) set.delete(d.v);
+        else set.add(d.v);
+        render2();
+        return;
+      }
+      if (d.sheet === "share") {
+        const link = movieLinkFor(d.id, location.href);
+        const m = getCtx2().byId.get(d.id);
+        if (!link || !m) return;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: m.title, text: `${m.title}${m.year ? ` (${m.year})` : ""} on MovieMarkey`, url: link });
+            return;
+          } catch (e) {
+            if (e?.name === "AbortError") return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(link);
+          toast2("Movie link copied");
+        } catch {
+          toast2("Couldn't copy the link");
+        }
+        return;
+      }
       if (d.sheet === "remove") {
         ui3.removeAsk = d.id;
         render2();
@@ -14749,9 +14931,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         }
         return;
       }
-      if (d.sheet === "person" || d.sheet === "genre") {
+      const one = { person: "people", genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
+      if (one) {
         ui3.q = "";
-        ui3.filters = { ...EMPTY_FILTERS, ...d.sheet === "person" ? { people: [d.v] } : { genres: [d.v] } };
+        ui3.filters = { ...EMPTY_FILTERS, [one]: [d.v] };
         closeNow();
         window.scrollTo(0, 0);
         if (ui3.tab === "search") render2();
@@ -14760,6 +14943,14 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
     document.addEventListener("input", (ev) => {
       const box = ev.target;
+      if (box.id === "send-note" && slot.contains(box)) {
+        const n = document.getElementById("send-count");
+        if (n) {
+          n.hidden = !box.value.length;
+          n.textContent = `${box.value.length} / 280`;
+        }
+        return;
+      }
       if (!box.dataset?.draft || !slot.contains(box)) return;
       fitBox(box);
       const count2 = document.getElementById("rv-count");
@@ -14769,12 +14960,24 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
       const state = document.getElementById("rv-state");
       if (state) state.textContent = box.value !== (box.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
+      const save2 = document.getElementById("rv-save");
+      if (save2) save2.disabled = box.value === (box.dataset.saved || "");
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.draft) {
         ev.preventDefault();
         document.getElementById("rv-save")?.click();
         return;
+      }
+      if (ui3.sheet && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.repeat && !isTyping(ev.target)) {
+        const page = document.getElementById("movie-sheet");
+        const k = String(ev.key || "").toLowerCase();
+        const hit = /^[1-5]$/.test(k) ? page?.querySelector(`[data-rate="${k}"][aria-pressed="false"]`) : k === "w" ? page?.querySelector('[data-status="watched"][aria-pressed="false"]') : k === "t" ? page?.querySelector('[data-sheet="trailer"]') : null;
+        if (hit) {
+          ev.preventDefault();
+          hit.click();
+          return;
+        }
       }
       if (ev.key !== "Tab" || !ui3.sheet) return;
       const panel2 = document.getElementById("movie-sheet");
@@ -14801,6 +15004,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const id = ui3.sheet || null;
       if (id !== shown2) {
         ui3.removeAsk = null;
+        closeOver();
         const panel2 = document.getElementById("movie-sheet");
         if (id && !shown2) {
           const from = document.activeElement?.closest?.("#view [data-open]");
@@ -14814,12 +15018,18 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         shown2 = id;
       }
       if (id) {
+        const page = document.getElementById("movie-sheet");
+        page?.classList.toggle("scrolled", page.scrollTop > SCROLLED_AT);
         fitBox(slot.querySelector("textarea[data-draft]"));
         const m = getCtx2().byId.get(id);
         const name = m ? `${m.title}${m.year ? ` (${m.year})` : ""} \xB7 MovieMarkey` : "";
         if (name && document.title !== name) document.title = name;
       }
     };
+    document.addEventListener("scroll", (ev) => {
+      const page = ev.target;
+      if (page?.id === "movie-sheet") page.classList.toggle("scrolled", page.scrollTop > SCROLLED_AT);
+    }, true);
     try {
       new MutationObserver(afterDraw2).observe(slot, { childList: true });
     } catch {
@@ -15317,16 +15527,6 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     } catch {
     }
     return false;
-  }
-
-  // src/ui/shortcuts.js
-  function isTyping(el) {
-    return Boolean(el?.closest?.("input, textarea, select, [contenteditable]"));
-  }
-  function shortcutKey(ev) {
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return "";
-    const key = String(ev.key || "").toLowerCase();
-    return key === "/" || key === "m" ? key : "";
   }
 
   // src/ui/nights.js
@@ -17060,7 +17260,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
     });
     bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did });
-    bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow: () => {
+    bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, toast: toast2, open, store: store2, closeNow: () => {
       cancelClose();
       reallyClose();
     } });
@@ -18549,12 +18749,6 @@ Reply with JSON only: {"summary": "..."}`;
     }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ctx2.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;
   }
 
-  // src/logic/links.js
-  function whereToWatchUrl(movie) {
-    const q2 = movie.year ? `${movie.title} ${movie.year}` : movie.title;
-    return `https://www.justwatch.com/us/search?q=${encodeURIComponent(q2)}`;
-  }
-
   // src/assets/tmdb-logo.svg
   var tmdb_logo_default = '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 273.42 35.52"><defs><style>.cls-1{fill:url(#linear-gradient);}</style><linearGradient id="linear-gradient" y1="17.76" x2="273.42" y2="17.76" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#90cea1"/><stop offset="0.56" stop-color="#3cbec9"/><stop offset="1" stop-color="#00b3e5"/></linearGradient></defs><title>Asset 3</title><g id="Layer_2" data-name="Layer 2"><g id="Layer_1-2" data-name="Layer 1"><path class="cls-1" d="M191.85,35.37h63.9A17.67,17.67,0,0,0,273.42,17.7h0A17.67,17.67,0,0,0,255.75,0h-63.9A17.67,17.67,0,0,0,174.18,17.7h0A17.67,17.67,0,0,0,191.85,35.37ZM10.1,35.42h7.8V6.92H28V0H0v6.9H10.1Zm28.1,0H46V8.25h.1L55.05,35.4h6L70.3,8.25h.1V35.4h7.8V0H66.45l-8.2,23.1h-.1L50,0H38.2ZM89.14.12h11.7a33.56,33.56,0,0,1,8.08,1,18.52,18.52,0,0,1,6.67,3.08,15.09,15.09,0,0,1,4.53,5.52,18.5,18.5,0,0,1,1.67,8.25,16.91,16.91,0,0,1-1.62,7.58,16.3,16.3,0,0,1-4.38,5.5,19.24,19.24,0,0,1-6.35,3.37,24.53,24.53,0,0,1-7.55,1.15H89.14Zm7.8,28.2h4a21.66,21.66,0,0,0,5-.55A10.58,10.58,0,0,0,110,26a8.73,8.73,0,0,0,2.68-3.35,11.9,11.9,0,0,0,1-5.08,9.87,9.87,0,0,0-1-4.52,9.17,9.17,0,0,0-2.63-3.18A11.61,11.61,0,0,0,106.22,8a17.06,17.06,0,0,0-4.68-.63h-4.6ZM133.09.12h13.2a32.87,32.87,0,0,1,4.63.33,12.66,12.66,0,0,1,4.17,1.3,7.94,7.94,0,0,1,3,2.72,8.34,8.34,0,0,1,1.15,4.65,7.48,7.48,0,0,1-1.67,5,9.13,9.13,0,0,1-4.43,2.82V17a10.28,10.28,0,0,1,3.18,1,8.51,8.51,0,0,1,2.45,1.85,7.79,7.79,0,0,1,1.57,2.62,9.16,9.16,0,0,1,.55,3.2,8.52,8.52,0,0,1-1.2,4.68,9.32,9.32,0,0,1-3.1,3A13.38,13.38,0,0,1,152.32,35a22.5,22.5,0,0,1-4.73.5h-14.5Zm7.8,14.15h5.65a7.65,7.65,0,0,0,1.78-.2,4.78,4.78,0,0,0,1.57-.65,3.43,3.43,0,0,0,1.13-1.2,3.63,3.63,0,0,0,.42-1.8A3.3,3.3,0,0,0,151,8.6a3.42,3.42,0,0,0-1.23-1.13A6.07,6.07,0,0,0,148,6.9a9.9,9.9,0,0,0-1.85-.18h-5.3Zm0,14.65h7a8.27,8.27,0,0,0,1.83-.2,4.67,4.67,0,0,0,1.67-.7,3.93,3.93,0,0,0,1.23-1.3,3.8,3.8,0,0,0,.47-1.95,3.16,3.16,0,0,0-.62-2,4,4,0,0,0-1.58-1.18,8.23,8.23,0,0,0-2-.55,15.12,15.12,0,0,0-2.05-.15h-5.9Z"/></g></g></svg>';
 
@@ -18598,7 +18792,23 @@ Reply with JSON only: {"summary": "..."}`;
     ${page ? `<p class="meta"><a href="${esc(page)}" target="_blank" rel="noopener noreferrer">See comments and timestamps on DoesTheDogDie</a></p>` : ""}`;
   }
 
+  // src/logic/sheet-text.js
+  function vsFriendsText(mine2, avg, n) {
+    if (!mine2 || !n) return "";
+    const who = n === 1 ? "your friend's rating" : "your friends' average";
+    const gap = Math.round((mine2 - avg) * 2) / 2;
+    if (!gap) return `Right in line with ${who} (\u2605 ${avg.toFixed(1)})`;
+    const size = Math.abs(gap) === 0.5 ? "Half a star" : Math.abs(gap) === 1 ? "1 star" : `${Math.abs(gap)} stars`;
+    return `${size} ${gap > 0 ? "above" : "below"} ${who} (\u2605 ${avg.toFixed(1)})`;
+  }
+  function endsAround(runtime, now = Date.now()) {
+    if (!(runtime > 0)) return "";
+    const five = 5 * 6e4;
+    return new Date(Math.round((now + runtime * 6e4) / five) * five).toLocaleTimeString(void 0, { hour: "numeric", minute: "2-digit" });
+  }
+
   // src/ui/sheet.js
+  var fame3 = new Map(CATALOG.map((m, i) => [m.id, i]));
   var whenText2 = (ms) => {
     const t = timeAgo(ms);
     return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
@@ -18614,11 +18824,20 @@ Reply with JSON only: {"summary": "..."}`;
   }
   var personLink = (ctx2, name) => knownPeople(ctx2).has(String(name).toLowerCase()) ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See their movies in Search">${esc(name)}</button>` : esc(name);
   var directorLinks = (ctx2, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n) => personLink(ctx2, n)).join(" & ");
-  function friendsLine(ctx2, id) {
+  function friendRatings(ctx2, id) {
     const rs = ctx2.friends.map((f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]).filter((e) => e?.s === "watched" && typeof e.r === "number").map((e) => e.r);
-    if (!rs.length) return "";
-    const avg = rs.reduce((a, b) => a + b, 0) / rs.length;
-    return `<p class="guess fr-avg">${rs.length === 1 ? "1 friend rated it" : `${rs.length} friends rate it`} <b>\u2605 ${avg.toFixed(1)}</b>${rs.length > 1 ? " on average" : ""}</p>`;
+    return { n: rs.length, avg: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0 };
+  }
+  function friendsLine(ctx2, id) {
+    const { n, avg } = friendRatings(ctx2, id);
+    if (!n) return "";
+    return `<p class="guess fr-avg">${n === 1 ? "1 friend rated it" : `${n} friends rate it`} <b>\u2605 ${avg.toFixed(1)}</b>${n > 1 ? " on average" : ""}</p>`;
+  }
+  function sentLine(ctx2, id) {
+    const sent = ctx2.friends.flatMap((f2) => (ctx2.state.people.get(f2.id)?.sentToMe || []).filter((r2) => r2.movieId === id).map((r2) => ({ f: f2, r: r2 }))).sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
+    if (!sent.length) return "";
+    const { f, r } = sent[0];
+    return `<p class="guess sent">${avatar(ctx2.profileOf(f.id))}<span><b>${esc(ctx2.nameOf(f.id))}</b> sent you this${r.note ? `: \u201C${esc(r.note)}\u201D` : ""}${sent.length > 1 ? ` <span class="meta">and ${sent.length - 1} more ${sent.length === 2 ? "friend" : "friends"} did too</span>` : ""}</span></p>`;
   }
   function sheetView(ctx2, id) {
     const m = ctx2.byId.get(id);
@@ -18642,38 +18861,51 @@ Reply with JSON only: {"summary": "..."}`;
     const guess = !status || status === "want" ? ctx2.guessFor(id) : null;
     const trailer = details?.trailer || "";
     const saved = state.myReviews[id]?.text ?? "";
+    const web = state.platform === "web";
+    const fr = friendRatings(ctx2, id);
+    const vs = status === "watched" ? vsFriendsText(e.r, fr.avg, fr.n) : "";
+    const ends = status !== "watched" ? endsAround(m.runtime) : "";
+    const decade = m.year ? decadeOf(m.year) : "";
     return `
+    <div class="sh-bar" aria-hidden="true"><button class="sh-bar-in" data-sheet="top" tabindex="-1" title="Back to the top"><b>${esc(m.title)}</b><span>${status === "watched" ? `\u2713 Watched${e.r ? ` \xB7 ${esc(starText(e.r))}` : ""}` : status === "want" ? "\u2713 Marked" : esc(m.year || "")}</span></button></div>
     <header class="sh-head">
       ${poster(m, { size: "md" })}
       <div class="sh-info">
         <h2 id="sheet-title">${esc(m.title)}</h2>
-        <p class="meta">${esc(m.year || "")}${m.runtime ? ` \xB7 <span title="${m.runtime} minutes">${runtimeText(m.runtime)}</span>` : ""}</p>
+        <p class="meta">${decade ? `<button class="plink" data-sheet="decade" data-v="${esc(decade)}" title="See movies from the ${esc(decade)} in Search">${esc(m.year)}</button>` : ""}${m.runtime ? ` \xB7 <span title="${m.runtime} minutes">${runtimeText(m.runtime)}</span>` : ""}</p>
         <p class="meta">Directed by ${directorLinks(ctx2, m.director)}</p>
         <div class="tags">
           ${m.genres.map((g) => `<button class="tag" data-sheet="genre" data-v="${esc(g)}" title="See ${esc(g)} movies in Search" style="--c:${genreColour(g)}">${esc(g)}</button>`).join("")}
+          ${isShort(m) ? `<button class="tag extra" data-sheet="extra" data-v="short" title="See movies under 2 hours in Search">Under 2 hours</button>` : ""}
+          ${isGem(m, fame3) ? `<button class="tag extra" data-sheet="extra" data-v="gems" title="See hidden gems in Search">Hidden gem</button>` : ""}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
         ${tmdbLink(ctx2, id)}
+        ${sentLine(ctx2, id)}
         ${friendsLine(ctx2, id)}
         ${guess ? `<p class="guess">Markey thinks you'd give it about <b>${starText(guess)}</b></p>` : ""}
       </div>
     </header>
 
     <div class="status${trailer ? " duo" : ""}">
-      <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
+      <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}" aria-keyshortcuts="W" title="Shortcut: W">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
       <button class="btn ${status === "want" ? "pri" : ""} ${ui3.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
-      ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(trailer)}" target="_blank" rel="noopener noreferrer" aria-label="Watch trailer (opens YouTube in a new tab)">${ICONS.play}<span>Watch trailer</span></a>` : ""}
+      ${trailer ? `<a class="btn ghost" href="https://www.youtube.com/watch?v=${esc(trailer)}" target="_blank" rel="noopener noreferrer" data-sheet="trailer" data-v="${esc(trailer)}" data-name="${esc(m.title)}" aria-keyshortcuts="T" title="Plays right here. Shortcut: T">${ICONS.play}<span>Watch trailer</span></a>` : ""}
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener noreferrer" ${state.watch?.get(id) ? `data-sheet="watch" title="See the list below"` : `title="Opens JustWatch in a new tab" aria-label="Where to watch (opens JustWatch in a new tab)"`}>${trailer ? "" : ICONS.play}<span>Where to watch</span><span class="ext" aria-hidden="true">${state.watch?.get(id) ? "\u2193" : "\u2197"}</span></a>
     </div>
     ${status && e.at ? `<p class="meta when">${status === "watched" ? "You watched this" : "Marked"} ${esc(whenText2(e.at))}</p>` : ""}
-    ${status ? removeButton(ctx2, id, e) : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
+    ${ends ? `<p class="meta when ends">Press play now and the credits roll around <b>${esc(ends)}</b></p>` : ""}
+    <div class="sh-links">${status ? removeButton(ctx2, id, e) : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
+      ${web ? `<button class="link" data-sheet="share" data-id="${esc(id)}" title="A link that opens MovieMarkey on this movie">Share this movie</button>` : ""}</div>
 
     ${status === "watched" ? `<div class="blk">
       <h3>Your rating</h3>
       ${starInput(e.r, id, ui3.pop?.id === id ? ui3.pop.r : 0)}
+      ${vs ? `<p class="meta vs">${esc(vs)}</p>` : ""}
+      <p class="meta keys">On a keyboard, press 1 to 5 to rate it.</p>
       <label for="review-${esc(id)}" class="h3">Your review</label>
       <textarea id="review-${esc(id)}" data-draft="${esc(id)}" data-saved="${esc(saved)}" rows="4" maxlength="4000" aria-keyshortcuts="Control+Enter Meta+Enter" placeholder="What did you think? Friends only see this once they've watched it too.">${esc(review)}</textarea>
-      <div class="btns"><button class="btn sm pri" id="rv-save" data-action="save-review" data-id="${esc(id)}" title="Shortcut: Ctrl+Enter (\u2318+Enter on a Mac)">${saved ? "Update review" : "Save review"}</button>
+      <div class="btns"><button class="btn sm pri" id="rv-save" data-action="save-review" data-id="${esc(id)}" ${review === saved ? "disabled " : ""}title="Shortcut: Ctrl+Enter (\u2318+Enter on a Mac)">${saved ? "Update review" : "Save review"}</button>
       <span class="meta" id="rv-state" aria-live="polite" data-when="${state.myReviews[id] ? `Saved ${esc(timeAgo(state.myReviews[id].at))}` : ""}">${review !== saved ? "Not saved yet" : state.myReviews[id] ? `Saved ${esc(timeAgo(state.myReviews[id].at))}` : ""}</span>
       <span class="meta rv-count${review.length >= 3600 ? " near" : ""}" id="rv-count">${review.length} / 4000</span></div>
     </div>` : ""}
@@ -18684,6 +18916,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${friendsBlock(ctx2, id, status)}
     ${nightBlock(ctx2, id)}
     ${moreBlock(ctx2, m)}
+    ${directorBlock(ctx2, m)}
     ${sendBlock(ctx2, id)}`;
   }
   var WATCH_GROUPS = [["stream", "Stream"], ["free", "Free"], ["buy", "Rent or buy"]];
@@ -18728,6 +18961,19 @@ Reply with JSON only: {"summary": "..."}`;
       cards: items.map((x) => card(ctx2, x.movie, esc(whyText(x.why)), { quick: "mark", badge: ctx2.badge(x.movie.id) }))
     });
   }
+  function directorBlock(ctx2, m) {
+    if (!m.director) return "";
+    const above = new Set(similarTo(ctx2, m).map((x) => x.movie.id));
+    const me = ctx2.state.me;
+    const theirs = ctx2.allMovies.filter((x) => x.id !== m.id && x.director === m.director && !above.has(x.id) && !me.hidden?.[x.id] && !ctx2.isExcluded(x)).sort((a, b) => (b.year || 0) - (a.year || 0)).slice(0, 12);
+    if (theirs.length < 2) return "";
+    return shelf({
+      id: "row-director",
+      title: `More from ${esc(m.director)}`,
+      level: 3,
+      cards: theirs.map((x) => card(ctx2, x, esc(x.year || ""), { quick: "mark", badge: ctx2.badge(x.id) }))
+    });
+  }
   function triggersBlock(ctx2, id) {
     if (ctx2.state.platform !== "web") return "";
     return `<div class="blk"><h3>Triggers</h3>
@@ -18757,7 +19003,17 @@ Reply with JSON only: {"summary": "..."}`;
     const all = ctx2.friends.map((f) => ({ f, e: ctx2.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx2.state.people.get(f.id)?.reviews?.[id] }));
     const seen = all.filter((x) => x.e?.s === "watched").sort((a, b) => Boolean(b.rv?.text) - Boolean(a.rv?.text) || (b.e.r || 0) - (a.e.r || 0));
     const want = all.filter((x) => x.e?.s === "want");
-    if (!seen.length && !want.length) return "";
+    if (!seen.length && !want.length) {
+      return ctx2.state.mode === "shared" && ctx2.friends.length ? `<div class="blk"><h3>Friends</h3><p class="sub none">None of your friends have watched or Marked this yet. You could be the one who tells them.</p></div>` : "";
+    }
+    const mine2 = ctx2.state.me.entries[id];
+    const open = ctx2.ui.sheetOpen;
+    const reviewText = (f, rv) => {
+      const long = rv.text.length > 420;
+      const key = `${id}:${f.id}`;
+      const isOpen = Boolean(open?.has(key));
+      return `<p${long && !isOpen ? ` class="clamp"` : ""}>${esc(rv.text)}</p>${long ? `<button class="link more" data-sheet="more" data-v="${esc(key)}" aria-expanded="${isOpen}">${isOpen ? "Show less" : "Read more"}</button>` : ""}`;
+    };
     const unlocked = canReadReview(ctx2.state.me.entries, id);
     const written = seen.filter((x) => x.rv?.text).length;
     const names = want.map((x) => ctx2.nameOf(x.f.id));
@@ -18766,8 +19022,8 @@ Reply with JSON only: {"summary": "..."}`;
     return `<div class="blk"><h3>Friends who've seen it <span class="h-n">${seen.length}</span></h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
       ${avatar(ctx2.profileOf(f.id))}
-      <div class="rv"><strong>${esc(ctx2.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
-        ${rv?.text ? unlocked ? `<p>${esc(rv.text)}</p>` : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
+      <div class="rv"><strong>${esc(ctx2.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>${mine2?.s === "watched" && mine2.r && mine2.r === e.r ? ` <span class="meta same">same as you</span>` : ""}${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
+        ${rv?.text ? unlocked ? reviewText(f, rv) : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>` : ""}
       </div></li>`).join("")}</ul>
     ${!unlocked && myStatus !== "watched" && written ? `<p class="meta">${written === 1 ? "1 review is" : `${written} reviews are`} waiting for you. Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
     ${wantLine}
@@ -18776,11 +19032,14 @@ Reply with JSON only: {"summary": "..."}`;
   function sendBlock(ctx2, id) {
     if (ctx2.state.mode !== "shared" || !ctx2.friends.length) return "";
     const s = ctx2.ui.send;
+    const has = (f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]?.s || "";
+    const order = [...ctx2.friends].sort((a, b) => Boolean(has(a)) - Boolean(has(b)));
+    const note = (f) => has(f) === "watched" ? " (seen it)" : has(f) === "want" ? " (already Marked it)" : "";
     return `<form class="blk form" data-form="send" data-id="${esc(id)}">
     <h3>Recommend to a friend</h3>
     <div class="two">
-      <label>Friend<select id="send-to">${ctx2.friends.map((f) => `<option value="${esc(f.id)}">${esc(ctx2.nameOf(f.id))}</option>`).join("")}</select></label>
-      <label>Note (optional)<input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
+      <label>Friend<select id="send-to">${order.map((f) => `<option value="${esc(f.id)}">${esc(ctx2.nameOf(f.id) + note(f))}</option>`).join("")}</select></label>
+      <label>Note (optional) <span class="meta" id="send-count" hidden>0 / 280</span><input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
     </div>
     <div class="btns"><button class="btn sm pri" type="submit" ${s.sending ? "disabled" : ""}>${ICONS.send}<span>${s.sending ? "Sending\u2026" : "Send"}</span></button>
     ${s.sentFor === id ? `<span class="meta">Sent!</span>` : ""}</div>
