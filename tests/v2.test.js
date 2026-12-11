@@ -507,15 +507,18 @@ test("supabase adapter: Copy my data holds everything the privacy policy lists",
   );
   assert.deepEqual(out.account.signedInWith, [{ service: "google", id: "g123" }]);
   assert.deepEqual(out.recommendationsSent, [{ to: "u_f", movieId: "heat-1995", note: "Watch this", at: 5 }]);
+  assert.deepEqual(out.recommendationsReceived, [{ from: "u_f", movieId: "up-2009", note: "theirs", at: 6 }]);
   assert.deepEqual(out.linkedTvs, { count: 1, tvs: [{ linkedAt: "2026-12-01", lastOpened: "2026-12-10" }] });
   assert.deepEqual(out.friendLinks.map((l) => [l.person, l.startedBy, l.status]), [["u_f", "me", "accepted"], ["u_x", "them", "pending"]]);
   assert.deepEqual(out.moviesAdded.map((m) => m.id), ["my-film-2020"]);
   assert.equal(out.couldNotRead, undefined);
-  // Only mine: not a friend's name, their photo, or what they sent me.
+  // Only mine: not a friend's name, their photo, or a movie they added.
   const text = JSON.stringify(out);
-  for (const theirs of ["Sam", "sam.png", "theirs", "Other"]) assert.ok(!text.includes(theirs), theirs);
+  for (const theirs of ["Sam", "sam.png", "Other"]) assert.ok(!text.includes(theirs), theirs);
 
   // An older tv function (count only) and a part that can't be read are both handled.
+  sb.functions.invoke = async () => ({ data: { count: 2 }, error: null });
+  assert.deepEqual((await store.exportMine()).linkedTvs, { count: 2 });
   sb.functions.invoke = async () => ({ data: null, error: new Error("down") });
   const partial = await store.exportMine();
   assert.deepEqual(partial.couldNotRead, ["linkedTvs"]);

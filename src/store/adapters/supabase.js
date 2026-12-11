@@ -235,7 +235,8 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       const part = async (name, read) => {
         try { out[name] = await read(); } catch { out.couldNotRead.push(name); }
       };
-      const rows = async (query) => { const { data, error } = await query; if (error) throw error; return data || []; };
+      // allRows reads page after page, so nothing past the first 1,000 rows is left out.
+      const rows = async (makeQuery, orderBy) => { const { data, error } = await allRows(makeQuery, orderBy); if (error) throw error; return data || []; };
 
       await Promise.all([
         part("account", async () => {
@@ -257,8 +258,8 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         }),
         part("friendLinks", async () => {
           const [sent, got] = await Promise.all([
-            rows(supabase.from("friendships").select("addressee, status, created_at").eq("requester", id)),
-            rows(supabase.from("friendships").select("requester, status, created_at").eq("addressee", id)),
+            rows(() => supabase.from("friendships").select("addressee, status, created_at").eq("requester", id), "addressee"),
+            rows(() => supabase.from("friendships").select("requester, status, created_at").eq("addressee", id), "requester"),
           ]);
           return [
             ...sent.map((l) => ({ person: l.addressee, startedBy: "me", status: l.status, at: l.created_at ?? null })),
@@ -266,11 +267,15 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
           ];
         }),
         part("recommendationsSent", async () =>
-          (await rows(supabase.from("recs").select("to_id, movie_id, note, at").eq("from_id", id)))
+          (await rows(() => supabase.from("recs").select("id, to_id, movie_id, note, at").eq("from_id", id), "id"))
             .map((r) => ({ to: r.to_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+        // Sent TO you: a friend wrote these, but they're rows about you, so they're in your copy.
+        part("recommendationsReceived", async () =>
+          (await rows(() => supabase.from("recs").select("id, from_id, movie_id, note, at").eq("to_id", id), "id"))
+            .map((r) => ({ from: r.from_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
         part("moviesAdded", async () =>
-          (await rows(supabase.from("movies").select("id, doc").eq("added_by", id))).map((r) => r.doc ?? { id: r.id })),
-        part("markeyUsage", async () => rows(supabase.from("markey_usage").select("*").eq("user_id", id))),
+          (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),
+        part("markeyUsage", async () => rows(() => supabase.from("markey_usage").select("*").eq("user_id", id), "user_id")),
         // Only the tv server function can read the TV table, so it's asked. An older copy
         // of that function answers with just the count; the newer one adds the dates.
         part("linkedTvs", async () => {

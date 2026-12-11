@@ -179,7 +179,9 @@ Deno.serve(async (req) => {
         const userId = await siteUser(req);
         if (!userId) return reply(401, { error: "Sign in first." });
         // The dates are for "Copy my data". The scrambled key never leaves the server.
-        const { data } = await db.from("tv_devices").select("created_at, last_seen").eq("user_id", userId).order("created_at");
+        const { data, error } = await db.from("tv_devices").select("created_at, last_seen").eq("user_id", userId).order("created_at");
+        // Saying "0 TVs" when the read failed would make the copy quietly wrong.
+        if (error) return reply(500, { error: "Couldn't read your TVs. Try again in a minute." });
         const tvs = (data ?? []).map((d) => ({ linkedAt: d.created_at, lastOpened: d.last_seen }));
         return reply(200, { count: tvs.length, tvs });
       }
