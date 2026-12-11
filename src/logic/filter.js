@@ -4,7 +4,7 @@ import { decadeOf, searchMovies } from "./catalog.js";
 import { GEM_FROM, GEM_TO } from "./rows.js";
 
 export const EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all", extras: [] });
-export const SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", shortest: "Shortest", guess: "Markey's guess" };
+export const SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", shortest: "Shortest", longest: "Longest", guess: "Markey's guess" };
 
 // The two "extra" filters (the `extras` list holds their keys):
 //   short   under 2 hours. A movie with no runtime on file is left out: we can't promise it.
@@ -16,9 +16,20 @@ export const SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", short
 // If you do this: give this file its own numbers for what a gem is
 // Then this happens: a movie is a "hidden gem" on Home but not in Search (or the other way
 // round). So the numbers are imported from rows.js, never typed again here.
+//   fresh   a new release: out this year or last year
+//   quick   under 90 minutes (a movie for a school night)
+//   long    2½ hours or more (an epic for a free afternoon)
 export const SHORT_UNDER_MIN = 120;
-export const EXTRAS = { short: "Under 2 hours", gems: "Hidden gems" };
+export const QUICK_UNDER_MIN = 90;
+export const LONG_FROM_MIN = 150;
+export const EXTRAS = { fresh: "New releases", quick: "Under 90 minutes", short: "Under 2 hours", long: "Over 2½ hours", gems: "Hidden gems" };
 export const isShort = (m) => m.runtime > 0 && m.runtime < SHORT_UNDER_MIN;
+export const isQuick = (m) => m.runtime > 0 && m.runtime < QUICK_UNDER_MIN;
+export const isLong = (m) => m.runtime >= LONG_FROM_MIN;
+// `thisYear` can be handed in so the tests don't change answer every January.
+export const isFresh = (m, thisYear = new Date().getFullYear()) => m.year >= thisYear - 1;
+// The picks that are about how long a movie is: the cards show the runtime for these.
+export const LENGTH_EXTRAS = ["quick", "short", "long"];
 export const isGem = (m, fame) => fame?.get(m.id) >= GEM_FROM && fame.get(m.id) < GEM_TO;
 
 const lower = (s) => String(s || "").toLowerCase();
@@ -42,6 +53,9 @@ export function matches(movie, f, entries, fame) {
   if (f.people.length && !f.people.every((p) => hasPerson(movie, p))) return false;
   if (f.decades.length && !f.decades.includes(decadeOf(movie.year))) return false;
   if (f.extras?.includes("short") && !isShort(movie)) return false;
+  if (f.extras?.includes("quick") && !isQuick(movie)) return false;
+  if (f.extras?.includes("long") && !isLong(movie)) return false;
+  if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
   if (f.extras?.includes("gems") && !isGem(movie, fame)) return false;
   const s = entries?.[movie.id]?.s;
   if (f.status === "unseen" && s === "watched") return false;
@@ -91,6 +105,7 @@ export function filterMovies(movies, { q = "", filters = EMPTY_FILTERS, sort = "
     title: (a, b) => sortTitle(a).localeCompare(sortTitle(b)),
     // No runtime on file goes last, not first.
     shortest: (a, b) => (a.runtime || 9999) - (b.runtime || 9999) || a.title.localeCompare(b.title),
+    longest: (a, b) => (b.runtime || 0) - (a.runtime || 0) || a.title.localeCompare(b.title),
     guess: (a, b) => (guessFor(b.id) ?? -1) - (guessFor(a.id) ?? -1) || (b.year || 0) - (a.year || 0),
   };
   return Object.hasOwn(by, sort) ? list.sort(by[sort]) : list;
@@ -110,4 +125,48 @@ export function peopleIndex(movies) {
 // Decades that have at least one movie, newest first.
 export function decadesIn(movies) {
   return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
+}
+
+// ---- shortcuts from what was typed ------------------------------------------------------
+// Typing a genre's name ("horror", "sci-fi") or a decade ("90s", "1990s", "the 90s") is
+// really asking for a filter. This says which one, so Search can offer it in one tap.
+//   { kind: "genre", value: "Horror" }   { kind: "decade", value: "1990s" }   or null
+//
+// If you do this: switch the filter on by itself as soon as the word is typed
+// Then this happens: nobody can search for the movie "Western" or "Drama" any more. So it
+// is only ever offered, never forced.
+const squash = (s) => lower(s).replace(/[^a-z0-9]+/g, "");
+export function typedFilter(q, genres, decades) {
+  const text = lower(q).trim().replace(/^the\s+/, "");
+  if (!text) return null;
+  const g = genres.find((x) => squash(x) === squash(text) || squash(x) + "s" === squash(text));
+  if (g) return { kind: "genre", value: g };
+  const d = /^(\d{2})?(\d)0'?s$/.exec(text);
+  if (d) {
+    // "90s" is the 1990s; "00s", "10s" and "20s" are this century.
+    const century = d[1] || (Number(d[2]) <= 2 ? "20" : "19");
+    const decade = `${century}${d[2]}0s`;
+    if (decades.includes(decade)) return { kind: "decade", value: decade };
+  }
+  return null;
+}
+
+// ---- a way out when the filters fit nothing ---------------------------------------------
+// For each filter that is on: how many movies fit if only THAT one is taken off.
+// The ones that open up results come back, most movies first (up to `max`).
+//   { kind: "genre" | "person" | "decade" | "extra" | "status", value, label, n }
+export function waysOut(movies, { q = "", filters, entries = {}, fame } = {}, max = 3) {
+  const f = filters;
+  const tries = [
+    ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
+    ...f.people.map((p) => ["person", p, p, { ...f, people: f.people.filter((x) => x !== p) }]),
+    ...f.decades.map((d) => ["decade", d, d, { ...f, decades: f.decades.filter((x) => x !== d) }]),
+    ...(f.extras || []).map((k) => ["extra", k, EXTRAS[k] || k, { ...f, extras: f.extras.filter((x) => x !== k) }]),
+    ...(f.status !== "all" ? [["status", f.status, "your status filter", { ...f, status: "all" }]] : []),
+  ];
+  if (tries.length < 2) return []; // with 1 filter, "Clear filters" already says it
+  const base = q.trim() ? searchMovies(movies, q.trim(), 500) : movies;
+  return tries.map(([kind, value, label, without]) => ({
+    kind, value, label, n: base.filter((m) => matches(m, without, entries, fame)).length,
+  })).filter((w) => w.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
 }
