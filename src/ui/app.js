@@ -38,19 +38,20 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { personView } from "./views/person.js";
+import { bindPerson, openPerson } from "./person-events.js";
 import { seriesView } from "./views/series.js";
 import { bindSeries } from "./series-events.js";
 import { marathonView } from "./views/marathon.js"; // the marathon planner (#marathon), opened from the Series pages
 import { bindMarathon } from "./marathon-events.js";
-
-// series isn't in the tab bar: it opens from Library, Home's "Finish the series" row and a movie's page.
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, marathon: marathonView };
 import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
 import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
 
+// series, game and person aren't in the tab bar: they open from links on other screens.
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, marathon: marathonView };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -216,7 +217,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "series" ? ui.series || "" : ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ui.tab === "series" ? ui.series || "" : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -283,15 +284,20 @@ function watchPosters() {
 
 // ---- routing ------------------------------------------------------------
 function route() {
-  const h = location.hash.slice(1).split("/")[0]; // "#series/the-matrix" is the series tab (ui/series-events.js reads the rest)
+  // "#person/christopher-nolan": the part after the slash says whose page (ui/person-events.js).
+  // "#series/the-matrix" is the series tab (ui/series-events.js reads the rest).
+  const [h, who = ""] = location.hash.slice(1).split("/");
   const before = ui.tab;
+  const personBefore = ui.person?.slug;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+  ui.routed = (ui.routed || 0) + 1; // how many pages deep you are: the person page's Back uses it
+  if (ui.tab === "person") openPerson(ui, who);
   // A new tab starts at its top.
   //
   // If you do this: leave this out
   // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
   // down too, because the page never moved.
-  if (ui.tab !== before) { toTop(); document.body.classList.remove("top-away"); }
+  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore)) { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -319,6 +325,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
 bindMarathon({ ui, render, toast, getCtx }); // the same, for the marathon planner
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)

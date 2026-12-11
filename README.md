@@ -23,6 +23,7 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
+    person.css            an actor's or director's page only
     series.css            the franchise tracker only (Series page, series strip, Home row caption)
     swipe.css             swipe mode only (the card stack, stamps, round-up) and its banner on Home
     game.css              "Guess the movie", the daily game (every class starts with gm)
@@ -46,6 +47,7 @@ src/
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    person.js             actor and director pages: who is in the catalog, "7 of 12 seen", your average for them, who they work with
     swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
     daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
@@ -85,8 +87,11 @@ src/
     game-save.js          "Guess the movie": your guesses and streak, kept in this browser only
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
+    person-events.js      the taps on an actor's or director's page (filters, sort, Mark the rest, Share)
+    person-link.js        a name that opens that person's page, used by Home and the billboard
     letterboxd.js         Import from Letterboxd: the full-screen steps (drop the file, check the preview, import, undo)
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
+                          person.js: an actor's or director's page (#person/christopher-nolan), opened by tapping a name
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
                           series.js: the Series page (#series) and one series (#series/the-matrix); opens from Library
@@ -121,6 +126,7 @@ tests/
   recap.test.js           Your year at the movies: the math, and the card on the real page
   taste-extras.test.js    the Taste extras, and the shortcuts from Taste into the Library
   library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
+  person.test.js          actor and director pages: the counting, and the page, its filters and its links in the real page
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
