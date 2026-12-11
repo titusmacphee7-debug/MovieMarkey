@@ -51,7 +51,7 @@ function movieView(ctx, m) {
 
     <div class="status">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "✓ Watched" : "Watched"}</button>
-      <button class="btn ${status === "want" ? "pri" : ""} ${ui.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "✓ Marked" : "Mark it"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""} ${ui.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "✓ Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
     ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>`
