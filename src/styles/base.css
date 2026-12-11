@@ -68,7 +68,11 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 @media (max-width:420px){.mode{display:none}}
 /* Phones: the header slides away while you scroll down and comes back the moment you scroll
    up (ui/chrome.js adds "top-away"), so posters get the room. The tab bar always stays. */
-@media (max-width:759px){.top{transition:transform .22s ease}body.top-away .top{transform:translateY(-105%)}}
+/* The header leaves by moving its sticking point above the screen, NOT with transform.
+   If you do this: slide it with transform:translateY(...)
+   Then this happens: the tab bar lives inside the header, and a transformed header drags its
+   "fixed" children along, so the tab bar flies off the top of the phone with it. */
+@media (max-width:759px){.top{transition:top .22s ease}body.top-away .top{top:-140px}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
 /* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
