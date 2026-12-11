@@ -7,6 +7,8 @@
 //   site/favicon.svg           the tab icon (sharp at any size)
 //   site/favicon.png           48px, for browsers that can't use the SVG
 //   site/apple-touch-icon.png  180px, for "Add to Home Screen" on iPhone
+//   site/icon-192.png, icon-512.png                    the app icon on Android and computers
+//   site/icon-maskable-192.png, icon-maskable-512.png  the same, with room for Android to crop it
 //   site/og.png                1200x630, the picture a pasted link shows
 import { writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -28,6 +30,18 @@ const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
 </svg>
 `;
 await writeFile(site("favicon.svg"), icon);
+
+// The home screen icon for Android ("Add to Home Screen", see site/manifest.webmanifest).
+// Android cuts every app icon to the phone's own shape (a circle, a squircle...), and only
+// promises to keep the middle circle, 80% of the width. So Markey is drawn smaller here.
+//
+// If you do this: draw him at the tab icon's size (scale .9)
+// Then this happens: on a phone with round icons, his arms and bottom tips get cut off.
+const maskable = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" fill="#140a10"/>
+  <g transform="translate(22 16.4) scale(.7)">${noShadow}</g>
+</svg>
+`;
 
 // The link preview card: a cinema at night. Marquee-red bar with bulbs, Markey, the name.
 const bulbs = Array.from({ length: 30 }, (_, i) => `<i style="left:${20 + i * 40}px"></i>`).join("");
@@ -63,13 +77,17 @@ const shot = async (html, w, h, file) => {
   await page.screenshot({ path: fileURLToPath(site(file)), omitBackground: true });
   await page.close();
 };
-const iconPage = (px, square) => `<body style="margin:0;background:${square ? "#140a10" : "transparent"}">
-  <div style="width:${px}px;height:${px}px">${(square ? icon.replace('rx="22"', 'rx="0"') : icon).replace("<svg ", '<svg width="100%" height="100%" ')}</div></body>`;
+const iconPage = (px, square, art = icon) => `<body style="margin:0;background:${square ? "#140a10" : "transparent"}">
+  <div style="width:${px}px;height:${px}px">${(square ? art.replace('rx="22"', 'rx="0"') : art).replace("<svg ", '<svg width="100%" height="100%" ')}</div></body>`;
 try {
   await shot(iconPage(48, false), 48, 48, "favicon.png");
   await shot(iconPage(180, true), 180, 180, "apple-touch-icon.png"); // iPhone rounds the corners itself
+  for (const px of [192, 512]) {
+    await shot(iconPage(px, false), px, px, `icon-${px}.png`);
+    await shot(iconPage(px, true, maskable), px, px, `icon-maskable-${px}.png`);
+  }
   await shot(card, 1200, 630, "og.png");
 } finally {
   await browser.close();
 }
-console.log("Wrote site/favicon.svg, favicon.png, apple-touch-icon.png, og.png");
+console.log("Wrote site/favicon.svg, favicon.png, apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-192.png, icon-maskable-512.png, og.png");
