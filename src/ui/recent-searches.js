@@ -1,5 +1,5 @@
 // Recent searches: your last 5, shown under the Search box while it's empty. Tap one to
-// search it again, or "Clear" to forget them all.
+// search it again, the ✕ beside one to forget it, or "Clear" to forget them all.
 //
 // They are kept in THIS browser only (like the sound settings in prefs.js) and are never
 // sent to the database. So they don't follow you to another device, nobody else can see
@@ -35,7 +35,7 @@ export function recentRow() {
   if (!list.length) return "";
   return `<div class="recent" role="group" aria-label="Recent searches">
     <span class="recent-h" aria-hidden="true">Recent</span>
-    <div class="recent-list">${list.map((q) => `<button class="chip" data-recent="${esc(q)}" title="${esc(q)}">${esc(q)}</button>`).join("")}</div>
+    <div class="recent-list">${list.map((q) => `<span class="rchip"><button class="chip" data-recent="${esc(q)}" title="${esc(q)}">${esc(q)}</button><button class="rx" data-recent-remove="${esc(q)}" aria-label="Forget ${esc(q)}" title="Forget this search">✕</button></span>`).join("")}</div>
     <button class="link" data-recent-clear aria-label="Clear recent searches">Clear</button>
   </div>`;
 }
@@ -74,6 +74,16 @@ export function bindRecentSearches({ ui, render }) {
       ui.q = chip.dataset.recent;
       list = addRecent(list, ui.q); // tapped again, so it moves to the front
       typed = null;
+      save();
+      play("click");
+      render();
+      return;
+    }
+    // The ✕ on one search forgets just that one.
+    const x = ev.target.closest("[data-recent-remove]");
+    if (x) {
+      list = list.filter((q) => q !== x.dataset.recentRemove);
+      if (typed === x.dataset.recentRemove) typed = null;
       save();
       play("click");
       render();
