@@ -220,6 +220,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .av.lg{width:64px;height:64px}
 .mcol{display:flex;flex-direction:column;align-items:flex-end;text-align:right;max-width:40%}
 .match{font:800 26px/1 var(--disp);color:var(--gold)}
+.qr-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px;border-radius:14px;background:var(--surface)}
+.invite .qr-card{padding:4px 0 6px;background:none}
+.qr-card .qr{width:min(220px,100%);height:auto;border-radius:10px;flex:none}
+.qr-card .sub{flex:1 1 180px;margin:0}
 .invite{margin-top:22px;background:var(--surface);border-radius:14px;padding:4px 16px 12px}
 .back{background:none;border:0;color:var(--gold);font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
 .fhead{display:flex;gap:14px;align-items:center;margin:6px 0 10px}

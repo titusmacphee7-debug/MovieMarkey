@@ -9,6 +9,7 @@
 import { esc, avatar, starText, timeAgo, ICONS } from "../dom.js";
 import { activityFeed } from "../../logic/friends.js";
 import { invitedBy } from "../../v2/friend-link.js";
+import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
 
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
@@ -27,7 +28,8 @@ export function friendsView(ctx) {
   return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx.friends.length}</span>
-      ${web ? `<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+      ${web ? `${qrButton(ctx, "top", "btn sm")}<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+    ${qrCard(ctx, "top")}
     ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
     ${invitedCard(ctx)}
     ${requests(ctx)}
@@ -101,7 +103,9 @@ function invite(ctx) {
     return `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Send someone your friend link (Messages, Snapchat, anywhere). When they open it and sign in, your name is waiting at the top of their Friends tab with one <b>Add</b> button. Accept their request and you're friends.</p>
-      <button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+      <span class="btns"><button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+      ${qrButton(ctx, "invite", "btn")}</span>
+      ${qrCard(ctx, "invite")}
     </div>`;
   }
   return `<div class="invite">
@@ -109,6 +113,27 @@ function invite(ctx) {
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, they show up under <b>Add friends</b>.</p>
       <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
     </div>`;
+}
+
+// Your friend link as a QR code, for adding someone who is standing next to you.
+// There are two "QR code" buttons (top of the tab, and the Invite box). The code opens
+// under the one you pressed. ctx.ui.friendQr is { link, at } while it's open.
+//
+// If you do this: build the picture with an outside "QR maker" website instead of logic/qr.js
+// Then this happens: that website gets sent your friend link, which breaks the promise
+// that the code is drawn by the page itself and nothing leaves your browser.
+const qrOpen = (ctx, at) => ctx.ui.friendQr?.at === at;
+
+function qrButton(ctx, at, cls) {
+  return `<button class="${cls}" data-action="friend-qr" data-at="${at}" aria-expanded="${qrOpen(ctx, at)}">${qrOpen(ctx, at) ? "Hide QR code" : "Show QR code"}</button>`;
+}
+
+function qrCard(ctx, at) {
+  if (!qrOpen(ctx, at)) return "";
+  const svg = qrSvg(ctx.ui.friendQr.link, { label: "QR code of your friend link" });
+  if (!svg) return "";
+  return `<div class="qr-card">${svg}
+    <p class="sub"><b>Scan to add me.</b> Your friend points their phone camera at this and taps the link that pops up. It opens your friend link.</p></div>`;
 }
 
 function personRow(ctx, id, buttons, note) {
