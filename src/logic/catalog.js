@@ -25,6 +25,26 @@ function norm(s) {
   return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 }
 
+// Each movie's text, cleaned up once and remembered: searching ~10,000 movies on every
+// key you type is quick when this work isn't redone each time.
+const texts = new WeakMap();
+function textOf(m) {
+  let t = texts.get(m);
+  if (!t) {
+    const title = norm(m.title);
+    const director = norm(m.director);
+    const cast = (m.cast || []).map(norm);
+    t = { title, director, cast, hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}` };
+    texts.set(m, t);
+  }
+  return t;
+}
+
+// Does the text work for every movie ahead of time, so the first letter typed is quick too.
+export function prepareSearch(movies) {
+  for (const m of movies) textOf(m);
+}
+
 // Ranks movies for a search box. Title matches beat director or genre matches.
 export function searchMovies(movies, query, limit = 40) {
   const q = norm(query).trim();
@@ -32,15 +52,14 @@ export function searchMovies(movies, query, limit = 40) {
   const words = q.split(/\s+/);
   const scored = [];
   for (const m of movies) {
-    const title = norm(m.title);
-    const hay = `${title} ${norm(m.director)} ${norm((m.cast || []).join(" "))} ${norm(m.genres.join(" "))} ${m.year}`;
+    const { title, director, cast, hay } = textOf(m);
     if (!words.every((w) => hay.includes(w))) continue;
     let score = 0;
     if (title === q) score += 100;
     else if (title.startsWith(q)) score += 60;
     else if (title.includes(q)) score += 40;
-    if (norm(m.director).includes(q)) score += 20;
-    if ((m.cast || []).some((c) => norm(c).includes(q))) score += 20;
+    if (director.includes(q)) score += 20;
+    if (cast.some((c) => c.includes(q))) score += 20;
     scored.push({ m, score });
   }
   scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);

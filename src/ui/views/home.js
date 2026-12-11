@@ -2,12 +2,13 @@
 //   the hero        Markey's #1 pick, big, with Mark it / More info / Not interested
 //   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks
 //   onboarding      new people see a welcome and "rate 3 movies" instead of the hero
-// Rows are built by shelf() and scroll sideways with arrows (ui/rails.js).
-import { esc, poster, posterUrl, reasonText, starText, markey, markeySays, genreColour, ICONS } from "../dom.js";
+// The hero, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
+// sideways with arrows (ui/rails.js).
+import { esc, poster, reasonText, markeySays, ICONS } from "../dom.js";
+import { hero, shelf, card, fit } from "../shelves.js";
 import { bestReason } from "../../logic/rows.js";
 import { QUICK_START_IDS } from "../../data/movies.js";
 
-const half = (x) => Math.round(x * 2) / 2;
 
 export function homeView(ctx) {
   const { taste } = ctx;
@@ -22,7 +23,7 @@ export function homeView(ctx) {
   if (!ready) parts.push(quickStart(ctx, !me.welcomed));
 
   const [top, ...rest] = ctx.recs;
-  if (ready && top) parts.push(hero(ctx, top, why(top)));
+  if (ready && top) parts.push(hero(ctx, { movie: top.movie, score: top.score, why: why(top), recs: true }));
   else if (!ready && ctx.recs.length) {
     parts.push(`<section class="sec">${markeySays("Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
   }
@@ -60,71 +61,6 @@ export function homeView(ctx) {
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
   if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   return parts.join("");
-}
-
-// Markey's guess as a small gold rating: "★ 4.5"
-function fit(score) {
-  return `<b class="fit">★ ${half(score).toFixed(1).replace(".0", "")}</b>`;
-}
-
-// The big pick at the top. The poster, blurred and darkened, fills the background (v2);
-// v1 has drawn posters, so its background is the movie's genre colours instead.
-function hero(ctx, r, why) {
-  const m = r.movie;
-  const bg = posterUrl(m.id, "w342");
-  const a = genreColour(m.genres[0]);
-  const b = genreColour(m.genres[1] || m.genres[0]);
-  const len = m.title.length;
-  const size = len > 40 ? "s" : len > 22 ? "m" : "";
-  const cast = (m.cast || []).slice(0, 3);
-  const marked = ctx.state.me.entries[m.id]?.s === "want";
-  return `<section class="hero" data-recs aria-labelledby="hero-title" style="--a:${a};--b:${b}">
-    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
-    <div class="hero-in">
-      <div class="hero-txt">
-        <p class="eyebrow">${markey("happy", 22)}<span>Markey's pick for you</span></p>
-        <h1 id="hero-title" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${fit(r.score)}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
-        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` · With ${esc(cast.join(", "))}` : ""}</p>
-        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
-        <div class="hero-btns">
-          ${marked ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>`
-            : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`}
-          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
-          <button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>
-        </div>
-      </div>
-      <div class="hero-art">${poster(m, { size: "feat" })}</div>
-    </div>
-  </section>`;
-}
-
-// A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
-// scroll spot when the page redraws.
-function shelf({ id, title, more = "", cards, recs = false }) {
-  return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
-    <div class="rail" data-start>
-      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
-      <div class="row" id="${id}">${cards.join("")}</div>
-      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
-    </div>
-  </section>`;
-}
-
-// One poster in a row. capHtml must already be escaped. quick: Mark it and Not interested
-// buttons that show when you point at the poster (computers only; phones use the movie sheet).
-function card(ctx, movie, capHtml, { quick = false } = {}) {
-  const id = esc(movie.id);
-  const t = esc(movie.title);
-  const marked = ctx.state.me.entries[movie.id]?.s === "want";
-  return `<div class="card">${poster(movie)}
-    ${quick ? `<div class="qa">
-      ${marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>`
-        : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`}
-      <button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>
-    </div>` : ""}
-    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
 }
 
 function welcome() {
