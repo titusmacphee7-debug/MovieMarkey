@@ -4,13 +4,18 @@ import { esc, avatar, poster, starText, timeAgo, ICONS } from "../dom.js";
 import { friendView } from "../../logic/privacy.js";
 import { watchTogether, youVsThem, matchWord, bothWatched, onTheirList } from "../../logic/friends.js";
 import { tasteBlock, ACCENT_COLOURS } from "./profile.js";
+import { sortTheirMovies } from "../../logic/friend-lists.js";
+
+const PAGE = 60; // their movies shown before "Show more" (the same number as THEIR_PAGE in ui/friends-events.js)
 
 export function friendProfile(ctx, f) {
   const id = f.id;
   const p = ctx.profileOf(id);
   const person = ctx.state.people.get(id);
   const view = friendView(person.doc.entries, person.reviews, ctx.state.me.entries);
-  const shown = ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows;
+  const top = ctx.ui.theirSort === "top";
+  const shown = sortTheirMovies(ctx.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows, top ? "top" : "recent");
+  const upTo = Math.max(PAGE, ctx.ui.theirShown || PAGE);
   const together = watchTogether(ctx.state.me.entries, person.doc.entries).filter((m) => ctx.byId.has(m));
   const vs = youVsThem(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden });
   const name = p.name;
@@ -49,8 +54,12 @@ export function friendProfile(ctx, f) {
       <button aria-selected="${ctx.ui.friendTab !== "reviews"}" data-ftab="all">All watched ${view.rows.length}</button>
       <button aria-selected="${ctx.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
     </div>
+    ${shown.length > 3 ? `<div class="seg small their-sort" role="group" aria-label="Order of their movies">
+      <button aria-selected="${!top}" data-fr-msort="recent">Newest</button>
+      <button aria-selected="${top}" data-fr-msort="top">Highest rated</button>
+    </div>` : ""}
     ${view.locked ? `<p class="lockline">${ICONS.lock}<span>${view.locked} review${view.locked === 1 ? " is" : "s are"} locked until you've watched ${view.locked === 1 ? "that movie" : "those movies"} too.</span></p>` : ""}
-    <ul class="reviews">${shown.slice(0, 60).map((r) => {
+    <ul class="reviews">${shown.slice(0, upTo).map((r) => {
       const m = ctx.byId.get(r.movieId);
       if (!m) return "";
       const mine = ctx.state.me.entries[r.movieId];
@@ -62,7 +71,7 @@ export function friendProfile(ctx, f) {
             : r.review ? `<p>${esc(r.review)}</p>` : ""}
         </div></li>`;
     }).join("") || `<li class="empty">${ctx.ui.friendTab === "reviews" ? `${esc(name)} hasn't written a review yet.` : `${esc(name)} hasn't marked a movie Watched yet.`}</li>`}</ul>
-    ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
+    ${shown.length > upTo ? `<button class="link" data-fr-more>Show ${Math.min(PAGE, shown.length - upTo)} more</button> <span class="meta">Showing ${upTo} of ${shown.length}.</span>` : ""}
     ${isFriend && ctx.ui.unfriend === id ? `<div class="unfriend" role="group" aria-label="Remove friend">
         <p class="sub">Remove ${esc(name)}? You'll stop seeing each other's taste. You can add them again later.</p>
         <span class="btns"><button class="btn sm danger-btn" data-action="friend-remove" data-id="${esc(id)}">Yes, remove</button>

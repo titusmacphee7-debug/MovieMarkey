@@ -8,12 +8,14 @@
 //                   cards, 48 at a time with "Show more"
 //   filters panel   genres (any or all), actors and directors, decades, status
 //   add a movie     when what you typed isn't listed
+//   shortcuts       type a genre or a decade ("horror", "90s") and a one-tap filter is offered;
+//                   "Surprise me" opens one of the results at random
 //
 // If you do this: draw every movie when the box is empty (it used to)
 // Then this happens: ~10,000 posters on screen, and the tab takes seconds to open.
 import { esc, poster, isPhone } from "../dom.js";
 import { GENRES, didYouMean } from "../../logic/catalog.js";
-import { filterMovies, matches, peopleIndex, decadesIn, activeCount, runtimeText, SORTS, EXTRAS, EMPTY_FILTERS } from "../../logic/filter.js";
+import { filterMovies, matches, peopleIndex, decadesIn, activeCount, runtimeText, typedFilter, waysOut, SORTS, EXTRAS, LENGTH_EXTRAS, EMPTY_FILTERS } from "../../logic/filter.js";
 import { CATALOG } from "../../data/movies.js";
 import { findPeople } from "../../logic/people-search.js";
 import { findDuplicate } from "../../logic/movie-check.js";
@@ -60,7 +62,7 @@ function bar(ctx, q, n) {
     <div class="sbar-top">
       <label class="search" for="q">
         <span class="sr">Search movies</span>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui.q)}">
+        <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui.q)}">
         ${ui.q ? `<button class="qclear" type="button" data-s="q-clear" aria-label="Clear search" title="Clear (Esc)">✕</button>` : ""}
       </label>
       <button class="btn ${ui.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui.filtersOpen}"${n ? ` aria-label="Filters, ${n} on"` : ""}>
@@ -72,13 +74,22 @@ function bar(ctx, q, n) {
       ${shown.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
     </div>
     ${q || n ? `<div class="ftools">
-      <label class="sr" for="search-sort">Sort</label>
-      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui.searchSort ? "selected" : ""}>${q && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      <label class="sortl" for="search-sort">Sort by</label>
+      <select id="search-sort">${sortsShown(ctx).map(([k, v]) => `<option value="${k}" ${k === ui.searchSort ? "selected" : ""}>${q && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
       ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
     </div>` : ""}
     ${ui.filtersOpen ? "" : chips(f)}
   </section>`;
 }
+
+// The sorts on offer. "Markey's guess" is left out until Markey has guesses (you've rated
+// enough movies), because before that it would sort by nothing and look broken.
+const guessCache = new WeakMap();
+function hasGuesses(ctx) {
+  if (!guessCache.has(ctx)) guessCache.set(ctx, ctx.movies.slice(0, 60).some((m) => ctx.guessFor(m.id) != null));
+  return guessCache.get(ctx);
+}
+const sortsShown = (ctx) => Object.entries(SORTS).filter(([k]) => k !== "guess" || ctx.ui.searchSort === "guess" || hasGuesses(ctx));
 
 // Genres that have movies, your favourites first (from your taste), then the rest.
 const genreCache = new WeakMap();
@@ -98,7 +109,7 @@ function genresShown(ctx) {
 // runtime takes the director's place, so you can see what you asked about.
 function caption(ctx, m) {
   const g = ctx.guessFor(m.id);
-  const byLength = ctx.ui.searchSort === "shortest" || ctx.ui.filters.extras?.includes("short");
+  const byLength = ["shortest", "longest"].includes(ctx.ui.searchSort) || ctx.ui.filters.extras?.some((k) => LENGTH_EXTRAS.includes(k));
   const second = byLength && m.runtime ? runtimeText(m.runtime) : m.director && m.director !== "Unknown" ? m.director : "";
   const rest = [m.year, second].filter(Boolean).map(esc).join(" · ");
   return g != null ? `${fit(g)} <span>${rest}</span>` : `<span>${rest}</span>`;
@@ -138,7 +149,11 @@ function browse(ctx) {
   const guessing = ctx.guessFor(newest[0]?.id) != null || genres.some((r) => ctx.guessFor(r.items[0]?.id) != null);
   const shown = ctx.ui.browseAll ? genres : genres.slice(0, FIRST_ROWS);
   const parts = [];
-  if (newest.length) parts.push(shelf({ id: "srow-new", title: "Newest", cards: newest.map((m) => searchCard(ctx, m)) }));
+  if (newest.length) parts.push(shelf({
+    id: "srow-new", title: "Newest",
+    more: `<button class="more link" data-s="see-newest">See all</button>`,
+    cards: newest.map((m) => searchCard(ctx, m)),
+  }));
   shown.forEach((r, i) => parts.push(shelf({
     id: `srow-g${i}`,
     title: guessing ? `${esc(r.genre)} <em>for you</em>` : esc(r.genre),
@@ -147,6 +162,14 @@ function browse(ctx) {
   })));
   if (shown.length < genres.length) {
     parts.push(`<div class="btns center"><button class="btn" data-action="browse-all">More genres (${genres.length - shown.length})</button></div>`);
+  }
+  // Jump straight into a decade: one tap turns that decade's filter on.
+  const decades = decadesIn(ctx.movies);
+  if (decades.length > 1) {
+    parts.push(`<section class="sec bydecade" aria-labelledby="bydecade-h">
+      <div class="sec-h"><h2 id="bydecade-h">Browse by decade</h2></div>
+      <div class="fchips">${decades.map((d) => `<button class="chip" data-s="decade" data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div>
+    </section>`);
   }
   return parts.join("");
 }
@@ -183,7 +206,11 @@ function nothing(ctx, q, n) {
     : !q ? "No movie fits all of these filters at once. Try removing one."
     : open ? `Nothing matches <em>“${esc(q)}”</em> with your filters, but ${movieCount(open)} ${open === 1 ? "does" : "do"} without them.`
     : `Nothing matches <em>“${esc(q)}”</em>, with or without your filters.`;
-  return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}</p>
+  // Several filters on and nothing fits: name the ones in the way, each one tap to take off.
+  const out = n > 1 && !open ? waysOut(ctx.movies, { q, filters: ctx.ui.filters, entries: ctx.state.me.entries, fame }) : [];
+  return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}${q && !n ? ` <button class="btn sm" data-s="q-clear">Clear search</button>` : ""}</p>
+    ${out.length ? `<div class="wayout" role="group" aria-label="Filters you could take off"><span class="meta">Take one off:</span>
+      ${out.map((w) => `<button class="btn sm" ${w.kind === "extra" ? `data-s="extra"` : `data-fremove="${w.kind}"`} data-v="${esc(w.value)}">Without ${esc(w.label)}: ${movieCount(w.n)}</button>`).join("")}</div>` : ""}
     ${close.length ? `<div class="sec-h"><h2>Did you mean</h2></div>
     <div class="grid cards" id="did-you-mean">${close.map((m) => searchCard(ctx, m)).join("")}</div>` : ""}`;
 }
@@ -200,15 +227,25 @@ function results(ctx, q, n, list) {
   const rest = top ? list.slice(1) : list;
   const shownCount = ui.searchMore?.key === resultsKey(ui) ? ui.searchMore.shown : PAGE;
   const page = rest.slice(0, shownCount);
-  return `${top ? hero(ctx, { movie: top, score: ctx.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+  // Typed a genre or a decade? Offer it as a filter, one tap (never forced: see typedFilter).
+  const tf = q ? typedFilter(q, genresShown(ctx), decadesIn(ctx.movies)) : null;
+  const offer = tf && !(tf.kind === "genre" ? ui.filters.genres : ui.filters.decades).includes(tf.value)
+    ? `<p class="shint">Looking for ${tf.kind === "genre" ? "the genre" : "the decade"}? <button class="btn sm" data-s="typed-${tf.kind}" data-v="${esc(tf.value)}">${tf.kind === "genre" ? `Show all ${esc(tf.value)} movies` : `Show movies from the ${esc(tf.value)}`}</button></p>` : "";
+  const entries = ctx.state.me.entries;
+  const seen = ui.filters.status === "all" ? list.reduce((k, m) => k + (entries[m.id]?.s === "watched" ? 1 : 0), 0) : 0;
+  // "Surprise me": one of these results, picked fresh each time the page is drawn.
+  const lucky = list.length >= 5 ? list[Math.floor(Math.random() * list.length)] : null;
+  return `${offer}${top ? hero(ctx, { movie: top, score: ctx.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   ${q ? peopleRows(ctx, q) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q ? `${top ? "More results" : "Results"} for <em>“${esc(q)}”</em>` : "Results"}</h2>
-      <span class="count" role="status">${movieCount(list.length)}</span></div>`}
+      <span class="count" role="status">${movieCount(list.length)}</span>
+      ${seen ? `<span class="meta seen-n">${seen === list.length ? "you've watched them all" : `you've watched ${num(seen)}`}</span>` : ""}
+      ${lucky ? `<button class="link lucky" data-open="${esc(lucky.id)}" title="Open one of these at random">Surprise me</button>` : ""}</div>`}
     ${list.length
       ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx, m)).join("")}</div>` : ""
       : nothing(ctx, q, n)}
-    ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${num(rest.length - page.length)} left)</button></div>` : ""}
+    ${rest.length > page.length ? `<p class="meta showing">Showing ${num(page.length)} of ${num(rest.length)}</p><div class="btns center"><button class="btn" data-action="search-more">Show more (${num(rest.length - page.length)} left)</button></div>` : ""}
     ${q ? addBlock(ctx, q, list.length) : ""}
   </section>`;
 }
@@ -222,6 +259,9 @@ function peopleOptions(movies) {
   return optionsCache.get(movies);
 }
 
+// How many are picked in a part of the Filters panel, beside its heading: "Genres 2".
+const hn = (k) => (k ? ` <b class="fcount" aria-label="${k} picked">${k}</b>` : "");
+
 // `total`: how many movies fit right now, shown on the button that closes the panel.
 function panel(ctx, total) {
   const f = ctx.ui.filters;
@@ -229,7 +269,7 @@ function panel(ctx, total) {
   const extras = f.extras || [];
   // "Any of these / All of these" only means something once 2 genres are picked.
   return `<div class="fpanel">
-    <div class="fhead2"><h3>Genres</h3>
+    <div class="fhead2"><h3>Genres${hn(f.genres.length)}</h3>
       ${f.genres.length > 1 ? `<div class="seg small" role="group" aria-label="Genre match">
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
@@ -237,17 +277,17 @@ function panel(ctx, total) {
     <div class="fchips">${GENRES.filter((g) => ctx.movies.some((m) => m.genres.includes(g)))
       .map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
-    <h3>Actor or director</h3>
+    <h3>Actor or director${hn(f.people.length)}</h3>
     <div class="padd">
       <input id="person-input" list="people-list" autocomplete="off" enterkeyhint="done" placeholder="Start typing a name, like Brad Pitt">
       <datalist id="people-list">${peopleOptions(ctx.movies)}</datalist>
     </div>
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} ✕</button>`).join("")}</div>` : ""}
 
-    <h3>Decade</h3>
+    <h3>Decade${hn(f.decades.length)}</h3>
     <div class="fchips">${decadesIn(ctx.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
-    <h3>Quick picks</h3>
+    <h3>Quick picks${hn(extras.length)}</h3>
     <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
     ${extras.includes("gems") ? `<p class="meta fnote">Hidden gems are the less famous movies: not the ones everybody knows, not the ones nobody rated. Sort by Markey's guess to see yours first.</p>` : ""}
 

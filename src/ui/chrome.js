@@ -2,15 +2,28 @@
 // strip, Reload buttons, tapping the tab you're already on, the header that slides away
 // on phones, and "Skip to content" for keyboards.
 import { motionOff } from "./prefs.js";
+import { isTyping } from "./shortcuts.js";
+import { panelOpen } from "./closing.js";
+import { bindPanelFocus } from "./panel-focus.js";
 
 const TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
 
 // What the browser tab says: "Search · MovieMarkey". With several tabs open, or in your
 // history, you can tell which MovieMarkey page is which.
-export function pageTitle(ui) {
+//   waiting  how many things are waiting for you (inbox + friend requests): "(2) Home · MovieMarkey",
+//            so a tab left open in the background shows there's something new
+//   friend   the friend whose page is open: "Sam · Friends · MovieMarkey"
+export function pageTitle(ui, { waiting = 0, friend = "" } = {}) {
   if (ui.signIn) return "Sign in · MovieMarkey";
-  return TAB_NAMES[ui.tab] ? `${TAB_NAMES[ui.tab]} · MovieMarkey` : "MovieMarkey";
+  const base = TAB_NAMES[ui.tab] ? `${TAB_NAMES[ui.tab]} · MovieMarkey` : "MovieMarkey";
+  return `${waiting > 0 ? `(${waiting}) ` : ""}${friend && ui.tab === "friends" ? `${friend} · ` : ""}${base}`;
 }
+
+// Which tab a number key opens: 1 is Home ... 5 is Taste, the order they sit in the bar.
+export const TAB_KEYS = { 1: "home", 2: "search", 3: "library", 4: "friends", 5: "taste" };
+
+// How long a pop-up message stays (ms): longer messages get longer to be read.
+export const toastTime = (text) => Math.min(6000, Math.max(2200, 1200 + String(text || "").length * 55));
 
 // Back to the top of the page. Smooth, unless animations are turned down.
 export function toTop(smooth = false) {
@@ -18,6 +31,9 @@ export function toTop(smooth = false) {
   if (smooth && !motionOff() && typeof el.scrollTo === "function") el.scrollTo({ top: 0, behavior: "smooth" });
   else { el.scrollTop = 0; if (document.body) document.body.scrollTop = 0; }
 }
+
+// How far down (px) before the "Back to top" button shows.
+const TOP_AFTER = 1400;
 
 // How far you scroll (px) before the header leaves or comes back, so a wobbling thumb
 // doesn't make it flicker.
@@ -63,9 +79,51 @@ export function bindChrome({ ui, toast }) {
   window.addEventListener("scroll", () => {
     const y = Math.max(0, window.scrollY || 0);
     const body = document.body;
+    const up = $("#totop");
+    if (up) up.hidden = y < TOP_AFTER; // "Back to top" shows once you're a few screens down
     if (body.classList.contains("no-scroll")) { lastY = y; return; }
     if (y < 80 || y < lastY - NUDGE || navigator.onLine === false) body.classList.remove("top-away");
     else if (y > lastY + NUDGE) body.classList.add("top-away");
     if (Math.abs(y - lastY) > NUDGE || y < 80) lastY = y;
   }, { passive: true });
+
+  // ---- Back to top ----------------------------------------------------------
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest?.("#totop")) return;
+    toTop(true);
+    $("#view")?.focus({ preventScroll: true }); // the keyboard's cursor goes back up with you
+  });
+
+  // ---- the pop-up message: tap it to put it away ------------------------------
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest?.("#toast");
+    if (t) t.hidden = true;
+  });
+
+  // ---- keyboard: 1 to 5 change tab, comma opens Settings ----------------------
+  //
+  // If you do this: take out the isTyping check
+  // Then this happens: typing "2001" into Search throws you from tab to tab.
+  document.addEventListener("keydown", (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return;
+    if (ui.signIn || panelOpen(ui)) return;
+    if (TAB_KEYS[ev.key]) { ev.preventDefault(); window.location.hash = `#${TAB_KEYS[ev.key]}`; }
+    else if (ev.key === ",") { ev.preventDefault(); $(".gear")?.click(); }
+  });
+
+  // ---- the browser tab's name: what's waiting, and whose page is open ---------
+  // app.js names the browser tab on every draw. Right after each draw this adds the
+  // count from the two red badges and the open friend's name. With a movie open the
+  // movie's own name is left alone.
+  const view = $("#view");
+  const nameTab = () => {
+    if (ui.sheet || ui.signIn) return;
+    const n = (id) => { const b = $(id); return b && !b.hidden ? Number(b.textContent) || 0 : 0; };
+    const friend = ui.friend ? $("#view .fhead h2")?.textContent || "" : "";
+    const title = pageTitle(ui, { waiting: n("#inbox-badge") + n("#friends-badge"), friend });
+    if (document.title !== title) document.title = title;
+  };
+  try { if (view) new MutationObserver(nameTab).observe(view, { childList: true }); } catch { /* very old browser: plain names */ }
+
+  bindPanelFocus({ ui });
 }

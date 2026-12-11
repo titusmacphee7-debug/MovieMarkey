@@ -35,7 +35,8 @@ import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
 import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
-import { bindChrome, pageTitle, toTop } from "./chrome.js";
+import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
+import { bindFriendsEvents } from "./friends-events.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -59,7 +60,8 @@ const ui = {
   lib: "watched",
   sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
   libQ: "",             // Library: the find box
-  libFilter: "all",     // Library: the quick filter on Watched (All, Loved, Reviewed...)
+  libFilter: "all",     // Library: the quick filter (All, Loved, Reviewed... / Great match, Under 2 hours...)
+  libGenre: "",         // Library: the genre menu ("" = all genres)
   ciSkip: {},           // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
   tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
   libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
@@ -288,7 +290,7 @@ function toast(text) {
   t.textContent = text;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { t.hidden = true; }, toastTime(text)); // longer messages stay up longer
 }
 
 applyMotion();
@@ -301,6 +303,7 @@ bindRecentSearches({ ui, render });
 bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
+bindFriendsEvents({ ui, render });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
