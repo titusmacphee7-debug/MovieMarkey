@@ -29,3 +29,4 @@ html{scrollbar-color:#6b4254 var(--bg)}
 .lost h1{font-size:44px}
 .lbtn{display:inline-block;margin:14px 4px 0;padding:11px 20px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none}
 .lbtn.ghost{background:none;border:1px solid #ffffff40;color:var(--text)}
+.lost-more{margin-top:14px}.lost-more a:not(.lbtn){font-weight:700}

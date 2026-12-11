@@ -171,6 +171,29 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       });
     },
 
+    // Movie notes: the movies I sent (so I can see replies to them), and every reply
+    // under a sent movie I'm on. The database only hands over rows I'm allowed to read.
+    watchMySent(id, cb) {
+      live(supabase, "mysent", "recs", `from_id=eq.${id}`, async () => {
+        const { data, error } = await supabase.from("recs").select("id, to_id, movie_id, note, at").eq("from_id", id);
+        if (!error) cb(toRows(data, "id", (r) => ({ to: r.to_id, movieId: r.movie_id, note: r.note, at: r.at })));
+      });
+    },
+    watchReplies(cb) {
+      live(supabase, "replies", "rec_replies", null, async () => {
+        const { data, error } = await allRows(() => supabase.from("rec_replies").select("id, rec_id, from_id, text, at"), "id");
+        if (!error) cb(toRows(data, "id", (r) => ({ recId: r.rec_id, from: r.from_id, text: r.text, at: r.at })));
+      });
+    },
+    async sendReply(id, reply) {
+      const { error } = await supabase.from("rec_replies").insert({ rec_id: reply.recId, from_id: id, text: reply.text, at: reply.at });
+      fail(error);
+    },
+    async deleteReply(id, replyId) {
+      const { error } = await supabase.from("rec_replies").delete().eq("id", replyId).eq("from_id", id);
+      fail(error);
+    },
+
     watchMovies(cb) {
       live(supabase, "movies", "movies", null, async () => {
         const { data, error } = await allRows(() => supabase.from("movies").select("id, doc"), "id");
@@ -288,6 +311,8 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     // cascades to everything here.
     async deleteAllMine(id) {
       fail((await supabase.from("reviews").delete().eq("person_id", id)).error);
+      // Replies you wrote, then the movies you sent (which takes the replies under them too).
+      fail((await supabase.from("rec_replies").delete().eq("from_id", id)).error);
       fail((await supabase.from("recs").delete().eq("from_id", id)).error);
       // Movie nights: the ones I host go (with their guest lists and chats), I leave the
       // ones I was invited to, and what I said in any of them is erased.
@@ -344,11 +369,15 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         }),
         part("recommendationsSent", async () =>
           (await rows(() => supabase.from("recs").select("id, to_id, movie_id, note, at").eq("from_id", id), "id"))
-            .map((r) => ({ to: r.to_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+            .map((r) => ({ id: r.id, to: r.to_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
         // Sent TO you: a friend wrote these, but they're rows about you, so they're in your copy.
         part("recommendationsReceived", async () =>
           (await rows(() => supabase.from("recs").select("id, from_id, movie_id, note, at").eq("to_id", id), "id"))
-            .map((r) => ({ from: r.from_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+            .map((r) => ({ id: r.id, from: r.from_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+        // Movie notes: every reply under a movie you sent or were sent, yours and your friend's.
+        part("movieNoteReplies", async () =>
+          (await rows(() => supabase.from("rec_replies").select("id, rec_id, from_id, text, at"), "id"))
+            .map((r) => ({ onSentMovie: r.rec_id, from: r.from_id, text: r.text, at: r.at }))),
         // Movie nights I host (with who I invited and their answers), nights I'm invited
         // to (with my answer), and everything I wrote in a night's chat.
         part("movieNights", async () => {

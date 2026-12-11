@@ -68,7 +68,11 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 @media (max-width:420px){.mode{display:none}}
 /* Phones: the header slides away while you scroll down and comes back the moment you scroll
    up (ui/chrome.js adds "top-away"), so posters get the room. The tab bar always stays. */
-@media (max-width:759px){.top{transition:transform .22s ease}body.top-away .top{transform:translateY(-105%)}}
+/* The header leaves by moving its sticking point above the screen, NOT with transform.
+   If you do this: slide it with transform:translateY(...)
+   Then this happens: the tab bar lives inside the header, and a transformed header drags its
+   "fixed" children along, so the tab bar flies off the top of the phone with it. */
+@media (max-width:759px){.top{transition:top .22s ease}body.top-away .top{top:-140px}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
 /* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
@@ -105,3 +109,27 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
 #toast[hidden]{display:none}
 @media (min-width:760px){#toast{bottom:28px}}
+
+/* "Back to top": shows once you're a few screens down. Phones: above the tab bar. Hidden while a panel is open. */
+.totop{position:fixed;z-index:25;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:#1a0d14f2;color:var(--ink);cursor:pointer;box-shadow:0 6px 18px #0008;animation:totop-in .18s ease}
+.totop[hidden],body.no-scroll .totop,body.signed-out .totop{display:none}
+.totop:hover{background:var(--raised);border-color:var(--gold);color:var(--gold)}
+@keyframes totop-in{from{opacity:0;transform:translateY(8px)}}
+@media (min-width:760px){.totop{bottom:24px}#toast{bottom:28px}}
+#toast{cursor:pointer;max-width:calc(100vw - 32px);text-align:center}
+/* Friends: the order buttons, Best match tag, kind-of-news chips and review lines in Lately */
+.fr-sort{margin-top:0}
+.best-tag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--gold);color:#1b0b10;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.fr-more{display:block}
+.fr-kinds{margin:0 0 6px}
+.feed-q{display:block;margin-top:2px;color:var(--muted);font-style:italic;font-weight:400}
+.their-sort{margin-left:8px}
+@media (max-width:520px){.their-sort{margin-left:0}}
+/* People who ask their device for more contrast: brighter quiet text, stronger lines and a thicker focus ring. */
+@media (prefers-contrast:more){
+  :root{--muted:#f3e3ea;--line:#8a6577}
+  :focus-visible{outline-width:4px}
+  .tabs a{color:#f3e3ea}
+}
+/* Windows high-contrast mode drops background colours, so the tab you're on gets an underline instead. */
+@media (forced-colors:active){.tabs a[aria-current=page]{text-decoration:underline}.totop,.btn,.chip{border:1px solid ButtonText}}

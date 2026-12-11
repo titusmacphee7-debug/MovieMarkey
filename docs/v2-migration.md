@@ -34,6 +34,8 @@ piece of data that comes back, so an adapter only moves data and never needs its
 | `saveMe(myId, doc)` | Replaces my whole person record |
 | `saveReview(myId, movieId, review)` | Saves `{ text, at }`, or deletes it when `review` is `null` |
 | `sendRec(myId, rec)` | Adds `{ to, movieId, note, at }` |
+| `watchMySent(myId, cb)` / `watchReplies(cb)` | v2 only, movie notes: movies I sent, and replies under sent movies I'm on |
+| `sendReply(myId, { recId, text, at })` / `deleteReply(myId, replyId)` | v2 only, movie notes: add a reply under a sent movie, or delete my own |
 | `saveMovie(movie)` | Saves an added movie |
 | `getDetails(movieId)` / `saveDetails(movieId, d)` | Reads or writes overview, cast and tags |
 | `names(ids)` | Returns `{ id: { name, avatarUrl } }`. Names are never saved |
