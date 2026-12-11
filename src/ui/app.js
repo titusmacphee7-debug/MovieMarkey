@@ -35,6 +35,7 @@ import { bindRecentSearches } from "./recent-searches.js";
 import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
 import { bindNights } from "./nights.js";
+import { bindGroupPick } from "./group-pick.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
@@ -62,6 +63,7 @@ const ui = {
   night: null,          // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
   nightCancel: null,    // Friends: the movie night whose "Cancel it?" question is showing
   nightDrafts: {},      // Friends: half-typed chat lines, by night
+  groupWho: [],         // Friends: who's picked in "Pick for the group" (ui/group-pick.js)
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
@@ -310,6 +312,7 @@ bindBillboard(ui);
 bindHome({ store, ui, render, toast });
 bindRecentSearches({ ui, render });
 bindNights({ store, ui, render, toast, getCtx });
+bindGroupPick({ ui, render });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });

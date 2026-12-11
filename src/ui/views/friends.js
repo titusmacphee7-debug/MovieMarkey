@@ -1,6 +1,7 @@
 // Friends tab, built so adding someone takes as few taps as possible:
 //   invited card    opened someone's friend link? Their name and one Add button, at the top
 //   requests        Accept (or Accept all), straight away
+//   Pick for the group  tap who's watching, get movies for all of you (ui/group-pick.js)
 //   Lately          friends' activity
 //   your friends    with taste match
 //   add friends     a box to find people by name, the first few people, "Show all"
@@ -14,6 +15,7 @@ import { invitedBy } from "../../v2/friend-link.js";
 import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
 import { nightsSection } from "../nights.js";
+import { groupSection } from "../group-pick.js";
 
 const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
@@ -38,6 +40,7 @@ export function friendsView(ctx) {
     ${invitedCard(ctx)}
     ${requests(ctx)}
     ${nightsSection(ctx)}
+    ${groupSection(ctx)}
     ${none ? invite(ctx) : ""}
     ${activity(ctx)}
     ${none ? "" : yourFriends(ctx)}
