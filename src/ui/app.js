@@ -16,6 +16,7 @@ import { prepareSearch } from "../logic/catalog.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
+import { bindLibrary } from "./library-events.js";
 import { friendsView } from "./views/friends.js";
 import { meView } from "./views/profile.js";
 import { sheetView } from "./sheet.js";
@@ -52,7 +53,10 @@ const ui = {
   friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
-  sort: "recent",
+  sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
+  libQ: "",             // Library: the find box
+  libFilter: "all",     // Library: the quick filter on Watched (All, Loved, Reviewed...)
+  ciSkip: {},           // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
   tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
   libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
   friend: null,
@@ -276,6 +280,7 @@ function toast(text) {
 
 applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
+bindLibrary({ ui, render }); // before bindEvents: its Esc must see an open movie before that closes
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
