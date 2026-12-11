@@ -18,6 +18,7 @@ src/
   styles/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
+    sheet.css             the movie page only (where to watch, links, review box)
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -52,6 +53,8 @@ src/
     derive.js             taste, friends, inbox and picks worked out for the screens
     events.js             every tap and form
     shortcuts.js          keyboard shortcuts: / for search, M to Mark, and when they stay quiet
+    chrome.js             what every tab shares: the browser tab's title, the offline strip, Reload buttons,
+                          tap-the-tab-to-go-up, the header that slides away on phones, Skip to content
     markey-actions.js     every Markey (AI) button, with limits checked first
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
     sheet.js              the movie sheet (opens when you tap a poster), with its "More like this" row

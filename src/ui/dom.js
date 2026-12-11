@@ -73,11 +73,13 @@ function posterBox(el) {
 // A poster drawn from the movie's genres: no images needed. With a real poster (v2),
 // the picture covers the drawing; the drawing stays underneath while it loads.
 //   later  true: the picture is fetched after the ones you can see (a billboard pick waiting its turn)
-export function poster(movie, { badge = "", size = "", later = false } = {}) {
+//   later  a picture nobody can see yet (the billboard's waiting picks): fetched last
+//   first  the one big picture on screen (the billboard's showing pick): fetched first
+export function poster(movie, { badge = "", size = "", later = false, first = false } = {}) {
   const path = posterPaths?.get(movie.id);
   if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
   const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
-  const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : ""} decoding="async">` : "";
+  const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : first ? ` fetchpriority="high"` : ""} decoding="async">` : "";
   const arrived = img && loaded.has(src) ? " ploaded" : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);
@@ -100,6 +102,10 @@ export function starText(r) {
   return "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "");
 }
 
+// A word for each rating, shown beside the stars. 2, 4 and 5 match the quick start's
+// "Not for me", "Liked it" and "Loved it".
+export const RATING_WORDS = { 0.5: "Awful", 1: "Bad", 1.5: "Weak", 2: "Not for me", 2.5: "So-so", 3: "It's okay", 3.5: "Good", 4: "Liked it", 4.5: "Great", 5: "Loved it" };
+
 // Tap the left half of a star for a half star, the right half for a full one.
 // popTo: stars up to this value bounce in (right after a rating).
 export function starInput(current, movieId, popTo = 0) {
@@ -108,11 +114,11 @@ export function starInput(current, movieId, popTo = 0) {
     const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
     const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
     html += `<span class="star ${fill}${pop}" style="--i:${i}">★
-      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
-      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
+      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars" aria-pressed="${current === i - 0.5}"></button>
+      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} ${i === 1 ? "star" : "stars"}" aria-pressed="${current === i}"></button>
     </span>`;
   }
-  return html + `<span class="star-n">${current ? `${current} / 5` : "Tap to rate"}</span></div>`;
+  return html + `<span class="star-n">${current ? `${current} / 5${RATING_WORDS[current] ? ` · ${RATING_WORDS[current]}` : ""}` : "Tap to rate"}</span></div>`;
 }
 
 // Turns a recommendation reason into words.
@@ -128,6 +134,9 @@ export function reasonText(reason, movieTitle, nameOf) {
     default: return "";
   }
 }
+
+// "148 min" reads slower than "2h 28m".
+export const runtimeText = (min) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min}m`);
 
 export function timeAgo(ms) {
   const d = Math.round((Date.now() - ms) / 86400000);

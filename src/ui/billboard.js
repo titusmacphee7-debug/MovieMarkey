@@ -73,16 +73,51 @@ function step(dir) {
   if (slides.length > 1) showPick(slides.findIndex((s) => s.classList.contains("on")) + dir);
 }
 
+// The dot of the pick that's showing fills up as its 8 seconds run out, so you can see
+// when the next one is coming. It empties while the billboard waits (see waiting), and
+// stays full when the billboard never moves by itself (animations off).
+function fill(bb) {
+  bb.style.setProperty("--p", motionOff() ? "1" : String(Math.min(1, quiet / (EVERY - TICK))));
+}
+
 function tick() {
   const bb = board();
-  if (!bb || waiting(bb)) { quiet = 0; return; }
+  if (!bb) { quiet = 0; return; }
+  if (waiting(bb)) { quiet = 0; fill(bb); return; }
   quiet += TICK;
   if (quiet >= EVERY) step(1);
+  fill(bb);
+}
+
+// After a move from the keyboard, the button you were on belongs to a pick that's now
+// hidden. Put the keyboard on the same button of the pick that's showing.
+function followFocus(bb, was) {
+  const old = was?.closest?.(".bb-slide");
+  if (!old || old.classList.contains("on")) return;
+  const i = [...old.querySelectorAll("button")].indexOf(was);
+  const now = [...bb.querySelectorAll(".bb-slide.on button")];
+  (now[i] || now[0])?.focus({ preventScroll: true });
 }
 
 export function bindBillboard(screen) {
   ui = screen;
   setInterval(tick, TICK);
+  // The arrows at the bottom right (computers): the pick before, the pick after.
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest?.("[data-bbstep]");
+    if (t) step(Number(t.dataset.bbstep) < 0 ? -1 : 1);
+  });
+  // Keyboard: with the billboard in focus, the left and right arrow keys change the pick.
+  document.addEventListener("keydown", (ev) => {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+    const was = document.activeElement;
+    const bb = board();
+    if (!dir || !bb || !inBoard(was)) return;
+    ev.preventDefault();
+    step(dir);
+    followFocus(bb, was);
+  });
   // Holding down on it (mouse or finger) keeps it still until you let go.
   document.addEventListener("pointerdown", (ev) => { held = inBoard(ev.target); }, { passive: true });
   for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, () => { held = false; quiet = 0; }, { passive: true });
