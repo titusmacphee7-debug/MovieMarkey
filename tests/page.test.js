@@ -229,8 +229,8 @@ test("settings: excluding an actor removes their movies from For You", async () 
   assert.ok(recs().includes("the-dark-knight-rises-2012"), "a Nolan fan should get The Dark Knight Rises");
 
   doc.querySelector('[data-action="settings-open"]').click();
-  await wait(50);
-  const input = doc.querySelector("#exclude-input");
+  // Wait for the box to really be there. A fixed 50ms was too short on a busy machine.
+  const input = await shown("#exclude-input");
   input.value = "Christian Bale";
   input.dispatchEvent(new window.Event("change", { bubbles: true }));
   await wait(50);
