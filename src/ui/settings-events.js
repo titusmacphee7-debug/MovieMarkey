@@ -1,7 +1,7 @@
 // Taps and changes inside the settings sidebar (ui/settings.js).
 import { GENRES } from "../logic/catalog.js";
 import { peopleIndex } from "../logic/filter.js";
-import { getPrefs, setPrefs } from "./prefs.js";
+import { getPrefs, setPrefs, motionOff } from "./prefs.js";
 import { play } from "./sound.js";
 import { auth } from "../store/auth.js";
 import { parseV1Export } from "../v2/import-v1.js";
@@ -122,7 +122,7 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   });
 
   document.addEventListener("click", (ev) => {
-    const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");
+    const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-starttab],[data-set-jump],[data-action]");
     if (!t || !t.closest(".side")) return;
     const d = t.dataset;
     if (d.unexclude !== undefined) {
@@ -130,6 +130,12 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       if (Array.isArray(list)) patchExclude({ [d.unexclude]: list.filter((x) => x !== d.v) });
     } else if (d.maxrating !== undefined) {
       patchSettings({ maxRating: d.maxrating });
+    } else if (d.setJump !== undefined) {
+      jumpTo(d.setJump);
+      return;
+    } else if (d.starttab !== undefined) {
+      setPrefs({ startTab: d.starttab });
+      render();
     } else if (d.visibility !== undefined) {
       patchSettings({ profileVisibility: d.visibility === "everyone" ? "everyone" : "friends" });
     } else if (Object.hasOwn(actions, d.action)) {
@@ -145,6 +151,11 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       case "set-muted": setPrefs({ muted: el.checked }); render(); play("click"); break;
       case "set-volume": setPrefs({ volume: Number(el.value) / 100 }); render(); play("mark"); break;
       case "set-motion": setPrefs({ reduceMotion: el.checked }); render(); play("click"); break;
+      case "set-billboard": setPrefs({ billboardAuto: el.checked }); render(); play("click"); break;
+      case "set-hover": setPrefs({ hoverPreview: el.checked }); render(); play("click"); break;
+      case "set-keys": setPrefs({ shortcuts: el.checked }); render(); play("click"); break;
+      // Turning "remember" off also forgets the order it kept.
+      case "set-sort": setPrefs(el.checked ? { rememberSort: true, sorts: { watched: ui.sorts?.watched, want: ui.sorts?.want } } : { rememberSort: false, sorts: {} }); render(); play("click"); break;
       case "set-unrated": patchSettings({ hideUnrated: el.checked }); break;
       case "set-insearch": patchSettings({ excludeInSearch: el.checked }); break;
       case "exclude-input": {
@@ -169,6 +180,49 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     if (label) label.textContent = `${ev.target.value}%`;
     setPrefs({ volume: Number(ev.target.value) / 100 });
   });
+
+  // The section list: a tap scrolls the panel to that section. While you scroll, the
+  // section at the top is the one lit up in the list.
+  //
+  // If you do this: make the section list plain links (href="#set-sound")
+  // Then this happens: the address changes to #set-sound, which isn't a tab, so the page
+  // behind Settings jumps back to Home.
+  function jumpTo(id) {
+    const panel = document.querySelector("#settings-panel");
+    const sec = /^[a-z]+$/.test(id) && document.getElementById(`set-${id}`);
+    if (!panel || !sec) return;
+    const nav = panel.querySelector(".set-nav");
+    const phoneNav = nav && getComputedStyle(nav).position === "sticky" && nav.offsetWidth > panel.clientWidth * 0.8 ? nav.offsetHeight : 0;
+    const top = sec.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - phoneNav - (panel.querySelector(".set-top")?.offsetHeight || 0) - 16; // land below the sticky title bar
+    panel.scrollTo?.({ top, behavior: motionOff() ? "auto" : "smooth" });
+    light(id);
+    sec.querySelector("h3")?.focus?.({ preventScroll: true });
+  }
+  function light(id) {
+    ui.setSection = id; // so a redraw (flipping a switch) keeps the same section lit
+    for (const b of document.querySelectorAll("#settings-panel [data-set-jump]")) {
+      if (b.dataset.setJump === id) {
+        b.setAttribute("aria-current", "true");
+        // Phones: slide the chip row so the lit chip is in view. (scrollIntoView would also
+        // stop the panel's own smooth scroll halfway, so the row is moved by hand.)
+        const nav = b.parentElement;
+        if (nav.scrollWidth > nav.clientWidth) {
+          if (b.offsetLeft < nav.scrollLeft) nav.scrollLeft = b.offsetLeft - 14;
+          else if (b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = b.offsetLeft + b.offsetWidth - nav.clientWidth + 14;
+        }
+      } else b.removeAttribute("aria-current");
+    }
+  }
+  document.addEventListener("scroll", (ev) => {
+    const panel = ev.target;
+    if (!(panel instanceof Element) || panel.id !== "settings-panel") return;
+    const edge = panel.getBoundingClientRect().top + (panel.querySelector(".set-top")?.offsetHeight || 0) + (panel.querySelector(".set-nav")?.offsetWidth > panel.clientWidth * 0.8 ? panel.querySelector(".set-nav").offsetHeight : 0) + 48;
+    let on = null;
+    for (const sec of panel.querySelectorAll(".set-sec")) if (sec.getBoundingClientRect().top <= edge) on = sec.id.slice(4);
+    if (panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 4) on = panel.querySelector(".set-sec:last-of-type")?.id.slice(4) || on;
+    const cur = panel.querySelector("[data-set-jump][aria-current]")?.dataset.setJump;
+    if (on && on !== cur) light(on);
+  }, true);
 
   bindThemePicker({ toast });
 

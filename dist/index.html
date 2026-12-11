@@ -1305,6 +1305,82 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 @media (hover:none),(max-width:759px){#hp-layer{display:none}}
 @media (forced-colors:active){.hp{border:1px solid CanvasText}.hp-btn,.hp-play,.hp-stop{border-color:ButtonText}}
 
+/* ---------- Settings (ui/settings.js) ----------
+   A wide panel on a computer: the section list on the left, the sections as cards on the
+   right. On a phone: one column, with the section list as a row of chips under the title.
+   Every colour here is a theme variable, so all five themes restyle it.
+
+   If you do this: give .set-sec a background of var(--surface)
+   Then this happens: the cards melt into the panel and the sections look clumped again. */
+.side.set{width:min(920px,100%);padding:0 0 calc(28px + env(safe-area-inset-bottom,0px))}
+.set-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:10px max(24px,env(safe-area-inset-right,0px)) 8px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.set-top .says{margin:0}
+.set-top h2{margin:0}
+.set-top .x{position:static;margin:0;flex:none}
+.set-wrap{display:grid;grid-template-columns:184px minmax(0,1fr);gap:28px;padding:24px max(24px,env(safe-area-inset-right,0px)) 0 24px}
+
+/* The section list */
+.set-nav{position:sticky;top:100px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.set-nav button{display:block;text-align:left;min-height:42px;padding:10px 14px;border:0;border-radius:10px;background:none;color:var(--muted);font:600 15px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.set-nav button:hover{background:var(--raised);color:var(--ink)}
+.set-nav button[aria-current]{background:var(--raised);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
+.set-nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* The sections */
+.set-body{display:grid;gap:20px;min-width:0}
+.set-sec{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:22px 24px;scroll-margin-top:96px}
+.set-sec header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.side .set-sec h3{margin:0;font:700 26px/1 var(--disp);letter-spacing:.03em;text-transform:uppercase}
+.set-sec h3:focus{outline:none}
+.set-note{font-size:13px;color:var(--muted)}
+.set-sec h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.set-sec .knob{background:var(--surface)}
+.set-sec .seg{background:var(--surface)}
+.set-sec .btns{margin-top:4px}
+
+/* Rows: room above and below, a thin line between neighbours */
+.set-row{display:grid;gap:3px;padding:14px 0}
+.set-row > .meta{margin-bottom:6px}
+.set-row input:not([type=checkbox]):not([type=range]){margin-top:4px}
+.set-row .fchips{margin-top:12px}
+.set-rows .tgl,.set-rows .range{min-height:60px;padding:10px 0}
+.set-rows .tgl .meta{margin-top:2px}
+.set-row + .set-row,.set-row + .set-rows,.set-rows + .set-row,.set-rows > * + *,.keys-only > * + *,.set-rows > .keys-only{border-top:1px solid var(--line)}
+.set-sec > header + .set-row,.set-sec > header + .set-rows > :first-child{padding-top:0}
+.set-sub{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.set-foot{margin:10px 0 0}
+.set-danger{margin-top:14px}
+
+/* The theme picker inside Appearance: its own heading becomes a small label */
+.set-sec #theme-title{margin:0 0 10px;font:700 16px/1.3 "DM Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.set-sec #theme-title .meta{display:none}
+
+/* On a computer the five looks sit in one row, so Appearance doesn't fill the whole screen */
+@media (min-width:760px){
+  .set-sec .themes{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .set-sec .theme:first-child{grid-column:auto}
+  .set-sec .theme-say{min-height:0}
+  .set-sec .theme-name small{display:none} /* no room beside the name in a row of five */
+}
+
+/* Keyboard and mouse only: phones have neither */
+.keys-help{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--surface)}
+.keys-help.off{display:none}
+@media (hover:none){.keys-only{display:none}}
+
+/* Phones and narrow windows: one column, section chips under the title */
+@media (max-width:759px){
+  .set-top{min-height:68px;padding:8px max(16px,env(safe-area-inset-right,0px)) 6px 16px}
+  .set-wrap{display:block;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 14px}
+  .set-nav{top:68px;z-index:2;flex-direction:row;gap:8px;overflow-x:auto;margin:0 -14px 16px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .set-nav::-webkit-scrollbar{display:none}
+  .set-nav button{flex:none;min-height:38px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+  .set-nav button[aria-current]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
+  .set-body{gap:14px}
+  .set-sec{padding:18px 16px;border-radius:14px;scroll-margin-top:136px}
+  .side .set-sec h3{font-size:23px}
+}
+
 /* THEMES: the looks you can pick in Settings (the list is logic/themes.js).
 
    How it works: every colour in the other style files is a variable (--bg, --red, --gold,
@@ -14094,9 +14170,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         else if (e.s === "want") events.push({ who: f.id, movieId, kind: "marked", at: e.at });
       }
       const gated = friendView(f.entries, f.reviews, myEntries);
-      for (const row of gated.rows) {
-        const at = f.reviews?.[row.movieId]?.at || 0;
-        if (row.hasReview && at >= since) events.push({ who: f.id, movieId: row.movieId, kind: "reviewed", locked: row.locked, at });
+      for (const row2 of gated.rows) {
+        const at = f.reviews?.[row2.movieId]?.at || 0;
+        if (row2.hasReview && at >= since) events.push({ who: f.id, movieId: row2.movieId, kind: "reviewed", locked: row2.locked, at });
       }
     }
     return events.sort((a, b) => b.at - a.at).slice(0, limit);
@@ -14218,8 +14294,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const free = (r) => !used.has(r.movie.id);
     const out = [];
     const add = (key, title, test) => {
-      const row = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
-      if (row) out.push(row);
+      const row2 = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
+      if (row2) out.push(row2);
     };
     add("gems", "Hidden gems for you", (m) => fame4.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO);
     add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
@@ -14782,7 +14858,33 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
   // src/ui/prefs.js
   var KEY2 = "moviemarkey:device";
-  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false, theme: DEFAULT_THEME };
+  var START_TABS = [["home", "Home"], ["search", "Search"], ["library", "Library"], ["friends", "Friends"], ["taste", "Taste"]];
+  var DEFAULTS = {
+    volume: 0.35,
+    muted: false,
+    reduceMotion: false,
+    theme: DEFAULT_THEME,
+    startTab: "home",
+    // the tab MovieMarkey opens on when the link has no #tab in it
+    hoverPreview: true,
+    // pointing at a poster on a computer grows it into a preview card
+    billboardAuto: true,
+    // the big billboard on Home moves to the next pick by itself
+    shortcuts: true,
+    // the keyboard shortcuts (/ , M and 1 to 5)
+    rememberSort: true,
+    // the Library keeps the order you picked after a reload
+    sorts: {}
+    // that order, per list ({ watched: "rating" }); only kept while rememberSort is on
+  };
+  var on = (v, d) => typeof v === "boolean" ? v : d;
+  var cleanSorts = (v) => {
+    const out = {};
+    if (v && typeof v === "object") {
+      for (const k of ["watched", "want"]) if (typeof v[k] === "string" && v[k].length < 20) out[k] = v[k];
+    }
+    return out;
+  };
   var prefs = { ...DEFAULTS };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY2) || "null");
@@ -14791,7 +14893,13 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1 ? saved.volume : DEFAULTS.volume,
         muted: saved.muted === true,
         reduceMotion: saved.reduceMotion === true,
-        theme: cleanTheme(saved.theme)
+        theme: cleanTheme(saved.theme),
+        startTab: START_TABS.some(([k]) => k === saved.startTab) ? saved.startTab : DEFAULTS.startTab,
+        hoverPreview: on(saved.hoverPreview, DEFAULTS.hoverPreview),
+        billboardAuto: on(saved.billboardAuto, DEFAULTS.billboardAuto),
+        shortcuts: on(saved.shortcuts, DEFAULTS.shortcuts),
+        rememberSort: on(saved.rememberSort, DEFAULTS.rememberSort),
+        sorts: saved.rememberSort === false ? {} : cleanSorts(saved.sorts)
       };
     }
   } catch {
@@ -14870,7 +14978,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     }
   };
   function waiting(bb) {
-    if (held || ui?.bbPaused || motionOff() || document.hidden) return true;
+    if (held || ui?.bbPaused || motionOff() || !getPrefs().billboardAuto || document.hidden) return true;
     if (document.body.classList.contains("no-scroll")) return true;
     if (canHover() && matches2(bb, ":hover")) return true;
     if (holds(bb, ":focus-visible")) return true;
@@ -15025,8 +15133,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   }
   function pickRows({ ranked, taste, fame: fame4 = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), now = Date.now(), per = 14, min = 6 }) {
     const out = [];
-    const push = (row) => {
-      if (row) out.push(row);
+    const push = (row2) => {
+      if (row2) out.push(row2);
     };
     push(actorRow({ actors: taste.actors, ranked, used, per, min }));
     const pool = () => ranked.slice(0, LOOK_AT2).filter((r) => !used.has(r.movie.id));
@@ -15398,6 +15506,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   }
   function shortcutKey(ev) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return "";
+    if (!getPrefs().shortcuts) return "";
     const key = String(ev.key || "").toLowerCase();
     return key === "/" || key === "m" ? key : "";
   }
@@ -15926,25 +16035,25 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   </span>`;
   }
   function themeBlock(current) {
-    const on2 = cleanTheme(current);
+    const on3 = cleanTheme(current);
     return `<h3 id="theme-title">Theme <span class="meta">on this device</span></h3>
     <div class="themes" role="radiogroup" aria-labelledby="theme-title">
-      ${THEMES.map((t) => `<button type="button" class="theme" role="radio" data-theme-pick="${t.id}" aria-checked="${t.id === on2}" tabindex="${t.id === on2 ? 0 : -1}" aria-label="${esc(`${t.name}. ${t.blurb}`)}">
+      ${THEMES.map((t) => `<button type="button" class="theme" role="radio" data-theme-pick="${t.id}" aria-checked="${t.id === on3}" tabindex="${t.id === on3 ? 0 : -1}" aria-label="${esc(`${t.name}. ${t.blurb}`)}">
         ${preview(t)}
         <span class="theme-name">${esc(t.name)}${t.id === DEFAULT_THEME ? " <small>Classic</small>" : ""}<span class="theme-on">${ICONS.check}</span></span>
       </button>`).join("")}
     </div>
-    <p class="meta theme-say" id="theme-say" aria-live="polite">${esc(themeById(on2).blurb)}</p>`;
+    <p class="meta theme-say" id="theme-say" aria-live="polite">${esc(themeById(on3).blurb)}</p>`;
   }
   function pick(id, { focus = false } = {}) {
     const theme = themeById(id);
     const changed = getPrefs().theme !== theme.id;
     if (changed) setTheme(theme.id);
     for (const card2 of document.querySelectorAll("[data-theme-pick]")) {
-      const on2 = card2.dataset.themePick === theme.id;
-      card2.setAttribute("aria-checked", String(on2));
-      card2.tabIndex = on2 ? 0 : -1;
-      if (on2 && focus) card2.focus();
+      const on3 = card2.dataset.themePick === theme.id;
+      card2.setAttribute("aria-checked", String(on3));
+      card2.tabIndex = on3 ? 0 : -1;
+      if (on3 && focus) card2.focus();
     }
     const say = document.querySelector("#theme-say");
     if (say) say.textContent = theme.blurb;
@@ -16111,7 +16220,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       }
     });
     document.addEventListener("click", (ev) => {
-      const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-action]");
+      const t = ev.target.closest("[data-unexclude],[data-maxrating],[data-visibility],[data-starttab],[data-set-jump],[data-action]");
       if (!t || !t.closest(".side")) return;
       const d = t.dataset;
       if (d.unexclude !== void 0) {
@@ -16119,6 +16228,12 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         if (Array.isArray(list2)) patchExclude({ [d.unexclude]: list2.filter((x) => x !== d.v) });
       } else if (d.maxrating !== void 0) {
         patchSettings({ maxRating: d.maxrating });
+      } else if (d.setJump !== void 0) {
+        jumpTo(d.setJump);
+        return;
+      } else if (d.starttab !== void 0) {
+        setPrefs({ startTab: d.starttab });
+        render2();
       } else if (d.visibility !== void 0) {
         patchSettings({ profileVisibility: d.visibility === "everyone" ? "everyone" : "friends" });
       } else if (Object.hasOwn(actions, d.action)) {
@@ -16142,6 +16257,27 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
           break;
         case "set-motion":
           setPrefs({ reduceMotion: el.checked });
+          render2();
+          play("click");
+          break;
+        case "set-billboard":
+          setPrefs({ billboardAuto: el.checked });
+          render2();
+          play("click");
+          break;
+        case "set-hover":
+          setPrefs({ hoverPreview: el.checked });
+          render2();
+          play("click");
+          break;
+        case "set-keys":
+          setPrefs({ shortcuts: el.checked });
+          render2();
+          play("click");
+          break;
+        // Turning "remember" off also forgets the order it kept.
+        case "set-sort":
+          setPrefs(el.checked ? { rememberSort: true, sorts: { watched: ui3.sorts?.watched, want: ui3.sorts?.want } } : { rememberSort: false, sorts: {} });
           render2();
           play("click");
           break;
@@ -16172,6 +16308,40 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (label) label.textContent = `${ev.target.value}%`;
       setPrefs({ volume: Number(ev.target.value) / 100 });
     });
+    function jumpTo(id) {
+      const panel2 = document.querySelector("#settings-panel");
+      const sec = /^[a-z]+$/.test(id) && document.getElementById(`set-${id}`);
+      if (!panel2 || !sec) return;
+      const nav = panel2.querySelector(".set-nav");
+      const phoneNav = nav && getComputedStyle(nav).position === "sticky" && nav.offsetWidth > panel2.clientWidth * 0.8 ? nav.offsetHeight : 0;
+      const top = sec.getBoundingClientRect().top - panel2.getBoundingClientRect().top + panel2.scrollTop - phoneNav - (panel2.querySelector(".set-top")?.offsetHeight || 0) - 16;
+      panel2.scrollTo?.({ top, behavior: motionOff() ? "auto" : "smooth" });
+      light(id);
+      sec.querySelector("h3")?.focus?.({ preventScroll: true });
+    }
+    function light(id) {
+      ui3.setSection = id;
+      for (const b of document.querySelectorAll("#settings-panel [data-set-jump]")) {
+        if (b.dataset.setJump === id) {
+          b.setAttribute("aria-current", "true");
+          const nav = b.parentElement;
+          if (nav.scrollWidth > nav.clientWidth) {
+            if (b.offsetLeft < nav.scrollLeft) nav.scrollLeft = b.offsetLeft - 14;
+            else if (b.offsetLeft + b.offsetWidth > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = b.offsetLeft + b.offsetWidth - nav.clientWidth + 14;
+          }
+        } else b.removeAttribute("aria-current");
+      }
+    }
+    document.addEventListener("scroll", (ev) => {
+      const panel2 = ev.target;
+      if (!(panel2 instanceof Element) || panel2.id !== "settings-panel") return;
+      const edge = panel2.getBoundingClientRect().top + (panel2.querySelector(".set-top")?.offsetHeight || 0) + (panel2.querySelector(".set-nav")?.offsetWidth > panel2.clientWidth * 0.8 ? panel2.querySelector(".set-nav").offsetHeight : 0) + 48;
+      let on3 = null;
+      for (const sec of panel2.querySelectorAll(".set-sec")) if (sec.getBoundingClientRect().top <= edge) on3 = sec.id.slice(4);
+      if (panel2.scrollTop + panel2.clientHeight >= panel2.scrollHeight - 4) on3 = panel2.querySelector(".set-sec:last-of-type")?.id.slice(4) || on3;
+      const cur = panel2.querySelector("[data-set-jump][aria-current]")?.dataset.setJump;
+      if (on3 && on3 !== cur) light(on3);
+    }, true);
     bindThemePicker({ toast: toast2 });
     return { prefs: getPrefs };
   }
@@ -16199,14 +16369,14 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   }
 
   // src/ui/nights.js
-  var on = (ctx2) => ctx2.state.nightsOn && ctx2.state.mode === "shared";
+  var on2 = (ctx2) => ctx2.state.nightsOn && ctx2.state.mode === "shared";
   var mine = (ctx2) => upcomingNights(ctx2.state.nights, ctx2.state.meId);
   function nightQuick(ctx2, movie) {
-    if (!on(ctx2) || !ctx2.friends.length) return "";
+    if (!on2(ctx2) || !ctx2.friends.length) return "";
     return `<button class="qbtn" data-open="${esc(movie.id)}" data-night-plan="${esc(movie.id)}" aria-label="Plan a movie night for ${esc(movie.title)}" data-tip="Plan a movie night">${ICONS.calendar}</button>`;
   }
   function nightBlock(ctx2, id) {
-    if (!on(ctx2)) return "";
+    if (!on2(ctx2)) return "";
     const planned = mine(ctx2).filter((n2) => n2.movieId === id);
     const form = ctx2.ui.night?.id === id ? ctx2.ui.night : null;
     const already = planned.map((n2) => `<p class="night-set">${ICONS.calendar}<span><b>${esc(whenText(n2.at))}</b> \xB7 ${n2.hosting ? "you're hosting" : `${esc(ctx2.nameOf(n2.host))} is hosting`}. <a href="#friends" data-night-go>See it on Friends</a></span></p>`).join("");
@@ -16236,7 +16406,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   </form>`;
   }
   function nightsSection(ctx2) {
-    if (!on(ctx2)) return "";
+    if (!on2(ctx2)) return "";
     const list2 = mine(ctx2);
     if (!list2.length) {
       return ctx2.friends.length ? `<h3 class="h3">Movie nights</h3>
@@ -16728,7 +16898,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var hn = (k) => k ? ` <b class="fcount" aria-label="${k} picked">${k}</b>` : "";
   function panel(ctx2, total) {
     const f = ctx2.ui.filters;
-    const on2 = (cond) => cond ? "on" : "";
+    const on3 = (cond) => cond ? "on" : "";
     const extras = f.extras || [];
     return `<div class="fpanel">
     <div class="fhead2"><h3>Genres${hn(f.genres.length)}</h3>
@@ -16736,7 +16906,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
       </div>` : ""}</div>
-    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on2(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on3(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
     <h3>Actor or director${hn(f.people.length)}</h3>
     <div class="padd">
@@ -16746,10 +16916,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
 
     <h3>Decade${hn(f.decades.length)}</h3>
-    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on2(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on3(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
     <h3>Quick picks${hn(extras.length)}</h3>
-    <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on2(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
+    <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on3(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
     ${extras.includes("gems") ? `<p class="meta fnote">Hidden gems are the less famous movies: not the ones everybody knows, not the ones nobody rated. Sort by Markey's guess to see yours first.</p>` : ""}
 
     <h3>Status</h3>
@@ -17110,24 +17280,24 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 
   // src/ui/rails.js
   function scrollRail(rowId, dir) {
-    const row = document.getElementById(rowId);
-    if (!row) return;
-    row.scrollBy({ left: dir * row.clientWidth * 0.85, behavior: motionOff() ? "auto" : "smooth" });
+    const row2 = document.getElementById(rowId);
+    if (!row2) return;
+    row2.scrollBy({ left: dir * row2.clientWidth * 0.85, behavior: motionOff() ? "auto" : "smooth" });
   }
-  function mark(row) {
-    const rail = row.closest(".rail");
+  function mark(row2) {
+    const rail = row2.closest(".rail");
     if (!rail) return;
-    const max = row.scrollWidth - row.clientWidth;
-    rail.toggleAttribute("data-start", row.scrollLeft <= 4);
-    rail.toggleAttribute("data-end", row.scrollLeft >= max - 4);
-    pages(row, rail, max);
+    const max = row2.scrollWidth - row2.clientWidth;
+    rail.toggleAttribute("data-start", row2.scrollLeft <= 4);
+    rail.toggleAttribute("data-end", row2.scrollLeft >= max - 4);
+    pages(row2, rail, max);
   }
-  function pages(row, rail, max) {
+  function pages(row2, rail, max) {
     const holder = rail.parentElement?.querySelector(".pages");
     if (!holder) return;
-    const n2 = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
+    const n2 = row2.clientWidth > 0 ? Math.ceil(row2.scrollWidth / row2.clientWidth - 0.05) : 0;
     const count2 = n2 >= 2 && n2 <= 8 ? n2 : 0;
-    const at = count2 && max > 0 ? Math.round(row.scrollLeft / max * (count2 - 1)) : 0;
+    const at = count2 && max > 0 ? Math.round(row2.scrollLeft / max * (count2 - 1)) : 0;
     const key = `${count2}:${at}`;
     if (holder.dataset.at === key) return;
     holder.dataset.at = key;
@@ -17137,8 +17307,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
     const edge = ev.key === "Home" ? "first" : ev.key === "End" ? "last" : "";
     if (edge && ev.target instanceof Element && ev.target.matches(".rail .row .poster")) {
-      const row = ev.target.closest(".row");
-      const to = (edge === "first" ? row.firstElementChild : row.lastElementChild)?.querySelector(".poster");
+      const row2 = ev.target.closest(".row");
+      const to = (edge === "first" ? row2.firstElementChild : row2.lastElementChild)?.querySelector(".poster");
       ev.preventDefault();
       to?.focus();
       return;
@@ -17151,7 +17321,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     next?.focus();
   }
   function updateRails() {
-    for (const row of document.querySelectorAll(".rail .row")) mark(row);
+    for (const row2 of document.querySelectorAll(".rail .row")) mark(row2);
   }
   function bindRails() {
     document.addEventListener("scroll", (ev) => {
@@ -17263,7 +17433,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       const openNow = document.querySelector("#sheet .sheet");
       if (openNow && ui3.sheet && ui3.sheet !== id) {
         openNow.scrollTop = 0;
-        for (const row of openNow.querySelectorAll(".row")) row.scrollLeft = 0;
+        for (const row2 of openNow.querySelectorAll(".row")) row2.scrollLeft = 0;
       }
       const r = from?.getBoundingClientRect?.();
       ui3.sheetOrigin = r ? { x: Math.round((r.left + r.width / 2) / window.innerWidth * 100), y: Math.round((r.top + r.height / 2) / window.innerHeight * 100) } : null;
@@ -17324,7 +17494,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       },
       "settings-open": () => {
         cancelClose();
-        Object.assign(ui3, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true });
+        Object.assign(ui3, { settings: true, setSection: "", sheet: null, privacy: false, starter: null, justOpened: true });
         play("whoosh");
         render2();
       },
@@ -18204,7 +18374,7 @@ Reply with JSON only: {"summary": "..."}`;
     if (ctx2.notes?.length) parts.push(notesSection(ctx2));
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
-    const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
+    const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row2) => row2.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
     const fresh2 = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
     const picks = fresh2.length >= 6 ? fresh2 : ctx2.recs.slice(top.length);
     const shuffled = picks === fresh2;
@@ -18234,11 +18404,11 @@ Reply with JSON only: {"summary": "..."}`;
         cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText3(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
-    rows.because.forEach((row, i) => parts.push(shelf({
+    rows.because.forEach((row2, i) => parts.push(shelf({
       id: `row-because-${i}`,
-      note: seedNote(ctx2, row.seed),
-      title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
-      cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+      note: seedNote(ctx2, row2.seed),
+      title: `Because you loved <a class="seed" href="#home" data-open="${esc(row2.seed.id)}" title="Open ${esc(row2.seed.title)}"><em>${esc(row2.seed.title)}</em></a>`,
+      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     if (rows.friendsLoved.length) {
       parts.push(shelf({
@@ -18248,11 +18418,11 @@ Reply with JSON only: {"summary": "..."}`;
         cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
       }));
     }
-    rows.genres.forEach((row, i) => parts.push(shelf({
+    rows.genres.forEach((row2, i) => parts.push(shelf({
       id: `row-genre-${i}`,
-      title: `Your top ${esc(row.genre)} picks`,
-      more: `<a class="more" href="#search" data-home="genre" data-genre="${esc(row.genre)}" aria-label="See all ${esc(row.genre)} movies in Search">See all</a>`,
-      cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+      title: `Your top ${esc(row2.genre)} picks`,
+      more: `<a class="more" href="#search" data-home="genre" data-genre="${esc(row2.genre)}" aria-label="See all ${esc(row2.genre)} movies in Search">See all</a>`,
+      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     const under = {
       directors: (r) => esc(r.movie.director),
@@ -18263,14 +18433,14 @@ Reply with JSON only: {"summary": "..."}`;
       unrated: () => "Tap to rate it",
       rewatch: (r) => `${esc(starText(r.rating))} <span>${esc(new Date(r.at).getFullYear())}</span>`
     };
-    const extra = (row, quick) => shelf({
-      id: `row-${row.key}`,
-      title: esc(row.title),
-      note: ROW_NOTES[row.key] || "",
-      cards: row.items.map((r) => card(ctx2, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick }))
+    const extra = (row2, quick) => shelf({
+      id: `row-${row2.key}`,
+      title: esc(row2.title),
+      note: ROW_NOTES[row2.key] || "",
+      cards: row2.items.map((r) => card(ctx2, r.movie, (under[row2.key] || ((x) => fit(x.score)))(r), { quick }))
     });
-    rows.more.forEach((row) => parts.push(extra(row, true)));
-    (rows.yours || []).forEach((row) => parts.push(extra(row, false)));
+    rows.more.forEach((row2) => parts.push(extra(row2, true)));
+    (rows.yours || []).forEach((row2) => parts.push(extra(row2, false)));
     if (ready && ctx2.recs.length) parts.push(homeEnd(ctx2, rows));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
@@ -18328,8 +18498,8 @@ Reply with JSON only: {"summary": "..."}`;
     const e = ctx2.state.me.entries[m.id];
     const mine2 = e?.s === "watched" ? e.r : null;
     const btn = (kind, label, icon) => {
-      const on2 = mine2 === QUICK_RATINGS[kind];
-      return `<button class="rbtn ${kind}${on2 ? " on" : ""}" data-quick="${kind}" data-id="${esc(m.id)}" aria-pressed="${on2}" aria-label="${label}: ${esc(m.title)}" title="${label}">${icon}</button>`;
+      const on3 = mine2 === QUICK_RATINGS[kind];
+      return `<button class="rbtn ${kind}${on3 ? " on" : ""}" data-quick="${kind}" data-id="${esc(m.id)}" aria-pressed="${on3}" aria-label="${label}: ${esc(m.title)}" title="${label}">${icon}</button>`;
     };
     return `<div class="rate-card">${poster(m, { badge: ctx2.badge(m.id) })}
     <div class="rbtns">${btn("love", "Loved it", ICONS.heart)}${btn("like", "Liked it", ICONS.like)}${btn("nope", "Not for me", ICONS.nope)}</div></div>`;
@@ -18458,6 +18628,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
       if (ev.target.id !== "lib-sort") return;
       ui3.sorts = { ...ui3.sorts, [ui3.lib]: ev.target.value };
+      if (getPrefs().rememberSort) setPrefs({ sorts: { watched: ui3.sorts.watched, want: ui3.sorts.want } });
       render2();
     });
     document.addEventListener("click", (ev) => {
@@ -18664,7 +18835,7 @@ Reply with JSON only: {"summary": "..."}`;
     const lines = [];
     for (let i = 0; i < n2; i++) {
       lines.push(m[i]);
-      lines.push(m.map((row) => row[i]));
+      lines.push(m.map((row2) => row2[i]));
     }
     for (const line of lines) {
       let run = 1;
@@ -18688,7 +18859,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     let dark = 0;
-    for (const row of m) for (const v of row) if (v) dark++;
+    for (const row2 of m) for (const v of row2) if (v) dark++;
     score += Math.floor(Math.abs(dark * 20 - n2 * n2 * 10) / (n2 * n2)) * 10;
     return score;
   }
@@ -18792,7 +18963,7 @@ Reply with JSON only: {"summary": "..."}`;
     if (!grid) return "";
     const quiet3 = 4, size = grid.length + quiet3 * 2;
     let d = "";
-    grid.forEach((row, y) => row.forEach((dark, x) => {
+    grid.forEach((row2, y) => row2.forEach((dark, x) => {
       if (dark) d += `M${x + quiet3} ${y + quiet3}h1v1h-1z`;
     }));
     return `<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
@@ -19172,14 +19343,14 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function recordsPanel(ctx2, now) {
     const r = records(ctx2.state.me.entries, ctx2.byId);
-    const row = (label, x, note) => x ? `<li><span class="rec-l">${label}</span>
+    const row2 = (label, x, note) => x ? `<li><span class="rec-l">${label}</span>
     <button class="link rec-m" data-open="${esc(x.movie.id)}">${esc(x.movie.title)}</button><span class="rec-n">${esc(note(x))}</span></li>` : "";
     const rows = [
-      row("Longest", r.longest, (x) => lengthText(x.movie.runtime)),
-      row("Shortest", r.shortest, (x) => lengthText(x.movie.runtime)),
-      row("Oldest", r.oldest, (x) => String(x.movie.year)),
-      row("Newest", r.newest, (x) => String(x.movie.year)),
-      row("First logged", r.first, (x) => dateText(x.e.at, now))
+      row2("Longest", r.longest, (x) => lengthText(x.movie.runtime)),
+      row2("Shortest", r.shortest, (x) => lengthText(x.movie.runtime)),
+      row2("Oldest", r.oldest, (x) => String(x.movie.year)),
+      row2("Newest", r.newest, (x) => String(x.movie.year)),
+      row2("First logged", r.first, (x) => dateText(x.e.at, now))
     ].join("");
     if (!rows) return "";
     return `<div class="panel"><h3>Your records</h3><ul class="recs">${rows}</ul>
@@ -19467,8 +19638,8 @@ Reply with JSON only: {"summary": "..."}`;
         const p = people.find((x) => x.id === e.who);
         gates.set(e.who, new Map(friendView(p.entries, p.reviews, ctx2.state.me.entries).rows.map((r) => [r.movieId, r])));
       }
-      const row = gates.get(e.who).get(e.movieId);
-      return row && !row.locked && row.review ? snippet(row.review) : "";
+      const row2 = gates.get(e.who).get(e.movieId);
+      return row2 && !row2.locked && row2.review ? snippet(row2.review) : "";
     };
     const chips2 = everything.length >= FILTER_FROM ? `<div class="fchips fr-kinds" role="group" aria-label="Kind of news">${FEED_KINDS.map(([k, v]) => `<button class="chip${kind === k ? " on" : ""}" data-fr-feed="${k}" aria-pressed="${kind === k}">${v}</button>`).join("")}</div>` : "";
     if (!feed.length) return `<h3 class="h3">Lately</h3>${chips2}<p class="sub">Nothing of that kind in the last 30 days.</p>`;
@@ -19515,14 +19686,14 @@ Reply with JSON only: {"summary": "..."}`;
     }
     const g = groupTopics(d.topics);
     const page = dtddPage(d.dtddId);
-    const row = (x) => `<li><span>${esc(x.name)}</span><span class="meta">${x.yes} yes \xB7 ${x.no} no</span></li>`;
+    const row2 = (x) => `<li><span>${esc(x.name)}</span><span class="meta">${x.yes} yes \xB7 ${x.no} no</span></li>`;
     return `
     <h3>In the movie</h3>
-    ${g.yes.length ? `<ul class="trig-list yes">${g.yes.map(row).join("")}</ul>` : `<p class="sub">Voters haven't confirmed any of the listed topics.</p>`}
+    ${g.yes.length ? `<ul class="trig-list yes">${g.yes.map(row2).join("")}</ul>` : `<p class="sub">Voters haven't confirmed any of the listed topics.</p>`}
     ${g.unclear.length ? `<details class="trig-more"><summary>Unclear (${g.unclear.length}): split or too few votes</summary>
-      <ul class="trig-list">${g.unclear.map(row).join("")}</ul></details>` : ""}
+      <ul class="trig-list">${g.unclear.map(row2).join("")}</ul></details>` : ""}
     ${g.no.length ? `<details class="trig-more"><summary>Voters say it's not in the movie (${g.no.length})</summary>
-      <ul class="trig-list">${g.no.map(row).join("")}</ul></details>` : ""}
+      <ul class="trig-list">${g.no.map(row2).join("")}</ul></details>` : ""}
     <p class="meta">Community votes, so they can be wrong. A topic that isn't listed hasn't been voted on, which isn't the same as safe.</p>
     ${page ? `<p class="meta"><a href="${esc(page)}" target="_blank" rel="noopener noreferrer">See comments and timestamps on DoesTheDogDie</a></p>` : ""}`;
   }
@@ -19809,6 +19980,7 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>On this device only</h3>
     <ul class="plain">
       <li>Sound volume, mute, Reduce animations and the theme you picked</li>
+      <li>Your Browsing settings: which tab MovieMarkey opens on, whether the billboard plays by itself, poster previews, keyboard shortcuts, and how you sort your Library (if you asked it to remember)</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
     </ul>
     <h3>Never saved</h3>
@@ -19900,8 +20072,8 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>What your page shows</h3>
     <p class="meta">Tap to hide or show a section.</p>
     <div class="gpick">${PROFILE_SECTIONS.map((s2) => {
-      const on2 = !draft.hide.includes(s2);
-      return `<button class="chip${on2 ? " on" : ""}" data-action="pe-section" data-id="${s2}" aria-pressed="${on2}">${on2 ? "\u2713 " : ""}${esc(sectionLabel(s2))}</button>`;
+      const on3 = !draft.hide.includes(s2);
+      return `<button class="chip${on3 ? " on" : ""}" data-action="pe-section" data-id="${s2}" aria-pressed="${on3}">${on3 ? "\u2713 " : ""}${esc(sectionLabel(s2))}</button>`;
     }).join("")}</div>
 
     <div class="btns"><button class="btn pri" data-action="pe-save">Save</button>
@@ -19933,9 +20105,24 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/settings.js
   var AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
-  var toggle2 = (id, on2, label, sub = "") => `<label class="tgl" for="${id}">
+  var toggle2 = (id, on3, label, sub = "") => `<label class="tgl" for="${id}">
   <span><b>${label}</b>${sub ? `<span class="meta">${sub}</span>` : ""}</span>
-  <input type="checkbox" id="${id}" ${on2 ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
+  <input type="checkbox" id="${id}" ${on3 ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
+  var row = (label, sub, control) => `<div class="set-row"><b>${label}</b>${sub ? `<span class="meta">${sub}</span>` : ""}${control}</div>`;
+  var SECTIONS = [
+    ["look", "Appearance"],
+    ["browse", "Browsing"],
+    ["sound", "Sound"],
+    ["picks", "Your picks"],
+    ["privacy", "Privacy"],
+    ["tv", "Watch on TV", "web"],
+    ["data", "Your data"],
+    ["account", "Account"]
+  ];
+  var section = (id, title, note, body) => `<section class="set-sec" id="set-${id}" aria-labelledby="set-${id}-h">
+    <header><h3 id="set-${id}-h" tabindex="-1">${title}</h3>${note ? `<span class="set-note">${note}</span>` : ""}</header>
+    ${body}
+  </section>`;
   function settingsView(ctx2) {
     const prefs2 = getPrefs();
     const s2 = ctx2.settings;
@@ -19944,89 +20131,127 @@ Reply with JSON only: {"summary": "..."}`;
     const ui3 = ctx2.ui;
     const web = ctx2.state.platform === "web";
     const movieName = (id) => ctx2.byId.get(id) ? `${ctx2.byId.get(id).title} (${ctx2.byId.get(id).year || "?"})` : id;
+    const recent = getRecent().length;
+    const shown2 = SECTIONS.filter(([, , only]) => only !== "web" || web);
+    const lit = shown2.some(([id]) => id === ui3.setSection) ? ui3.setSection : shown2[0][0];
     return `<div class="sheet-bg" data-action="close"></div>
-  <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-    <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
-    <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
-
-    ${themeBlock(prefs2.theme)}
-
-    <h3>Sound <span class="meta">on this device</span></h3>
-    ${toggle2("set-muted", prefs2.muted, "Mute all sounds")}
-    <label class="range" for="set-volume"><span>Volume</span>
-      <input type="range" id="set-volume" min="0" max="100" step="5" value="${Math.round(prefs2.volume * 100)}" ${prefs2.muted ? "disabled" : ""}>
-      <span class="meta">${Math.round(prefs2.volume * 100)}%</span></label>
-    <button class="link" data-action="sound-test" ${prefs2.muted ? "disabled" : ""}>Play a test sound</button>
-
-    <h3>Motion <span class="meta">on this device</span></h3>
-    ${toggle2("set-motion", prefs2.reduceMotion, "Reduce animations", "Turns off transitions and confetti")}
-
-    <h3>Exclude</h3>
-    <p class="sub">Never show these in For You, Up next, Ask Markey or the quick start.</p>
-    <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
-    <datalist id="exclude-list">
-      ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
-      ${peopleIndex(ctx2.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
-      ${ctx2.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
-    </datalist>
-    ${ui3.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui3.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
-    <div class="fchips">
-      ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}
-      ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} \u2715</button>`).join("")}
-      ${ex.movies.map((id) => `<button class="chip on" data-unexclude="movies" data-v="${esc(id)}">${esc(movieName(id))} \u2715</button>`).join("")}
+  <aside class="side set" id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="set-top">
+      <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
+      <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     </div>
+    <div class="set-wrap">
+    <nav class="set-nav" aria-label="Settings sections">
+      ${shown2.map(([id, name]) => `<button type="button" data-set-jump="${id}"${id === lit ? ' aria-current="true"' : ""}>${name}</button>`).join("")}
+    </nav>
+    <div class="set-body">
 
-    <h3>Age rating</h3>
-    <p class="sub">Highest US age rating to show in your picks.</p>
-    <div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s2.maxRating === k}">${v}</button>`).join("")}</div>
-    ${s2.maxRating !== "any" ? toggle2("set-unrated", s2.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
-    ${toggle2("set-insearch", s2.excludeInSearch, "Hide excluded movies from Search too")}
-    <p class="meta">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>
+    ${section("look", "Appearance", "on this device", `
+      ${themeBlock(prefs2.theme)}
+      <div class="set-rows">${toggle2("set-motion", prefs2.reduceMotion, "Reduce animations", "Turns off transitions, confetti and the billboard moving by itself")}</div>`)}
 
-    <h3>Privacy</h3>
-    <div class="seg small" role="group" aria-label="Who sees your taste profile">
-      <button data-visibility="friends" aria-selected="${s2.profileVisibility === "friends"}">Friends only</button>
-      <button data-visibility="everyone" aria-selected="${s2.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
+    ${section("browse", "Browsing", "on this device", `
+      ${row(
+      "Open MovieMarkey on",
+      "The tab you land on when you open the site.",
+      `<div class="seg small" role="group" aria-label="Open MovieMarkey on">${START_TABS.map(([k, v]) => `<button data-starttab="${k}" aria-selected="${prefs2.startTab === k}">${v}</button>`).join("")}</div>`
+    )}
+      <div class="set-rows">
+        ${toggle2("set-billboard", prefs2.billboardAuto, "Billboard plays by itself", "The big pick on Home moves to the next one every few seconds")}
+        ${toggle2("set-sort", prefs2.rememberSort, "Remember how I sort my Library", "Keeps your Sort choice for next time")}
+        <div class="keys-only">
+          ${toggle2("set-hover", prefs2.hoverPreview, "Poster previews", "Point at a poster to see more about the movie")}
+          ${toggle2("set-keys", prefs2.shortcuts, "Keyboard shortcuts")}
+        </div>
+      </div>
+      <div class="keys-help${prefs2.shortcuts ? "" : " off"}">
+        <ul class="keys">
+          <li><kbd>/</kbd><span>Jump to Search</span></li>
+          <li><kbd>1</kbd>\u2013<kbd>5</kbd><span>Home, Search, Library, Friends, Taste</span></li>
+          <li><kbd>,</kbd><span>Open Settings</span></li>
+          <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
+          <li><kbd>Esc</kbd><span>Close what's open, or go back to all friends</span></li>
+        </ul>
+      </div>`)}
+
+    ${section("sound", "Sound", "on this device", `
+      <div class="set-rows">
+        ${toggle2("set-muted", prefs2.muted, "Mute all sounds")}
+        <label class="range" for="set-volume"><span>Volume</span>
+          <input type="range" id="set-volume" min="0" max="100" step="5" value="${Math.round(prefs2.volume * 100)}" ${prefs2.muted ? "disabled" : ""}>
+          <span class="meta">${Math.round(prefs2.volume * 100)}%</span></label>
+      </div>
+      <button class="link" data-action="sound-test" ${prefs2.muted ? "disabled" : ""}>Play a test sound</button>`)}
+
+    ${section("picks", "Your picks", "For You, Up next and the quick start", `
+      ${row("Exclude", "Never show these in For You, Up next, Ask Markey or the quick start.", `
+        <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
+        <datalist id="exclude-list">
+          ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
+          ${peopleIndex(ctx2.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
+          ${ctx2.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
+        </datalist>
+        ${ui3.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui3.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
+        ${ex.people.length + ex.genres.length + ex.movies.length ? `<div class="fchips">
+          ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}
+          ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} \u2715</button>`).join("")}
+          ${ex.movies.map((id) => `<button class="chip on" data-unexclude="movies" data-v="${esc(id)}">${esc(movieName(id))} \u2715</button>`).join("")}
+        </div>` : ""}`)}
+      ${row(
+      "Age rating",
+      "Highest US age rating to show in your picks.",
+      `<div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s2.maxRating === k}">${v}</button>`).join("")}</div>`
+    )}
+      <div class="set-rows">
+        ${s2.maxRating !== "any" ? toggle2("set-unrated", s2.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
+        ${toggle2("set-insearch", s2.excludeInSearch, "Hide excluded movies from Search too")}
+      </div>
+      <p class="meta set-foot">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>`)}
+
+    ${section("privacy", "Privacy", "", `
+      ${row("Who can see your taste profile", "Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.", `
+        <div class="seg small" role="group" aria-label="Who sees your taste profile">
+          <button data-visibility="friends" aria-selected="${s2.profileVisibility === "friends"}">Friends only</button>
+          <button data-visibility="everyone" aria-selected="${s2.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
+        </div>`)}`)}
+
+    ${web ? section("tv", "Watch on your TV", "Roku", tvBlock(ui3)) : ""}
+
+    ${section("data", "Your data", "", `
+      <div class="btns">
+        <button class="btn sm" data-action="export">Copy my data</button>
+        <button class="btn sm" data-action="export-file">Download my data</button>
+        <button class="btn sm" data-action="privacy">What we store</button>
+      </div>
+      ${ui3.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui3.exportText)}</textarea>` : ""}
+      ${recent ? `<p class="meta">Your ${recent} recent search${recent === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${recent === 1 ? "it" : "them"}</button></p>` : ""}
+      <div class="set-sub">
+        <h4>Import from Letterboxd</h4>
+        <p class="meta">Bring over the films you've watched, your ratings, reviews and watchlist. You check everything before it's saved.</p>
+        <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
+      </div>
+      ${web ? `<div class="set-sub">${importBlock(ui3)}</div>` : ""}`)}
+
+    ${section("account", web ? "Account" : "Account and about", "", `
+      ${web ? `<div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>` : ""}
+      <div class="set-danger">
+      ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
+           <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+      </div>
+      ${web ? `<div class="set-sub">
+        <h4>About</h4>
+        <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
+        <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB">${tmdb_logo_default}</a>
+          <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>
+      </div>` : ""}`)}
+
     </div>
-    <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
-
-    ${web ? tvBlock(ui3) : ""}
-
-    <h3>Your data</h3>
-    <div class="btns">
-      <button class="btn sm" data-action="export">Copy my data</button>
-      <button class="btn sm" data-action="export-file">Download my data</button>
-      <button class="btn sm" data-action="privacy">What we store</button>
     </div>
-    ${ui3.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui3.exportText)}</textarea>` : ""}
-    ${getRecent().length ? `<p class="meta">Your ${getRecent().length} recent search${getRecent().length === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${getRecent().length === 1 ? "it" : "them"}</button></p>` : ""}
-    <h3>Import from Letterboxd</h3>
-    <p class="meta">Bring over the films you've watched, your ratings, reviews and watchlist. You check everything before it's saved.</p>
-    <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
-    ${web ? importBlock(ui3) : ""}
-    ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
-         <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
-    <div class="keys-help">
-      <h3>Keyboard shortcuts</h3>
-      <ul class="keys">
-        <li><kbd>/</kbd><span>Jump to Search</span></li>
-        <li><kbd>1</kbd>\u2013<kbd>5</kbd><span>Home, Search, Library, Friends, Taste</span></li>
-        <li><kbd>,</kbd><span>Open Settings</span></li>
-        <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
-        <li><kbd>Esc</kbd><span>Close what's open, or go back to all friends</span></li>
-      </ul>
-    </div>
-    ${web ? `<h3>Account</h3>
-    <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
-    <h3>About</h3>
-    <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> \xB7 <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
-    <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB">${tmdb_logo_default}</a>
-      <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>` : ""}
   </aside>`;
   }
   function importBlock(ui3) {
     const p = ui3.importPreview;
-    return `<h3>Bring your v1 movies</h3>
+    return `<h4>Bring your v1 movies</h4>
     <p class="meta">In the old MovieMarkey, open Settings and tap Copy my data. Paste it here.</p>
     <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui3.importText)}</textarea>
     ${ui3.importError ? `<p class="err">${esc(ui3.importError)}</p>` : ""}
@@ -20034,8 +20259,7 @@ Reply with JSON only: {"summary": "..."}`;
       <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>` : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
   }
   function tvBlock(ui3) {
-    return `<h3 id="tv-title">Watch on your TV <span class="meta">Roku</span></h3>
-    <p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
+    return `<p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
     <div class="btns">
       <a class="btn sm pri" href="roku/MovieMarkey-Roku.zip" download="MovieMarkey-Roku.zip">${ICONS.download}Download for Roku</a>
       <a class="btn sm" href="roku.html" target="_blank" rel="noopener">How to install it</a>
@@ -20080,8 +20304,8 @@ Reply with JSON only: {"summary": "..."}`;
       const what = t.dataset.home;
       if (what === "shuffle") {
         ui3.recsPage = ((ui3.recsPage || 0) + 1) % SHUFFLE_PAGES;
-        const row = document.getElementById("row-recs");
-        if (row) row.scrollLeft = 0;
+        const row2 = document.getElementById("row-recs");
+        if (row2) row2.scrollLeft = 0;
         render2();
       } else if (what === "genre") {
         ev.preventDefault();
@@ -20329,7 +20553,7 @@ Reply with JSON only: {"summary": "..."}`;
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return;
-      if (ui3.signIn || panelOpen(ui3)) return;
+      if (ui3.signIn || panelOpen(ui3) || !getPrefs().shortcuts) return;
       if (TAB_KEYS[ev.key]) {
         ev.preventDefault();
         window.location.hash = `#${TAB_KEYS[ev.key]}`;
@@ -20393,15 +20617,15 @@ Reply with JSON only: {"summary": "..."}`;
   function parseCsv(textIn) {
     const text2 = String(textIn || "").replace(/^﻿/, "");
     const rows = [];
-    let row = [];
+    let row2 = [];
     let cell = "";
     let quoted = false;
     let i = 0;
     const endRow = () => {
-      row.push(cell);
+      row2.push(cell);
       cell = "";
-      if (row.length > 1 || row[0] !== "") rows.push(row);
-      row = [];
+      if (row2.length > 1 || row2[0] !== "") rows.push(row2);
+      row2 = [];
     };
     while (i < text2.length && rows.length < MAX_ROWS) {
       const c = text2[i];
@@ -20416,7 +20640,7 @@ Reply with JSON only: {"summary": "..."}`;
         } else cell += c;
       } else if (c === '"' && cell === "") quoted = true;
       else if (c === ",") {
-        row.push(cell);
+        row2.push(cell);
         cell = "";
       } else if (c === "\n") endRow();
       else if (c === "\r") {
@@ -20424,7 +20648,7 @@ Reply with JSON only: {"summary": "..."}`;
       } else cell += c;
       i += 1;
     }
-    if (cell !== "" || row.length) endRow();
+    if (cell !== "" || row2.length) endRow();
     return rows;
   }
   function table(textIn) {
@@ -20811,11 +21035,11 @@ Reply with JSON only: {"summary": "..."}`;
     const c = plan.counts;
     const close = match.matched.filter((m) => m.how === "close");
     const kinds = new Set(data.used.map((u) => u.kind));
-    const tile2 = (key, num3, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num3 ? " on" : ""}" for="lb-opt-${key}">
+    const tile2 = (key, num3, label, sub, on3, off = false) => `<label class="lb-tile${on3 && num3 ? " on" : ""}" for="lb-opt-${key}">
       <span class="lb-num">${n(num3)}</span>
       <span class="lb-tile-l">${label}</span>
       <span class="meta">${sub}</span>
-      <span class="lb-sw"><input type="checkbox" id="lb-opt-${key}" data-lb-opt="${key}" data-fk="opt-${key}" ${on2 ? "checked" : ""} ${num3 && !off ? "" : "disabled"}><span class="knob" aria-hidden="true"></span><span class="lb-sw-t">${!num3 ? "None found" : on2 ? "Bringing these" : "Skipping these"}</span></span>
+      <span class="lb-sw"><input type="checkbox" id="lb-opt-${key}" data-lb-opt="${key}" data-fk="opt-${key}" ${on3 ? "checked" : ""} ${num3 && !off ? "" : "disabled"}><span class="knob" aria-hidden="true"></span><span class="lb-sw-t">${!num3 ? "None found" : on3 ? "Bringing these" : "Skipping these"}</span></span>
     </label>`;
     const line = (num3, icon, text2, cls = "") => num3 ? `<li class="${cls}"><span class="lb-li-n">${icon}${n(num3)}</span><span>${text2}</span></li>` : "";
     const changes = [
@@ -21350,7 +21574,7 @@ Reply with JSON only: {"summary": "..."}`;
         return false;
       }
     };
-    const allowed = () => canHover2() && !panelOpen(ui3) && !ui3.signIn;
+    const allowed = () => canHover2() && getPrefs().hoverPreview && !panelOpen(ui3) && !ui3.signIn;
     const cardOf = (target) => {
       const el = target instanceof Element ? target.closest(".card") : null;
       if (!el || !el.closest("#view") || !target.closest(".poster, .qa")) return null;
@@ -21578,7 +21802,7 @@ Reply with JSON only: {"summary": "..."}`;
     inviteHidden: false,
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
-    sorts: { watched: "recent", want: "recent" },
+    sorts: { watched: "recent", want: "recent", ...getPrefs().sorts },
     // Library: each list keeps its own order (logic/library.js)
     libQ: "",
     // Library: the find box
@@ -21682,7 +21906,7 @@ Reply with JSON only: {"summary": "..."}`;
     const active = document.activeElement;
     const focusId = container.contains(active) ? active.id : null;
     const sel = focusId && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
-    const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .sheet")].map((el2) => [el2.id, el2.scrollLeft, el2.scrollTop]);
+    const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .side[id], .sheet")].map((el2) => [el2.id, el2.scrollLeft, el2.scrollTop]);
     container.innerHTML = html;
     for (const [id, left, top] of scrolls) {
       const el2 = id ? document.getElementById(id) : container.querySelector(".sheet");
@@ -21816,7 +22040,15 @@ Reply with JSON only: {"summary": "..."}`;
       if (posterAsk(el.dataset.open)) posterSeen.observe(el);
     }
   }
+  var routed = false;
   function route() {
+    if (!routed && !location.hash && getPrefs().startTab !== "home") {
+      try {
+        history.replaceState(null, "", `#${getPrefs().startTab}`);
+      } catch {
+      }
+    }
+    routed = true;
     const h = location.hash.slice(1);
     const before = ui2.tab;
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";

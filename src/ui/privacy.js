@@ -28,6 +28,7 @@ export function privacyView(ui, web = false) {
     <h3>On this device only</h3>
     <ul class="plain">
       <li>Sound volume, mute, Reduce animations and the theme you picked</li>
+      <li>Your Browsing settings: which tab MovieMarkey opens on, whether the billboard plays by itself, poster previews, keyboard shortcuts, and how you sort your Library (if you asked it to remember)</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
     </ul>
     <h3>Never saved</h3>

@@ -22,6 +22,7 @@ src/
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
     letterboxd.css        the Import from Letterboxd screen only
+    settings.css          the Settings panel only: section list, section cards, phone chips
     themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
   data/
     movies.js             the starter catalog (157 movies) + every wave

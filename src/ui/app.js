@@ -25,7 +25,7 @@ import { starterView } from "./starter.js";
 import { profileEditView } from "./profile-edit.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
-import { applyMotion, applyTheme, motionOff } from "./prefs.js";
+import { applyMotion, applyTheme, motionOff, getPrefs } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
@@ -61,7 +61,7 @@ const ui = {
   nightDrafts: {},      // Friends: half-typed chat lines, by night
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
-  sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
+  sorts: { watched: "recent", want: "recent", ...getPrefs().sorts }, // Library: each list keeps its own order (logic/library.js)
   libQ: "",             // Library: the find box
   libFilter: "all",     // Library: the quick filter (All, Loved, Reviewed... / Great match, Under 2 hours...)
   libGenre: "",         // Library: the genre menu ("" = all genres)
@@ -141,7 +141,7 @@ function replaceKeeping(container, html) {
   const active = document.activeElement;
   const focusId = container.contains(active) ? active.id : null;
   const sel = focusId && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
-  const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .sheet")].map((el) => [el.id, el.scrollLeft, el.scrollTop]);
+  const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .side[id], .sheet")].map((el) => [el.id, el.scrollLeft, el.scrollTop]);
   container.innerHTML = html;
   for (const [id, left, top] of scrolls) {
     const el = id ? document.getElementById(id) : container.querySelector(".sheet");
@@ -273,7 +273,14 @@ function watchPosters() {
 }
 
 // ---- routing ------------------------------------------------------------
+let routed = false;
 function route() {
+  // The very first time, a link with no #tab opens the tab picked in Settings → Browsing.
+  // replaceState swaps the address without adding a Back step.
+  if (!routed && !location.hash && getPrefs().startTab !== "home") {
+    try { history.replaceState(null, "", `#${getPrefs().startTab}`); } catch { /* the address can't change: Home */ }
+  }
+  routed = true;
   const h = location.hash.slice(1);
   const before = ui.tab;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
