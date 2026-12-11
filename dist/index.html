@@ -1095,7 +1095,6 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 
-<<<<<<< HEAD
 /* Import from Letterboxd (ui/letterboxd.js): a full screen of its own, over everything.
    Phones: the whole screen. Bigger screens: a wide card in the middle, the page dimmed behind.
 
@@ -1305,7 +1304,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 /* No mouse, or a small screen: no layer at all, whatever the script thinks. */
 @media (hover:none),(max-width:759px){#hp-layer{display:none}}
 @media (forced-colors:active){.hp{border:1px solid CanvasText}.hp-btn,.hp-play,.hp-stop{border-color:ButtonText}}
-=======
+
 /* THEMES: the looks you can pick in Settings (the list is logic/themes.js).
 
    How it works: every colour in the other style files is a variable (--bg, --red, --gold,
@@ -1437,7 +1436,6 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 .tp-row i:nth-child(6){background:linear-gradient(160deg,#c93a6a,#3a0f24)}
 .tp.grey .tp-row i{filter:grayscale(1)}
 .theme:not(:first-child) .tp-row i:nth-child(n+5){display:none}
->>>>>>> pr55
 </style>
 <script>/* Your saved theme, put on before the page first draws (ui/prefs.js keeps it right after). */try{var k=JSON.parse(localStorage.getItem("moviemarkey:device")||"{}").theme;if(/^(midnight|noir|neon|emerald)$/.test(k))document.documentElement.setAttribute("data-skin",k)}catch(e){}</script>
 </head>
