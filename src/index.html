@@ -12,6 +12,8 @@
 <!--CSS-->
 </head>
 <body>
+<a class="skip" href="#view" data-skip>Skip to content</a>
+<noscript><p class="noscript">MovieMarkey needs JavaScript to run. Turn it on in your browser's settings, then reload.</p></noscript>
 <header class="top">
   <div class="in">
     <a class="brand" href="#home"><!--MARKEY--><span>MovieMarkey</span></a>
@@ -23,11 +25,12 @@
       <a href="#friends" data-tab="friends"><!--I:friends--><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><!--I:me--><span>Taste</span></a>
     </nav>
-    <button class="gear" data-action="settings-open" aria-label="Settings"><!--I:gear--></button>
+    <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings"><!--I:gear--></button>
   </div>
+  <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>
 </header>
-<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
-<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="note" class="note" role="alert" hidden><span id="note-text"></span><span class="note-btns"><button class="link" id="note-reload" data-reload hidden>Reload</button><button class="link" data-action="dismiss-note">Dismiss</button></span></div>
+<main id="view" class="wrap" tabindex="-1"><div class="skel" aria-busy="true"><p class="sr">Loading your movies…</p><div class="skel-hero"></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></main>
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 <!--JS-->
