@@ -2,7 +2,7 @@
 //
 // A "thread" is one sent movie (its note is the first message) plus the replies under it.
 // This file only decides WHICH threads show on Home; the database decides who can read
-// and write them (supabase/migrations/0009_rec_replies.sql).
+// and write them (supabase/migrations/0008_rec_replies.sql).
 
 export const NOTES_DAYS = 30;      // a thread leaves Home this long after its last reply
 export const NOTES_ON_HOME = 6;    // most threads shown at once
