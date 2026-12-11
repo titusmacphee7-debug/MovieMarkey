@@ -1,0 +1,6 @@
+# Search engines may read MovieMarkey's public pages. Everything personal sits behind
+# sign-in, in the database, where no search engine can reach it.
+User-agent: *
+Allow: /
+
+Sitemap: https://moviemarkey.com/sitemap.xml
