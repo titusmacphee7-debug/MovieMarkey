@@ -1089,8 +1089,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         return true;
       },
       // Everything saved about you, for "Copy my data" and the move to v2.
-      exportMine() {
-        return { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), me: state.me, reviews: state.myReviews };
+      // `me` and `reviews` are already in memory. The rest (your name, email and photo,
+      // recommendations you sent, linked TVs...) is fetched by the adapter when you ask.
+      // If that fetch fails you still get me + reviews, with couldNotRead saying what's missing.
+      async exportMine() {
+        const base = { exportedAt: (/* @__PURE__ */ new Date()).toISOString(), me: state.me, reviews: state.myReviews };
+        if (!adapter?.exportExtras || !state.meId) return base;
+        try {
+          return { ...base, ...await adapter.exportExtras(state.meId) };
+        } catch {
+          return { ...base, couldNotRead: ["everything except me and reviews"] };
+        }
       },
       // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).
       // Anything you've already done here wins over the old copy.
@@ -1188,6 +1197,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           for (const d of snap.docs) await db.doc(`people/${id}/${sub}/${d.id}`).delete();
         }
         await db.doc(`people/${id}`).delete();
+      },
+      // "Copy my data": what's saved about you besides your record and reviews.
+      async exportExtras(id) {
+        const snap = await db.collection(`people/${id}/sent`).get();
+        return { recommendationsSent: snap.docs.map((d) => d.data()) };
       },
       // Names come from sign-in each time and are never saved.
       names: (ids) => ids.length ? user.profiles(ids) : Promise.resolve({})
@@ -14068,7 +14082,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         render2();
       },
       export: async () => {
-        const json = JSON.stringify(store2.exportMine(), null, 2);
+        const json = JSON.stringify(await store2.exportMine(), null, 2);
         try {
           await navigator.clipboard.writeText(json);
           toast2("Your data is copied");
