@@ -19,7 +19,7 @@ export function fit(score) {
 //   id       the title's id: must be unique on the page
 //   compact  a shorter version, for Search
 export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
-  const bg = posterUrl(m.id, "w342");
+  const bg = posterUrl(m.id, "w92"); // blurred beyond recognition, so the tiniest size does
   const a = genreColour(m.genres[0]);
   const b = genreColour(m.genres[1] || m.genres[0]);
   const len = m.title.length;

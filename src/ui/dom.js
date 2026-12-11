@@ -38,19 +38,47 @@ export function posterUrl(id, size = "w342") {
   return typeof path === "string" && TMDB_IMG.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : "";
 }
 
+// The smallest TMDB picture that still looks sharp in each spot (a spot's width x2 for
+// sharp phone screens). Smaller picture = fewer bytes = faster. Anything else gets w342.
+const POSTER_SIZE = { xs: "w92", sm: "w154", feat: "w500" };
+
+// Pictures that have already arrived, so a redraw shows them at once with no shimmer.
+const loaded = new Set();
+// Each poster shimmers grey until its picture arrives ("ploaded" switches the shimmer off).
+// A picture that fails to load is taken away, so the drawn poster and its title show instead.
+// Load and error don't bubble, so this listens on the way down (capture).
+export function watchPosters(doc) {
+  doc.addEventListener("load", (ev) => {
+    const box = posterBox(ev.target);
+    if (!box) return;
+    loaded.add(ev.target.getAttribute("src"));
+    box.classList.add("ploaded");
+  }, true);
+  doc.addEventListener("error", (ev) => {
+    const box = posterBox(ev.target);
+    if (!box) return;
+    ev.target.remove();
+    box.classList.remove("img", "ploaded");
+  }, true);
+}
+function posterBox(el) {
+  return el?.tagName === "IMG" && el.parentElement?.classList.contains("poster") ? el.parentElement : null;
+}
+
 // A poster drawn from the movie's genres: no images needed. With a real poster (v2),
 // the picture covers the drawing; the drawing stays underneath while it loads.
 export function poster(movie, { badge = "", size = "" } = {}) {
   const path = posterPaths?.get(movie.id);
   if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
-  const src = posterUrl(movie.id, size === "xs" ? "w92" : size === "feat" ? "w500" : "w342");
+  const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
   const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
+  const arrived = img && loaded.has(src) ? " ploaded" : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);
   const b = genreColour(movie.genres[1] || movie.genres[0]);
   const len = movie.title.length;
   const fit = len > 34 ? "xl" : len > 16 ? "l" : "";
-  return `<button class="poster p${h % 3} ${fit} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
+  return `<button class="poster p${h % 3} ${fit} ${size}${img ? " img" : ""}${arrived}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + (h % 60)}%;--y:${15 + ((h >> 5) % 50)}%"
     aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>

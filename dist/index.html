@@ -126,6 +126,10 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
    so the drawn title hides (screen readers still get the button's label). */
 .poster img{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;background:transparent}
 .poster.img .pt,.poster.img .pm,.poster.img::after{display:none}
+/* Until a real poster arrives its spot shimmers soft grey; "ploaded" is added when the picture lands. */
+.poster.img:not(.ploaded){background:linear-gradient(100deg,#2b262c 40%,#403a42 50%,#2b262c 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite}
+.poster.img:not(.ploaded)::before{display:none}
+@keyframes shimmer{to{background-position:0 0}}
 /* Pointing at a real poster shows its title and year along the bottom. */
 .po{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:30% 8% 7%;background:linear-gradient(180deg,transparent,#000000e0);font-size:clamp(11px,8.5cqw,14px);line-height:1.25;opacity:0;transition:opacity .18s}
 .po b{display:block;font-weight:700}
@@ -12527,17 +12531,37 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const path = posterPaths?.get(id);
     return typeof path === "string" && TMDB_IMG.test(path) ? `https://image.tmdb.org/t/p/${size}${path}` : "";
   }
+  var POSTER_SIZE = { xs: "w92", sm: "w154", feat: "w500" };
+  var loaded = /* @__PURE__ */ new Set();
+  function watchPosters(doc) {
+    doc.addEventListener("load", (ev) => {
+      const box = posterBox(ev.target);
+      if (!box) return;
+      loaded.add(ev.target.getAttribute("src"));
+      box.classList.add("ploaded");
+    }, true);
+    doc.addEventListener("error", (ev) => {
+      const box = posterBox(ev.target);
+      if (!box) return;
+      ev.target.remove();
+      box.classList.remove("img", "ploaded");
+    }, true);
+  }
+  function posterBox(el) {
+    return el?.tagName === "IMG" && el.parentElement?.classList.contains("poster") ? el.parentElement : null;
+  }
   function poster(movie, { badge = "", size = "" } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
-    const src = posterUrl(movie.id, size === "xs" ? "w92" : size === "feat" ? "w500" : "w342");
+    const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
     const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
+    const arrived = img && loaded.has(src) ? " ploaded" : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
     const b = genreColour(movie.genres[1] || movie.genres[0]);
     const len = movie.title.length;
     const fit2 = len > 34 ? "xl" : len > 16 ? "l" : "";
-    return `<button class="poster p${h % 3} ${fit2} ${size}${img ? " img" : ""}" data-open="${esc(movie.id)}"
+    return `<button class="poster p${h % 3} ${fit2} ${size}${img ? " img" : ""}${arrived}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + h % 60}%;--y:${15 + (h >> 5) % 50}%"
     aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>
@@ -13845,7 +13869,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
   }
   function hero(ctx2, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
-    const bg = posterUrl(m.id, "w342");
+    const bg = posterUrl(m.id, "w92");
     const a = genreColour(m.genres[0]);
     const b = genreColour(m.genres[1] || m.genres[0]);
     const len = m.title.length;
@@ -14443,6 +14467,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }
     };
     const OWN_SOUND = /* @__PURE__ */ new Set(["friend-add", "friend-accept-all", "pick-add", "inbox-add", "close", "settings-open"]);
+    watchPosters(document);
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side")) return;
       const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
@@ -15998,7 +16023,7 @@ Reply with JSON only: {"summary": "..."}`;
       slot.classList.add("in");
     }
     ui.justOpened = false;
-    if (store.state.platform === "web") watchPosters();
+    if (store.state.platform === "web") watchPosters2();
     checkAchievements({ store, ctx: ctx2, toast });
     ui.pop = null;
     ui.flip = null;
@@ -16006,7 +16031,7 @@ Reply with JSON only: {"summary": "..."}`;
   var posterSeen = null;
   var posterBatch = [];
   var posterTimer = null;
-  function watchPosters() {
+  function watchPosters2() {
     if (!("IntersectionObserver" in window)) return;
     posterSeen?.disconnect();
     posterSeen = new IntersectionObserver((hits) => {
