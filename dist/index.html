@@ -17342,6 +17342,7 @@ Reply with JSON only: {"summary": "..."}`;
   function route() {
     const h = location.hash.slice(1);
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+    if (ui2.tab !== "search") ui2.focusSearch = false;
     render();
   }
   var toastTimer;
