@@ -168,17 +168,23 @@ test("Swipe mode: right Marks, left hides, up asks for stars, down saves nothing
   const { window, doc, errors, saved, key, top, open, live } = await page("#swipe");
   assert.equal(open(), true, "the #swipe address opens it straight away");
   // Saves go out half a second after the last change (a burst of taps is one save).
-  const last = async () => { await wait(750); return saved.at(-1); };
+  // A slow test machine can take longer than 750ms, and another save can land first, so
+  // `last(check)` keeps looking (up to 3 more seconds) until the newest save passes the check.
+  const last = async (check = () => true) => {
+    await wait(750);
+    for (let t = 0; t < 60 && !(saved.at(-1) && check(saved.at(-1))); t++) await wait(50);
+    return saved.at(-1);
+  };
 
   const a = top();
   await key("ArrowRight");
-  assert.equal((await last()).entries[a].s, "want", "right = Marked");
+  assert.equal((await last((x) => x.entries?.[a])).entries[a].s, "want", "right = Marked");
   assert.notEqual(top(), a, "the next card is up");
   assert.match(live(), /^Marked /, "screen readers hear what happened");
 
   const b = top();
   await key("ArrowLeft");
-  assert.ok((await last()).hidden[b], "left = Not interested");
+  assert.ok((await last((x) => x.hidden?.[b])).hidden[b], "left = Not interested");
   assert.equal((await last()).entries[b], undefined);
 
   const c = top();
@@ -189,7 +195,7 @@ test("Swipe mode: right Marks, left hides, up asks for stars, down saves nothing
   await key("ArrowRight");
   assert.equal(top(), c, "arrows wait while the stars are up");
   await key("5");
-  assert.deepEqual([(await last()).entries[c].s, (await last()).entries[c].r], ["watched", 5], "5 = watched with 5 stars");
+  assert.deepEqual([(await last((x) => x.entries?.[c])).entries[c].s, (await last()).entries[c].r], ["watched", 5], "5 = watched with 5 stars");
   assert.equal(doc.querySelector('nav [data-tab="home"]').getAttribute("aria-current"), "page", "the number never switched tabs");
   assert.equal(window.location.hash, "#swipe");
 
@@ -202,7 +208,7 @@ test("Swipe mode: right Marks, left hides, up asks for stars, down saves nothing
   await key("ArrowUp");
   doc.querySelector('[data-sw="rate"][data-r="3.5"]').click();
   await wait(400);
-  assert.equal((await last()).entries[d].r, 3.5, "half stars work by tap");
+  assert.equal((await last((x) => x.entries?.[d]?.r === 3.5)).entries[d].r, 3.5, "half stars work by tap");
   const e = top();
   await key("ArrowUp");
   doc.querySelector('[data-sw="rate-none"]').click();
