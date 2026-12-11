@@ -211,5 +211,6 @@ export const ICONS = {
   nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
   left: P('<path d="M15 5l-7 7 7 7"/>'),
   right: P('<path d="M9 5l7 7-7 7"/>'),
+  calendar: P('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
   spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'),
 };

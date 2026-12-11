@@ -94,6 +94,8 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
   let links = [];
   let refreshPeople = () => {};
   let visibility = null; // last "who can see my profile" sent to the profiles table
+  let refreshNights = () => {};
+  let tidied = false; // my old movie nights are erased once per visit
 
   async function readLinks() {
     const [out, inc] = await Promise.all([
@@ -225,6 +227,75 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail(error);
     },
 
+    // ---- movie nights (migration 0009) ----
+    // The database only hands over nights I host or am invited to, so there's no filter
+    // here: whatever comes back is mine to see. Each night is joined with its guest list
+    // and chat before it goes to the store.
+    watchNights(cb) {
+      refreshNights = live(supabase, "nights", ["movie_nights", "movie_night_invites", "movie_night_comments"], null, async () => {
+        const [nights, invites, comments] = await Promise.all([
+          supabase.from("movie_nights").select("id, host_id, movie_id, starts_at, note"),
+          supabase.from("movie_night_invites").select("night_id, person_id, reply"),
+          supabase.from("movie_night_comments").select("id, night_id, person_id, text, created_at"),
+        ]);
+        if (nights.error) return;
+        const of = (list, id) => (list.data || []).filter((r) => r.night_id === id);
+        cb((nights.data || []).map((n) => ({
+          id: n.id,
+          data: {
+            host: n.host_id,
+            movieId: n.movie_id,
+            at: Date.parse(n.starts_at),
+            note: n.note,
+            invites: of(invites, n.id).map((i) => ({ person: i.person_id, reply: i.reply })),
+            comments: of(comments, n.id).map((c) => ({ id: c.id, person: c.person_id, text: c.text, at: Date.parse(c.created_at) })),
+          },
+        })));
+        // Nights I hosted that are more than a day old are erased (guest list and chat go
+        // with them), so old plans don't pile up. Once per visit is plenty.
+        if (!tidied) {
+          tidied = true;
+          const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
+          const old = (nights.data || []).filter((n) => n.host_id === meId && Date.parse(n.starts_at) < dayAgo).map((n) => n.id);
+          if (old.length) await supabase.from("movie_nights").delete().in("id", old);
+        }
+      });
+    },
+
+    // night: { id, movieId, at (ms), note, invite: [friend ids] }. The id is made in the
+    // page, so the night and its invites can be saved without reading anything back.
+    //
+    // If you do this: save the invites before the night
+    // Then this happens: the database refuses them, because only a night's host may invite
+    // and the night doesn't exist yet.
+    async planNight(id, night) {
+      const made = await supabase.from("movie_nights").insert({ id: night.id, host_id: id, movie_id: night.movieId, starts_at: new Date(night.at).toISOString(), note: night.note || "" });
+      fail(made.error);
+      const { error } = await supabase.from("movie_night_invites").insert(night.invite.map((person) => ({ night_id: night.id, person_id: person })));
+      if (error) {
+        // A night nobody is invited to is no use: take it back so it doesn't sit there half made.
+        await supabase.from("movie_nights").delete().eq("id", night.id);
+        fail(error);
+      }
+      refreshNights();
+    },
+    async replyNight(id, nightId, reply) {
+      fail((await supabase.from("movie_night_invites").update({ reply }).eq("night_id", nightId).eq("person_id", id)).error);
+      refreshNights();
+    },
+    async cancelNight(id, nightId) {
+      fail((await supabase.from("movie_nights").delete().eq("id", nightId).eq("host_id", id)).error);
+      refreshNights();
+    },
+    async sayInNight(id, nightId, text) {
+      fail((await supabase.from("movie_night_comments").insert({ night_id: nightId, person_id: id, text })).error);
+      refreshNights();
+    },
+    async unsayInNight(id, commentId) {
+      fail((await supabase.from("movie_night_comments").delete().eq("id", commentId).eq("person_id", id)).error);
+      refreshNights();
+    },
+
     async saveMovie(movie) {
       const { error } = await supabase.from("movies").upsert({ id: movie.id, doc: movie, added_by: meId }, { onConflict: "id", ignoreDuplicates: true });
       fail(error);
@@ -243,6 +314,11 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       // Replies you wrote, then the movies you sent (which takes the replies under them too).
       fail((await supabase.from("rec_replies").delete().eq("from_id", id)).error);
       fail((await supabase.from("recs").delete().eq("from_id", id)).error);
+      // Movie nights: the ones I host go (with their guest lists and chats), I leave the
+      // ones I was invited to, and what I said in any of them is erased.
+      fail((await supabase.from("movie_night_comments").delete().eq("person_id", id)).error);
+      fail((await supabase.from("movie_night_invites").delete().eq("person_id", id)).error);
+      fail((await supabase.from("movie_nights").delete().eq("host_id", id)).error);
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
       for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
       links = [];
@@ -302,6 +378,25 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         part("movieNoteReplies", async () =>
           (await rows(() => supabase.from("rec_replies").select("id, rec_id, from_id, text, at"), "id"))
             .map((r) => ({ onSentMovie: r.rec_id, from: r.from_id, text: r.text, at: r.at }))),
+        // Movie nights I host (with who I invited and their answers), nights I'm invited
+        // to (with my answer), and everything I wrote in a night's chat.
+        part("movieNights", async () => {
+          const [hosted, invited, said] = await Promise.all([
+            rows(() => supabase.from("movie_nights").select("id, movie_id, starts_at, note, created_at").eq("host_id", id), "id"),
+            rows(() => supabase.from("movie_night_invites").select("night_id, reply").eq("person_id", id), "night_id"),
+            rows(() => supabase.from("movie_night_comments").select("id, night_id, text, created_at").eq("person_id", id), "id"),
+          ]);
+          const ids = hosted.map((n) => n.id);
+          const guests = ids.length ? await rows(() => supabase.from("movie_night_invites").select("night_id, person_id, reply").in("night_id", ids), "night_id") : [];
+          return {
+            hosting: hosted.map((n) => ({
+              id: n.id, movieId: n.movie_id, startsAt: n.starts_at, note: n.note || "", madeAt: n.created_at ?? null,
+              invited: guests.filter((g) => g.night_id === n.id).map((g) => ({ person: g.person_id, reply: g.reply })),
+            })),
+            invitedTo: invited.map((i) => ({ night: i.night_id, myReply: i.reply })),
+            chatMessages: said.map((c) => ({ night: c.night_id, text: c.text, at: c.created_at })),
+          };
+        }),
         part("moviesAdded", async () =>
           (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),
         part("markeyUsage", async () => rows(() => supabase.from("markey_usage").select("*").eq("user_id", id), "user_id")),

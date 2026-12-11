@@ -16,6 +16,7 @@ import { prepareSearch } from "../logic/catalog.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
+import { bindLibrary } from "./library-events.js";
 import { friendsView } from "./views/friends.js";
 import { meView } from "./views/profile.js";
 import { sheetView } from "./sheet.js";
@@ -32,6 +33,8 @@ import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
 import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
+import { bindNights } from "./nights.js";
+import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop } from "./chrome.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
@@ -49,9 +52,15 @@ const ui = {
   peopleQ: "",          // Friends: the find-people box
   peopleAll: false,     // Friends: show everyone, not just the first few
   friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
+  night: null,          // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
+  nightCancel: null,    // Friends: the movie night whose "Cancel it?" question is showing
+  nightDrafts: {},      // Friends: half-typed chat lines, by night
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
-  sort: "recent",
+  sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
+  libQ: "",             // Library: the find box
+  libFilter: "all",     // Library: the quick filter on Watched (All, Loved, Reviewed...)
+  ciSkip: {},           // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
   tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
   libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
   friend: null,
@@ -148,7 +157,10 @@ function draw() {
   const ctx = getCtx();
   if (ctx.state.mode === "shared" && !postersAsked) { postersAsked = true; store.loadPosters(); }
   const { state } = ctx;
-  lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
+  // Names for friends, and for anyone in a movie night with me (a host's other guests
+  // might not be my friends).
+  const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
+  lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
@@ -161,9 +173,15 @@ function draw() {
   badge.textContent = String(ctx.inbox.length);
   badge.setAttribute("aria-label", `${ctx.inbox.length} new in your inbox`); // read out as more than a bare number
   const fbadge = $("#friends-badge");
-  fbadge.hidden = !ctx.rel.incoming.length;
-  fbadge.textContent = String(ctx.rel.incoming.length);
-  fbadge.setAttribute("aria-label", `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}`);
+  // Friend requests plus movie night invites you haven't answered.
+  const nightsWaiting = waitingOnMe(state.nights, state.meId);
+  const waiting = ctx.rel.incoming.length + nightsWaiting;
+  fbadge.hidden = !waiting;
+  fbadge.textContent = String(waiting);
+  fbadge.setAttribute("aria-label", [
+    ctx.rel.incoming.length ? `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}` : "",
+    nightsWaiting ? `${nightsWaiting} movie night invite${nightsWaiting === 1 ? "" : "s"}` : "",
+  ].filter(Boolean).join(", "));
 
   let main;
   try { main = VIEWS[ui.tab](ctx); } catch (e) {
@@ -275,10 +293,12 @@ function toast(text) {
 
 applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
+bindLibrary({ ui, render }); // before bindEvents: its Esc must see an open movie before that closes
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
+bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 window.addEventListener("hashchange", route);
