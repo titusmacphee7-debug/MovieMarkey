@@ -3,6 +3,7 @@
 // colour), your favourite four, then the numbers, each section of which you can hide,
 // and your achievements (views/achievements.js). Your own page starts with the year's
 // recap card (views/recap.js); a friend's page never shows it.
+import { hasPage, personHash } from "../../logic/person.js";
 import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
 import { recapBlock } from "./recap.js";
@@ -24,12 +25,13 @@ export const sectionLabel = (key) => SECTION_LABELS[key] || key;
 
 // link: on your own page, (group) => the data- attributes that make its name a button
 // into your Library (ui/library-events.js reads them). A friend's page has plain names.
-function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null } = {}) {
+//   page  (g) => an address, or "": the name becomes a link to it (a director's or actor's own page)
+function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null, page = null } = {}) {
   if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
   const top = groups.slice(0, max);
   const most = Math.max(...top.map(value), 1);
   return `<ul class="bars">${top.map((g) => `<li>
-    ${link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
+    ${page && page(g) ? `<a class="bl bl-go" href="${page(g)}" title="See ${esc(g.name)}'s page">${esc(g.name)}</a>` : link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
     <span class="bt"><span style="width:${Math.max(6, (value(g) / most) * 100)}%;background:${colourOf(g.name)}"></span></span>
     <span class="bv">${esc(label(g))}</span>
   </li>`).join("")}</ul>`;
@@ -84,6 +86,8 @@ function favouriteFour(ctx, profile, isMe) {
 export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false, extraPanels = "" } = {}) {
   const goGenre = isMe ? (g) => `data-genre="${esc(g.name)}"` : null;
   const goName = isMe ? (g) => `data-q="${esc(g.name)}"` : null;
+  // A director or an actor opens their own page, on your Taste and on a friend's.
+  const goPage = (g) => (hasPage(ctx.movies, g.name) ? personHash(g.name) : "");
   const unrated = taste.watchedCount - taste.ratedCount;
   const hide = new Set(profile.hide || []);
   const show = (key) => !hide.has(key);
@@ -97,9 +101,9 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
         <button class="link" data-libgo data-filter="unrated">Rate the other ${unrated}</button></p>` : "")),
     panel("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
     panel("decades", bars(taste.decades, { max: 4 })),
-    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName })
+    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage })
       : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
-    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName })
+    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage })
       : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`),
   ].join("") + extraPanels;
 
