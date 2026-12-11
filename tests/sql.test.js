@@ -176,7 +176,7 @@ test("triggers: only the server function can read or write them, not visitors or
   await assert.rejects(db.query(`insert into triggers (movie_id, doc) values ('../evil', '{}')`));
 });
 
-// ---- movie nights (0008_movie_nights.sql) -----------------------------------
+// ---- movie nights (0009_movie_nights.sql) -----------------------------------
 const FOURTH = "00000000-0000-0000-0000-00000000000d";
 const NIGHT = "11111111-1111-1111-1111-111111111111";
 // Titus is friends with Sam and with a fourth person (Ana). The stranger is nobody's friend.

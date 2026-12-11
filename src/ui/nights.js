@@ -19,7 +19,7 @@ const mine = (ctx) => upcomingNights(ctx.state.nights, ctx.state.meId);
 // ui/events.js; data-night-plan opens the planner, in bindNights below).
 export function nightQuick(ctx, movie) {
   if (!on(ctx) || !ctx.friends.length) return "";
-  return `<button class="qbtn" data-open="${esc(movie.id)}" data-night-plan="${esc(movie.id)}" aria-label="Plan a movie night for ${esc(movie.title)}" title="Plan a movie night">${ICONS.calendar}</button>`;
+  return `<button class="qbtn" data-open="${esc(movie.id)}" data-night-plan="${esc(movie.id)}" aria-label="Plan a movie night for ${esc(movie.title)}" data-tip="Plan a movie night">${ICONS.calendar}</button>`;
 }
 
 // ---- on a movie: plan a night ---------------------------------------------------

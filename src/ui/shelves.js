@@ -9,6 +9,15 @@ import { nightQuick } from "./nights.js";
 
 const half = (x) => Math.round(x * 2) / 2;
 
+// A movie's length the way a streaming site says it: 134 -> "2h 14m", 120 -> "2h", 45 -> "45m".
+export function runtimeText(mins) {
+  const n = Math.round(Number(mins));
+  if (!(n > 0)) return "";
+  const h = Math.floor(n / 60);
+  const m = n % 60;
+  return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
+}
+
 // Markey's guess as a small gold rating: "★ 4.5"
 export function fit(score) {
   return `<b class="fit">★ ${half(score).toFixed(1).replace(".0", "")}</b>`;
@@ -41,7 +50,7 @@ export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey'
       <div class="hero-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
         <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` · With ${esc(cast.join(", "))}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
@@ -50,7 +59,7 @@ export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey'
           ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
         </div>
       </div>
-      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on) })}</div>
+      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on), first: !slide || slide.on })}</div>
     </div>
   </section>`;
 }
@@ -71,8 +80,12 @@ export function billboard(ctx, picks, at = 0) {
   const n = picks.length;
   return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
     ${picks.map((p, i) => hero(ctx, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
+    <div class="bb-arrows">
+      <button class="bb-arrow" data-bbstep="-1" aria-label="Previous pick" title="Previous pick">${ICONS.left}</button>
+      <button class="bb-arrow" data-bbstep="1" aria-label="Next pick" title="Next pick">${ICONS.right}</button>
+    </div>
     <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) =>
-      `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
+      `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" title="${esc(p.movie.title)}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
 }
 
@@ -83,7 +96,7 @@ export function billboard(ctx, picks, at = 0) {
 export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
   const h = level === 3 ? "h3" : "h2";
   return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}><span class="pages" aria-hidden="true"></span>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
@@ -104,9 +117,9 @@ export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
   const marked = ctx.state.me.entries[movie.id]?.s === "want";
   const watched = ctx.state.me.entries[movie.id]?.s === "watched";
   const markBtn = marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>`
-    : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`;
+    : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
   const qa = !quick || (quick === "mark" && watched) ? "" : `<div class="qa">${markBtn}
-      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
       ${nightQuick(ctx, movie)}
     </div>`;
   return `<div class="card">${poster(movie, { badge })}${qa}

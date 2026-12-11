@@ -204,7 +204,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail(error);
     },
 
-    // ---- movie nights (migration 0008) ----
+    // ---- movie nights (migration 0009) ----
     // The database only hands over nights I host or am invited to, so there's no filter
     // here: whatever comes back is mine to see. Each night is joined with its guest list
     // and chat before it goes to the store.
