@@ -29,7 +29,13 @@ export function createStore(chooseAdapter) {
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
   };
   const listeners = new Set();
-  const emit = () => listeners.forEach((fn) => fn(state));
+  // rev goes up with every change, so the screens can skip re-working-out things that
+  // didn't change (ui/derive.js). Typing in Search changes no data, so it costs almost nothing.
+  //
+  // If you do this: change state somewhere without calling emit()
+  // Then this happens: the screens keep showing the old data until something else changes.
+  state.rev = 0;
+  const emit = () => { state.rev += 1; listeners.forEach((fn) => fn(state)); };
   let adapter = null;
 
   // ---- saving my record: one write at a time, coalesced --------------------

@@ -54,7 +54,8 @@ img{max-width:100%}
 @media (max-width:420px){.mode{display:none}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
-#view[data-tab=search],#view[data-tab=library]{max-width:1680px}
+#view[data-tab=library]{max-width:1680px}
+/* Search runs the whole width, like Home: its rows and spotlight are Home's (ui/shelves.js). */
 #view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}

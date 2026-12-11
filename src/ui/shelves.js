@@ -1,0 +1,82 @@
+// The streaming-site pieces Home and Search share: the big spotlight (hero), sideways rows
+// of posters (shelves) and the poster cards in them. One copy, so both tabs look the same.
+//
+// If you do this: copy these into a view and change the copy
+// Then this happens: Home and Search drift apart again, which is what this file fixed.
+import { esc, poster, posterUrl, markey, genreColour, ICONS } from "./dom.js";
+
+const half = (x) => Math.round(x * 2) / 2;
+
+// Markey's guess as a small gold rating: "★ 4.5"
+export function fit(score) {
+  return `<b class="fit">★ ${half(score).toFixed(1).replace(".0", "")}</b>`;
+}
+
+// The big movie at the top. The poster, blurred and darkened, fills the background (v2);
+// v1 has drawn posters, so its background is the movie's genre colours instead.
+//   score    Markey's guess, or null to leave it out
+//   eyebrow  the small line above the title ("Markey's pick for you", "Top result")
+//   id       the title's id: must be unique on the page
+//   compact  a shorter version, for Search
+export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
+  const bg = posterUrl(m.id, "w342");
+  const a = genreColour(m.genres[0]);
+  const b = genreColour(m.genres[1] || m.genres[0]);
+  const len = m.title.length;
+  const size = len > 40 ? "s" : len > 22 ? "m" : "";
+  const cast = (m.cast || []).slice(0, 3);
+  const s = ctx.state.me.entries[m.id]?.s;
+  const status = s === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>`
+    : s === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>`
+    : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
+  return `<section class="hero${compact ? " compact" : ""}"${recs ? " data-recs" : ""} aria-labelledby="${id}" style="--a:${a};--b:${b}">
+    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
+    <div class="hero-in">
+      <div class="hero-txt">
+        <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
+        <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
+        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` · With ${esc(cast.join(", "))}` : ""}</p>
+        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
+        <div class="hero-btns">
+          ${status}
+          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
+          ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
+        </div>
+      </div>
+      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+    </div>
+  </section>`;
+}
+
+// A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
+// scroll spot when the page redraws. more: an optional link or button beside the title.
+export function shelf({ id, title, more = "", cards, recs = false }) {
+  return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
+    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="rail" data-start>
+      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
+      <div class="row" id="${id}">${cards.join("")}</div>
+      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
+    </div>
+  </section>`;
+}
+
+// One poster with a caption under it. capHtml must already be escaped.
+//   quick  true: Mark it and Not interested show when you point at the poster;
+//          "mark": Mark it only (Search, where Not interested would be confusing).
+//          Computers only; phones use the movie sheet.
+//   badge  your status on the poster ("Marked", "★★★★")
+export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
+  const id = esc(movie.id);
+  const t = esc(movie.title);
+  const marked = ctx.state.me.entries[movie.id]?.s === "want";
+  const watched = ctx.state.me.entries[movie.id]?.s === "watched";
+  const markBtn = marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>`
+    : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`;
+  const qa = !quick || (quick === "mark" && watched) ? "" : `<div class="qa">${markBtn}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
+    </div>`;
+  return `<div class="card">${poster(movie, { badge })}${qa}
+    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
+}

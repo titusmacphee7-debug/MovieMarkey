@@ -65,7 +65,8 @@ img{max-width:100%}
 @media (max-width:420px){.mode{display:none}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
-#view[data-tab=search],#view[data-tab=library]{max-width:1680px}
+#view[data-tab=library]{max-width:1680px}
+/* Search runs the whole width, like Home: its rows and spotlight are Home's (ui/shelves.js). */
 #view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -372,6 +373,35 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .gchip.skip{opacity:.5;text-decoration:line-through;border-style:dashed}
 .panel.starter{margin-top:16px}
 
+/* ---- Search, laid out like Home ------------------------------------------------------ */
+.sbar{padding-top:18px}
+.sbar-top{display:flex;gap:10px;align-items:center;max-width:980px}
+.sbar-top .search{flex:1}
+.sbar-top .btn{min-height:56px;border-radius:999px;padding-inline:22px;flex:none}
+.sbar .search input{border-radius:999px;min-height:56px;background-color:var(--surface)}
+/* Genres to tap, in one sideways row that runs off the screen edge like Home's rows */
+.grail{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px calc(-1 * var(--g)) 0;padding:2px var(--g) 4px;scroll-padding-inline:var(--g)}
+.grail::-webkit-scrollbar{display:none}
+.grail .chip{flex:none}
+.sbar + .fpanel{max-width:1240px}
+.hero.compact{min-height:0;margin-top:14px}
+.hero.compact .hero-in{padding-block:clamp(20px,3vh,36px)}
+.hero.compact .hero-t{font-size:clamp(36px,4.4vw,72px)}
+.hero.compact .hero-t.m{font-size:clamp(32px,3.6vw,60px)}
+.hero.compact .hero-t.s{font-size:clamp(28px,2.8vw,46px)}
+.hero.compact .hero-art{width:clamp(140px,11vw,210px)}
+.results .sec-h h2 em{font-style:normal;color:var(--gold)}
+/* Result cards: the same size and hover as Home's row posters, in a grid */
+.grid.cards{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),42vw),1fr));gap:18px clamp(8px,.8vw,14px)}
+.grid.cards .card{width:auto}
+.card .pb{right:auto;left:6px}
+@media (hover:hover) and (pointer:fine){
+  .grid.cards .card:hover{z-index:2}
+  .grid.cards .card:hover .poster{transform:scale(1.04);box-shadow:inset 0 0 0 1px #ffffff26,0 14px 34px #000c}
+}
+.shelf-h .more.link{background:none;border:0;padding:0;min-height:0;font:inherit;font-size:15px;font-weight:700;color:var(--gold);text-decoration:none;cursor:pointer}
+.btns.center{justify-content:center;margin-top:24px}
+
 /* Search filters */
 .ftools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .ftools select{width:auto;min-height:40px;padding:6px 10px}
@@ -384,6 +414,14 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .mini{background:none;border:0;color:var(--muted);font-size:13px;padding:6px 0;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 
 /* Friends */
+.sec-tools{display:flex;align-items:center;gap:12px}
+.sub-h{margin-top:20px}
+.sub-h .h3{margin:0}
+.invited{display:flex;gap:16px;align-items:center;margin-top:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#3b1a22,#2a1822);border:1px solid var(--gold);box-shadow:0 0 0 4px #ffd23f1a}
+.invited strong{font-size:19px}
+.invited .btns{margin-top:10px}
+.search.small{display:block;max-width:420px;margin-bottom:6px}
+.search.small input{min-height:46px;font-size:16px;border-radius:999px}
 .prow{display:flex;align-items:center;gap:14px;padding:10px 6px;border-bottom:1px solid var(--line)}
 .btns.tight{margin-top:0;flex:none}
 .feed{list-style:none;margin:6px 0 0;padding:0}
@@ -798,7 +836,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       // movieId -> its TMDB number, for the link on its card (v2 only)
     };
     const listeners = /* @__PURE__ */ new Set();
-    const emit = () => listeners.forEach((fn) => fn(state));
+    state.rev = 0;
+    const emit = () => {
+      state.rev += 1;
+      listeners.forEach((fn) => fn(state));
+    };
     let adapter = null;
     let dirty = false;
     let saving = false;
@@ -1291,21 +1333,35 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function norm(s) {
     return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
+  var texts = /* @__PURE__ */ new WeakMap();
+  function textOf(m) {
+    let t = texts.get(m);
+    if (!t) {
+      const title = norm(m.title);
+      const director = norm(m.director);
+      const cast = (m.cast || []).map(norm);
+      t = { title, director, cast, hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}` };
+      texts.set(m, t);
+    }
+    return t;
+  }
+  function prepareSearch(movies) {
+    for (const m of movies) textOf(m);
+  }
   function searchMovies(movies, query, limit = 40) {
     const q2 = norm(query).trim();
     if (!q2) return [];
     const words = q2.split(/\s+/);
     const scored = [];
     for (const m of movies) {
-      const title = norm(m.title);
-      const hay = `${title} ${norm(m.director)} ${norm((m.cast || []).join(" "))} ${norm(m.genres.join(" "))} ${m.year}`;
+      const { title, director, cast, hay } = textOf(m);
       if (!words.every((w) => hay.includes(w))) continue;
       let score = 0;
       if (title === q2) score += 100;
       else if (title.startsWith(q2)) score += 60;
       else if (title.includes(q2)) score += 40;
-      if (norm(m.director).includes(q2)) score += 20;
-      if ((m.cast || []).some((c) => norm(c).includes(q2))) score += 20;
+      if (director.includes(q2)) score += 20;
+      if (cast.some((c) => c.includes(q2))) score += 20;
       scored.push({ m, score });
     }
     scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
@@ -12334,7 +12390,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (from === "want") return s === "want";
       return s !== "watched" && s !== "want" && !hidden?.[m.id];
     });
-    const results2 = candidates.map((movie, index) => {
+    const results3 = candidates.map((movie, index) => {
       const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
       const d = directorAff.get(movie.director) || 0;
       const known = (movie.cast || []).filter((c) => actorAff.has(c)).map((c) => actorAff.get(c));
@@ -12356,8 +12412,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const score = clamp(myAvg + content + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0), 0.5, 5);
       return { movie, score, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
-    results2.sort((a, b) => b.score - a.score || a.index - b.index);
-    return results2.slice(0, limit).map(({ index, ...r }) => r);
+    results3.sort((a, b) => b.score - a.score || a.index - b.index);
+    return results3.slice(0, limit).map(({ index, ...r }) => r);
   }
   function diversify(ranked, limit, { director = 0.35, genre = 0.12 } = {}) {
     const pool = ranked.slice();
@@ -12651,9 +12707,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         else if (e.s === "want") events.push({ who: f.id, movieId, kind: "marked", at: e.at });
       }
       const gated = friendView(f.entries, f.reviews, myEntries);
-      for (const row2 of gated.rows) {
-        const at = f.reviews?.[row2.movieId]?.at || 0;
-        if (row2.hasReview && at >= since) events.push({ who: f.id, movieId: row2.movieId, kind: "reviewed", locked: row2.locked, at });
+      for (const row of gated.rows) {
+        const at = f.reviews?.[row.movieId]?.at || 0;
+        if (row.hasReview && at >= since) events.push({ who: f.id, movieId: row.movieId, kind: "reviewed", locked: row.locked, at });
       }
     }
     return events.sort((a, b) => b.at - a.at).slice(0, limit);
@@ -13111,7 +13167,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var isCatalogMovie = (id) => catalogIds.has(id);
+  var cached = null;
   function buildCtx({ store: store2, ui: ui2, profiles: profiles2 }) {
+    const s = store2.state;
+    const key = `${s.rev}:${s.mode}:${s.meId}`;
+    if (cached && cached.key === key && cached.me === s.me && cached.ui === ui2 && cached.profiles === profiles2) return cached.ctx;
+    const ctx2 = work({ store: store2, ui: ui2, profiles: profiles2 });
+    cached = { key, me: s.me, ui: ui2, profiles: profiles2, ctx: ctx2 };
+    return ctx2;
+  }
+  function work({ store: store2, ui: ui2, profiles: profiles2 }) {
     const state = store2.state;
     const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
     const movies = [...CATALOG, ...added];
@@ -13139,7 +13204,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const guesses = new Map([...unwatched, ...upNext2].map((r) => [r.movie.id, r.score]));
     const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
     const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
-    const homeRows = () => {
+    let rowsMemo = null;
+    const homeRows = () => rowsMemo ?? (rowsMemo = buildHomeRows());
+    const buildHomeRows = () => {
       if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
       const used = new Set(recs.map((r) => r.movie.id));
       const loved = Object.entries(state.me.entries).filter(([, e]) => e.s === "watched" && e.r).map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at })).filter((x) => x.movie);
@@ -13755,22 +13822,274 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     u.hash = "friends";
     return u.toString();
   }
+  var invited = null;
+  var invitedBy = () => invited;
+
+  // src/ui/shelves.js
+  var half = (x) => Math.round(x * 2) / 2;
+  function fit(score) {
+    return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
+  }
+  function hero(ctx2, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
+    const bg = posterUrl(m.id, "w342");
+    const a = genreColour(m.genres[0]);
+    const b = genreColour(m.genres[1] || m.genres[0]);
+    const len = m.title.length;
+    const size = len > 40 ? "s" : len > 22 ? "m" : "";
+    const cast = (m.cast || []).slice(0, 3);
+    const s = ctx2.state.me.entries[m.id]?.s;
+    const status = s === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : s === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
+    return `<section class="hero${compact ? " compact" : ""}"${recs ? " data-recs" : ""} aria-labelledby="${id}" style="--a:${a};--b:${b}">
+    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
+    <div class="hero-in">
+      <div class="hero-txt">
+        <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
+        <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
+        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
+        <div class="hero-btns">
+          ${status}
+          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
+          ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
+        </div>
+      </div>
+      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+    </div>
+  </section>`;
+  }
+  function shelf({ id, title, more = "", cards, recs = false }) {
+    return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
+    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="rail" data-start>
+      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
+      <div class="row" id="${id}">${cards.join("")}</div>
+      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
+    </div>
+  </section>`;
+  }
+  function card(ctx2, movie, capHtml, { quick = false, badge = "" } = {}) {
+    const id = esc(movie.id);
+    const t = esc(movie.title);
+    const marked = ctx2.state.me.entries[movie.id]?.s === "want";
+    const watched = ctx2.state.me.entries[movie.id]?.s === "watched";
+    const markBtn = marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`;
+    const qa = !quick || quick === "mark" && watched ? "" : `<div class="qa">${markBtn}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
+    </div>`;
+    return `<div class="card">${poster(movie, { badge })}${qa}
+    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
+  }
+
+  // src/ui/views/search.js
+  var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
+  var PAGE = 48;
+  var ROW = 20;
+  var FIRST_ROWS = 6;
+  var resultsKey = (ui2) => `${ui2.q.trim()}|${JSON.stringify(ui2.filters)}|${ui2.searchSort}`;
+  function searchView(ctx2) {
+    const { ui: ui2 } = ctx2;
+    const q2 = ui2.q.trim();
+    const n = activeCount(ui2.filters);
+    return `${bar(ctx2, q2, n)}
+    ${ui2.filtersOpen ? panel(ctx2) : ""}
+    ${!q2 && !n ? browse(ctx2) : results(ctx2, q2, n)}`;
+  }
+  function bar(ctx2, q2, n) {
+    const { ui: ui2 } = ctx2;
+    const f = ui2.filters;
+    const shown = genresShown(ctx2);
+    return `<section class="sbar">
+    <div class="sbar-top">
+      <label class="search" for="q">
+        <span class="sr">Search movies</span>
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Title, actor, director or genre" value="${esc(ui2.q)}">
+      </label>
+      <button class="btn ${ui2.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui2.filtersOpen}">
+        Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
+    </div>
+    <div class="grail" role="group" aria-label="Genres">
+      <button class="chip ${f.genres.length ? "" : "on"}" data-action="genres-clear" aria-pressed="${!f.genres.length}">All</button>
+      ${shown.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
+    </div>
+    ${q2 || n ? `<div class="ftools">
+      <label class="sr" for="search-sort">Sort</label>
+      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui2.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
+    </div>` : ""}
+    ${ui2.filtersOpen ? "" : chips(f)}
+  </section>`;
+  }
+  var genreCache = /* @__PURE__ */ new WeakMap();
+  function genresShown(ctx2) {
+    if (genreCache.has(ctx2)) return genreCache.get(ctx2);
+    const count2 = /* @__PURE__ */ new Map();
+    for (const m of ctx2.movies) for (const g of m.genres) count2.set(g, (count2.get(g) || 0) + 1);
+    const fav = (ctx2.taste.genres || []).map((g) => g.name).filter((g) => count2.has(g));
+    const rest = GENRES.filter((g) => count2.has(g) && !fav.includes(g)).sort((a, b) => count2.get(b) - count2.get(a));
+    const list = [...fav, ...rest];
+    genreCache.set(ctx2, list);
+    return list;
+  }
+  function caption(ctx2, m) {
+    const g = ctx2.guessFor(m.id);
+    const rest = [m.year, m.director && m.director !== "Unknown" ? m.director : ""].filter(Boolean).map(esc).join(" \xB7 ");
+    return g != null ? `${fit(g)} <span>${rest}</span>` : `<span>${rest}</span>`;
+  }
+  var searchCard = (ctx2, m) => card(ctx2, m, caption(ctx2, m), { quick: "mark", badge: ctx2.badge(m.id) });
+  var browseCache = /* @__PURE__ */ new WeakMap();
+  function browseRows(ctx2) {
+    if (browseCache.has(ctx2)) return browseCache.get(ctx2);
+    const guess = (m) => ctx2.guessFor(m.id) ?? -1;
+    const unseen = ctx2.movies.filter((m) => ctx2.state.me.entries[m.id]?.s !== "watched");
+    const newest = unseen.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || guess(b) - guess(a)).slice(0, ROW);
+    const byGenre = new Map(genresShown(ctx2).map((g) => [g, []]));
+    for (const m of unseen) for (const g of m.genres) byGenre.get(g)?.push(m);
+    const used = new Set(newest.map((m) => m.id));
+    const genres = [...byGenre].map(([g, list]) => {
+      const items = list.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
+      items.forEach((m) => used.add(m.id));
+      return { genre: g, total: list.length, items };
+    }).filter((r) => r.items.length >= 4);
+    const out = { newest, genres };
+    browseCache.set(ctx2, out);
+    return out;
+  }
+  function browse(ctx2) {
+    const { newest, genres } = browseRows(ctx2);
+    const guessing = ctx2.guessFor(newest[0]?.id) != null || genres.some((r) => ctx2.guessFor(r.items[0]?.id) != null);
+    const shown = ctx2.ui.browseAll ? genres : genres.slice(0, FIRST_ROWS);
+    const parts = [];
+    if (newest.length) parts.push(shelf({ id: "srow-new", title: "Newest", cards: newest.map((m) => searchCard(ctx2, m)) }));
+    shown.forEach((r, i) => parts.push(shelf({
+      id: `srow-g${i}`,
+      title: guessing ? `${esc(r.genre)} <em>for you</em>` : esc(r.genre),
+      more: `<button class="more link" data-fgenre="${esc(r.genre)}">See all ${r.total}</button>`,
+      cards: r.items.map((m) => searchCard(ctx2, m))
+    })));
+    if (shown.length < genres.length) {
+      parts.push(`<div class="btns center"><button class="btn" data-action="browse-all">More genres (${genres.length - shown.length})</button></div>`);
+    }
+    return parts.join("");
+  }
+  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function results(ctx2, q2, n) {
+    const { ui: ui2 } = ctx2;
+    const list = filterMovies(ctx2.movies, { q: q2, filters: ui2.filters, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
+    const top = q2.length >= 2 && list[0] && norm2(list[0].title).includes(norm2(q2)) ? list[0] : null;
+    const rest = top ? list.slice(1) : list;
+    const shownCount = ui2.searchMore?.key === resultsKey(ui2) ? ui2.searchMore.shown : PAGE;
+    const page = rest.slice(0, shownCount);
+    return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+  <section class="sec results">
+    ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
+      <span class="count">${list.length} movie${list.length === 1 ? "" : "s"}</span></div>`}
+    ${list.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+    ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${rest.length - page.length} left)</button></div>` : ""}
+    ${q2 ? addBlock(ctx2, q2, list.length) : ""}
+  </section>`;
+  }
+  var optionsCache = /* @__PURE__ */ new WeakMap();
+  function peopleOptions(movies) {
+    if (!optionsCache.has(movies)) {
+      optionsCache.set(movies, peopleIndex(movies).map((p) => `<option value="${esc(p.name)}">${p.n} movie${p.n === 1 ? "" : "s"}</option>`).join(""));
+    }
+    return optionsCache.get(movies);
+  }
+  function panel(ctx2) {
+    const f = ctx2.ui.filters;
+    const on = (cond) => cond ? "on" : "";
+    return `<div class="fpanel">
+    <div class="fhead2"><h3>Genres</h3>
+      <div class="seg small" role="group" aria-label="Genre match">
+        <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
+        <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
+      </div></div>
+    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
+
+    <h3>Actor or director</h3>
+    <div class="padd">
+      <input id="person-input" list="people-list" autocomplete="off" placeholder="Start typing a name, like Brad Pitt">
+      <datalist id="people-list">${peopleOptions(ctx2.movies)}</datalist>
+    </div>
+    ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
+
+    <h3>Decade</h3>
+    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
+
+    <h3>Status</h3>
+    <div class="seg small" role="group" aria-label="Status">${STATUSES2.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
+
+    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">Done</button></div>
+  </div>`;
+  }
+  function chips(f) {
+    const items = [
+      ...f.genres.map((g) => ["genre", g, f.genres.length > 1 && f.genreMode === "all" ? `${g} (all)` : g]),
+      ...f.people.map((p) => ["person", p, p]),
+      ...f.decades.map((d) => ["decade", d, d]),
+      ...f.status !== "all" ? [["status", f.status, STATUSES2.find(([k]) => k === f.status)[1]]] : []
+    ];
+    if (!items.length) return "";
+    return `<div class="fchips active">${items.map(([kind, v, label]) => `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} \u2715</button>`).join("")}</div>`;
+  }
+  function addBlock(ctx2, q2, foundCount) {
+    const a = ctx2.ui.add;
+    if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
+    if (a.preview) {
+      const m = a.preview;
+      const dupe = ctx2.byId.has(m.id) || findDuplicate(m, ctx2.allMovies);
+      return `<div class="addbox">
+      <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
+      <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
+        <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+        <p class="meta">${esc(m.director)}${m.runtime ? ` \xB7 ${m.runtime} min` : ""}</p>
+        <p class="meta">${esc(m.genres.join(", "))}</p>
+        <div class="btns">${dupe ? `<button class="btn sm pri" data-open="${esc(m.id)}">Open it</button>` : `<button class="btn sm pri" data-action="add-save">Add movie</button>`}
+          <button class="btn sm" data-action="add-cancel">Cancel</button></div>
+      </div></div>
+    </div>`;
+    }
+    if (a.manual) {
+      const dupe = a.dupe && ctx2.byId.get(a.dupe);
+      const v = a.draft || {};
+      return `<form class="addbox form" data-form="add-manual">
+      <h3>Add a movie</h3>
+      <p class="meta">Title and at least 1 genre are needed. The rest helps filters and For You.</p>
+      ${dupe ? `<p class="sub err">That looks like ${esc(dupe.title)} (${esc(dupe.year || "")}), which is already here. <button class="link" type="button" data-open="${esc(dupe.id)}">Open it</button></p>` : ""}
+      ${a.errors?.length ? `<ul class="errs">${a.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
+      <label>Title<input id="add-title" required maxlength="120" value="${esc(v.title ?? q2)}"></label>
+      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1888" max="2100" value="${esc(v.year ?? "")}"></label>
+      <label>Runtime (minutes)<input id="add-runtime" type="number" inputmode="numeric" min="1" max="600" value="${esc(v.runtime ?? "")}"></label></div>
+      <p class="flabel">Genres (up to 3)</p>
+      <div class="fchips">${GENRES.map((g) => `<button type="button" class="chip ${a.genres.includes(g) ? "on" : ""}" data-addgenre="${g}" aria-pressed="${a.genres.includes(g)}">${g}</button>`).join("")}</div>
+      <label>Director<input id="add-director" maxlength="80" value="${esc(v.director ?? "")}"></label>
+      <p class="flabel">Main actors (up to 3)</p>
+      <div class="three">${[0, 1, 2].map((i) => `<input id="add-cast-${i}" maxlength="60" aria-label="Actor ${i + 1}" placeholder="Actor ${i + 1}" value="${esc(v.cast?.[i] ?? "")}">`).join("")}</div>
+      <div class="btns"><button class="btn pri" type="submit">Add movie</button><button class="btn" type="button" data-action="add-cancel">Cancel</button></div>
+    </form>`;
+    }
+    return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add \u201C${esc(q2)}\u201D:</p>
+    <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
+    ${ctx2.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
+    ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
+  }
 
   // src/ui/rails.js
   function scrollRail(rowId, dir) {
-    const row2 = document.getElementById(rowId);
-    if (!row2) return;
-    row2.scrollBy({ left: dir * row2.clientWidth * 0.85, behavior: motionOff() ? "auto" : "smooth" });
+    const row = document.getElementById(rowId);
+    if (!row) return;
+    row.scrollBy({ left: dir * row.clientWidth * 0.85, behavior: motionOff() ? "auto" : "smooth" });
   }
-  function mark(row2) {
-    const rail = row2.closest(".rail");
+  function mark(row) {
+    const rail = row.closest(".rail");
     if (!rail) return;
-    const max = row2.scrollWidth - row2.clientWidth;
-    rail.toggleAttribute("data-start", row2.scrollLeft <= 4);
-    rail.toggleAttribute("data-end", row2.scrollLeft >= max - 4);
+    const max = row.scrollWidth - row.clientWidth;
+    rail.toggleAttribute("data-start", row.scrollLeft <= 4);
+    rail.toggleAttribute("data-end", row.scrollLeft >= max - 4);
   }
   function updateRails() {
-    for (const row2 of document.querySelectorAll(".rail .row")) mark(row2);
+    for (const row of document.querySelectorAll(".rail .row")) mark(row);
   }
   function bindRails() {
     document.addEventListener("scroll", (ev) => {
@@ -14015,6 +14334,23 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           else play("click");
         }
       },
+      // Every request at once: adding them all accepts them all.
+      "friend-accept-all": (d, el) => {
+        const me = store2.state.me;
+        const ids = getCtx2().rel.incoming;
+        if (ids.length && did(store2.patchMe({ friends: [.../* @__PURE__ */ new Set([...me.friends, ...ids])], ignored: me.ignored.filter((x) => !ids.includes(x)) }))) {
+          toast2(`You're friends with ${ids.length} more people!`);
+          popcorn(center(el));
+        }
+      },
+      "invite-hide": () => {
+        ui2.inviteHidden = true;
+        render2();
+      },
+      "people-all": () => {
+        ui2.peopleAll = true;
+        render2();
+      },
       "friend-ignore": (d) => did(store2.patchMe({ ignored: [.../* @__PURE__ */ new Set([...store2.state.me.ignored, d.id])] }), "Request ignored"),
       "friend-remove": (d) => {
         const me = store2.state.me;
@@ -14067,6 +14403,20 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         ui2.filters = { ...EMPTY_FILTERS };
         render2();
       },
+      // Search: the "All" genre chip, "More genres" and "Show more"
+      "genres-clear": () => {
+        ui2.filters = { ...ui2.filters, genres: [] };
+        render2();
+      },
+      "browse-all": () => {
+        ui2.browseAll = true;
+        render2();
+      },
+      "search-more": () => {
+        const key = resultsKey(ui2);
+        ui2.searchMore = { key, shown: (ui2.searchMore?.key === key ? ui2.searchMore.shown : PAGE) + PAGE };
+        render2();
+      },
       export: async () => {
         const json = JSON.stringify(store2.exportMine(), null, 2);
         try {
@@ -14078,7 +14428,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
       }
     };
-    const OWN_SOUND = /* @__PURE__ */ new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
+    const OWN_SOUND = /* @__PURE__ */ new Set(["friend-add", "friend-accept-all", "pick-add", "inbox-add", "close", "settings-open"]);
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side")) return;
       const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
@@ -14144,6 +14494,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const f = ui2.filters;
       if (d.fgenre !== void 0) {
         ui2.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
+        if (t.classList.contains("more")) window.scrollTo(0, 0);
         render2();
         return;
       }
@@ -14243,11 +14594,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         render2();
       }
     });
+    let qTimer = null;
     document.addEventListener("input", (ev) => {
       const t = ev.target;
       if (t.id === "q") {
         ui2.q = t.value;
         ui2.add = RESET_ADD();
+        clearTimeout(qTimer);
+        qTimer = setTimeout(render2, ui2.q ? 90 : 0);
+      }
+      if (t.id === "people-q") {
+        ui2.peopleQ = t.value;
         render2();
       }
       if (t.dataset.draft) ui2.drafts[t.dataset.draft] = t.value;
@@ -14503,7 +14860,6 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/home.js
-  var half = (x) => Math.round(x * 2) / 2;
   function homeView(ctx2) {
     const { taste } = ctx2;
     const parts = [];
@@ -14517,7 +14873,7 @@ Reply with JSON only: {"summary": "..."}`;
     if (!me.welcomed) parts.push(welcome());
     if (!ready) parts.push(quickStart(ctx2, !me.welcomed));
     const [top, ...rest] = ctx2.recs;
-    if (ready && top) parts.push(hero(ctx2, top, why(top)));
+    if (ready && top) parts.push(hero(ctx2, { movie: top.movie, score: top.score, why: why(top), recs: true }));
     else if (!ready && ctx2.recs.length) {
       parts.push(`<section class="sec">${markeySays("Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
     }
@@ -14529,7 +14885,7 @@ Reply with JSON only: {"summary": "..."}`;
     const picks = ready ? rest : ctx2.recs;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
-      const caption = (r) => {
+      const caption2 = (r) => {
         const w = why(r);
         const n = (said.get(w) || 0) + 1;
         said.set(w, n);
@@ -14539,7 +14895,7 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-recs",
         title: "Top picks for you",
         recs: true,
-        cards: picks.map((r) => card(ctx2, r.movie, caption(r), { quick: true }))
+        cards: picks.map((r) => card(ctx2, r.movie, caption2(r), { quick: true }))
       }));
     }
     if (ctx2.upNext.length) {
@@ -14551,10 +14907,10 @@ Reply with JSON only: {"summary": "..."}`;
       }));
     }
     const rows = ctx2.homeRows();
-    rows.because.forEach((row2, i) => parts.push(shelf({
+    rows.because.forEach((row, i) => parts.push(shelf({
       id: `row-because-${i}`,
-      title: `Because you loved <em>${esc(row2.seed.title)}</em>`,
-      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+      title: `Because you loved <em>${esc(row.seed.title)}</em>`,
+      cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     if (rows.friendsLoved.length) {
       parts.push(shelf({
@@ -14563,65 +14919,13 @@ Reply with JSON only: {"summary": "..."}`;
         cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
       }));
     }
-    rows.genres.forEach((row2, i) => parts.push(shelf({
+    rows.genres.forEach((row, i) => parts.push(shelf({
       id: `row-genre-${i}`,
-      title: `Your top ${esc(row2.genre)} picks`,
-      cards: row2.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+      title: `Your top ${esc(row.genre)} picks`,
+      cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
-  }
-  function fit(score) {
-    return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
-  }
-  function hero(ctx2, r, why) {
-    const m = r.movie;
-    const bg = posterUrl(m.id, "w342");
-    const a = genreColour(m.genres[0]);
-    const b = genreColour(m.genres[1] || m.genres[0]);
-    const len = m.title.length;
-    const size = len > 40 ? "s" : len > 22 ? "m" : "";
-    const cast = (m.cast || []).slice(0, 3);
-    const marked = ctx2.state.me.entries[m.id]?.s === "want";
-    return `<section class="hero" data-recs aria-labelledby="hero-title" style="--a:${a};--b:${b}">
-    <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
-    <div class="hero-in">
-      <div class="hero-txt">
-        <p class="eyebrow">${markey("happy", 22)}<span>Markey's pick for you</span></p>
-        <h1 id="hero-title" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${fit(r.score)}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
-        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
-        ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
-        <div class="hero-btns">
-          ${marked ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`}
-          <button class="btn big glass" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
-          <button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>
-        </div>
-      </div>
-      <div class="hero-art">${poster(m, { size: "feat" })}</div>
-    </div>
-  </section>`;
-  }
-  function shelf({ id, title, more = "", cards, recs = false }) {
-    return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
-    <div class="rail" data-start>
-      <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
-      <div class="row" id="${id}">${cards.join("")}</div>
-      <button class="rail-btn next" data-scroll="1" data-row="${id}" tabindex="-1" aria-label="Scroll right">${ICONS.right}</button>
-    </div>
-  </section>`;
-  }
-  function card(ctx2, movie, capHtml, { quick = false } = {}) {
-    const id = esc(movie.id);
-    const t = esc(movie.title);
-    const marked = ctx2.state.me.entries[movie.id]?.s === "want";
-    return `<div class="card">${poster(movie)}
-    ${quick ? `<div class="qa">
-      ${marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`}
-      <button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>
-    </div>` : ""}
-    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
   }
   function welcome() {
     return `<section class="sec welcome">
@@ -14696,124 +15000,6 @@ Reply with JSON only: {"summary": "..."}`;
     <button class="btn pri" data-action="ask-markey" ${enough && !ai.loading ? "" : "disabled"}>${ICONS.spark}<span>${ai.picks.length ? "Ask again" : "Get picks"}</span></button>
     ${body}
   </section>`;
-  }
-
-  // src/ui/views/search.js
-  var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
-  function searchView(ctx2) {
-    const { ui: ui2 } = ctx2;
-    const f = ui2.filters;
-    const q2 = ui2.q.trim();
-    const n = activeCount(f);
-    const list = filterMovies(ctx2.movies, { q: q2, filters: f, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
-    const showRows = Boolean(q2);
-    return `<section class="sec">
-    <label class="search" for="q">
-      <span class="sr">Search movies</span>
-      <input id="q" type="search" autocomplete="off" placeholder="Title, actor, director or genre" value="${esc(ui2.q)}">
-    </label>
-    <div class="ftools">
-      <button class="btn sm ${ui2.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui2.filtersOpen}">
-        Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
-      <label class="sr" for="search-sort">Sort</label>
-      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui2.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
-      ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
-    </div>
-    ${ui2.filtersOpen ? panel(ctx2) : chips(f)}
-    <p class="sub">${list.length} movie${list.length === 1 ? "" : "s"}${n || q2 ? " match" : ""}</p>
-    ${list.length ? showRows ? `<ul class="hits">${list.slice(0, 80).map((m) => row(ctx2, m)).join("")}</ul>` : `<div class="grid">${list.map((m) => poster(m, { badge: ctx2.badge(m.id) })).join("")}</div>` : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
-    ${q2 ? addBlock(ctx2, q2, list.length) : ""}
-  </section>`;
-  }
-  function panel(ctx2) {
-    const f = ctx2.ui.filters;
-    const on = (cond) => cond ? "on" : "";
-    const people = peopleIndex(ctx2.movies);
-    return `<div class="fpanel">
-    <div class="fhead2"><h3>Genres</h3>
-      <div class="seg small" role="group" aria-label="Genre match">
-        <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
-        <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
-      </div></div>
-    <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
-
-    <h3>Actor or director</h3>
-    <div class="padd">
-      <input id="person-input" list="people-list" autocomplete="off" placeholder="Start typing a name, like Brad Pitt">
-      <datalist id="people-list">${people.map((p) => `<option value="${esc(p.name)}">${p.n} movie${p.n === 1 ? "" : "s"}</option>`).join("")}</datalist>
-    </div>
-    ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
-
-    <h3>Decade</h3>
-    <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
-
-    <h3>Status</h3>
-    <div class="seg small" role="group" aria-label="Status">${STATUSES2.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
-
-    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">Done</button></div>
-  </div>`;
-  }
-  function chips(f) {
-    const items = [
-      ...f.genres.map((g) => ["genre", g, f.genres.length > 1 && f.genreMode === "all" ? `${g} (all)` : g]),
-      ...f.people.map((p) => ["person", p, p]),
-      ...f.decades.map((d) => ["decade", d, d]),
-      ...f.status !== "all" ? [["status", f.status, STATUSES2.find(([k]) => k === f.status)[1]]] : []
-    ];
-    if (!items.length) return "";
-    return `<div class="fchips active">${items.map(([kind, v, label]) => `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} \u2715</button>`).join("")}</div>`;
-  }
-  function row(ctx2, m) {
-    const e = ctx2.state.me.entries[m.id];
-    const status = e?.s === "watched" ? `<span class="chip on">${e.r ? esc(starText(e.r)) : "Watched"}</span>` : e?.s === "want" ? `<span class="chip">Marked</span>` : "";
-    return `<li><button class="hit" data-open="${esc(m.id)}">
-    ${poster(m, { size: "xs" }).replace("<button", "<span").replace(/<\/button>$/, "</span>")}
-    <span class="hit-b"><strong>${esc(m.title)}</strong>
-      <span class="meta">${esc(m.year || "")} \xB7 ${esc(m.director)}</span>
-      <span class="meta">${esc((m.cast || []).slice(0, 2).join(", ") || m.genres.join(", "))}</span></span>
-    ${status}
-  </button></li>`;
-  }
-  function addBlock(ctx2, q2, foundCount) {
-    const a = ctx2.ui.add;
-    if (a.loading) return `<div class="addbox"><p class="pulse">Markey is looking up \u201C${esc(q2)}\u201D\u2026</p></div>`;
-    if (a.preview) {
-      const m = a.preview;
-      const dupe = ctx2.byId.has(m.id) || findDuplicate(m, ctx2.allMovies);
-      return `<div class="addbox">
-      <p class="sub">${dupe ? "That movie is already here:" : "Found it. Add this movie?"}</p>
-      <div class="pick">${poster(m, { size: "sm" })}<div class="rec-b">
-        <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
-        <p class="meta">${esc(m.director)}${m.runtime ? ` \xB7 ${m.runtime} min` : ""}</p>
-        <p class="meta">${esc(m.genres.join(", "))}</p>
-        <div class="btns">${dupe ? `<button class="btn sm pri" data-open="${esc(m.id)}">Open it</button>` : `<button class="btn sm pri" data-action="add-save">Add movie</button>`}
-          <button class="btn sm" data-action="add-cancel">Cancel</button></div>
-      </div></div>
-    </div>`;
-    }
-    if (a.manual) {
-      const dupe = a.dupe && ctx2.byId.get(a.dupe);
-      const v = a.draft || {};
-      return `<form class="addbox form" data-form="add-manual">
-      <h3>Add a movie</h3>
-      <p class="meta">Title and at least 1 genre are needed. The rest helps filters and For You.</p>
-      ${dupe ? `<p class="sub err">That looks like ${esc(dupe.title)} (${esc(dupe.year || "")}), which is already here. <button class="link" type="button" data-open="${esc(dupe.id)}">Open it</button></p>` : ""}
-      ${a.errors?.length ? `<ul class="errs">${a.errors.map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}
-      <label>Title<input id="add-title" required maxlength="120" value="${esc(v.title ?? q2)}"></label>
-      <div class="two"><label>Year<input id="add-year" type="number" inputmode="numeric" min="1888" max="2100" value="${esc(v.year ?? "")}"></label>
-      <label>Runtime (minutes)<input id="add-runtime" type="number" inputmode="numeric" min="1" max="600" value="${esc(v.runtime ?? "")}"></label></div>
-      <p class="flabel">Genres (up to 3)</p>
-      <div class="fchips">${GENRES.map((g) => `<button type="button" class="chip ${a.genres.includes(g) ? "on" : ""}" data-addgenre="${g}" aria-pressed="${a.genres.includes(g)}">${g}</button>`).join("")}</div>
-      <label>Director<input id="add-director" maxlength="80" value="${esc(v.director ?? "")}"></label>
-      <p class="flabel">Main actors (up to 3)</p>
-      <div class="three">${[0, 1, 2].map((i) => `<input id="add-cast-${i}" maxlength="60" aria-label="Actor ${i + 1}" placeholder="Actor ${i + 1}" value="${esc(v.cast?.[i] ?? "")}">`).join("")}</div>
-      <div class="btns"><button class="btn pri" type="submit">Add movie</button><button class="btn" type="button" data-action="add-cancel">Cancel</button></div>
-    </form>`;
-    }
-    return `<div class="addbox"><p class="sub">${foundCount ? "Not the one you meant?" : "Not in the list yet?"} Add \u201C${esc(q2)}\u201D:</p>
-    <div class="btns"><button class="btn" data-action="add-manual">Type the details</button>
-    ${ctx2.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
-    ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
 
   // src/ui/views/library.js
@@ -15074,6 +15260,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/friends.js
+  var FIRST_PEOPLE = 6;
   function friendsView(ctx2) {
     const open = ctx2.ui.friend && (ctx2.friends.find((f) => f.id === ctx2.ui.friend) || ctx2.publicPeople.find((f) => f.id === ctx2.ui.friend));
     if (open) return friendProfile(ctx2, open);
@@ -15082,29 +15269,78 @@ Reply with JSON only: {"summary": "..."}`;
       <p class="empty">Friends work on the published page when you're signed in. Right now your movies are saved on this device only.</p></section>`;
     }
     const { rel } = ctx2;
+    const web = ctx2.state.platform === "web";
+    const none = !ctx2.friends.length;
     return `<section class="sec">
-    <div class="sec-h"><h2>Friends</h2><span class="count">${ctx2.friends.length}</span></div>
-    ${rel.incoming.length ? `<h3 class="h3">Friend requests</h3><ul class="people">${rel.incoming.map((id) => personRow(ctx2, id, `
-      <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
-      <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>` : ""}
+    <div class="sec-h"><h2>Friends</h2>
+      <span class="sec-tools"><span class="count">${ctx2.friends.length}</span>
+      ${web ? `<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+    ${ctx2.ui.friendLink ? `<input class="field" readonly value="${esc(ctx2.ui.friendLink)}" aria-label="Your friend link">` : ""}
+    ${invitedCard(ctx2)}
+    ${requests(ctx2)}
+    ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
-    ${ctx2.friends.length ? `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>` : `<p class="empty">No friends yet. ${ctx2.state.platform === "web" ? "Send someone your friend link below." : "Add someone below, or invite people to this page."}</p>`}
+    ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>`}
     ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
-    ${rel.others.length ? `<h3 class="h3">People on MovieMarkey</h3><ul class="people">${rel.others.map((id) => personRow(ctx2, id, `
-      ${ctx2.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
-      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add friend</button>`, "")).join("")}</ul>` : ""}
-    ${ctx2.state.platform === "web" ? `<div class="invite">
-      <h3>Invite people</h3>
-      <p class="sub">Send someone your friend link. When they open it and sign in, you'll show up with an <b>Add friend</b> button. You're friends once you've both added each other.</p>
-      <button class="btn sm pri" data-action="copy-friend-link">${typeof navigator !== "undefined" && navigator.share ? "Share my friend link" : "Copy my friend link"}</button>
-      ${ctx2.ui.friendLink ? `<input class="field" readonly value="${esc(ctx2.ui.friendLink)}" aria-label="Your friend link">` : ""}
-    </div>` : `<div class="invite">
-      <h3>Invite people</h3>
-      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, add them as a friend.</p>
-      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
-    </div>`}
+    ${addFriends(ctx2)}
+    ${none ? "" : invite(ctx2)}
   </section>`;
+  }
+  var shareWord = () => typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy";
+  function invitedCard(ctx2) {
+    const id = invitedBy();
+    const { rel } = ctx2;
+    if (!id || ctx2.ui.inviteHidden || id === ctx2.state.meId || rel.friends.includes(id)) return "";
+    const p = ctx2.profileOf(id);
+    const name = esc(p.name === "A friend" ? "Someone" : p.name);
+    if (rel.outgoing.includes(id)) {
+      return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>Request sent to ${name}</strong>
+      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span></div></div>`;
+    }
+    const accept = rel.incoming.includes(id);
+    return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>${name} invited you</strong>
+      <span class="meta">Be friends to see each other's taste and send recommendations.</span>
+      <span class="btns"><button class="btn pri" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>${accept ? "Accept" : "Add"} ${name}</span></button>
+      <button class="link" data-action="invite-hide">Not now</button></span></div></div>`;
+  }
+  function requests(ctx2) {
+    const { incoming } = ctx2.rel;
+    const list = incoming.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
+    if (!list.length) return "";
+    return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
+    ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
+    <ul class="people">${list.map((id) => personRow(ctx2, id, `
+      <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
+      <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
+  }
+  function addFriends(ctx2) {
+    const others = ctx2.rel.others.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
+    if (!others.length) return "";
+    const q2 = ctx2.ui.peopleQ.trim().toLowerCase();
+    const found = q2 ? others.filter((id) => ctx2.nameOf(id).toLowerCase().includes(q2)) : others;
+    const shown = q2 || ctx2.ui.peopleAll ? found : found.slice(0, FIRST_PEOPLE);
+    return `<h3 class="h3">Add friends</h3>
+    ${others.length > FIRST_PEOPLE ? `<label class="search small" for="people-q"><span class="sr">Find someone</span>
+      <input id="people-q" type="search" autocomplete="off" placeholder="Find someone by name" value="${esc(ctx2.ui.peopleQ)}"></label>` : ""}
+    ${shown.length ? `<ul class="people">${shown.map((id) => personRow(ctx2, id, `
+      ${ctx2.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, "")).join("")}</ul>` : `<p class="empty">No one called \u201C${esc(ctx2.ui.peopleQ.trim())}\u201D here yet. Send them your friend link instead.</p>`}
+    ${!q2 && found.length > shown.length ? `<button class="link" data-action="people-all">Show all ${found.length}</button>` : ""}`;
+  }
+  function invite(ctx2) {
+    if (ctx2.state.platform === "web") {
+      return `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Send someone your friend link (Messages, Snapchat, anywhere). When they open it and sign in, your name is waiting at the top of their Friends tab with one <b>Add</b> button. Accept their request and you're friends.</p>
+      <button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+    </div>`;
+    }
+    return `<div class="invite">
+      <h3>Invite people</h3>
+      <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, they show up under <b>Add friends</b>.</p>
+      <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
+    </div>`;
   }
   function personRow(ctx2, id, buttons, note) {
     const p = ctx2.profileOf(id);
@@ -15161,7 +15397,7 @@ Reply with JSON only: {"summary": "..."}`;
     <button class="back" data-action="triggers-close">\u2190 Back to ${esc(m.title)}</button>
     <h2 id="sheet-title">Triggers</h2>
     ${t.step === "warn" ? warning() : t.step === "loading" ? `<p class="sub pulse">Looking up triggers\u2026</p>` : t.step === "error" ? `<p class="sub err">${esc(t.error || "Triggers aren't reachable right now.")}</p>
-          <button class="btn sm" data-action="triggers-show" data-id="${esc(m.id)}">Try again</button>` : results(t.data)}
+          <button class="btn sm" data-action="triggers-show" data-id="${esc(m.id)}">Try again</button>` : results2(t.data)}
     <p class="meta credit"><a href="${DTDD_HOME}" target="_blank" rel="noopener noreferrer">${DTDD_CREDIT}</a></p>
   </div>`;
     function warning() {
@@ -15175,21 +15411,21 @@ Reply with JSON only: {"summary": "..."}`;
     </div>`;
     }
   }
-  function results(d) {
+  function results2(d) {
     if (!d?.found) {
       return `<p class="sub">DoesTheDogDie.com doesn't have votes for this movie yet, so there's nothing to show.</p>
       <p class="meta">That doesn't mean it's free of anything. It just hasn't been checked.</p>`;
     }
     const g = groupTopics(d.topics);
     const page = dtddPage(d.dtddId);
-    const row2 = (x) => `<li><span>${esc(x.name)}</span><span class="meta">${x.yes} yes \xB7 ${x.no} no</span></li>`;
+    const row = (x) => `<li><span>${esc(x.name)}</span><span class="meta">${x.yes} yes \xB7 ${x.no} no</span></li>`;
     return `
     <h3>In the movie</h3>
-    ${g.yes.length ? `<ul class="trig-list yes">${g.yes.map(row2).join("")}</ul>` : `<p class="sub">Voters haven't confirmed any of the listed topics.</p>`}
+    ${g.yes.length ? `<ul class="trig-list yes">${g.yes.map(row).join("")}</ul>` : `<p class="sub">Voters haven't confirmed any of the listed topics.</p>`}
     ${g.unclear.length ? `<details class="trig-more"><summary>Unclear (${g.unclear.length}): split or too few votes</summary>
-      <ul class="trig-list">${g.unclear.map(row2).join("")}</ul></details>` : ""}
+      <ul class="trig-list">${g.unclear.map(row).join("")}</ul></details>` : ""}
     ${g.no.length ? `<details class="trig-more"><summary>Voters say it's not in the movie (${g.no.length})</summary>
-      <ul class="trig-list">${g.no.map(row2).join("")}</ul></details>` : ""}
+      <ul class="trig-list">${g.no.map(row).join("")}</ul></details>` : ""}
     <p class="meta">Community votes, so they can be wrong. A topic that isn't listed hasn't been voted on, which isn't the same as safe.</p>
     ${page ? `<p class="meta"><a href="${esc(page)}" target="_blank" rel="noopener noreferrer">See comments and timestamps on DoesTheDogDie</a></p>` : ""}`;
   }
@@ -15575,6 +15811,16 @@ Reply with JSON only: {"summary": "..."}`;
     filters: { ...EMPTY_FILTERS },
     filtersOpen: false,
     searchSort: "newest",
+    searchMore: null,
+    // Search's "Show more": { key, shown } (views/search.js)
+    browseAll: false,
+    // Search's "More genres"
+    peopleQ: "",
+    // Friends: the find-people box
+    peopleAll: false,
+    // Friends: show everyone, not just the first few
+    inviteHidden: false,
+    // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
     sort: "recent",
     friend: null,
@@ -15640,6 +15886,7 @@ Reply with JSON only: {"summary": "..."}`;
   var postersAsked = false;
   if (false) usePosters(store.state.posters);
   var lastViewKey = null;
+  var searchReady = false;
   function render() {
     if (queued) return;
     queued = true;
@@ -15712,6 +15959,10 @@ Reply with JSON only: {"summary": "..."}`;
       view.classList.add("enter");
     }
     lastViewKey = key;
+    if (ui.tab === "search" && !searchReady) {
+      searchReady = true;
+      (window.requestIdleCallback || setTimeout)(() => prepareSearch(ctx2.movies));
+    }
     let sheet = "";
     try {
       sheet = ui.settings ? settingsView(ctx2) : ui.privacy ? privacyView(ui, ctx2.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx2, ui.profileEdit) : ui.sheet ? sheetView(ctx2, ui.sheet) : "";
