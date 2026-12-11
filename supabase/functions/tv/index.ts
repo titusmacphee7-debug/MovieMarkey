@@ -16,10 +16,12 @@
 // by `npm run v2:tv`. Don't edit logic.js by hand.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
+import { SITE, withSite } from "../_lib/site.ts";
 import { tvHome, tvLibrary, tvSearch, tvTaste, tvFriends, markFromTv, makeCode, cleanCode } from "./logic.js";
 
-const SITE = Deno.env.get("SITE_URL") ?? "https://titusmacphee7-debug.github.io";
-const CATALOG_URL = Deno.env.get("TV_CATALOG_URL") ?? "https://titusmacphee7-debug.github.io/MovieMarkey/catalog.json";
+const CATALOG_URL = Deno.env.get("TV_CATALOG_URL") ?? "https://moviemarkey.com/catalog.json";
+// The same file at the old address, tried only if the new address can't be read.
+const CATALOG_OLD_URL = "https://titusmacphee7-debug.github.io/MovieMarkey/catalog.json";
 const CODE_MINUTES = 15;
 const ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
 
@@ -40,7 +42,7 @@ async function sha256(text: string) {
 // The built-in movies, read once per server instance.
 let catalog: Promise<Record<string, unknown>[]> | null = null;
 function builtIn() {
-  catalog ??= fetch(CATALOG_URL).then((r) => {
+  catalog ??= fetch(CATALOG_URL).then((r) => r.ok ? r : fetch(CATALOG_OLD_URL), () => fetch(CATALOG_OLD_URL)).then((r) => {
     if (!r.ok) throw new Error(`catalog ${r.status}`);
     return r.json();
   }).catch((e) => { catalog = null; throw e; });
@@ -126,7 +128,9 @@ async function withPosters(db: ReturnType<typeof admin>, out: any) {
   return out;
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req) => withSite(req, await handle(req)));
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "POST only" });
   if (Number(req.headers.get("content-length") ?? 0) > 5_000) return reply(413, { error: "Too big" });
@@ -236,4 +240,4 @@ Deno.serve(async (req) => {
     console.error(e);
     return reply(500, { error: "Something went wrong. Try again in a minute." });
   }
-});
+}
