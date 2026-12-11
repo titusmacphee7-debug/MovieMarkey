@@ -34,7 +34,7 @@
 .tl-label{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(58px,9vw,108px);padding:6px 4px;border:0;background:var(--tc);color:#1b0b10;cursor:pointer;text-align:center}
 .tl-label b{font:800 clamp(38px,6vw,64px)/.9 var(--disp)}
 .tl-label span{font-size:clamp(9px,1.3vw,12px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
-.tl-label:focus-visible{outline-offset:-4px;outline-color:#1b0b10}
+.tl-label:focus-visible{outline-offset:-4px;outline-color:var(--bg)}
 .tl-picking .tl-label:hover,.tl-label[aria-pressed=true]{filter:brightness(1.12)}
 .tl-picking .tl-label{box-shadow:inset 0 0 0 3px #1b0b1055}
 .tl-tiles{display:flex;flex-wrap:wrap;align-content:flex-start;gap:8px;padding:8px;flex:1}
@@ -80,7 +80,7 @@ body.tl-dragging .tl-tile .poster:hover{transform:none}
 .tl-blank{display:grid;gap:14px;justify-items:start;margin-top:14px}
 
 /* The bar that shows once a movie is picked. On phones it sits just above the tab bar. */
-.tl-bar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:max-content;max-width:calc(100vw - 16px);padding:10px 14px;border-radius:18px;background:#2a1822f2;border:1px solid #6b3d4f;box-shadow:0 12px 34px #000a;backdrop-filter:blur(10px)}
+.tl-bar{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;width:max-content;max-width:calc(100vw - 16px);padding:10px 14px;border-radius:18px;background:color-mix(in srgb,var(--raised) 95%,transparent);border:1px solid var(--line);box-shadow:0 12px 34px #000a;backdrop-filter:blur(10px)}
 .tl-bar-t{display:grid;max-width:230px;line-height:1.25}
 .tl-bar-t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tl-bar-t span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -93,7 +93,7 @@ body.tl-dragging .tl-tile .poster:hover{transform:none}
 .tl-ib{padding:0}
 .tl-ib svg{width:18px;height:18px}
 .tl-ib[disabled]{opacity:.4;cursor:not-allowed}
-.tl-ib:hover:not([disabled]),.tl-tb:hover{border-color:#8a5068}
+.tl-ib:hover:not([disabled]),.tl-tb:hover{border-color:var(--muted)}
 /* Pop-up messages sit above the bar instead of on top of it. */
 body:has(.tl-bar) #toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 @media (min-width:760px){.tl-bar{bottom:24px}body:has(.tl-bar) #toast{bottom:104px}}
@@ -112,7 +112,7 @@ body:has(.tl-bar) #toast{bottom:calc(250px + env(safe-area-inset-bottom,0px))}
 
 /* "Your tier list picture" */
 body.tl-pic-open{overflow:hidden}
-.tl-pic{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#0d0609e0;backdrop-filter:blur(6px);animation:tl-fade .18s ease-out}
+.tl-pic{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);animation:tl-fade .18s ease-out}
 .tl-pic-box{display:flex;flex-direction:column;gap:12px;width:min(860px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);box-shadow:0 24px 60px #000c}
 .tl-pic-box h3{margin:0;font:800 28px/1 var(--disp);text-transform:uppercase}
 .tl-pic-img{flex:1 1 auto;min-height:120px;overflow:auto;border-radius:10px;background:var(--bg);display:grid;place-items:center}
