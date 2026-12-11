@@ -59,6 +59,7 @@ const ui = {
   sheetOrigin: null,    // where the tapped poster was, so the sheet grows from it
   pop: null,            // { id, r }: stars to pop after a rating
   flip: null,           // movie id whose Mark it button just flipped
+  focusSearch: false,   // "/" was pressed: put the cursor in the search box on the next draw
   starter: null, // the taste starter being edited: { love, skip, era }
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
@@ -157,6 +158,11 @@ function draw() {
   const view = $("#view");
   view.dataset.tab = ui.tab; // the page width and layout follow the tab (base.css)
   replaceKeeping(view, main);
+  if (ui.focusSearch && ui.tab === "search") {
+    ui.focusSearch = false;
+    const q = $("#q");
+    if (q) { q.focus(); q.select(); } // select: typing replaces the old search
+  }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
   const key = `${ui.tab}:${ui.friend || ""}`;

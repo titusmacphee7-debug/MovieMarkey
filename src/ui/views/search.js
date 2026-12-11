@@ -19,6 +19,7 @@ import { recentRow } from "../recent-searches.js";
 const STATUSES = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
 export const PAGE = 48;      // results drawn at once; "Show more" adds this many
 const ROW = 20;              // posters in each browse row
+const MIN_ROW = 4;           // a genre row with fewer movies than this isn't shown
 const FIRST_ROWS = 6;        // genre rows shown before "More genres"
 
 // The search box's results key: when it changes, "Show more" starts over.
@@ -96,9 +97,14 @@ function browseRows(ctx) {
   const genres = [...byGenre].map(([g, list]) => {
     const items = list.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0))
       .filter((m) => !used.has(m.id)).slice(0, ROW);
-    items.forEach((m) => used.add(m.id));
+    // A row needs 4 movies to be shown, and only a shown row uses its movies up.
+    //
+    // If you do this: mark the movies as used before checking the row has 4
+    // Then this happens: a dropped 2-movie Western row still "uses" its movies, later
+    // rows skip them too, and those movies show nowhere on the page.
+    if (items.length >= MIN_ROW) items.forEach((m) => used.add(m.id));
     return { genre: g, total: list.length, items };
-  }).filter((r) => r.items.length >= 4);
+  }).filter((r) => r.items.length >= MIN_ROW);
   const out = { newest, genres };
   browseCache.set(ctx, out);
   return out;

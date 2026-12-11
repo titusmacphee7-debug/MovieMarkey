@@ -49,6 +49,7 @@ src/
     app.js                START HERE: screen state, drawing, routes
     derive.js             taste, friends, inbox and picks worked out for the screens
     events.js             every tap and form
+    shortcuts.js          keyboard shortcuts: / for search, M to Mark, and when they stay quiet
     markey-actions.js     every Markey (AI) button, with limits checked first
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
     sheet.js              the movie sheet (opens when you tap a poster)
