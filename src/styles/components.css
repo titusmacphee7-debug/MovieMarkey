@@ -198,6 +198,20 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
 .steps b{display:block}
 .steps span{color:var(--muted);font-size:15px}
+/* The quick start's one-tap ratings (NOD-412): three round buttons under each poster.
+   Loved it lights red, Liked it gold, Not for me grey. 40px tall so thumbs hit them. */
+.rate-card{min-width:0}
+.rbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.rbtn{display:grid;place-items:center;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer;transition:transform .12s,background .15s,color .15s,border-color .15s}
+.rbtn svg{width:20px;height:20px}
+.rbtn:active{transform:scale(.9)}
+.rbtn.on.love{background:var(--red);border-color:var(--red);color:#fff}
+.rbtn.on.love svg{fill:currentColor}
+.rbtn.on.like{background:var(--gold);border-color:var(--gold);color:#1b0b10}
+.rbtn.on.nope{background:var(--muted);border-color:var(--muted);color:#1b0b10}
+@media (hover:hover){.rbtn:hover{color:var(--ink);border-color:var(--muted)}.rbtn.on.like:hover,.rbtn.on.nope:hover{color:#1b0b10}.rbtn.on.love:hover{color:#fff}}
+.quick .sub svg{width:16px;height:16px;vertical-align:-3px;color:var(--gold)}
+.quick .btns{margin-top:18px}
 .meter{height:10px;border-radius:5px;background:var(--raised);overflow:hidden;margin:10px 0 4px}
 .meter span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
 

@@ -210,19 +210,19 @@ test("settings: excluding an actor removes their movies from For You", async () 
   // For You = the big pick at the top (the hero) plus the Top picks row; both are marked data-recs.
   const recs = () => [...doc.querySelectorAll("[data-recs] [data-open]")].map((b) => b.dataset.open);
   assert.ok(recs().length > 0, "For You should show");
-  assert.ok(recs().includes("interstellar-2014"), "a Nolan fan should get Interstellar");
+  assert.ok(recs().includes("the-dark-knight-rises-2012"), "a Nolan fan should get The Dark Knight Rises");
 
   doc.querySelector('[data-action="settings-open"]').click();
   await wait(50);
   const input = doc.querySelector("#exclude-input");
-  input.value = "Matthew McConaughey";
+  input.value = "Christian Bale";
   input.dispatchEvent(new window.Event("change", { bubbles: true }));
   await wait(50);
   assert.ok(doc.querySelector('.side [data-unexclude="people"]'), "the actor chip should show");
   doc.querySelector('.side [data-maxrating="PG-13"]').click();
   const saved = await savedWhen(window, (s) => s.me.settings.maxRating === "PG-13", "the settings");
-  assert.ok(!recs().includes("interstellar-2014"), "excluded actor's movie still showing");
-  assert.deepEqual(saved.me.settings.exclude.people, ["Matthew McConaughey"]);
+  assert.ok(!recs().includes("the-dark-knight-rises-2012"), "excluded actor's movie still showing");
+  assert.deepEqual(saved.me.settings.exclude.people, ["Christian Bale"]);
   assert.equal(saved.me.settings.maxRating, "PG-13");
   assert.deepEqual(errors, []);
   window.close();

@@ -16,6 +16,7 @@ import { libKey } from "./views/library.js";
 import { friendLinkFor } from "../v2/friend-link.js";
 import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
+import { QUICK_RATINGS, QUICK_START_GOAL } from "../data/movies.js";
 import { showPick } from "./billboard.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
@@ -125,6 +126,9 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       if (m && did(await store.addMovie(m))) { ui.add = RESET_ADD(); open(m.id); }
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
+    // ---- the quick start (one-tap ratings for new people) ----
+    "quick-more": () => { ui.quickShown += 12; render(); },
+    "quick-done": () => { ui.quick = false; window.scrollTo(0, 0); render(); },
     "friend-tip-done": () => did(store.patchMe({ friendTipDone: true })),
     // ---- your taste page ----
     "profile-edit": () => {
@@ -271,7 +275,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
@@ -288,6 +292,23 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
     if (d.open !== undefined) { ev.preventDefault(); open(d.open, t); return; }
     if (d.status !== undefined) { setStatus(d.id, d.status); return; }
+    // One tap on the quick start: Loved it / Liked it / Not for me, saved as 5, 4 or 2 stars.
+    // Tapping the lit button again takes the movie back off your Watched list.
+    if (d.quick !== undefined) {
+      const r = QUICK_RATINGS[d.quick];
+      if (!r) return;
+      const before = ratedCount();
+      const cur = store.state.me.entries[d.id];
+      const undo = cur?.s === "watched" && cur.r === r;
+      if (did(undo ? store.setStatus(d.id, null) : store.setRating(d.id, r))) {
+        ui.quick = true;
+        const now = ratedCount();
+        if (before === 2 && now === 3) { play("chime"); popcorn(center(t)); toast("Your picks are ready! Keep going to sharpen them."); }
+        else if (before < QUICK_START_GOAL && now === QUICK_START_GOAL) { play("chime"); popcorn(center(t)); toast("Markey's got your taste!"); window.scrollTo(0, 0); }
+        else play(undo ? "whoosh" : "star");
+      }
+      return;
+    }
     if (d.rate !== undefined) {
       const r = Number(d.rate);
       const before = ratedCount();
