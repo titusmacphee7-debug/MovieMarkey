@@ -52,10 +52,11 @@ import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
 
-// series, game and person aren't in the tab bar: they open from links on other screens.
+// series, game, person and stats aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
-const NAV_TAB = { stats: "taste", series: "library" }; // Series lives under Library
+// Pages that light up another tab in the tab bar: Stats lives under Taste, Series under Library.
+const NAV_TAB = { stats: "taste", series: "library" };
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
 
