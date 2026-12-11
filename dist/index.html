@@ -14657,7 +14657,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
-  function runtimeText(mins) {
+  function runtimeText2(mins) {
     const n = Math.round(Number(mins));
     if (!(n > 0)) return "";
     const h = Math.floor(n / 60);
@@ -14684,7 +14684,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       <div class="hero-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText2(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
@@ -16245,7 +16245,7 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-next",
         title: "Up next from your list",
         more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
-        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime) || "Markey's guess")}</span>`))
+        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText2(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
     const rows = ctx2.homeRows();
