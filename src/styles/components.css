@@ -766,6 +766,28 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .ach-latest b{color:var(--ink)}
 .recap-month b{color:var(--ink)}
 
+/* Library and Taste, round 2 (NOD-426) */
+.lib-tools select{flex:none;width:auto;max-width:100%}
+.lib-lucky{flex:none}
+.lib-clear{padding:0 0 0 8px;min-height:0;font-size:inherit}
+.lib-start-h{margin:8px 0 0}
+.lib-start{margin-top:10px}
+.taste-progress{margin:8px 0 0}
+.taste-progress b{color:var(--accent,var(--gold))}
+.bl-go{background:none;border:0;padding:6px 0;margin:-6px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.bl-go:hover{text-decoration-color:currentColor}
+.rate-rest{margin:8px 0 0}
+.rate-rest .link{padding:0;min-height:0;font-size:inherit}
+.hr-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hr-h .link{padding:0;min-height:0;font-size:14px}
+.recs{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:4px}
+.recs li{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) auto;gap:10px;align-items:baseline;font-size:14px}
+.rec-l{color:var(--muted)}
+.rec-m{padding:4px 0;min-height:0;font-size:inherit;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-n{color:var(--muted);white-space:nowrap}
+.hid-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
+@media (max-width:600px){.lib-tools select{flex:1 1 40%;min-width:0}}
+
 /* Movie nights (ui/nights.js): the planner on a movie, and the list on the Friends tab */
 .night-set{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink)}
 .night-set svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--gold)}

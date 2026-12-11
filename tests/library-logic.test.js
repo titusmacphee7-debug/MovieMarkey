@@ -2,7 +2,8 @@
 // "Did you watch it?" check-ins and the small bits of wording.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SORTS, sortFor, sortList, titleKey, findIn, applyFilter, filterCounts, hoursOf, checkIns, agoText, lengthText, CHECKIN_AFTER } from "../src/logic/library.js";
+import { SORTS, sortFor, sortList, titleKey, findIn, applyFilter, filterCounts, hoursOf, checkIns, agoText, lengthText, CHECKIN_AFTER,
+  WANT_FILTERS, filtersFor, genreCounts, byGenre, surprise, needStars, dateText } from "../src/logic/library.js";
 
 const DAY = 86400000;
 const NOW = Date.UTC(2026, 11, 11);
@@ -54,7 +55,7 @@ test("library find: every word must match the title, director or cast; accents d
 test("library filters: Loved, Reviewed, Not rated yet, This year", () => {
   const list = [mk("five", "A", {}, { r: 5, at: NOW - DAY }), mk("four", "B", {}, { r: 4, at: NOW - 500 * DAY }), mk("none", "C", {}, { at: NOW - 400 * DAY })];
   const opts = { reviews: { four: { text: "ok" } }, now: NOW };
-  assert.deepEqual(filterCounts(list, opts), { all: 3, loved: 1, reviewed: 1, unrated: 1, year: 1 });
+  assert.deepEqual(filterCounts(list, opts), { all: 3, loved: 1, reviewed: 1, low: 0, unrated: 1, month: 1, year: 1 });
   assert.deepEqual(ids(applyFilter(list, "loved", opts)), ["five"]);
   assert.deepEqual(ids(applyFilter(list, "reviewed", opts)), ["four"]);
   assert.deepEqual(ids(applyFilter(list, "unrated", opts)), ["none"]);
@@ -80,4 +81,50 @@ test("library wording: how long ago, and movie lengths", () => {
   assert.equal(lengthText(45), "45m");
   assert.equal(lengthText(null), "");
   assert.equal(hoursOf([mk("a", "A", { runtime: 90 }), mk("b", "B", { runtime: 150 }), mk("c", "C", { runtime: null })]), 4);
+});
+
+// Round 2 (NOD-426)
+test("library sort: longest first and oldest release put unknowns last", () => {
+  const list = [mk("mid", "M", { runtime: 120, year: 1990 }), mk("unknown", "U", { runtime: null, year: null }), mk("long", "L", { runtime: 200, year: 2020 }), mk("old", "O", { runtime: 90, year: 1941 })];
+  assert.deepEqual(ids(sortList(list, "long")), ["long", "mid", "old", "unknown"]);
+  assert.deepEqual(ids(sortList(list, "year-old")), ["old", "mid", "long", "unknown"]);
+  assert.ok(SORTS.watched.long && SORTS.want.long && SORTS.watched["year-old"] && SORTS.want["year-old"]);
+});
+
+test("library filters: Not for me, This month, and the Marked list's own filters", () => {
+  const list = [mk("bad", "B", {}, { r: 2, at: NOW - DAY }), mk("ok", "O", {}, { r: 2.5, at: NOW - 60 * DAY }), mk("none", "N", {}, { at: NOW - 400 * DAY })];
+  const opts = { reviews: {}, now: NOW };
+  assert.deepEqual(ids(applyFilter(list, "low", opts)), ["bad"], "2 stars or fewer; unrated is not a dislike");
+  assert.deepEqual(ids(applyFilter(list, "month", opts)), ["bad"]);
+
+  const marked = [mk("great", "G", { runtime: 150 }, { s: "want", at: NOW - DAY }), mk("quick", "Q", { runtime: 95 }, { s: "want", at: NOW - 90 * DAY }), mk("nolen", "X", { runtime: null }, { s: "want", at: NOW - 90 * DAY })];
+  const guess = { great: 4.5, quick: 3.5 };
+  const wopts = { now: NOW, guessFor: (id) => guess[id] ?? null };
+  assert.equal(filtersFor("want"), WANT_FILTERS);
+  assert.deepEqual(filterCounts(marked, wopts, WANT_FILTERS), { all: 3, match: 1, short: 1, fresh: 1 });
+  assert.deepEqual(ids(applyFilter(marked, "short", wopts, WANT_FILTERS)), ["quick"], "no length saved is not 'under 2 hours'");
+  assert.deepEqual(ids(applyFilter(marked, "match", wopts, WANT_FILTERS)), ["great"]);
+  assert.equal(applyFilter(marked, "loved", wopts, WANT_FILTERS).length, 3, "a Watched filter does nothing on Marked");
+});
+
+test("library genres: counted biggest first, and one genre can be shown alone", () => {
+  const list = [mk("a", "A", { genres: ["Drama", "Crime"] }), mk("b", "B", { genres: ["Drama"] }), mk("c", "C", { genres: ["Comedy"] }), mk("d", "D", {})];
+  assert.deepEqual(genreCounts(list), [{ name: "Drama", count: 2 }, { name: "Comedy", count: 1 }, { name: "Crime", count: 1 }]);
+  assert.deepEqual(ids(byGenre(list, "Drama")), ["a", "b"]);
+  assert.equal(byGenre(list, "").length, 4);
+});
+
+test("library: Surprise me, Give these some stars, and dates", () => {
+  const list = [mk("a", "A", {}, { r: 4, at: 5 }), mk("b", "B", {}, { at: 10 }), mk("c", "C", {}, { at: 20 }), mk("d", "D", {}, { at: 30 }), mk("e", "E", {}, { at: 40 })];
+  assert.equal(surprise(list, () => 0).movie.id, "a");
+  assert.equal(surprise(list, () => 0.999).movie.id, "e");
+  assert.equal(surprise([], () => 0.5), null);
+  assert.deepEqual(ids(needStars(list)), ["e", "d", "c"], "unrated only, newest first, 3 at most");
+  assert.deepEqual(ids(needStars(list, { skipped: { e: true } })), ["d", "c", "b"]);
+  const at = new Date(2026, 2, 3).getTime();
+  assert.equal(dateText(at, new Date(2026, 11, 11).getTime()), "Mar 3");
+  assert.equal(dateText(at, new Date(2027, 0, 5).getTime()), "Mar 3, 2026");
+  assert.equal(dateText(0, NOW), "");
+  assert.equal(agoText(NOW - 2 * DAY, NOW), "2 days ago");
+  assert.equal(agoText(NOW - 1000, NOW), "today");
 });
