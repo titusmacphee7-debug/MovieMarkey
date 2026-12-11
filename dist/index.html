@@ -561,7 +561,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     <span id="mode" class="mode"></span>
     <nav class="tabs" aria-label="Main">
       <a href="#home" data-tab="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span><b id="inbox-badge" class="nbadge" hidden></b></a>
-      <a href="#search" data-tab="search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></a>
+      <a href="#search" data-tab="search" title="Search (shortcut: /)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search</span></a>
       <a href="#library" data-tab="library"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1"/><rect x="10" y="4" width="5" height="16" rx="1"/><path d="M17.5 5l3.5 14.5"/></svg><span>Library</span></a>
       <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
@@ -13850,6 +13850,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return false;
   }
 
+  // src/ui/shortcuts.js
+  function isTyping(el) {
+    return Boolean(el?.closest?.("input, textarea, select, [contenteditable]"));
+  }
+  function shortcutKey(ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return "";
+    const key = String(ev.key || "").toLowerCase();
+    return key === "/" || key === "m" ? key : "";
+  }
+
   // src/v2/friend-link.js
   var ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   var isAccountId = (v) => typeof v === "string" && ACCOUNT_ID.test(v);
@@ -14186,6 +14196,14 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }, 170);
     };
     const ratedCount = () => Object.values(store2.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
+    const setStatus = (id, status, msg = status === "want" ? "Marked it!" : status === "watched" ? "Nice. Now rate it." : "") => {
+      if (!did(store2.setStatus(id, status || null), msg)) return;
+      if (status === "want") {
+        ui2.flip = id;
+        play("mark");
+        hop();
+      } else play(status === "watched" ? "star" : "click");
+    };
     const actions = {
       close,
       privacy: () => {
@@ -14497,14 +14515,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         return;
       }
       if (d.status !== void 0) {
-        const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
-        if (did(store2.setStatus(d.id, d.status || null), msg)) {
-          if (d.status === "want") {
-            ui2.flip = d.id;
-            play("mark");
-            hop();
-          } else play(d.status === "watched" ? "star" : "click");
-        }
+        setStatus(d.id, d.status);
         return;
       }
       if (d.rate !== void 0) {
@@ -14678,7 +14689,27 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }
     });
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && (ui2.sheet || ui2.privacy || ui2.starter || ui2.settings || ui2.profileEdit)) close();
+      const panel2 = ui2.privacy || ui2.starter || ui2.settings || ui2.profileEdit;
+      if (ev.key === "Escape" && (ui2.sheet || panel2)) {
+        close();
+        return;
+      }
+      const key = shortcutKey(ev);
+      if (key === "/" && !panel2 && !ui2.signIn) {
+        ev.preventDefault();
+        if (ui2.sheet) {
+          cancelClose();
+          reallyClose();
+        }
+        ui2.focusSearch = true;
+        if (ui2.tab === "search") render2();
+        else location.hash = "#search";
+      }
+      if (key === "m" && ui2.sheet) {
+        const now = store2.state.me.entries[ui2.sheet]?.s;
+        if (now === "watched") toast2("You've already watched this one");
+        else setStatus(ui2.sheet, now === "want" ? "" : "want", now === "want" ? "Unmarked" : void 0);
+      }
     });
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side [data-action='close']")) close();
@@ -15508,7 +15539,7 @@ Reply with JSON only: {"summary": "..."}`;
 
     <div class="status">
       <button class="btn ${status === "watched" ? "pri" : ""}" data-status="watched" data-id="${esc(id)}" aria-pressed="${status === "watched"}">${status === "watched" ? "\u2713 Watched" : "Watched"}</button>
-      <button class="btn ${status === "want" ? "pri" : ""} ${ui2.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
+      <button class="btn ${status === "want" ? "pri" : ""} ${ui2.flip === id ? "flip" : ""}" data-status="want" data-id="${esc(id)}" aria-pressed="${status === "want"}" aria-keyshortcuts="M" title="Shortcut: M">${status === "want" ? "\u2713 Marked" : "Mark it"}</button>
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener">${ICONS.play}<span>Where to watch</span></a>
     </div>
     ${status ? `<button class="link" data-status="" data-id="${esc(id)}">Remove from my lists</button>` : ctx2.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>` : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}
@@ -15880,6 +15911,8 @@ Reply with JSON only: {"summary": "..."}`;
     // { id, r }: stars to pop after a rating
     flip: null,
     // movie id whose Mark it button just flipped
+    focusSearch: false,
+    // "/" was pressed: put the cursor in the search box on the next draw
     starter: null,
     // the taste starter being edited: { love, skip, era }
     profileEdit: null,
@@ -15991,6 +16024,14 @@ Reply with JSON only: {"summary": "..."}`;
     const view = $("#view");
     view.dataset.tab = ui.tab;
     replaceKeeping(view, main);
+    if (ui.focusSearch && ui.tab === "search") {
+      ui.focusSearch = false;
+      const q2 = $("#q");
+      if (q2) {
+        q2.focus();
+        q2.select();
+      }
+    }
     updateRails();
     const key = `${ui.tab}:${ui.friend || ""}`;
     if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {

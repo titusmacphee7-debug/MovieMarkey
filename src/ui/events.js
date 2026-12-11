@@ -11,6 +11,7 @@ import { popcorn } from "./confetti.js";
 import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
+import { shortcutKey } from "./shortcuts.js";
 import { friendLinkFor } from "../v2/friend-link.js";
 import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
@@ -62,6 +63,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     closeTimer = setTimeout(() => { closeTimer = null; document.querySelector("#sheet").classList.remove("out"); reallyClose(); }, 170);
   };
   const ratedCount = () => Object.values(store.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
+  // Putting a movie on a list: "watched", "want" (Marked) or "" (neither).
+  const setStatus = (id, status, msg = status === "want" ? "Marked it!" : status === "watched" ? "Nice. Now rate it." : "") => {
+    if (!did(store.setStatus(id, status || null), msg)) return;
+    if (status === "want") { ui.flip = id; play("mark"); hop(); } else play(status === "watched" ? "star" : "click");
+  };
 
   const actions = {
     close,
@@ -255,13 +261,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       return;
     }
     if (d.open !== undefined) { ev.preventDefault(); open(d.open, t); return; }
-    if (d.status !== undefined) {
-      const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
-      if (did(store.setStatus(d.id, d.status || null), msg)) {
-        if (d.status === "want") { ui.flip = d.id; play("mark"); hop(); } else play(d.status === "watched" ? "star" : "click");
-      }
-      return;
-    }
+    if (d.status !== undefined) { setStatus(d.id, d.status); return; }
     if (d.rate !== undefined) {
       const r = Number(d.rate);
       const before = ratedCount();
@@ -383,8 +383,26 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       if (hit) { ev.target.value = ""; render(); }
     }
   });
+  // Keyboard shortcuts. ui/shortcuts.js decides which key presses count (none while typing).
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter || ui.settings || ui.profileEdit)) close();
+    const panel = ui.privacy || ui.starter || ui.settings || ui.profileEdit;
+    if (ev.key === "Escape" && (ui.sheet || panel)) { close(); return; }
+    const key = shortcutKey(ev);
+    // "/" jumps to the search box. An open movie closes first; a panel like Settings
+    // stays put, so choices you haven't saved in it aren't thrown away.
+    if (key === "/" && !panel && !ui.signIn) {
+      ev.preventDefault(); // without this, the "/" itself lands in the search box
+      if (ui.sheet) { cancelClose(); reallyClose(); }
+      ui.focusSearch = true; // app.js puts the cursor in the box once Search is drawn
+      if (ui.tab === "search") render(); else location.hash = "#search";
+    }
+    // "M" Marks the open movie; M again unmarks it. A movie you've watched is left
+    // alone, because moving it back to Marked would wipe its rating.
+    if (key === "m" && ui.sheet) {
+      const now = store.state.me.entries[ui.sheet]?.s;
+      if (now === "watched") toast("You've already watched this one");
+      else setStatus(ui.sheet, now === "want" ? "" : "want", now === "want" ? "Unmarked" : undefined);
+    }
   });
   // Closing from inside the sidebar (the ✕ and the backdrop) goes through the same close.
   document.addEventListener("click", (ev) => {
