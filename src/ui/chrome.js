@@ -6,15 +6,17 @@ import { isTyping } from "./shortcuts.js";
 import { panelOpen } from "./closing.js";
 import { bindPanelFocus } from "./panel-focus.js";
 
-const TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
+const TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", stats: "Stats" };
 
 // What the browser tab says: "Search · MovieMarkey". With several tabs open, or in your
 // history, you can tell which MovieMarkey page is which.
 //   waiting  how many things are waiting for you (inbox + friend requests): "(2) Home · MovieMarkey",
 //            so a tab left open in the background shows there's something new
 //   friend   the friend whose page is open: "Sam · Friends · MovieMarkey"
-export function pageTitle(ui, { waiting = 0, friend = "" } = {}) {
+//   person   the actor or director whose page is open: "Christopher Nolan · MovieMarkey"
+export function pageTitle(ui, { waiting = 0, friend = "", person = "" } = {}) {
   if (ui.signIn) return "Sign in · MovieMarkey";
+  if (ui.tab === "person") return `${waiting > 0 ? `(${waiting}) ` : ""}${person ? `${person} · ` : ""}MovieMarkey`;
   const base = TAB_NAMES[ui.tab] ? `${TAB_NAMES[ui.tab]} · MovieMarkey` : "MovieMarkey";
   return `${waiting > 0 ? `(${waiting}) ` : ""}${friend && ui.tab === "friends" ? `${friend} · ` : ""}${base}`;
 }
@@ -120,7 +122,8 @@ export function bindChrome({ ui, toast }) {
     if (ui.sheet || ui.signIn) return;
     const n = (id) => { const b = $(id); return b && !b.hidden ? Number(b.textContent) || 0 : 0; };
     const friend = ui.friend ? $("#view .fhead h2")?.textContent || "" : "";
-    const title = pageTitle(ui, { waiting: n("#inbox-badge") + n("#friends-badge"), friend });
+    const person = ui.tab === "person" ? $("#pp-name")?.textContent || "" : ""; // an actor's or director's page is named after them
+    const title = pageTitle(ui, { waiting: n("#inbox-badge") + n("#friends-badge"), friend, person });
     if (document.title !== title) document.title = title;
   };
   try { if (view) new MutationObserver(nameTab).observe(view, { childList: true }); } catch { /* very old browser: plain names */ }
