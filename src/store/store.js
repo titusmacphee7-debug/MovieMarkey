@@ -467,6 +467,33 @@ export function createStore(chooseAdapter) {
       return { ok: true, reviews: saved };
     },
 
+    // Import from Letterboxd (logic/letterboxd.js made the plan; this saves it).
+    // The movies are one save. Reviews are saved one at a time, so `onProgress(done, total)`
+    // lets the screen show how far along it is. Returns how many reviews were saved and
+    // which movies they were for (so Undo can take exactly those back).
+    //
+    // If you do this: stop at the first review that fails and say nothing
+    // Then this happens: the screen says "done" with half the reviews missing. So it stops,
+    // and tells the caller how many made it.
+    async importReviews(list, onProgress = () => {}) {
+      if (!canChange()) return { ok: false, saved: [] };
+      const saved = [];
+      let ok = true;
+      for (const { movieId, review: raw } of list) {
+        const review = validateReview(raw);
+        if (!isSafeId(movieId) || !review || state.myReviews[movieId] || state.me.entries[movieId]?.s !== "watched") { onProgress(saved.length, list.length); continue; }
+        pendingReviews[movieId] = review;
+        try { await retryOnce(() => adapter.saveReview(state.meId, movieId, review)); }
+        catch (e) { delete pendingReviews[movieId]; problem(e); ok = false; break; }
+        state.myReviews = { ...state.myReviews, [movieId]: review };
+        delete pendingReviews[movieId];
+        saved.push(movieId);
+        onProgress(saved.length, list.length);
+      }
+      emit();
+      return { ok, saved };
+    },
+
     // v2: real movie posters, shared by everyone.
     // loadPosters() reads every poster anyone has looked up, once, when the page opens.
     // askPosters() is called with the movies just drawn on screen that have none yet: the
