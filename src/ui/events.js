@@ -436,7 +436,6 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (ui.profileEdit && t.id === "pe-favq") { ui.profileEdit.favQuery = t.value; render(); }
   });
   document.addEventListener("change", (ev) => {
-    if (ev.target.id === "sort") { ui.sort = ev.target.value; render(); }
     if (ev.target.id === "search-sort") { ui.searchSort = ev.target.value; render(); }
     if (ev.target.id === "person-input") {
       // Only names that exist in the movie list can be added.
