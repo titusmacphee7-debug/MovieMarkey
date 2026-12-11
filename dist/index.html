@@ -37,7 +37,7 @@ p{margin:6px 0}
 img{max-width:100%}
 /* The page's own colours for dragging over text, and for scrollbars (instead of the browser's grey ones). */
 ::selection{background:var(--red);color:#fff}
-html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
+html{scrollbar-color:var(--t-edge,#6b4254) var(--bg);-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #view:focus{outline:none}
@@ -48,32 +48,32 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Header: a red marquee band with a row of bulbs along the bottom */
-.top{position:sticky;top:0;z-index:20;background:var(--red-d) linear-gradient(180deg,var(--red),var(--red-d));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
-.top::after{content:"";display:block;height:10px;background:radial-gradient(circle,#ffe7a3 0 2.6px,#ffd23f55 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,#7d1224}
+.top{position:sticky;top:0;z-index:20;background:var(--t-head,var(--red-d) linear-gradient(180deg,var(--red),var(--red-d)));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
+.top::after{content:"";display:block;height:10px;background:radial-gradient(circle,var(--t-bulb,#ffe7a3) 0 2.6px,var(--t-g-mid,#ffd23f55) 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,var(--t-strip,#7d1224)}
 .top .in{display:flex;align-items:center;gap:12px;padding:6px max(var(--g),env(safe-area-inset-right,0px)) 6px max(var(--g),env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
-.brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:#fff7e6;text-shadow:0 0 12px #ffd23f66}
+.brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:var(--t-brand,#fff7e6);text-shadow:0 0 12px var(--t-g-glow,#ffd23f66)}
 .brand .markey{width:26px;height:32px;filter:drop-shadow(0 1px 0 #0005)}
-.mode{font-size:13px;color:#ffe3e6;white-space:nowrap}
-.priv{margin-left:auto;color:#ffe3e6;font-size:14px}
+.mode{font-size:13px;color:var(--t-head-ink,#ffe3e6);white-space:nowrap}
+.priv{margin-left:auto;color:var(--t-head-ink,#ffe3e6);font-size:14px}
 
 /* Tabs: a bar at the bottom on phones, in the header on wider screens */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--t-bar,#1a0d14f2);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
 .tabs a{transition:color .15s,background .15s,transform .1s}
 .tabs a:active{transform:scale(.94)}
 .tabs a[aria-current=page]{color:var(--gold)}
 /* Phones: a small lit strip on the top edge of the bar, above the tab you're on. */
-@media (max-width:759px){.tabs a[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px #ffd23f99}}
+@media (max-width:759px){.tabs a[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px var(--t-g-glow,#ffd23f99)}}
 .tabs a[aria-current=page] svg{stroke:var(--gold)}
 .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
 @media (min-width:760px){
   body{padding-bottom:24px}
   .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
-  .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
+  .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:var(--t-head-ink,#ffe3e6)}
   .tabs a svg{width:18px;height:18px}
-  .tabs a:hover{background:#0000001f;color:#fff}
-  .tabs a[aria-current=page]{background:#0003;color:#fff}
+  .tabs a:hover{background:var(--t-tab-h,#0000001f);color:#fff}
+  .tabs a[aria-current=page]{background:var(--t-tab-on,#0003);color:#fff}
   .nbadge{position:static}
 }
 @media (max-width:420px){.mode{display:none}}
@@ -109,7 +109,7 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 .offline[hidden]{display:none}
 /* The first second: grey shapes where the billboard and rows will be, instead of a line of text. */
 .skel{padding-top:8px}
-.skel-hero,.skel-h,.skel-row i{background:linear-gradient(100deg,#21131b 40%,#33202b 50%,#21131b 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
+.skel-hero,.skel-h,.skel-row i{background:linear-gradient(100deg,var(--t-sk1,#21131b) 40%,var(--t-sk2,#33202b) 50%,var(--t-sk1,#21131b) 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
 .skel-hero{height:min(52vh,460px);margin:0 calc(-1 * var(--g));border-radius:0}
 .skel-h{width:min(240px,50%);height:24px;margin:28px 0 14px}
 .skel-row{display:flex;gap:clamp(8px,1vw,14px);overflow:hidden}
@@ -122,7 +122,7 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 @media (min-width:760px){#toast{bottom:28px}}
 
 /* "Back to top": shows once you're a few screens down. Phones: above the tab bar. Hidden while a panel is open. */
-.totop{position:fixed;z-index:25;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:#1a0d14f2;color:var(--ink);cursor:pointer;box-shadow:0 6px 18px #0008;animation:totop-in .18s ease}
+.totop{position:fixed;z-index:25;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--t-bar,#1a0d14f2);color:var(--ink);cursor:pointer;box-shadow:0 6px 18px #0008;animation:totop-in .18s ease}
 .totop[hidden],body.no-scroll .totop,body.signed-out .totop{display:none}
 .totop:hover{background:var(--raised);border-color:var(--gold);color:var(--gold)}
 @keyframes totop-in{from{opacity:0;transform:translateY(8px)}}
@@ -147,10 +147,10 @@ html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 
 /* Buttons, chips, form fields */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--raised);font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
-.btn:hover{border-color:#6b3d4f}
+.btn:hover{border-color:var(--t-edge,#6b3d4f)}
 .btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
-.btn.pri:hover{background:#ff4450}
+.btn.pri:hover{background:var(--t-pri-h,#ff4450)}
 .btn.ghost{background:none}
 .btn.sm{min-height:40px;padding:8px 14px;font-size:15px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -243,7 +243,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hero-t.m{font-size:clamp(40px,4.8vw,78px)}
 .hero-t.s{font-size:clamp(32px,3.6vw,58px);line-height:.95}
 .hero-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:18px 0 0;font-size:17px;color:#f6e7ec}
-.hero-meta .fit{font-size:18px;padding:2px 10px;border-radius:999px;background:#ffd23f1f;border:1px solid #ffd23f55}
+.hero-meta .fit{font-size:18px;padding:2px 10px;border-radius:999px;background:var(--t-g-soft,#ffd23f1f);border:1px solid var(--t-g-mid,#ffd23f55)}
 .hero-by{margin:8px 0 0;color:var(--muted);font-size:15px;max-width:62ch}
 .hero-why{position:relative;display:inline-block;margin:18px 0 0;background:var(--ink);color:#1b0b10;font-weight:700;font-size:16px;padding:9px 16px;border-radius:16px 16px 16px 4px;box-shadow:0 6px 24px #0006}
 .hero-btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
@@ -320,8 +320,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .rail-btn{position:absolute;z-index:3;top:14px;height:calc(clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px) * 1.5);width:max(var(--g),48px);display:none;place-items:center;border:0;padding:0;color:#fff;cursor:pointer;opacity:0;transition:opacity .2s}
 .rail-btn svg{width:34px;height:34px;stroke-width:2.6;transition:transform .15s}
 .rail-btn:hover svg{transform:scale(1.25)}
-.rail-btn.prev{left:0;background:linear-gradient(90deg,#140a10f2,#140a1000)}
-.rail-btn.next{right:0;background:linear-gradient(270deg,#140a10f2,#140a1000)}
+.rail-btn.prev{left:0;background:linear-gradient(90deg,var(--t-fade,#140a10f2),var(--t-fade0,#140a1000))}
+.rail-btn.next{right:0;background:linear-gradient(270deg,var(--t-fade,#140a10f2),var(--t-fade0,#140a1000))}
 @media (hover:hover) and (pointer:fine){
   .rail-btn{display:grid}
   .rail:hover .rail-btn{opacity:1}
@@ -351,7 +351,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
    - keyboard: a focused poster grows like a pointed-at one, and the row's arrows show
    - the quick buttons on a poster say what they do at once, instead of after the browser's slow tooltip */
 .bb-dot{position:relative}
-.bb-dot.on::before{background:#ffd23f4d}
+.bb-dot.on::before{background:var(--t-g-mid,#ffd23f4d)}
 .bb-dot.on::after{content:"";position:absolute;left:10px;top:10px;height:8px;width:calc(8px + 14px * var(--p,1));border-radius:999px;background:var(--gold);transition:width .5s linear}
 .bb-slide .hero-txt{transform:translateY(14px);transition:transform 0s .7s}
 .bb-slide.on .hero-txt{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
@@ -454,14 +454,14 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .rec .note{display:block;width:auto;max-width:none;margin:4px 0 0;background:none;border:0;padding:0;font-size:15px}
 .replies{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:14px;line-height:1.4}
 .replies li{background:var(--raised);border-radius:10px;padding:6px 10px;overflow-wrap:anywhere}
-.replies li.mine{background:#3a1220}
+.replies li.mine{background:var(--t-warm,#3a1220)}
 .replies b{color:var(--gold)}
 .replies .link{font-size:12px;margin-left:6px;min-height:0;padding:4px 0}
 .reply{display:flex;gap:8px;margin-top:10px}
 .reply input{flex:1;min-width:0}
 .turn{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--red);color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
-.ask{margin-top:clamp(28px,3vw,44px);padding:6px clamp(16px,2vw,28px) 22px;background:linear-gradient(135deg,#3a1220,var(--surface) 60%);border:1px solid var(--line);border-radius:18px}
-.addbox{margin-top:18px;padding:16px;background:var(--surface);border:1px dashed #6b3d4f;border-radius:14px}
+.ask{margin-top:clamp(28px,3vw,44px);padding:6px clamp(16px,2vw,28px) 22px;background:linear-gradient(135deg,var(--t-warm,#3a1220),var(--surface) 60%);border:1px solid var(--line);border-radius:18px}
+.addbox{margin-top:18px;padding:16px;background:var(--surface);border:1px dashed var(--t-edge,#6b3d4f);border-radius:14px}
 .av{width:44px;height:44px;border-radius:50%;flex:none;background:var(--raised);object-fit:cover}
 .av.lg{width:64px;height:64px}
 .mcol{display:flex;flex-direction:column;align-items:flex-end;text-align:right;max-width:40%}
@@ -551,7 +551,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .stat b{display:block;font:800 clamp(26px,6vw,40px)/1 var(--disp);color:var(--gold)}
 .stat span{font-size:13px;color:var(--muted)}
 @media (max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.style-card{margin-top:12px;background:linear-gradient(135deg,#3a1220,var(--surface));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.style-card{margin-top:12px;background:linear-gradient(135deg,var(--t-warm,#3a1220),var(--surface));border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .style{font:800 28px/1.05 var(--disp);margin:0}
 .summary{font-size:17px;margin:10px 0 6px;padding-left:12px;border-left:3px solid var(--gold)}
 .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:12px;margin-top:12px}
@@ -622,9 +622,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 @media (max-width:759px){.status a.btn{grid-column:1/-1}}
 .blk{border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
 .stars{display:flex;align-items:center;gap:0;flex-wrap:wrap}
-.star{position:relative;width:42px;height:46px;display:grid;place-items:center;font-size:36px;line-height:1;color:#4f3240}
+.star{position:relative;width:42px;height:46px;display:grid;place-items:center;font-size:36px;line-height:1;color:var(--t-dim,#4f3240)}
 .star.full{color:var(--gold)}
-.star.half{background:linear-gradient(90deg,var(--gold) 50%,#4f3240 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.star.half{background:linear-gradient(90deg,var(--gold) 50%,var(--t-dim,#4f3240) 50%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .star button{position:absolute;top:0;bottom:0;width:50%;padding:0;border:0;background:none;cursor:pointer}
 .star button:first-of-type{left:0}
 .star button:last-of-type{right:0}
@@ -717,7 +717,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .sec-tools{display:flex;align-items:center;gap:12px}
 .sub-h{margin-top:20px}
 .sub-h .h3{margin:0}
-.invited{display:flex;gap:16px;align-items:center;margin-top:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#3b1a22,#2a1822);border:1px solid var(--gold);box-shadow:0 0 0 4px #ffd23f1a}
+.invited{display:flex;gap:16px;align-items:center;margin-top:16px;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--t-warm,#3b1a22),var(--raised));border:1px solid var(--gold);box-shadow:0 0 0 4px var(--t-g-soft,#ffd23f1a)}
 .invited strong{font-size:19px}
 .invited .btns{margin-top:10px}
 .search.small{display:block;max-width:420px;margin-bottom:6px}
@@ -819,20 +819,20 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
    If you do this: make the posters or the big number taller on phones
    Then this happens: the card grows past one screen and a screenshot cuts the bottom off. */
-.recap{position:relative;margin:4px 0 8px;border-radius:20px;overflow:hidden;border:1px solid #7d1224;background:radial-gradient(90% 70% at 0% 0%,#6a1028 0%,transparent 60%),radial-gradient(70% 80% at 100% 100%,#40101f 0%,transparent 65%),#12070c;box-shadow:0 16px 44px #0009}
-.recap::before,.recap::after{content:"";display:block;height:14px;background:radial-gradient(circle,#ffe7a3 0 2.8px,#ffd23f55 3.8px,transparent 5px) 0 50%/20px 14px repeat-x,#7d1224}
+.recap{position:relative;margin:4px 0 8px;border-radius:20px;overflow:hidden;border:1px solid var(--t-strip,#7d1224);background:radial-gradient(90% 70% at 0% 0%,var(--t-rc1,#6a1028) 0%,transparent 60%),radial-gradient(70% 80% at 100% 100%,var(--t-rc2,#40101f) 0%,transparent 65%),var(--t-deep,#12070c);box-shadow:0 16px 44px #0009}
+.recap::before,.recap::after{content:"";display:block;height:14px;background:radial-gradient(circle,var(--t-bulb,#ffe7a3) 0 2.8px,var(--t-g-mid,#ffd23f55) 3.8px,transparent 5px) 0 50%/20px 14px repeat-x,var(--t-strip,#7d1224)}
 .recap-h{padding:14px clamp(14px,3vw,36px) 0}
 .recap-eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
 .recap-t{margin:0;font:900 clamp(38px,6.2vw,84px)/.88 var(--disp);text-transform:uppercase;letter-spacing:.005em;text-shadow:0 4px 24px #0008}
-.recap-t b{color:var(--gold);text-shadow:0 0 26px #ffd23f73}
+.recap-t b{color:var(--gold);text-shadow:0 0 26px var(--t-g-glow,#ffd23f73)}
 .recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px clamp(12px,3vw,36px) 2px}
-.recap-card{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#1f1119d9;border:1px solid #ffffff1f;border-radius:16px;padding:12px 14px;container-type:inline-size}
+.recap-card{display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--t-rc-card,#1f1119d9);border:1px solid #ffffff1f;border-radius:16px;padding:12px 14px;container-type:inline-size}
 .recap-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1}
 .recap-k{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 .recap-s{font-size:13.5px;line-height:1.35;color:var(--muted)}
-.recap-big{font:900 clamp(64px,13vw,150px)/.8 var(--disp);color:var(--gold);text-shadow:0 0 36px #ffd23f4d;margin-bottom:6px}
+.recap-big{font:900 clamp(64px,13vw,150px)/.8 var(--disp);color:var(--gold);text-shadow:0 0 36px var(--t-g-mid,#ffd23f4d);margin-bottom:6px}
 .recap-count .recap-col{flex:none}
-.recap-genre{background:linear-gradient(155deg,color-mix(in oklab,var(--gc) 88%,#000),color-mix(in oklab,var(--gc) 32%,#12070c));border-color:#ffffff33}
+.recap-genre{background:linear-gradient(155deg,color-mix(in oklab,var(--gc) 88%,#000),color-mix(in oklab,var(--gc) 32%,var(--t-deep,#12070c)));border-color:#ffffff33}
 .recap-genre .recap-k,.recap-genre .recap-s{color:#ffffffd9}
 /* The genre name always fits on one line: --n is how many letters it has. */
 .recap-word{font:900 min(88px,calc(100cqw / (var(--n,8) * .54)))/.95 var(--disp);text-transform:uppercase;white-space:nowrap;text-shadow:0 3px 14px #0007}
@@ -847,7 +847,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .recap-gap{padding:2px 10px;border-radius:999px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700}
 .recap-f{display:flex;align-items:center;gap:7px;margin:0;padding:8px clamp(14px,3vw,36px) 10px;font-size:12.5px;color:var(--muted)}
 .recap-f .markey{flex:none;width:16px;height:20px}
-.recap-f b{font:900 19px/1 var(--disp);letter-spacing:.01em;color:#fff7e6}
+.recap-f b{font:900 19px/1 var(--disp);letter-spacing:.01em;color:var(--t-brand,#fff7e6)}
 .recap-f span{margin-left:auto;text-align:right}
 .recap-tip{margin:0 0 14px}
 .recap-wait{margin-bottom:18px}
@@ -977,11 +977,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .night-pick legend{float:left;width:100%}
 .form label.night-friend{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 8px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer}
 .form label.night-friend input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gold)}
-.night-friend:has(input:checked){border-color:var(--gold);background:#ffd23f1f}
+.night-friend:has(input:checked){border-color:var(--gold);background:var(--t-g-soft,#ffd23f1f)}
 .night-friend .av{width:26px;height:26px;font-size:13px}
 .nights{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
 .night{display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
-.night.new{border-color:var(--gold);box-shadow:0 0 0 4px #ffd23f1a}
+.night.new{border-color:var(--gold);box-shadow:0 0 0 4px var(--t-g-soft,#ffd23f1a)}
 .night .poster.sm{width:92px}
 .night-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .night-when{display:flex;align-items:center;gap:8px;margin:0;color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.02em}
@@ -991,7 +991,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .guests{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
 .guest{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);font-size:14px}
 .guest .av{width:26px;height:26px;font-size:13px}
-.guest.going{border-color:#ffd23f80}
+.guest.going{border-color:var(--t-g-glow,#ffd23f80)}
 .guest.no{opacity:.6}
 .night-chat{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .says-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px;max-height:220px;overflow-y:auto}
@@ -1034,7 +1034,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
    rating you're about to give. Phones have no pointer, so this is skipped there. */
 @media (hover:hover){
   .sheet .stars:has(.star:hover) .star{background:none;color:var(--gold)}
-  .sheet .stars .star:hover ~ .star{color:#4f3240}
+  .sheet .stars .star:hover ~ .star{color:var(--t-dim,#4f3240)}
   .sheet .star{transition:transform .12s}
   .sheet .star:hover{transform:scale(1.12)}
 }
@@ -1095,6 +1095,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 
+<<<<<<< HEAD
 /* Import from Letterboxd (ui/letterboxd.js): a full screen of its own, over everything.
    Phones: the whole screen. Bigger screens: a wide card in the middle, the page dimmed behind.
 
@@ -1304,7 +1305,141 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 /* No mouse, or a small screen: no layer at all, whatever the script thinks. */
 @media (hover:none),(max-width:759px){#hp-layer{display:none}}
 @media (forced-colors:active){.hp{border:1px solid CanvasText}.hp-btn,.hp-play,.hp-stop{border-color:ButtonText}}
+=======
+/* THEMES: the looks you can pick in Settings (the list is logic/themes.js).
+
+   How it works: every colour in the other style files is a variable (--bg, --red, --gold,
+   and the --t-... ones, which carry the classic colour as their fallback). A theme is just
+   a block below that gives those variables new values. ui/prefs.js puts the chosen theme's
+   name on the page as <html data-skin="...">.
+
+   The classic look, Marquee, has NO block here: picking it removes data-skin, and the page
+   uses the original colours.
+
+   If you do this: write a colour straight into a rule (background:#3a1220)
+   Then this happens: that piece stays plum in every theme. Use a variable instead.
+
+   If you do this: name the attribute data-theme
+   Then this happens: it clashes with Claude's own page, which sets data-theme for light/dark. */
+
+/* ---------- Midnight: pure black, one bold red ---------- */
+:root[data-skin=midnight]{
+  --bg:#0b0b0b;--surface:#161616;--raised:#232323;--line:#383838;--ink:#f5f5f5;--muted:#b9b9b9;
+  --red:#e50914;--red-d:#b00710;--gold:#f5c518;
+  --t-pri-h:#f6222c;--t-edge:#5c5c5c;--t-bar:#0b0b0bf2;--t-sk1:#171717;--t-sk2:#262626;
+  --t-head:linear-gradient(180deg,#000,#0b0b0b);--t-head-ink:#e5e5e5;--t-brand:#e50914;
+  --t-tab-h:#ffffff1a;--t-tab-on:#ffffff24;
+  --t-warm:#2a0d10;--t-dim:#4a4a4a;--t-deep:#050505;--t-strip:#b00710;--t-bulb:#fff1c2;
+  --t-rc1:#5c0a10;--t-rc2:#2b0709;--t-rc-card:#161616d9;--t-fade:#0b0b0bf2;--t-fade0:#0b0b0b00;
+  --t-g-soft:#f5c5181f;--t-g-mid:#f5c51855;--t-g-glow:#f5c51880;
+}
+/* A plain black bar with a thin red line under it, and the name in red. No bulbs. */
+:root[data-skin=midnight] .top::after{height:2px;background:var(--red)}
+:root[data-skin=midnight] .brand span{text-shadow:none}
+
+/* ---------- Noir: black and white, with one red ---------- */
+:root[data-skin=noir]{
+  --bg:#101011;--surface:#19191a;--raised:#262628;--line:#3d3d41;--ink:#f2efe8;--muted:#bbb8b0;
+  --red:#b3121f;--red-d:#7d0c16;--gold:#e9e2d0;
+  --t-pri-h:#cf1a29;--t-edge:#66666b;--t-bar:#101011f2;--t-sk1:#1a1a1b;--t-sk2:#2a2a2c;
+  --t-head:linear-gradient(180deg,#19191a,#0c0c0d);--t-head-ink:#dedbd3;--t-brand:#f2efe8;
+  --t-tab-h:#ffffff1a;--t-tab-on:#ffffff24;
+  --t-warm:#2b2b2e;--t-dim:#4b4b50;--t-deep:#08080a;--t-strip:#000;--t-bulb:#f2efe8;
+  --t-rc1:#3a3a3e;--t-rc2:#232326;--t-rc-card:#19191ad9;--t-fade:#101011f2;--t-fade0:#10101100;
+  --t-g-soft:#e9e2d01f;--t-g-mid:#e9e2d055;--t-g-glow:#e9e2d066;
+}
+/* The strip under the header is a film edge: a row of sprocket holes. */
+:root[data-skin=noir] .top::after{height:12px;background:linear-gradient(90deg,transparent 0 5px,#e9e2d0 5px 13px,transparent 13px) 0 50%/18px 6px repeat-x,#000}
+:root[data-skin=noir] .brand span{text-shadow:none;letter-spacing:.04em}
+/* Posters are black and white until you point at one (or reach it with Tab). An open
+   movie is always in full colour: that's the moment the film starts.
+   If you do this: put the filter on the whole page instead of on posters
+   Then this happens: the red buttons and Markey go grey too, and the one-red-thing idea is lost. */
+:root[data-skin=noir] .poster,:root[data-skin=noir] .hero-bg{filter:grayscale(1) contrast(1.06);transition:filter .3s ease,transform .12s ease}
+:root[data-skin=noir] .poster:hover,:root[data-skin=noir] .poster:focus-visible,:root[data-skin=noir] .card:hover .poster,:root[data-skin=noir] .card:focus-within .poster,:root[data-skin=noir] .sheet .poster,:root[data-skin=noir] .hero:hover .poster{filter:none}
+
+/* ---------- Neon: an 80s arcade after dark ---------- */
+:root[data-skin=neon]{
+  --bg:#0e0820;--surface:#17102e;--raised:#24153f;--line:#3f2b6b;--ink:#f4edff;--muted:#c5b6ea;
+  --red:#e0218a;--red-d:#a3127a;--gold:#41e8f5;
+  --t-pri-h:#f43aa0;--t-edge:#6a4bb0;--t-bar:#130a2af2;--t-sk1:#191033;--t-sk2:#2a1a4d;
+  --t-head:linear-gradient(100deg,#2a0c5c,#6a1379 55%,#b3157f);--t-head-ink:#f6e3ff;--t-brand:#fff;
+  --t-tab-h:#0000002e;--t-tab-on:#00000052;
+  --t-warm:#3a1150;--t-dim:#43306e;--t-deep:#090515;--t-strip:#2a0c5c;--t-bulb:#d4fbff;
+  --t-rc1:#6a1379;--t-rc2:#1c2a7a;--t-rc-card:#17102ed9;--t-fade:#0e0820f2;--t-fade0:#0e082000;
+  --t-g-soft:#41e8f51f;--t-g-mid:#41e8f555;--t-g-glow:#41e8f580;
+}
+/* A glowing tube of light under the header, and the name lit like a sign. */
+:root[data-skin=neon] .top::after{height:3px;background:linear-gradient(90deg,#41e8f5,#ff5fc0 50%,#41e8f5);box-shadow:0 0 14px #41e8f5cc,0 0 4px #fff}
+:root[data-skin=neon] .brand span{text-shadow:0 0 6px #ff9bd8,0 0 18px #ff2fa6,0 0 34px #e0218a}
+:root[data-skin=neon] h2{text-shadow:0 0 22px #e0218a59}
+:root[data-skin=neon] .tabs a[aria-current=page] svg{filter:drop-shadow(0 0 5px #41e8f5aa)}
+
+/* ---------- Emerald City: green velvet and brass ---------- */
+:root[data-skin=emerald]{
+  --bg:#07130f;--surface:#0e1f19;--raised:#16302a;--line:#28493f;--ink:#f3efdf;--muted:#b7c6ba;
+  --red:#0e8a5f;--red-d:#0a5e44;--gold:#e8c468;
+  --t-pri-h:#12a36f;--t-edge:#3f6f60;--t-bar:#0a1a15f2;--t-sk1:#0f211b;--t-sk2:#1a362e;
+  --t-head:linear-gradient(180deg,#0f6a4b,#094533);--t-head-ink:#e2f2e6;--t-brand:#fbf3d6;
+  --t-tab-h:#0000001f;--t-tab-on:#00000038;
+  --t-warm:#12382c;--t-dim:#2e4c42;--t-deep:#040d0a;--t-strip:#052a1f;--t-bulb:#fff0bd;
+  --t-rc1:#0f5a41;--t-rc2:#3b3110;--t-rc-card:#0e1f19d9;--t-fade:#07130ff2;--t-fade0:#07130f00;
+  --t-g-soft:#e8c4681f;--t-g-mid:#e8c46855;--t-g-glow:#e8c46880;
+}
+
+/* Every theme: asking the device for more contrast still brightens quiet text and lines. */
+@media (prefers-contrast:more){
+  :root[data-skin]{--muted:var(--ink);--line:var(--t-edge)}
+}
+/* Switching looks: the colours melt from one to the next instead of snapping.
+   ui/prefs.js adds "skin-fade" for a moment (never when animations are reduced). */
+.skin-fade,.skin-fade *,.skin-fade *::before,.skin-fade *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,filter .35s ease!important}
+
+/* ---------- The picker in Settings (ui/theme-picker.js) ----------
+   Each card is a tiny drawing of the site in that look. Its colours come from the card's
+   own --p... variables (set from logic/themes.js), NOT the page's, so every card keeps
+   its own look whichever theme is on. */
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.theme{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:2px solid var(--line);border-radius:14px;background:var(--raised);text-align:left;cursor:pointer;transition:border-color .15s,transform .12s}
+.theme:first-child{grid-column:1/-1}
+.theme:hover{border-color:var(--t-edge,#6b3d4f);transform:translateY(-2px)}
+.theme:active{transform:scale(.98)}
+.theme[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--t-g-soft,#ffd23f1f)}
+.theme-name{display:flex;align-items:center;gap:6px;padding:0 4px;font-weight:700;font-size:15px;line-height:1.2}
+.theme-name small{font-weight:500;font-size:12px;color:var(--muted)}
+.theme-on{display:none;margin-left:auto;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b0b10;place-items:center;flex:none}
+.theme-on svg{width:13px;height:13px;stroke-width:3.5}
+.theme[aria-checked=true] .theme-on{display:grid}
+.theme-say{margin:10px 0 0;min-height:2.9em}
+/* The tiny drawing: a header with its strip, a billboard line and button, a row of posters. */
+.tp{display:block;border-radius:9px;overflow:hidden;background:var(--pg);box-shadow:0 0 0 1px #ffffff14}
+.tp-bar{display:flex;align-items:center;gap:4px;height:15px;padding:0 7px;background:linear-gradient(180deg,var(--pb),var(--pb2))}
+.tp-bar i{width:14px;height:3px;border-radius:2px;background:#fff;opacity:.55}
+.tp-bar i:first-child{width:24px;height:5px;opacity:1;background:var(--pn)}
+.tp-strip{display:block;height:4px}
+.tp-strip.bulbs{background:radial-gradient(circle,var(--ps) 0 1.1px,transparent 1.6px) 0 50%/7px 4px repeat-x,var(--pb2)}
+.tp-strip.line{height:2px;background:var(--pa)}
+.tp-strip.film{background:linear-gradient(90deg,transparent 0 2px,var(--ps) 2px 5px,transparent 5px) 0 50%/7px 2px repeat-x,#000}
+.tp-strip.glow{height:2px;background:linear-gradient(90deg,var(--ps),#ff5fc0,var(--ps));box-shadow:0 0 6px var(--ps)}
+.tp-body{display:grid;gap:5px;padding:8px 7px 7px}
+.tp-t{width:46%;height:7px;border-radius:2px;background:var(--pi)}
+.tp-m{display:flex;align-items:center;gap:4px}
+.tp-m b{width:26px;height:9px;border-radius:3px;background:var(--pa)}
+.tp-m u{width:16px;height:9px;border-radius:3px;background:var(--pc)}
+.tp-m s{margin-left:2px;width:30px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ps) 70%,var(--pc) 70%)}
+.tp-row{display:flex;gap:4px;margin-top:2px}
+.tp-row i{flex:1;aspect-ratio:2/3;border-radius:2.5px;background:var(--pc)}
+.tp-row i:nth-child(1){background:linear-gradient(160deg,#c0563a,#3d1a2e)}
+.tp-row i:nth-child(2){background:linear-gradient(160deg,#3a7ac0,#161d3f)}
+.tp-row i:nth-child(3){background:linear-gradient(160deg,#d9a03a,#4a2414)}
+.tp-row i:nth-child(4){background:linear-gradient(160deg,#4aa06a,#12301f)}
+.tp-row i:nth-child(5){background:linear-gradient(160deg,#9a55c9,#25123f)}
+.tp-row i:nth-child(6){background:linear-gradient(160deg,#c93a6a,#3a0f24)}
+.tp.grey .tp-row i{filter:grayscale(1)}
+.theme:not(:first-child) .tp-row i:nth-child(n+5){display:none}
+>>>>>>> pr55
 </style>
+<script>/* Your saved theme, put on before the page first draws (ui/prefs.js keeps it right after). */try{var k=JSON.parse(localStorage.getItem("moviemarkey:device")||"{}").theme;if(/^(midnight|noir|neon|emerald)$/.test(k))document.documentElement.setAttribute("data-skin",k)}catch(e){}</script>
 </head>
 <body>
 <a class="skip" href="#view" data-skip>Skip to content</a>
@@ -14570,9 +14705,86 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     return evaluated.filter((a) => a.done && !(a.id in saved));
   }
 
+  // src/logic/themes.js
+  var DEFAULT_THEME = "marquee";
+  var THEMES = [
+    {
+      id: "marquee",
+      name: "Marquee",
+      blurb: "The classic. A cinema at night, red marquee and gold bulbs.",
+      bar: "#e8343e",
+      bar2: "#b01e35",
+      bg: "#140a10",
+      card: "#2a1822",
+      ink: "#fbeee4",
+      accent: "#e8343e",
+      star: "#ffd23f",
+      strip: "bulbs"
+    },
+    {
+      id: "midnight",
+      name: "Midnight",
+      blurb: "Pure black, one bold red. Lights off, movie on.",
+      bar: "#000000",
+      bar2: "#0b0b0b",
+      bg: "#0a0a0a",
+      card: "#232323",
+      ink: "#f5f5f5",
+      accent: "#e50914",
+      star: "#f5c518",
+      strip: "line"
+    },
+    {
+      id: "noir",
+      name: "Noir",
+      blurb: "Black and white, like an old detective film. Posters get their colour back when you point at them.",
+      bar: "#0c0c0d",
+      bar2: "#161617",
+      bg: "#101011",
+      card: "#262628",
+      ink: "#f2efe8",
+      accent: "#b3121f",
+      star: "#e9e2d0",
+      strip: "film"
+    },
+    {
+      id: "neon",
+      name: "Neon",
+      blurb: "An 80s arcade after dark. Hot pink, electric blue, deep purple.",
+      bar: "#3a0f6b",
+      bar2: "#1d0b45",
+      bg: "#0e0820",
+      card: "#24153f",
+      ink: "#f4edff",
+      accent: "#e0218a",
+      star: "#41e8f5",
+      strip: "glow"
+    },
+    {
+      id: "emerald",
+      name: "Emerald City",
+      blurb: "A grand old picture palace. Deep green velvet and brass.",
+      bar: "#0f6a4b",
+      bar2: "#094533",
+      bg: "#07130f",
+      card: "#16302a",
+      ink: "#f3efdf",
+      accent: "#0e8a5f",
+      star: "#e8c468",
+      strip: "bulbs"
+    }
+  ];
+  var BY_ID = new Map(THEMES.map((t) => [t.id, t]));
+  var cleanTheme = (id) => typeof id === "string" && BY_ID.has(id) ? id : DEFAULT_THEME;
+  var themeById = (id) => BY_ID.get(cleanTheme(id));
+  function nextTheme(id, step2 = 1) {
+    const i = THEMES.findIndex((t) => t.id === cleanTheme(id));
+    return THEMES[(i + (step2 < 0 ? -1 : 1) + THEMES.length) % THEMES.length].id;
+  }
+
   // src/ui/prefs.js
   var KEY2 = "moviemarkey:device";
-  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false };
+  var DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false, theme: DEFAULT_THEME };
   var prefs = { ...DEFAULTS };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY2) || "null");
@@ -14580,7 +14792,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       prefs = {
         volume: typeof saved.volume === "number" && saved.volume >= 0 && saved.volume <= 1 ? saved.volume : DEFAULTS.volume,
         muted: saved.muted === true,
-        reduceMotion: saved.reduceMotion === true
+        reduceMotion: saved.reduceMotion === true,
+        theme: cleanTheme(saved.theme)
       };
     }
   } catch {
@@ -14604,6 +14817,23 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   }
   function applyMotion() {
     document.documentElement.classList.toggle("calm", motionOff());
+  }
+  var fadeTimer = 0;
+  function applyTheme({ fade = false } = {}) {
+    const root = document.documentElement;
+    const theme = themeById(prefs.theme);
+    if (fade && !motionOff()) {
+      root.classList.add("skin-fade");
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(() => root.classList.remove("skin-fade"), 450);
+    }
+    if (theme.id === DEFAULT_THEME) root.removeAttribute("data-skin");
+    else root.setAttribute("data-skin", theme.id);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme.bar);
+  }
+  function setTheme(id) {
+    setPrefs({ theme: cleanTheme(id) });
+    applyTheme({ fade: true });
   }
 
   // src/ui/billboard.js
@@ -15689,6 +15919,62 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     });
   }
 
+  // src/ui/theme-picker.js
+  function preview(t) {
+    return `<span class="tp${t.id === "noir" ? " grey" : ""}" aria-hidden="true" style="--pb:${t.bar};--pb2:${t.bar2};--pg:${t.bg};--pc:${t.card};--pi:${t.ink};--pa:${t.accent};--ps:${t.star};--pn:${t.id === "midnight" ? t.accent : t.ink}">
+    <span class="tp-bar"><i></i><i></i><i></i><i></i></span><span class="tp-strip ${t.strip}"></span>
+    <span class="tp-body"><span class="tp-t"></span><span class="tp-m"><b></b><u></u><s></s></span>
+      <span class="tp-row"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+  </span>`;
+  }
+  function themeBlock(current) {
+    const on2 = cleanTheme(current);
+    return `<h3 id="theme-title">Theme <span class="meta">on this device</span></h3>
+    <div class="themes" role="radiogroup" aria-labelledby="theme-title">
+      ${THEMES.map((t) => `<button type="button" class="theme" role="radio" data-theme-pick="${t.id}" aria-checked="${t.id === on2}" tabindex="${t.id === on2 ? 0 : -1}" aria-label="${esc(`${t.name}. ${t.blurb}`)}">
+        ${preview(t)}
+        <span class="theme-name">${esc(t.name)}${t.id === DEFAULT_THEME ? " <small>Classic</small>" : ""}<span class="theme-on">${ICONS.check}</span></span>
+      </button>`).join("")}
+    </div>
+    <p class="meta theme-say" id="theme-say" aria-live="polite">${esc(themeById(on2).blurb)}</p>`;
+  }
+  function pick(id, { focus = false } = {}) {
+    const theme = themeById(id);
+    const changed = getPrefs().theme !== theme.id;
+    if (changed) setTheme(theme.id);
+    for (const card2 of document.querySelectorAll("[data-theme-pick]")) {
+      const on2 = card2.dataset.themePick === theme.id;
+      card2.setAttribute("aria-checked", String(on2));
+      card2.tabIndex = on2 ? 0 : -1;
+      if (on2 && focus) card2.focus();
+    }
+    const say = document.querySelector("#theme-say");
+    if (say) say.textContent = theme.blurb;
+    return changed;
+  }
+  function bindThemePicker({ toast: toast2 }) {
+    document.addEventListener("click", (ev) => {
+      const card2 = ev.target instanceof Element ? ev.target.closest("[data-theme-pick]") : null;
+      if (!card2) return;
+      if (pick(card2.dataset.themePick)) {
+        play("click");
+        toast2(`Theme: ${themeById(card2.dataset.themePick).name}`);
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      const card2 = ev.target instanceof Element ? ev.target.closest("[data-theme-pick]") : null;
+      if (!card2 || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+      const step2 = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ev.key];
+      let to = null;
+      if (step2) to = nextTheme(card2.dataset.themePick, step2);
+      else if (ev.key === "Home") to = THEMES[0].id;
+      else if (ev.key === "End") to = THEMES[THEMES.length - 1].id;
+      if (!to) return;
+      ev.preventDefault();
+      if (pick(to, { focus: true })) play("click");
+    });
+  }
+
   // src/ui/settings-events.js
   function bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
@@ -15888,6 +16174,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (label) label.textContent = `${ev.target.value}%`;
       setPrefs({ volume: Number(ev.target.value) / 100 });
     });
+    bindThemePicker({ toast: toast2 });
     return { prefs: getPrefs };
   }
 
@@ -16682,15 +16969,15 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   function tonightView(ctx2) {
     const t = ctx2.ui.tonight;
     if (!t) return "";
-    const pick = pickTonight({ ...ctx2.tonight, time: t.time, skip: t.skip, entries: ctx2.state.me.entries, hidden: ctx2.state.me.hidden });
+    const pick2 = pickTonight({ ...ctx2.tonight, time: t.time, skip: t.skip, entries: ctx2.state.me.entries, hidden: ctx2.state.me.hidden });
     const chips2 = Object.entries(TIMES).map(([k, v]) => `<button class="chip${k === t.time ? " on" : ""}" data-action="tonight-time" data-time="${k}" aria-pressed="${k === t.time}">${esc(v.label)}</button>`).join("");
     let body;
-    if (!pick) {
+    if (!pick2) {
       body = `<div class="tn-none">${markeySays("Nothing fits that time. Try a longer one.", "sleepy", 56)}</div>`;
     } else {
-      const m = pick.movie;
+      const m = pick2.movie;
       const g = ctx2.guessFor(m.id);
-      const where = pick.from === "marked" ? "From your Marked list" : ctx2.taste.wantCount ? "Nothing you Marked fits that time, so this is one of your top picks" : "Your Marked list is empty, so this is one of your top picks";
+      const where = pick2.from === "marked" ? "From your Marked list" : ctx2.taste.wantCount ? "Nothing you Marked fits that time, so this is one of your top picks" : "Your Marked list is empty, so this is one of your top picks";
       body = `<div class="tn-pick" data-tonight="${esc(m.id)}">
       ${poster(m)}
       <div class="tn-txt">
@@ -16699,9 +16986,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, lengthText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <div class="btns">
           <button class="btn pri" data-open="${esc(m.id)}">Let's watch this</button>
-          ${pick.total > 1 ? `<button class="btn" data-action="tonight-next">Not this one</button>` : ""}
+          ${pick2.total > 1 ? `<button class="btn" data-action="tonight-next">Not this one</button>` : ""}
         </div>
-        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}${pick.at === 0 && t.skip > 0 ? ". That was all of them, so this is your best pick again." : ""}</p>` : ""}
+        ${pick2.total > 1 ? `<p class="meta">Pick ${pick2.at + 1} of ${pick2.total}${pick2.at === 0 && t.skip > 0 ? ". That was all of them, so this is your best pick again." : ""}</p>` : ""}
       </div>
     </div>`;
     }
@@ -19523,7 +19810,7 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
     <ul class="plain">
-      <li>Sound volume, mute and Reduce animations</li>
+      <li>Sound volume, mute, Reduce animations and the theme you picked</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
     </ul>
     <h3>Never saved</h3>
@@ -19663,6 +19950,8 @@ Reply with JSON only: {"summary": "..."}`;
   <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
+
+    ${themeBlock(prefs2.theme)}
 
     <h3>Sound <span class="meta">on this device</span></h3>
     ${toggle2("set-muted", prefs2.muted, "Mute all sounds")}
@@ -21551,6 +21840,7 @@ Reply with JSON only: {"summary": "..."}`;
     }, toastTime(text2));
   }
   applyMotion();
+  applyTheme();
   var markey2 = createMarkeyActions({ store, ui: ui2, render });
   bindLibrary({ ui: ui2, render });
   bindEvents({ store, ui: ui2, render, toast, markey: markey2, getCtx });

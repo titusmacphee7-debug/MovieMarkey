@@ -22,6 +22,7 @@ src/
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
     letterboxd.css        the Import from Letterboxd screen only
+    themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -37,6 +38,7 @@ src/
     rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks", directors you love, Hidden gems, Under 100 minutes, your best decade) and a movie's "More like this"
     filter.js             the Search tab's filters
     recent.js             the recent searches list: newest first, last 5
+    themes.js             the list of themes (Marquee, Midnight, Noir, Neon, Emerald City) and the preview colours
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
