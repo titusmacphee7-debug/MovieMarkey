@@ -1249,6 +1249,64 @@ button.sr-step:hover{border-color:var(--muted)}
 }
 @media (prefers-reduced-motion:reduce){.sr-tile,.sr-fan .poster,.sr-bar i{transition:none}}
 
+/* The marathon planner (NOD-431, ui/views/marathon.js). Everything starts with .mt- so it
+   can't collide with another screen. Colours are theme variables only (themes.css), so
+   every look in Settings repaints it. */
+#view[data-tab=marathon]{max-width:1100px}
+.mt-head{padding-top:20px}
+.mt-head .eyebrow{font-size:13px}
+.mt-head .eyebrow a{text-decoration:none;color:var(--muted)}
+.mt-head .eyebrow a:hover{color:var(--ink);text-decoration:underline}
+.mt-t{position:static!important;width:auto!important;height:auto!important;clip:auto!important}
+.mt-lead{max-width:62ch;margin-top:12px}
+.mt-tools{display:grid;gap:14px;margin-top:18px}
+.mt-tools .seg{margin-top:0;justify-self:start}
+.mt-fields{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end}
+.mt-pick{flex:2 1 280px;display:grid;font-size:14px;font-weight:700;color:var(--muted)}
+.mt-pick.small{flex:1 1 200px}
+.mt-pick select,.mt-pick input{min-height:44px}
+.mt-breaks{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.mt-breaks .chips{padding:0}
+
+/* The summary card: the big "when does it end" answer. */
+.mt-plan{margin-top:clamp(20px,3vw,34px)}
+.mt-card{padding:clamp(18px,2.6vw,28px);border-radius:16px;border:1px solid var(--line);background:linear-gradient(120deg,var(--raised),var(--surface) 70%)}
+.mt-name{margin:0;font:800 clamp(26px,2.6vw,38px)/1.05 var(--disp);text-wrap:balance}
+.mt-sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:10px 0 0;font-size:16px;color:var(--muted)}
+.mt-sum b{color:var(--ink)}
+.mt-sum span b{color:var(--gold)}
+.mt-notes{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+.mt-card .btns{margin-top:16px}
+.mt-card .btn svg{width:17px;height:17px}
+
+/* The schedule: a time on the left, like a cinema's listings board. */
+.mt-rows{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.mt-row{display:grid;grid-template-columns:118px 58px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px 10px 12px;border-radius:14px;background:var(--surface);transition:background .15s}
+.mt-row:hover{background:var(--raised)}
+.mt-when{display:grid;gap:2px;font-size:13px;color:var(--muted)}
+.mt-when b{font:800 20px/1.1 var(--disp);color:var(--gold)}
+.mt-row .poster.sm{width:58px;padding:4px;border-radius:7px}
+.mt-row .poster .pb,.mt-row .poster .po{display:none}
+.mt-row-txt{display:grid;gap:2px;min-width:0}
+.mt-title{background:none;border:0;padding:0;text-align:left;font-size:17px;font-weight:700;line-height:1.25;cursor:pointer;color:var(--ink)}
+.mt-title:hover{text-decoration:underline;text-underline-offset:3px}
+.mt-row.skipped{background:transparent;border:1px dashed var(--line)}
+.mt-row.skipped .poster{filter:grayscale(1) brightness(.6)}
+.mt-row.skipped .mt-title{color:var(--muted);text-decoration:line-through}
+.mt-break{display:flex;align-items:center;gap:12px;padding:0 0 0 14px;font-size:13px;color:var(--muted)}
+.mt-break::before,.mt-break::after{content:"";height:1px;background:var(--line)}
+.mt-break::before{width:100px}
+.mt-break::after{flex:1}
+
+@media (max-width:759px){
+  .mt-row{grid-template-columns:86px 46px minmax(0,1fr);gap:10px;padding:10px}
+  .mt-row .poster.sm{width:46px}
+  .mt-row > .btn{grid-column:1/-1;justify-self:end}
+  .mt-when b{font-size:17px}
+  .mt-break::before{width:60px}
+}
+@media (prefers-reduced-motion:reduce){.mt-row{transition:none}}
+
 /* Swipe mode (NOD-429): one poster at a time over the whole page. Drawn by ui/views/swipe.js.
    It sits above the page and the tab bar (z 40) and below an open movie (z 50), so tapping
    the poster opens the movie page on top of it.
@@ -2464,9 +2522,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (watching.has(id) || watching.size >= MAX_PEOPLE) return;
       watching.add(id);
       const isMe = id === state.meId;
-      adapter.watchReviews(id, (rows) => {
+      adapter.watchReviews(id, (rows2) => {
         const reviews = {};
-        for (const { id: movieId, data } of rows) {
+        for (const { id: movieId, data } of rows2) {
           const r = isSafeId(movieId) && validateReview(data);
           if (r) reviews[movieId] = r;
         }
@@ -2475,8 +2533,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         emit();
       });
       if (!isMe) {
-        adapter.watchSentTo(id, state.meId, (rows) => {
-          person(id).sentToMe = rows.map(({ id: recId, data }) => validateRec(data, `${id}:${recId}`, id)).filter((r) => r && r.to === state.meId);
+        adapter.watchSentTo(id, state.meId, (rows2) => {
+          person(id).sentToMe = rows2.map(({ id: recId, data }) => validateRec(data, `${id}:${recId}`, id)).filter((r) => r && r.to === state.meId);
           emit();
         });
       }
@@ -2515,9 +2573,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         posterBusy = false;
       }
     }
-    function onPeople(rows, { confirmed }) {
+    function onPeople(rows2, { confirmed }) {
       let iExist = false;
-      for (const { id, data } of rows) {
+      for (const { id, data } of rows2) {
         if (!isSafeId(id)) continue;
         if (id === state.meId) {
           iExist = true;
@@ -2557,9 +2615,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
             emit();
           }
         }, 1e4);
-        adapter.watchPeople((rows, meta) => {
+        adapter.watchPeople((rows2, meta) => {
           if (meta.confirmed) clearTimeout(slow);
-          onPeople(rows, meta);
+          onPeople(rows2, meta);
         }, () => {
           clearTimeout(slow);
           state.note = "Saved movies couldn't load. Reload the page to try again.";
@@ -2567,13 +2625,13 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         });
         if (adapter.watchReplies && adapter.watchMySent) {
           state.canReply = true;
-          adapter.watchMySent(state.meId, (rows) => {
-            state.mySent = rows.map(({ id: recId, data }) => validateRec(data, `${state.meId}:${recId}`, state.meId)).filter(Boolean);
+          adapter.watchMySent(state.meId, (rows2) => {
+            state.mySent = rows2.map(({ id: recId, data }) => validateRec(data, `${state.meId}:${recId}`, state.meId)).filter(Boolean);
             emit();
           });
-          adapter.watchReplies((rows) => {
+          adapter.watchReplies((rows2) => {
             const by = /* @__PURE__ */ new Map();
-            for (const { id, data } of rows) {
+            for (const { id, data } of rows2) {
               const r = validateReply(data, id);
               if (!r) continue;
               if (!by.has(r.recId)) by.set(r.recId, []);
@@ -2584,8 +2642,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
             emit();
           });
         }
-        adapter.watchMovies((rows) => {
-          for (const { id, data } of rows) {
+        adapter.watchMovies((rows2) => {
+          for (const { id, data } of rows2) {
             const m = validateMovie(data, id);
             if (m) state.added.set(id, m);
           }
@@ -2593,8 +2651,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         });
         if (adapter.watchNights) {
           state.nightsOn = true;
-          adapter.watchNights((rows) => {
-            state.nights = rows.map(({ id, data }) => validateNight(data, id)).filter(Boolean);
+          adapter.watchNights((rows2) => {
+            state.nights = rows2.map(({ id, data }) => validateNight(data, id)).filter(Boolean);
             emit();
           });
         }
@@ -14434,12 +14492,12 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     return hasWatched(myEntries, movieId);
   }
   function friendView(friendEntries, friendReviews, myEntries) {
-    const rows = [];
+    const rows2 = [];
     for (const [movieId, e] of Object.entries(friendEntries || {})) {
       if (e?.s !== "watched") continue;
       const review = friendReviews?.[movieId]?.text || "";
       const unlocked = canReadReview(myEntries, movieId);
-      rows.push({
+      rows2.push({
         movieId,
         rating: typeof e.r === "number" ? e.r : null,
         at: e.at || 0,
@@ -14448,11 +14506,11 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         review: unlocked ? review : null
       });
     }
-    rows.sort((a, b) => b.at - a.at);
+    rows2.sort((a, b) => b.at - a.at);
     return {
-      rows,
-      readable: rows.filter((r) => r.hasReview && !r.locked).length,
-      locked: rows.filter((r) => r.locked).length
+      rows: rows2,
+      readable: rows2.filter((r) => r.hasReview && !r.locked).length,
+      locked: rows2.filter((r) => r.locked).length
     };
   }
 
@@ -14542,12 +14600,12 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var sameDirector = (a, b) => Boolean(a.director) && a.director !== "Unknown" && a.director === b.director;
   var SIMILAR_ENOUGH = 2.5;
   var LOOK_AT = 800;
-  function becauseRows({ loved, ranked, used = /* @__PURE__ */ new Set(), rows = 3, per = 14, min = 5 }) {
+  function becauseRows({ loved, ranked, used = /* @__PURE__ */ new Set(), rows: rows2 = 3, per = 14, min = 5 }) {
     const seeds = loved.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating || (b.at || 0) - (a.at || 0));
     const pool2 = ranked.slice(0, LOOK_AT);
     const out = [];
     for (const seed of seeds) {
-      if (out.length >= rows) break;
+      if (out.length >= rows2) break;
       const items = pool2.filter((r) => !used.has(r.movie.id)).map((r) => ({ r, sim: similarity(seed.movie, r.movie) })).filter((x) => x.sim >= SIMILAR_ENOUGH).sort((a, b) => b.sim * 0.6 + b.r.score - (a.sim * 0.6 + a.r.score)).slice(0, per).map((x) => x.r);
       if (items.length < min) continue;
       items.forEach((r) => used.add(r.movie.id));
@@ -14586,10 +14644,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const theirs = new Set(b.genres || []);
     return { type: "genre", genres: (a.genres || []).filter((g) => theirs.has(g)) };
   }
-  function genreRows({ genres, avg, ranked, used = /* @__PURE__ */ new Set(), rows = 2, per = 14, min = 5 }) {
+  function genreRows({ genres, avg, ranked, used = /* @__PURE__ */ new Set(), rows: rows2 = 2, per = 14, min = 5 }) {
     const out = [];
     for (const g of genres) {
-      if (out.length >= rows) break;
+      if (out.length >= rows2) break;
       const liked = g.score != null ? g.score > 0 : avg == null || (g.avg ?? 0) >= avg;
       if (!liked) continue;
       const items = ranked.filter((r) => !used.has(r.movie.id) && r.movie.genres.includes(g.name)).slice(0, per);
@@ -18992,13 +19050,13 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
     const stats = tab === "watched" ? [taste.hours ? `${plural2(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average \u2605 ${taste.avg.toFixed(1)}` : ""] : [hoursOf(all) ? `About ${plural2(hoursOf(all), "hour")} to watch` : ""];
     const meta = stats.filter(Boolean).join(" \xB7 ");
-    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
+    const empty2 = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
     const name = tab === "watched" ? "Watched" : "Marked";
     const chips2 = Object.entries(FILTERS4).filter(([k]) => k === "all" || counts[k]);
     const plainList = !q2 && !genre && filter === "all";
     const asks = !plainList ? [] : tab === "want" ? checkIns(all, { now, skipped: ui3.ciSkip }) : needStars(all, { skipped: ui3.ciSkip });
     const starters = tab === "want" && !all.length ? (ctx2.recs || []).slice(0, 6) : [];
-    const body = list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x, tab, sort, now), { badge: badge(x.movie) })).join("")}</div>` : all.length ? `<div class="lib-empty">${markeySays(q2 ? `No movie in your ${name} list matches \u201C${esc(q2)}\u201D${genre || filter !== "all" ? " with those filters" : ""}.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a>${tab === "watched" ? `<button class="btn" data-lb="open">Import from Letterboxd</button>` : ""}</div>
+    const body = list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x, tab, sort, now), { badge: badge(x.movie) })).join("")}</div>` : all.length ? `<div class="lib-empty">${markeySays(q2 ? `No movie in your ${name} list matches \u201C${esc(q2)}\u201D${genre || filter !== "all" ? " with those filters" : ""}.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>` : `<div class="lib-empty">${markeySays(empty2, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a>${tab === "watched" ? `<button class="btn" data-lb="open">Import from Letterboxd</button>` : ""}</div>
         ${starters.length ? `<h2 class="h3 lib-start-h">Markey would start with these</h2>
         <p class="meta">Picked from your ratings. Tap the + on one to Mark it.</p>
         <div class="grid cards lib-start">${starters.map((r) => card(ctx2, r.movie, `<span>${esc(String(r.movie.year || ""))}</span>`, { quick: "mark" })).join("")}</div>` : ""}`;
@@ -20681,10 +20739,10 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function guessList(ctx2, game, fresh2) {
     if (!game.guesses.length) return "";
-    const rows = game.guesses.map((id, i) => guessRow(ctx2, game, id, i, fresh2)).reverse();
+    const rows2 = game.guesses.map((id, i) => guessRow(ctx2, game, id, i, fresh2)).reverse();
     return `<section class="gm-past" aria-label="Your guesses">
     <h3 class="gm-h3">Your guesses</h3>
-    <ol class="gm-gs" reversed>${rows.join("")}</ol>
+    <ol class="gm-gs" reversed>${rows2.join("")}</ol>
     <p class="meta gm-key"><span class="gm-tag gm-hit">Gold</span> matches the answer <span class="gm-tag gm-near">Outlined</span> a shared genre, or a close year</p>
   </section>`;
   }
@@ -20816,11 +20874,11 @@ Reply with JSON only: {"summary": "..."}`;
     if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
     if (ready) parts.push(gameCard(ctx2));
     if (ctx2.notes?.length) parts.push(notesSection(ctx2));
-    const rows = ctx2.homeRows();
+    const rows2 = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
     const series = ready ? finishItems(ctx2, new Set([...top, ...ctx2.upNext].map((r) => r.movie.id))) : [];
     const inSeries = new Set(series.map((x) => x.movie.id));
-    const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id), [...inSeries]));
+    const taken = new Set([...rows2.because, ...rows2.genres, ...rows2.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows2.friendsLoved.map((r) => r.movie.id), [...inSeries]));
     const fresh2 = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
     const usual = ctx2.recs.slice(top.length).filter((r) => !inSeries.has(r.movie.id));
     const picks = fresh2.length >= 6 ? fresh2 : usual;
@@ -20852,21 +20910,21 @@ Reply with JSON only: {"summary": "..."}`;
       }));
     }
     if (series.length) parts.push(finishShelf(ctx2, series));
-    rows.because.forEach((row, i) => parts.push(shelf({
+    rows2.because.forEach((row, i) => parts.push(shelf({
       id: `row-because-${i}`,
       note: seedNote(ctx2, row.seed),
       title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
       cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
-    if (rows.friendsLoved.length) {
+    if (rows2.friendsLoved.length) {
       parts.push(shelf({
         id: "row-friends",
         title: "Your friends loved these",
         more: `<a class="more" href="#friends">See friends</a>`,
-        cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
+        cards: rows2.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
       }));
     }
-    rows.genres.forEach((row, i) => parts.push(shelf({
+    rows2.genres.forEach((row, i) => parts.push(shelf({
       id: `row-genre-${i}`,
       title: `Your top ${esc(row.genre)} picks`,
       more: `<a class="more" href="#search" data-home="genre" data-genre="${esc(row.genre)}" aria-label="See all ${esc(row.genre)} movies in Search">See all</a>`,
@@ -20887,9 +20945,9 @@ Reply with JSON only: {"summary": "..."}`;
       note: ROW_NOTES[row.key] || "",
       cards: row.items.map((r) => card(ctx2, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick }))
     });
-    rows.more.forEach((row) => parts.push(extra(row, true)));
-    (rows.yours || []).forEach((row) => parts.push(extra(row, false)));
-    if (ready && ctx2.recs.length) parts.push(homeEnd(ctx2, rows));
+    rows2.more.forEach((row) => parts.push(extra(row, true)));
+    (rows2.yours || []).forEach((row) => parts.push(extra(row, false)));
+    if (ready && ctx2.recs.length) parts.push(homeEnd(ctx2, rows2));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
   }
@@ -20910,8 +20968,8 @@ Reply with JSON only: {"summary": "..."}`;
     const r = ctx2.state.me.entries[seed.id]?.r;
     return r ? `You gave it <span class="stars-note">${esc(starText(r))}</span>` : "";
   }
-  function homeEnd(ctx2, rows) {
-    const has = new Set([...rows.more, ...rows.yours || []].map((r) => r.key));
+  function homeEnd(ctx2, rows2) {
+    const has = new Set([...rows2.more, ...rows2.yours || []].map((r) => r.key));
     const locked = lockedRows({ has, friendCount: ctx2.friends.length, shared: ctx2.state.mode === "shared" });
     const looked = ctx2.tonight.picks.length.toLocaleString("en-US");
     return `<section class="sec home-end">
@@ -21174,9 +21232,9 @@ Reply with JSON only: {"summary": "..."}`;
     if (kind === "marked") return events.filter((e) => e.kind === "marked");
     return events;
   }
-  function sortTheirMovies(rows, how) {
-    if (how !== "top") return rows;
-    return [...rows].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.at || 0) - (a.at || 0));
+  function sortTheirMovies(rows2, how) {
+    if (how !== "top") return rows2;
+    return [...rows2].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.at || 0) - (a.at || 0));
   }
   function snippet(text2, max = 140) {
     const t = String(text2 || "").replace(/\s+/g, " ").trim();
@@ -21792,15 +21850,15 @@ Reply with JSON only: {"summary": "..."}`;
     const r = records(ctx2.state.me.entries, ctx2.byId);
     const row = (label, x, note) => x ? `<li><span class="rec-l">${label}</span>
     <button class="link rec-m" data-open="${esc(x.movie.id)}">${esc(x.movie.title)}</button><span class="rec-n">${esc(note(x))}</span></li>` : "";
-    const rows = [
+    const rows2 = [
       row("Longest", r.longest, (x) => lengthText(x.movie.runtime)),
       row("Shortest", r.shortest, (x) => lengthText(x.movie.runtime)),
       row("Oldest", r.oldest, (x) => String(x.movie.year)),
       row("Newest", r.newest, (x) => String(x.movie.year)),
       row("First logged", r.first, (x) => dateText(x.e.at, now))
     ].join("");
-    if (!rows) return "";
-    return `<div class="panel"><h3>Your records</h3><ul class="recs">${rows}</ul>
+    if (!rows2) return "";
+    return `<div class="panel"><h3>Your records</h3><ul class="recs">${rows2}</ul>
     ${r.days >= 1 ? `<p class="meta">Played back to back, your movies would run for ${r.days} day${r.days === 1 ? "" : "s"}.</p>` : ""}
     <p class="meta">Only you see this panel.</p></div>`;
   }
@@ -21922,10 +21980,10 @@ Reply with JSON only: {"summary": "..."}`;
         <button class="btn sm" data-action="unfriend-cancel">Keep ${esc(name)}</button></span></div>` : isFriend ? `<button class="link" data-action="unfriend-ask" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>` : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
   </section>`;
   }
-  function vsList(ctx2, title, items, line, empty) {
+  function vsList(ctx2, title, items, line, empty2) {
     const list2 = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
     return `<div class="panel"><h3>${title}</h3>${list2.length ? `<ul class="vs">${list2.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
-        <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
+        <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty2}</p>`}</div>`;
   }
 
   // src/ui/views/friends.js
@@ -22877,7 +22935,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/chrome.js
-  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie" };
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", marathon: "Plan a marathon" };
   function pageTitle(ui3, { waiting: waiting2 = 0, friend = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
     const base = TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
@@ -23062,7 +23120,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sr-head">
     <p class="eyebrow"><a href="#library">Library</a><span aria-hidden="true">\u203A</span><span>Series</span></p>
     <h1 class="lib-t sr-t">Series</h1>
-    <p class="sub sr-lead">${t.series} movie series, each one checked by hand. ${lead}</p>
+    <p class="sub sr-lead">${t.series} movie series, each one checked by hand. ${lead} <a href="#marathon" id="sr-marathon-any">Plan a marathon</a></p>
     <div class="sr-tools">
       <label class="search small" for="sr-q"><span class="sr">Find a series</span>
         <input id="sr-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Find a series or a movie in one" value="${esc(ui3.seriesQ || "")}"></label>
@@ -23110,10 +23168,10 @@ Reply with JSON only: {"summary": "..."}`;
   }
   var ordinal = (n2) => `${n2}${n2 % 100 >= 11 && n2 % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n2 % 10] || "th"}`;
   function friendsLine2(ctx2, p) {
-    const rows = ctx2.friends.map((f) => ({ f, n: friendProgress(p, f.entries) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
-    if (!rows.length) return "";
+    const rows2 = ctx2.friends.map((f) => ({ f, n: friendProgress(p, f.entries) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+    if (!rows2.length) return "";
     return `<div class="sr-friends" aria-label="Friends on this series"><span class="meta">Friends</span>
-    ${rows.map(({ f, n: n2 }) => `<button class="sr-friend" data-friend="${esc(f.id)}" title="${esc(ctx2.nameOf(f.id))} has watched ${n2} of ${p.total}">${avatar(ctx2.profileOf(f.id))}<span><b>${esc(ctx2.nameOf(f.id))}</b> ${n2 === p.total ? "finished it" : `${n2} of ${p.total}`}</span></button>`).join("")}
+    ${rows2.map(({ f, n: n2 }) => `<button class="sr-friend" data-friend="${esc(f.id)}" title="${esc(ctx2.nameOf(f.id))} has watched ${n2} of ${p.total}">${avatar(ctx2.profileOf(f.id))}<span><b>${esc(ctx2.nameOf(f.id))}</b> ${n2 === p.total ? "finished it" : `${n2} of ${p.total}`}</span></button>`).join("")}
   </div>`;
   }
   function oneSeries(ctx2, f) {
@@ -23143,6 +23201,7 @@ Reply with JSON only: {"summary": "..."}`;
       ${stats ? `<ul class="sr-stats">${stats}</ul>` : ""}
       <div class="hero-btns">
         ${p.next ? `<button class="btn big pri" data-open="${esc(p.next.movie.id)}">${ICONS.play}<span>${p.started ? "Up next" : "Start with"}: ${esc(p.next.movie.title)}</span></button>` : ""}
+        <a class="btn big glass" id="sr-marathon" href="#marathon/series/${encodeURIComponent(p.id)}">${ICONS.calendar}<span>Plan a marathon</span></a>
         ${toMark ? `<button class="btn big glass" id="sr-mark-rest" data-series="mark-rest" data-id="${esc(p.id)}">${ICONS.plus}<span>Mark ${toMark === p.total ? `all ${toMark}` : `the other ${toMark}`}</span></button>` : ""}
       </div>
       ${friendsLine2(ctx2, p)}
@@ -23230,6 +23289,280 @@ Reply with JSON only: {"summary": "..."}`;
         ui3.seriesQ = "";
         render2();
       }
+    });
+  }
+
+  // src/logic/marathon.js
+  var SOURCES = { series: "A series", director: "A director", marked: "My Marked list" };
+  var BREAKS = [0, 10, 15, 30];
+  var DEFAULT_BREAK = 15;
+  var GUESS_RUNTIME = 120;
+  var LONG = 12 * 60;
+  var MIN_DIRECTOR = 3;
+  var MIN = 60 * 1e3;
+  var directorsOf2 = (movie) => String(movie?.director || "").split(/\s*(?:&|,| and )\s*/).map((s2) => s2.trim()).filter((s2) => s2 && s2 !== "Unknown" && s2 !== "others");
+  function directorList(movies, min = MIN_DIRECTOR) {
+    const count3 = /* @__PURE__ */ new Map();
+    for (const m of movies || []) for (const d of directorsOf2(m)) count3.set(d, (count3.get(d) || 0) + 1);
+    return [...count3].filter(([, n2]) => n2 >= min).map(([name, n2]) => ({ name, count: n2 })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+  }
+  function marathonMovies({ kind, id, order = "release", byId, movies = [], entries = {} }) {
+    if (kind === "series") {
+      const f = franchiseById(id);
+      if (!f) return null;
+      return { title: f.name, movies: orderOf(f, order).map((x) => byId.get(x)).filter(Boolean) };
+    }
+    if (kind === "director") {
+      if (!id) return null;
+      const list2 = movies.filter((m) => directorsOf2(m).includes(id));
+      return list2.length ? { title: id, movies: byYear(list2) } : null;
+    }
+    if (kind === "marked") {
+      const list2 = Object.entries(entries).filter(([, e]) => e?.s === "want").map(([x]) => byId.get(x)).filter(Boolean);
+      return list2.length ? { title: "My Marked list", movies: byYear(list2) } : null;
+    }
+    return null;
+  }
+  var byYear = (list2) => [...list2].sort((a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title));
+  function planMarathon({ movies = [], start, breakMins = DEFAULT_BREAK, skip = {} }) {
+    const playing = movies.filter((m) => !skip[m.id]);
+    const gap = Math.max(0, Number(breakMins) || 0);
+    const slots = [];
+    let t = start;
+    let guessed = 0;
+    playing.forEach((movie, i) => {
+      if (i > 0 && gap) {
+        slots.push({ kind: "break", start: t, end: t + gap * MIN, mins: gap });
+        t += gap * MIN;
+      }
+      const known = Number(movie.runtime) > 0;
+      if (!known) guessed++;
+      const mins2 = known ? Number(movie.runtime) : GUESS_RUNTIME;
+      slots.push({ kind: "movie", movie, start: t, end: t + mins2 * MIN, mins: mins2, n: i + 1, guessed: !known });
+      t += mins2 * MIN;
+    });
+    return {
+      slots,
+      count: playing.length,
+      minutes: Math.round((t - start) / MIN),
+      end: t,
+      skipped: movies.length - playing.length,
+      guessed
+    };
+  }
+  function clockText(at, start) {
+    const time2 = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    const day = (ms) => {
+      const d = new Date(ms);
+      d.setHours(0, 0, 0, 0);
+      return d.getTime();
+    };
+    const days = Math.round((day(at) - day(start)) / 864e5);
+    return days <= 0 ? time2 : days === 1 ? `${time2} (next day)` : `${time2} (day ${days + 1})`;
+  }
+  function defaultStart(now = Date.now()) {
+    const d = new Date(now);
+    if (d.getHours() >= 16) d.setDate(d.getDate() + 1);
+    d.setHours(17, 0, 0, 0);
+    return d.getTime();
+  }
+  function planText(title, plan) {
+    const lines = plan.slots.filter((s2) => s2.kind === "movie").map((s2) => `${clockText(s2.start, plan.slots[0].start)}  ${s2.movie.title}${s2.movie.year ? ` (${s2.movie.year})` : ""}`);
+    return [`${title} marathon`, ...lines, `Ends about ${clockText(plan.end, plan.slots[0]?.start ?? plan.end)}`].join("\n");
+  }
+  function nightNote(title, plan, max = 280) {
+    const movies = plan.slots.filter((s2) => s2.kind === "movie");
+    const first = movies[0]?.start ?? plan.end;
+    const tail = ` Ends about ${clockText(plan.end, first)}.`;
+    let text2 = `${title} marathon, ${movies.length} movies:`;
+    for (const s2 of movies) {
+      const bit = ` ${s2.n === 1 ? "" : `${clockText(s2.start, first)} `}${s2.movie.title};`;
+      if ((text2 + bit + tail).length > max - 2) {
+        text2 = `${text2.replace(/;$/, "")} \u2026`;
+        break;
+      }
+      text2 += bit;
+    }
+    return (text2.replace(/;$/, ".") + tail).slice(0, max);
+  }
+
+  // src/ui/views/marathon.js
+  var plural5 = (n2, word) => `${n2} ${word}${n2 === 1 ? "" : "s"}`;
+  function marathonChoice(ctx2) {
+    const m = ctx2.ui.marathon;
+    if (m.kind === "series" && !franchiseById(m.id)) {
+      const s2 = seriesData(ctx2);
+      m.id = (s2.going[0] || s2.fresh[0] || s2.all[0])?.id || "";
+    }
+    if (m.kind === "director" && !m.id) m.id = directorList(ctx2.allMovies)[0]?.name || "";
+    return m;
+  }
+  function marathonView(ctx2) {
+    const m = marathonChoice(ctx2);
+    const src = marathonMovies({ kind: m.kind, id: m.id, order: m.order, byId: ctx2.byId, movies: ctx2.allMovies, entries: ctx2.state.me.entries });
+    const plan = src ? planMarathon({ movies: src.movies, start: m.start, breakMins: m.breakMins, skip: m.skip }) : null;
+    return `<section class="mt-head">
+    <p class="eyebrow"><a href="#library">Library</a><span aria-hidden="true">\u203A</span><a href="#series">Series</a><span aria-hidden="true">\u203A</span><span>Marathon</span></p>
+    <h1 class="lib-t mt-t">Plan a marathon</h1>
+    <p class="sub mt-lead">Pick what to binge and when to start. You get every start time, the breaks, and when it all ends.</p>
+    ${controls(ctx2, m)}
+  </section>
+  ${src && plan ? schedule(ctx2, m, src, plan) : empty(m)}`;
+  }
+  function controls(ctx2, m) {
+    const series = seriesData(ctx2).all.slice().sort((a, b) => a.name.localeCompare(b.name));
+    const f = m.kind === "series" ? franchiseById(m.id) : null;
+    const pick = m.kind === "series" ? `<label class="mt-pick">Series<select id="mt-series" data-marathon-field="id">${series.map((p) => `<option value="${esc(p.id)}"${p.id === m.id ? " selected" : ""}>${esc(p.name)} (${p.total})</option>`).join("")}</select></label>` : m.kind === "director" ? `<label class="mt-pick">Director<select id="mt-director" data-marathon-field="id">${directorList(ctx2.allMovies).map((d) => `<option value="${esc(d.name)}"${d.name === m.id ? " selected" : ""}>${esc(d.name)} (${d.count})</option>`).join("")}</select></label>` : "";
+    return `<div class="mt-tools">
+    <div class="seg" role="group" aria-label="Plan a marathon of">${Object.entries(SOURCES).map(([k, label]) => `<button id="mt-kind-${k}" data-marathon="kind" data-v="${k}" aria-pressed="${m.kind === k}" aria-selected="${m.kind === k}">${label}</button>`).join("")}</div>
+    <div class="form mt-fields">
+      ${pick}
+      ${f && hasStoryOrder(f) ? `<label class="mt-pick small">Order<select id="mt-order" data-marathon-field="order">${Object.entries(ORDERS).map(([k, label]) => `<option value="${k}"${m.order === k ? " selected" : ""}>${label}</option>`).join("")}</select></label>` : ""}
+      <label class="mt-pick small">Starts<input id="mt-start" type="datetime-local" data-marathon-field="start" value="${esc(toLocalInput(m.start))}"></label>
+    </div>
+    <div class="mt-breaks"><span class="meta" id="mt-break-l">Breaks between movies</span>
+      <div class="chips" role="group" aria-labelledby="mt-break-l">${BREAKS.map((b) => `<button class="chip${m.breakMins === b ? " on" : ""}" id="mt-break-${b}" data-marathon="break" data-v="${b}" aria-pressed="${m.breakMins === b}">${b ? `${b} min` : "None"}</button>`).join("")}</div>
+    </div>
+  </div>`;
+  }
+  function empty(m) {
+    const say = m.kind === "marked" ? "Your Marked list is empty. Mark a few movies and they can be a marathon." : "Pick something above to plan a marathon.";
+    return `<section class="sec mt-none">${markeySays(say, "think", 56)}</section>`;
+  }
+  function schedule(ctx2, m, src, plan) {
+    const seen = src.movies.filter((x) => ctx2.state.me.entries[x.id]?.s === "watched" && !m.skip[x.id]).length;
+    const first = plan.slots[0];
+    const nightsOn = ctx2.state.nightsOn && ctx2.state.mode === "shared" && ctx2.friends.length;
+    const sum = plan.count ? `<p class="mt-sum"><b>${plural5(plan.count, "movie")}</b><span>${esc(lengthOf(plan.minutes))}${m.breakMins && plan.count > 1 ? " with breaks" : ""}</span>
+        <span>${esc(whenText(first.start))} until <b>${esc(clockText(plan.end, first.start))}</b></span></p>` : `<p class="mt-sum"><b>Every movie is skipped.</b><span>Put one back to plan it.</span></p>`;
+    const notes = [
+      plan.minutes > LONG ? `That's ${esc(lengthOf(plan.minutes))} straight. Skip a few, or split it over more than one night.` : "",
+      plan.guessed ? `${plural5(plan.guessed, "movie")} has no running time here, so I planned ${plan.guessed === 1 ? "it" : "them"} as 2 hours.` : "",
+      plan.skipped ? `${plural5(plan.skipped, "movie")} skipped.` : ""
+    ].filter(Boolean);
+    return `<section class="mt-plan" aria-labelledby="mt-plan-h">
+    <div class="mt-card">
+      <h2 id="mt-plan-h" class="mt-name">${esc(src.title)}</h2>
+      ${sum}
+      ${notes.length ? `<ul class="mt-notes">${notes.map((n2) => `<li>${n2}</li>`).join("")}</ul>` : ""}
+      <div class="btns">
+        ${plan.count && nightsOn ? `<button class="btn pri" id="mt-night" data-marathon="night" data-open="${esc(first.movie.id)}">${ICONS.calendar}<span>Make it a movie night</span></button>` : ""}
+        ${plan.count ? `<button class="btn" id="mt-copy" data-marathon="copy">${ICONS.send}<span>Copy the schedule</span></button>` : ""}
+        ${seen ? `<button class="btn ghost" id="mt-skip-seen" data-marathon="skip-seen">Skip the ${plural5(seen, "one")} I've watched</button>` : ""}
+        ${plan.skipped ? `<button class="btn ghost" id="mt-unskip" data-marathon="unskip">Put every movie back</button>` : ""}
+      </div>
+    </div>
+    <ol class="mt-rows">${rows(ctx2, src, plan, m)}</ol>
+  </section>`;
+  }
+  function rows(ctx2, src, plan, m) {
+    const slotOf = new Map(plan.slots.filter((s2) => s2.kind === "movie").map((s2) => [s2.movie.id, s2]));
+    const breakAfter = /* @__PURE__ */ new Map();
+    plan.slots.forEach((s2, i) => {
+      if (s2.kind === "break") breakAfter.set(plan.slots[i - 1].movie.id, s2);
+    });
+    const first = plan.slots[0]?.start ?? m.start;
+    return src.movies.map((movie) => {
+      const s2 = slotOf.get(movie.id);
+      const id = esc(movie.id);
+      const watched = ctx2.state.me.entries[movie.id]?.s === "watched";
+      const meta = [movie.year, s2?.guessed ? "about 2h" : runtimeText3(movie.runtime), watched ? "you've seen it" : ""].filter(Boolean).map(esc).join(" \xB7 ");
+      const row = s2 ? `<li class="mt-row" id="mt-row-${id}">
+        <span class="mt-when"><b>${esc(clockText(s2.start, first))}</b><span>to ${esc(clockText(s2.end, first))}</span></span>
+        ${poster(movie, { size: "sm" })}
+        <div class="mt-row-txt"><button class="mt-title" data-open="${id}"><span class="sr">Movie ${s2.n}: </span>${esc(movie.title)}</button><span class="meta">${meta}</span></div>
+        <button class="btn sm ghost" data-marathon="skip" data-id="${id}" aria-label="Skip ${esc(movie.title)}">Skip</button>
+      </li>` : `<li class="mt-row skipped" id="mt-row-${id}">
+        <span class="mt-when"><span>Skipped</span></span>
+        ${poster(movie, { size: "sm" })}
+        <div class="mt-row-txt"><button class="mt-title" data-open="${id}">${esc(movie.title)}</button><span class="meta">${meta}</span></div>
+        <button class="btn sm" data-marathon="unskip-one" data-id="${id}" aria-label="Put ${esc(movie.title)} back">${ICONS.plus}<span>Put back</span></button>
+      </li>`;
+      const b = breakAfter.get(movie.id);
+      return row + (b ? `<li class="mt-break" aria-label="${b.mins} minute break"><span>${b.mins} min break</span></li>` : "");
+    }).join("");
+  }
+
+  // src/ui/marathon-events.js
+  function marathonFromHash(hash2) {
+    const [tab, kind, ...rest] = String(hash2 || "").replace(/^#/, "").split("/");
+    if (tab !== "marathon" || !["series", "director", "marked"].includes(kind)) return null;
+    let id = rest.join("/");
+    try {
+      id = decodeURIComponent(id);
+    } catch {
+    }
+    return { kind, id };
+  }
+  function bindMarathon({ ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    ui3.marathon = { kind: "series", id: "", order: "release", start: defaultStart(), breakMins: DEFAULT_BREAK, skip: {} };
+    const fromAddress = () => {
+      const want = marathonFromHash(location.hash);
+      if (want && (want.kind !== ui3.marathon.kind || want.id !== ui3.marathon.id)) Object.assign(ui3.marathon, want, { skip: {}, order: "release" });
+    };
+    fromAddress();
+    window.addEventListener("hashchange", fromAddress);
+    const plan = () => {
+      const ctx2 = getCtx2();
+      const m = marathonChoice(ctx2);
+      const src = marathonMovies({ kind: m.kind, id: m.id, order: m.order, byId: ctx2.byId, movies: ctx2.allMovies, entries: ctx2.state.me.entries });
+      return src ? { src, plan: planMarathon({ movies: src.movies, start: m.start, breakMins: m.breakMins, skip: m.skip }), ctx: ctx2 } : null;
+    };
+    document.addEventListener("click", async (ev) => {
+      const t = ev.target.closest?.("[data-marathon]");
+      if (!t) return;
+      const m = ui3.marathon;
+      const d = t.dataset;
+      if (d.marathon === "kind") {
+        if (m.kind !== d.v) Object.assign(m, { kind: d.v, id: "", order: "release", skip: {} });
+        render2();
+      } else if (d.marathon === "break") {
+        m.breakMins = Number(d.v) || 0;
+        render2();
+      } else if (d.marathon === "skip") {
+        m.skip = { ...m.skip, [d.id]: true };
+        render2();
+      } else if (d.marathon === "unskip-one") {
+        const s2 = { ...m.skip };
+        delete s2[d.id];
+        m.skip = s2;
+        render2();
+      } else if (d.marathon === "unskip") {
+        m.skip = {};
+        render2();
+      } else if (d.marathon === "skip-seen") {
+        const p = plan();
+        const entries = p?.ctx.state.me.entries || {};
+        for (const x of p?.src.movies || []) if (entries[x.id]?.s === "watched") m.skip = { ...m.skip, [x.id]: true };
+        render2();
+      } else if (d.marathon === "copy") {
+        const p = plan();
+        if (!p?.plan.count) return;
+        try {
+          await navigator.clipboard.writeText(planText(p.src.title, p.plan));
+          toast2("Schedule copied. Paste it anywhere.");
+        } catch {
+          toast2("Your browser didn't let me copy it");
+        }
+      } else if (d.marathon === "night") {
+        const p = plan();
+        if (!p?.plan.count) return;
+        const first = p.plan.slots[0];
+        ui3.night = { id: first.movie.id, when: toLocalInput(first.start), note: nightNote(p.src.title, p.plan), invite: [], saving: false, error: "" };
+        render2();
+        setTimeout(() => document.getElementById("night-form")?.scrollIntoView?.({ block: "center", behavior: "smooth" }), 260);
+      }
+    });
+    document.addEventListener("change", (ev) => {
+      const key = ev.target.dataset?.marathonField;
+      if (!key) return;
+      const m = ui3.marathon;
+      if (key === "start") {
+        const at = fromLocalInput(ev.target.value);
+        if (Number.isFinite(at)) m.start = at;
+      } else if (key === "id") Object.assign(m, { id: ev.target.value, order: "release", skip: {} });
+      else if (key === "order") m.order = ev.target.value === "story" ? "story" : "release";
+      render2();
     });
   }
 
@@ -23810,16 +24143,16 @@ Reply with JSON only: {"summary": "..."}`;
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.target.id !== "game-q" || !onGame()) return;
-      const rows = document.querySelectorAll("#game-sug .gm-opt");
+      const rows2 = document.querySelectorAll("#game-sug .gm-opt");
       if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
-        if (!rows.length) return;
+        if (!rows2.length) return;
         ev.preventDefault();
-        g().at = (g().at + (ev.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+        g().at = (g().at + (ev.key === "ArrowDown" ? 1 : -1) + rows2.length) % rows2.length;
         drawList();
       } else if (ev.key === "Enter") {
         ev.preventDefault();
         if (g().pick) turn(g().pick);
-        else if (rows.length) choose(rows[Math.min(g().at, rows.length - 1)].dataset.gamePick);
+        else if (rows2.length) choose(rows2[Math.min(g().at, rows2.length - 1)].dataset.gamePick);
       } else if (ev.key === "Escape" && (g().q || g().pick)) {
         ev.stopPropagation();
         Object.assign(g(), { q: "", pick: null, at: 0 });
@@ -23875,7 +24208,7 @@ Reply with JSON only: {"summary": "..."}`;
   var REVIEW_MAX = 4e3;
   function parseCsv(textIn) {
     const text2 = String(textIn || "").replace(/^﻿/, "");
-    const rows = [];
+    const rows2 = [];
     let row = [];
     let cell = "";
     let quoted = false;
@@ -23883,10 +24216,10 @@ Reply with JSON only: {"summary": "..."}`;
     const endRow = () => {
       row.push(cell);
       cell = "";
-      if (row.length > 1 || row[0] !== "") rows.push(row);
+      if (row.length > 1 || row[0] !== "") rows2.push(row);
       row = [];
     };
-    while (i < text2.length && rows.length < MAX_ROWS) {
+    while (i < text2.length && rows2.length < MAX_ROWS) {
       const c = text2[i];
       if (quoted) {
         if (c === '"') {
@@ -23908,12 +24241,12 @@ Reply with JSON only: {"summary": "..."}`;
       i += 1;
     }
     if (cell !== "" || row.length) endRow();
-    return rows;
+    return rows2;
   }
   function table(textIn) {
-    const rows = parseCsv(textIn);
-    const head = (rows.shift() || []).map((h) => h.trim());
-    return { head, rows: rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()]))) };
+    const rows2 = parseCsv(textIn);
+    const head = (rows2.shift() || []).map((h) => h.trim());
+    return { head, rows: rows2.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()]))) };
   }
   var WANTED = ["watched", "ratings", "diary", "reviews", "watchlist"];
   var SKIP_FOLDERS = /(^|\/)(lists|likes|deleted|orphaned|__macosx)\//i;
@@ -23962,14 +24295,14 @@ Reply with JSON only: {"summary": "..."}`;
       return validRating(n2) ? n2 : null;
     };
     for (const f of Array.isArray(files) ? files : []) {
-      const { head, rows } = table(f?.text);
+      const { head, rows: rows2 } = table(f?.text);
       const kind = fileKind(f?.name, head);
       if (!kind || !head.includes("Name")) {
         skipped.push(String(f?.name || ""));
         continue;
       }
-      used.push({ name: String(f.name), kind, rows: rows.length });
-      for (const r of rows) {
+      used.push({ name: String(f.name), kind, rows: rows2.length });
+      for (const r of rows2) {
         const m = film(r);
         if (!m) continue;
         const logged = dayToTime(r.Date);
@@ -24025,7 +24358,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function buildIndex(movies) {
     const byTitle2 = /* @__PURE__ */ new Map();
-    const byYear = /* @__PURE__ */ new Map();
+    const byYear2 = /* @__PURE__ */ new Map();
     for (const m of movies) {
       if (!m || !isSafeId(m.id)) continue;
       for (const s2 of spellings(m.title)) {
@@ -24033,11 +24366,11 @@ Reply with JSON only: {"summary": "..."}`;
         if (!byTitle2.get(s2).includes(m)) byTitle2.get(s2).push(m);
       }
       if (m.year) {
-        if (!byYear.has(m.year)) byYear.set(m.year, []);
-        byYear.get(m.year).push({ movie: m, title: norm4(m.title).trim() });
+        if (!byYear2.has(m.year)) byYear2.set(m.year, []);
+        byYear2.get(m.year).push({ movie: m, title: norm4(m.title).trim() });
       }
     }
-    return { byTitle: byTitle2, byYear };
+    return { byTitle: byTitle2, byYear: byYear2 };
   }
   var SUBTITLE = /^\s*(:|-|–|—)/;
   var extends_ = (long, short) => long.length > short.length && long.startsWith(short) && SUBTITLE.test(long.slice(short.length));
@@ -25034,7 +25367,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/app.js
-  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView };
+  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, marathon: marathonView };
   var store = createStore(chooseAdapter);
   var ui2 = {
     tab: "home",
@@ -25203,7 +25536,7 @@ Reply with JSON only: {"summary": "..."}`;
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
     $("#note-reload").hidden = !/reload/i.test(state.note);
-    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (ui2.tab === "series" ? "library" : ui2.tab) ? "page" : "false");
+    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (ui2.tab === "series" || ui2.tab === "marathon" ? "library" : ui2.tab) ? "page" : "false");
     const badge = $("#inbox-badge");
     badge.hidden = !ctx2.inbox.length;
     badge.textContent = String(ctx2.inbox.length);
@@ -25333,6 +25666,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
   bindSeries({ store, ui: ui2, render, toast, getCtx });
+  bindMarathon({ ui: ui2, render, toast, getCtx });
   bindSwipe({ store, ui: ui2, render, toast, getCtx });
   bindGame({ store, ui: ui2, render, toast, getCtx });
   bindLetterboxd({ store, ui: ui2, render, toast, getCtx });
