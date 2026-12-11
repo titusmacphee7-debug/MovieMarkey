@@ -30,6 +30,7 @@ import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
+import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
 import { bindChrome, pageTitle, toTop } from "./chrome.js";
 
@@ -278,6 +279,7 @@ bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
+bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
