@@ -16,6 +16,7 @@ import { billboard, shelf, card, fit, runtimeText } from "../shelves.js";
 import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
 import { lockedRows, shuffledPicks, SHUFFLE_PAGES } from "../../logic/home-extra.js";
+import { gameCard } from "./game.js"; // the daily game's card (views/game.js)
 import { QUICK_START_IDS, QUICK_RATINGS, QUICK_START_GOAL } from "../../data/movies.js";
 
 
@@ -58,6 +59,8 @@ export function homeView(ctx) {
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
+  // The daily game. New people get it once the quick start is out of the way.
+  if (ready) parts.push(gameCard(ctx));
   if (ctx.notes?.length) parts.push(notesSection(ctx));
 
   const rows = ctx.homeRows();

@@ -1094,6 +1094,182 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
+
+/* "Guess the movie", the daily game (ui/views/game.js). Every class starts with "gm" so
+   nothing here can collide with another style. Colours and fonts come from base.css.
+   Laptop: the mystery poster on the left, clues and guesses on the right.
+   Phone: the poster shrinks to a strip at the top so the guess box is on the first screen. */
+#view[data-tab=game]{max-width:1120px}
+.gm{padding:26px 0 8px;--gm-ok:#35c46a}
+
+/* ---- top: the title and the streak ---- */
+.gm-top{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:26px}
+.gm-eyebrow{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.gm-eyebrow span{color:var(--muted)}
+.gm-eyebrow span::before{content:"·";margin-right:12px;color:#6b4254}
+.gm-title{margin:0;font:900 clamp(44px,8vw,84px)/.92 var(--disp);letter-spacing:-.01em;text-transform:uppercase;color:#fff7e6;text-shadow:0 0 34px #e8343e59}
+.gm-sub{margin:12px 0 0;max-width:46ch}
+.gm-streak{display:flex;align-items:center;gap:8px;margin:0;padding:10px 18px 10px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:14px;white-space:nowrap}
+.gm-streak b{font:900 30px/1 var(--disp);color:var(--ink)}
+.gm-streak svg{color:#6b4254;width:24px;height:24px}
+.gm-streak.gm-lit{border-color:#ffd23f66;background:linear-gradient(120deg,#3a2414,#2a1822)}
+.gm-streak.gm-lit svg{color:#ff8a2a;filter:drop-shadow(0 0 8px #ff8a2a99)}
+.gm-streak.gm-lit b{color:var(--gold)}
+
+/* ---- the stage ---- */
+.gm-stage{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);gap:clamp(24px,4vw,48px);align-items:start}
+.gm-side{position:sticky;top:96px;display:grid;gap:14px}
+.gm-main{display:grid;gap:22px}
+
+/* The mystery poster. --step is the clue you're on (1 to 6): each one sharpens the picture. */
+.gm-screen{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;container-type:inline-size;background:#0c0509;box-shadow:0 0 0 1px #ffffff1f,0 24px 60px -18px #000,0 0 90px -30px #e8343e8c}
+.gm-mystery{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(120% 80% at 50% 0%,#5a1424 0%,#2a0d18 46%,#0c0509 100%)}
+.gm-mystery::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff09 0 2px,transparent 2px 22px);pointer-events:none}
+.gm-blur{position:absolute;inset:-14%;width:128%;height:128%;max-width:none;object-fit:cover;filter:blur(calc((7 - var(--step)) * 1.5cqw + 2cqw)) grayscale(calc((6 - var(--step)) * .2)) brightness(.86);transition:filter .9s ease;user-select:none;pointer-events:none}
+.gm-q{position:relative;font:900 64cqw/1 var(--disp);color:#fff7e6;text-shadow:0 0 40px #e8343e,0 6px 0 #0006;opacity:.95}
+.gm-has .gm-q{opacity:calc(.9 - var(--step) * .13);transition:opacity .9s ease}
+.gm-reel{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 12px;text-align:center;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#fff7e6;background:linear-gradient(180deg,transparent,#000c)}
+.gm-revealed{overflow:visible;background:none;box-shadow:none}
+.gm-revealed .poster{width:100%;border-radius:14px;box-shadow:0 0 0 1px #ffffff1f,0 24px 60px -18px #000,0 0 90px -30px #ffd23f8c}
+.gm-flip{animation:gm-flip .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes gm-flip{from{transform:perspective(900px) rotateY(88deg) scale(.94);opacity:.2}to{transform:none;opacity:1}}
+
+/* Six squares: one per guess. The share text uses the same colours. */
+.gm-sqs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.gm-sq{height:8px;border-radius:4px;background:var(--line)}
+.gm-sq.gm-miss{background:var(--red)}
+.gm-sq.gm-close{background:var(--gold)}
+.gm-sq.gm-right{background:var(--gm-ok);box-shadow:0 0 12px #35c46a99}
+.gm-sq.gm-skip{background:#8c7480}
+
+/* ---- the guess box ---- */
+.gm-box{display:grid;gap:8px}
+.gm-label,.gm-h3{margin:0;font:800 22px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.gm-row{display:flex;gap:10px}
+.gm-combo{position:relative;flex:1}
+.gm-in{width:100%;height:56px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--surface);font-size:18px;font-weight:500}
+.gm-in::placeholder{color:#a88c98}
+.gm-in:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 4px #ffd23f2e}
+.gm-in.gm-picked{border-color:var(--gold);font-weight:700}
+.gm-go{min-height:56px;padding:0 28px;font-size:18px}
+.gm-sug{position:absolute;z-index:6;left:0;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;max-height:min(360px,50vh);overflow:auto;border-radius:12px;border:1px solid #6b3d4f;background:var(--raised);box-shadow:0 22px 50px -10px #000}
+.gm-opt{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:46px;padding:10px 12px;border-radius:8px;cursor:pointer}
+.gm-opt b{font-weight:700}
+.gm-opt span{color:var(--muted);font-size:14px;flex:none}
+.gm-opt:hover{background:#ffffff0f}
+.gm-opt.gm-on{background:#ffd23f24;box-shadow:inset 3px 0 0 var(--gold)}
+.gm-none{padding:12px;color:var(--muted);font-size:15px}
+.gm-under{display:flex;align-items:center;justify-content:space-between;gap:4px 16px;flex-wrap:wrap}
+.gm-under .meta b{color:var(--ink)}
+.gm-skipbtn{padding:4px 0;min-height:36px}
+
+/* ---- clues ---- */
+.gm-clues{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.gm-clue{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.gm-n{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;font:900 20px/1 var(--disp)}
+.gm-ct{display:grid;gap:1px}
+.gm-k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.gm-v{font-size:18px;line-height:1.3}
+.gm-clue.gm-locked{border-style:dashed;background:none;color:var(--muted)}
+.gm-clue.gm-locked .gm-n{background:var(--raised);color:#a88c98}
+.gm-clue.gm-locked .gm-n svg{width:17px;height:17px}
+.gm-clue.gm-locked .gm-v{font-size:15px;font-weight:400}
+.gm-mask{margin-top:4px;font:700 17px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--gold);overflow-wrap:anywhere}
+.gm-new{animation:gm-in .6s cubic-bezier(.2,.8,.2,1) both}
+.gm-clue.gm-new{border-color:var(--gold);box-shadow:0 0 0 3px #ffd23f2e}
+@keyframes gm-in{from{transform:translateY(-10px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+/* ---- your guesses ---- */
+.gm-past{display:grid;gap:10px}
+.gm-gs{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.gm-g{display:flex;gap:12px;padding:10px 14px;border-radius:12px;background:var(--surface);border-left:4px solid var(--red)}
+.gm-g.gm-close{border-left-color:var(--gold)}
+.gm-g.gm-right{border-left-color:var(--gm-ok)}
+.gm-g.gm-skip{border-left-color:#8c7480;color:var(--muted)}
+.gm-gn{flex:none;width:22px;padding-top:1px;font:900 20px/1.2 var(--disp);color:var(--muted);text-align:center}
+.gm-g.gm-right .gm-gn{color:var(--gm-ok)}
+.gm-gn svg{width:20px;height:20px}
+.gm-gt{flex:1}
+.gm-gtitle{font-weight:700}
+.gm-gy{margin-left:8px;color:var(--muted);font-size:14px}
+.gm-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.gm-tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.gm-tag i{font-style:normal}
+.gm-tag.gm-near{border-color:#ffd23f99;color:var(--gold)}
+.gm-tag.gm-hit{border-color:var(--gold);background:var(--gold);color:#1b0b10;font-weight:700}
+.gm-key{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+
+/* ---- the end ---- */
+.gm-end{padding:22px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(140deg,#2a1822,#1f1119)}
+.gm-end.gm-won{border-color:#ffd23f80;background:linear-gradient(140deg,#3a2414,#1f1119 70%);box-shadow:0 0 70px -26px #ffd23f}
+.gm-verdict{display:flex;align-items:center;gap:16px}
+.gm-verdict .markey{flex:none}
+.gm-line{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.gm-end.gm-lost .gm-line{color:var(--muted)}
+.gm-answer{margin:4px 0 2px;font:900 clamp(30px,5vw,48px)/1 var(--disp);text-transform:uppercase;color:#fff7e6}
+.gm-about{margin:0;color:var(--muted)}
+.gm-btns{margin:16px 0 6px}
+.gm-share{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:14px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.gm-stats{display:grid;gap:14px}
+.gm-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+.gm-nums div{display:flex;flex-direction:column-reverse;gap:2px;padding:14px 8px;border-radius:12px;background:var(--surface);text-align:center}
+.gm-nums dt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.gm-nums dd{margin:0;font:900 42px/1 var(--disp);color:var(--ink)}
+.gm-nums small{font-size:22px;color:var(--muted)}
+.gm-dist{display:grid;gap:5px;margin:0;padding:0;list-style:none}
+.gm-dist li{display:flex;align-items:center;gap:10px}
+.gm-dn{width:14px;font:900 18px/1 var(--disp);color:var(--muted);text-align:center}
+.gm-bar{display:flex;justify-content:flex-end;align-items:center;min-width:30px;width:var(--w);height:24px;padding:0 9px;border-radius:5px;background:var(--raised);font-size:13px}
+.gm-dist .gm-today .gm-bar{background:var(--gm-ok);color:#06210f}
+.gm-next{margin:0;color:var(--muted)}
+.gm-next b{font:900 26px/1 var(--disp);letter-spacing:.04em;color:var(--ink);font-variant-numeric:tabular-nums;margin-left:6px}
+.gm-foot{margin-top:30px;padding-top:14px;border-top:1px solid var(--line)}
+.gm-foot .link{padding:0;min-height:0;color:var(--ink)}
+
+/* ---- the card on Home ---- */
+.gm-card-sec{padding:14px 0 4px}
+.gm-card{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(100deg,#2a1822 0%,#3a1420 55%,#5a1424 100%);text-decoration:none;transition:border-color .15s,transform .15s}
+.gm-card:hover{border-color:#ffd23f80;transform:translateY(-1px)}
+.gm-card-q{display:grid;place-items:center;flex:none;width:46px;height:64px;border-radius:7px;background:radial-gradient(120% 80% at 50% 0%,#7a1a2e,#1b0b10);box-shadow:inset 0 0 0 1px #ffffff26;font:900 40px/1 var(--disp);color:#fff7e6;text-shadow:0 0 14px #e8343e}
+.gm-card.gm-done .gm-card-q{color:var(--gm-ok);text-shadow:none}
+.gm-card-q svg{width:28px;height:28px;stroke-width:3}
+.gm-card-t{display:grid;flex:1;gap:1px}
+.gm-card-k{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.gm-card-t b{font:900 28px/1 var(--disp);text-transform:uppercase;color:#fff7e6}
+.gm-card-s{color:var(--muted);font-size:15px}
+.gm-card-streak{display:flex;align-items:center;gap:4px;flex:none;color:#ff8a2a}
+.gm-card-streak b{font:900 26px/1 var(--disp);color:var(--gold)}
+.gm-card-go{flex:none}
+
+@media (max-width:759px){
+  .gm{padding-top:14px}
+  .gm-top{margin-bottom:16px;gap:12px}
+  .gm-sub{font-size:14px}
+  .gm-streak{padding:6px 14px 6px 10px}
+  .gm-streak b{font-size:24px}
+  .gm-stage{grid-template-columns:1fr;gap:18px}
+  /* The poster becomes a short strip: picture on the left, squares beside it. */
+  .gm-side{position:static;grid-template-columns:96px 1fr;align-items:center;gap:16px}
+  .gm-reel{font-size:9px;letter-spacing:.08em;padding:14px 4px 6px}
+  .gm-over .gm-side{grid-template-columns:132px 1fr}
+  .gm-sq{height:10px}
+  .gm-row{gap:8px}
+  .gm-in{height:52px;padding:0 14px;font-size:16px} /* 16px: iPhones zoom the page on smaller text boxes */
+  .gm-go{min-height:52px;padding:0 18px}
+  .gm-clue{padding:10px 12px;gap:12px}
+  .gm-v{font-size:16px}
+  .gm-mask{font-size:15px;letter-spacing:.14em}
+  .gm-end{padding:16px}
+  .gm-btns .btn{flex:1 1 100%;white-space:normal;text-align:center}
+  .gm-nums dd{font-size:32px}
+  .gm-nums dt{font-size:10px}
+  .gm-card{flex-wrap:wrap;gap:12px;padding:12px 14px}
+  .gm-card-t b{font-size:24px}
+  .gm-card-s{font-size:14px}
+  .gm-card-go{flex:1 0 100%}
+}
+.calm .gm-flip,.calm .gm-new{animation:none}
+.calm .gm-blur,.calm .gm-q{transition:none}
 </style>
 </head>
 <body>
@@ -1445,10 +1621,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     for (const m of movies) {
       const t = textOf(m);
       const { title, director, cast, hay } = t;
-      const plain2 = words.every((w) => hay.includes(w));
+      const plain3 = words.every((w) => hay.includes(w));
       const sq = qs.length < SQUISH_MIN ? "" : t.squish.includes(qs) ? t.squish : t.squishOther.includes(qs) ? t.squishOther : "";
       const squished = !!sq;
-      if (!plain2 && !squished) continue;
+      if (!plain3 && !squished) continue;
       let score = 0;
       const fits = Math.max(titleScore(title, q2), t.other ? titleScore(t.other, qAnd || q2) : 0);
       if (fits) score += fits;
@@ -1656,9 +1832,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     function scheduleSave() {
       dirty = true;
       clearTimeout(timer);
-      timer = setTimeout(save2, SAVE_DELAY);
+      timer = setTimeout(save3, SAVE_DELAY);
     }
-    async function save2() {
+    async function save3() {
       if (saving || !dirty) return;
       saving = true;
       dirty = false;
@@ -13368,7 +13544,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
-      const fame4 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
+      const fame5 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
       let num3 = 0;
       let den = 0;
       let fan = null;
@@ -13381,31 +13557,31 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
       const social = den ? num3 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
-      const rank = myAvg + content + fame4 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
+      const rank = myAvg + content + fame5 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
       return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
     results3.sort((a, b) => b.rank - a.rank || a.index - b.index);
     return results3.slice(0, limit).map(({ index, ...r }) => r);
   }
   function diversify(ranked, limit, { director = 0.35, genre = 0.12, lead = 0.35 } = {}) {
-    const pool = ranked.slice();
+    const pool2 = ranked.slice();
     const picked = [];
     const dirCount = /* @__PURE__ */ new Map();
     const genreCount = /* @__PURE__ */ new Map();
     const leadCount = /* @__PURE__ */ new Map();
     const leadOf = (m) => (m.cast || [])[0];
-    while (picked.length < limit && pool.length) {
+    while (picked.length < limit && pool2.length) {
       let best = 0;
       let bestScore = -Infinity;
-      for (let i = 0; i < Math.min(pool.length, 40); i++) {
-        const m = pool[i].movie;
-        const s = (pool[i].rank ?? pool[i].score) - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0) - lead * (leadCount.get(leadOf(m)) || 0);
+      for (let i = 0; i < Math.min(pool2.length, 40); i++) {
+        const m = pool2[i].movie;
+        const s = (pool2[i].rank ?? pool2[i].score) - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0) - lead * (leadCount.get(leadOf(m)) || 0);
         if (s > bestScore) {
           bestScore = s;
           best = i;
         }
       }
-      const [r] = pool.splice(best, 1);
+      const [r] = pool2.splice(best, 1);
       picked.push(r);
       dirCount.set(r.movie.director, (dirCount.get(r.movie.director) || 0) + 1);
       genreCount.set(r.movie.genres[0], (genreCount.get(r.movie.genres[0]) || 0) + 1);
@@ -13756,11 +13932,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var LOOK_AT = 800;
   function becauseRows({ loved, ranked, used = /* @__PURE__ */ new Set(), rows = 3, per = 14, min = 5 }) {
     const seeds = loved.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating || (b.at || 0) - (a.at || 0));
-    const pool = ranked.slice(0, LOOK_AT);
+    const pool2 = ranked.slice(0, LOOK_AT);
     const out = [];
     for (const seed of seeds) {
       if (out.length >= rows) break;
-      const items = pool.filter((r) => !used.has(r.movie.id)).map((r) => ({ r, sim: similarity(seed.movie, r.movie) })).filter((x) => x.sim >= SIMILAR_ENOUGH).sort((a, b) => b.sim * 0.6 + b.r.score - (a.sim * 0.6 + a.r.score)).slice(0, per).map((x) => x.r);
+      const items = pool2.filter((r) => !used.has(r.movie.id)).map((r) => ({ r, sim: similarity(seed.movie, r.movie) })).filter((x) => x.sim >= SIMILAR_ENOUGH).sort((a, b) => b.sim * 0.6 + b.r.score - (a.sim * 0.6 + a.r.score)).slice(0, per).map((x) => x.r);
       if (items.length < min) continue;
       items.forEach((r) => used.add(r.movie.id));
       out.push({ seed: seed.movie, items });
@@ -13825,24 +14001,24 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function directorRow({ directors = [], ranked, used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
     const loved = new Set(directors.filter((d) => d.avg != null && d.avg >= DIRECTOR_LOVED && d.name !== "Unknown").map((d) => d.name));
     if (!loved.size) return null;
-    const count2 = /* @__PURE__ */ new Map();
+    const count3 = /* @__PURE__ */ new Map();
     const picks = ranked.filter((r) => {
       const d = r.movie.director;
       if (used.has(r.movie.id) || !loved.has(d)) return false;
-      count2.set(d, (count2.get(d) || 0) + 1);
-      return count2.get(d) <= PER_DIRECTOR;
+      count3.set(d, (count3.get(d) || 0) + 1);
+      return count3.get(d) <= PER_DIRECTOR;
     });
     return takeRow("directors", "From directors you love", picks, used, per, min);
   }
-  function moreRows({ ranked, decades = [], fame: fame4 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
-    const pool = ranked.slice(0, LOOK_AT);
+  function moreRows({ ranked, decades = [], fame: fame5 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
+    const pool2 = ranked.slice(0, LOOK_AT);
     const free = (r) => !used.has(r.movie.id);
     const out = [];
     const add = (key, title, test) => {
-      const row = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
+      const row = takeRow(key, title, pool2.filter((r) => free(r) && test(r.movie)), used, per, min);
       if (row) out.push(row);
     };
-    add("gems", "Hidden gems for you", (m) => fame4.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO);
+    add("gems", "Hidden gems for you", (m) => fame5.get(m.id) >= GEM_FROM && fame5.get(m.id) < GEM_TO);
     add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
     const decade = decades.find((d) => d.name !== "Unknown" && d.count >= 3 && d.score > 0);
     if (decade) add("decade", `Your best decade: the ${decade.name}`, (m) => decadeOf(m.year) === decade.name);
@@ -13865,7 +14041,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var isLong = (m) => m.runtime >= LONG_FROM_MIN;
   var isFresh = (m, thisYear = (/* @__PURE__ */ new Date()).getFullYear()) => m.year >= thisYear - 1;
   var LENGTH_EXTRAS = ["quick", "short", "long"];
-  var isGem = (m, fame4) => fame4?.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO;
+  var isGem = (m, fame5) => fame5?.get(m.id) >= GEM_FROM && fame5.get(m.id) < GEM_TO;
   var lower = (s) => String(s || "").toLowerCase();
   function hasPerson(movie, name) {
     const n = lower(name);
@@ -13874,7 +14050,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function activeCount(f) {
     return f.genres.length + f.people.length + f.decades.length + (f.status !== "all" ? 1 : 0) + (f.extras?.length || 0);
   }
-  function matches(movie, f, entries, fame4) {
+  function matches(movie, f, entries, fame5) {
     if (f.genres.length) {
       const has = (g) => movie.genres.includes(g);
       if (f.genreMode === "all" ? !f.genres.every(has) : !f.genres.some(has)) return false;
@@ -13885,7 +14061,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (f.extras?.includes("quick") && !isQuick(movie)) return false;
     if (f.extras?.includes("long") && !isLong(movie)) return false;
     if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
-    if (f.extras?.includes("gems") && !isGem(movie, fame4)) return false;
+    if (f.extras?.includes("gems") && !isGem(movie, fame5)) return false;
     const s = entries?.[movie.id]?.s;
     if (f.status === "unseen" && s === "watched") return false;
     if (f.status === "want" && s !== "want") return false;
@@ -13911,10 +14087,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (q2.length < 3) return null;
     return people.find((p) => lower(p.name) === q2) || people.find((p) => lower(p.name).startsWith(q2)) || people.find((p) => lower(p.name).includes(q2)) || null;
   }
-  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame4 } = {}) {
+  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame5 } = {}) {
     const text2 = q2.trim();
     let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
-    list2 = list2.filter((m) => matches(m, filters, entries, fame4));
+    list2 = list2.filter((m) => matches(m, filters, entries, fame5));
     if (text2 && sort === "relevance") return list2;
     const by = {
       newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
@@ -13928,13 +14104,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return Object.hasOwn(by, sort) ? list2.sort(by[sort]) : list2;
   }
   function peopleIndex(movies) {
-    const count2 = /* @__PURE__ */ new Map();
+    const count3 = /* @__PURE__ */ new Map();
     for (const m of movies) {
       for (const name of /* @__PURE__ */ new Set([...m.cast || [], m.director])) {
-        if (name && name !== "Unknown") count2.set(name, (count2.get(name) || 0) + 1);
+        if (name && name !== "Unknown") count3.set(name, (count3.get(name) || 0) + 1);
       }
     }
-    return [...count2.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+    return [...count3.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
   }
   function decadesIn(movies) {
     return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
@@ -13953,7 +14129,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return null;
   }
-  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame4 } = {}, max = 3) {
+  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame5 } = {}, max = 3) {
     const f = filters;
     const tries = [
       ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
@@ -13968,7 +14144,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       kind,
       value,
       label,
-      n: base.filter((m) => matches(m, without, entries, fame4)).length
+      n: base.filter((m) => matches(m, without, entries, fame5)).length
     })).filter((w) => w.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
   }
 
@@ -14250,13 +14426,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
     const known = watched.filter((x) => x.m);
     const ratings = watched.map((x) => x.e.r).filter((r) => typeof r === "number");
-    const count2 = (list2, keyOf) => {
+    const count3 = (list2, keyOf) => {
       const map = {};
       for (const x of list2) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
       return map;
     };
-    const genres = count2(known, (x) => x.m.genres || []);
-    const decades = count2(known.filter((x) => x.m.year), (x) => [decadeOf(x.m.year)]);
+    const genres = count3(known, (x) => x.m.genres || []);
+    const decades = count3(known.filter((x) => x.m.year), (x) => [decadeOf(x.m.year)]);
     const most = (map) => Math.max(0, ...Object.values(map));
     const thisYear = new Date(now).getFullYear();
     const days = /* @__PURE__ */ new Map();
@@ -14294,8 +14470,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       genresTried: Object.keys(genres).length,
       decades,
       decadesTried: Object.keys(decades).length,
-      topDirector: most(count2(known, (x) => x.m.director && x.m.director !== "Unknown" ? [x.m.director] : [])),
-      topActor: most(count2(known, (x) => (x.m.cast || []).slice(0, 3))),
+      topDirector: most(count3(known, (x) => x.m.director && x.m.director !== "Unknown" ? [x.m.director] : [])),
+      topActor: most(count3(known, (x) => (x.m.cast || []).slice(0, 3))),
       classics: known.filter((x) => x.m.year && x.m.year < 1970).length,
       fresh: known.filter((x) => x.m.year && x.m.year >= thisYear - 1).length,
       epics: known.filter((x) => (x.m.runtime || 0) >= 180).length,
@@ -14451,8 +14627,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const now = [...bb.querySelectorAll(".bb-slide.on button")];
     (now[i] || now[0])?.focus({ preventScroll: true });
   }
-  function bindBillboard(screen) {
-    ui = screen;
+  function bindBillboard(screen2) {
+    ui = screen2;
     setInterval(tick, TICK);
     document.addEventListener("click", (ev) => {
       const t = ev.target.closest?.("[data-bbstep]");
@@ -14525,23 +14701,23 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function actorRow({ actors = [], ranked, used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
     const loved = new Set(actors.filter((a) => a.avg != null && a.avg >= ACTOR_LOVED).map((a) => a.name));
     if (!loved.size) return null;
-    const count2 = /* @__PURE__ */ new Map();
+    const count3 = /* @__PURE__ */ new Map();
     const picks = [];
     for (const r of ranked.slice(0, LOOK_AT2 * 2)) {
       if (used.has(r.movie.id)) continue;
-      const actor = actorsOf2(r.movie).find((c) => loved.has(c) && (count2.get(c) || 0) < PER_ACTOR);
+      const actor = actorsOf2(r.movie).find((c) => loved.has(c) && (count3.get(c) || 0) < PER_ACTOR);
       if (!actor) continue;
-      count2.set(actor, (count2.get(actor) || 0) + 1);
+      count3.set(actor, (count3.get(actor) || 0) + 1);
       picks.push({ ...r, actor });
     }
     return take("actors", "With actors you love", picks, used, per, min);
   }
   function freshGenre({ ranked, counts = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), min = 6 }) {
-    const pool = ranked.slice(0, LOOK_AT2).filter((r) => !used.has(r.movie.id));
+    const pool2 = ranked.slice(0, LOOK_AT2).filter((r) => !used.has(r.movie.id));
     let best = null;
     for (const genre of GENRES) {
       if ((counts.get(genre) || 0) > 1 || skip.includes(genre)) continue;
-      const picks = pool.filter((r) => r.movie.genres.includes(genre));
+      const picks = pool2.filter((r) => r.movie.genres.includes(genre));
       if (picks.length < min) continue;
       const top = picks.slice(0, min);
       const avg = top.reduce((s, r) => s + r.score, 0) / top.length;
@@ -14549,24 +14725,24 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return best && { genre: best.genre, picks: best.picks };
   }
-  function pickRows({ ranked, taste, fame: fame4 = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), now = Date.now(), per = 14, min = 6 }) {
+  function pickRows({ ranked, taste, fame: fame5 = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), now = Date.now(), per = 14, min = 6 }) {
     const out = [];
     const push = (row) => {
       if (row) out.push(row);
     };
     push(actorRow({ actors: taste.actors, ranked, used, per, min }));
-    const pool = () => ranked.slice(0, LOOK_AT2).filter((r) => !used.has(r.movie.id));
+    const pool2 = () => ranked.slice(0, LOOK_AT2).filter((r) => !used.has(r.movie.id));
     const since = YEAR2(now) - (RECENT_YEARS - 1);
-    push(take("recent", "New and recent for you", pool().filter((r) => r.movie.year >= since), used, per, min));
+    push(take("recent", "New and recent for you", pool2().filter((r) => r.movie.year >= since), used, per, min));
     push(take(
       "big",
       "The big ones you haven't seen",
-      ranked.filter((r) => !used.has(r.movie.id) && fame4.get(r.movie.id) < BIG_ONES),
+      ranked.filter((r) => !used.has(r.movie.id) && fame5.get(r.movie.id) < BIG_ONES),
       used,
       per,
       min
     ));
-    push(take("epic", "Settle in: over 2\xBD hours", pool().filter((r) => r.movie.runtime >= EPIC_FROM), used, per, min));
+    push(take("epic", "Settle in: over 2\xBD hours", pool2().filter((r) => r.movie.runtime >= EPIC_FROM), used, per, min));
     const counts = new Map((taste.genres || []).map((g) => [g.name, g.count]));
     const fresh = freshGenre({ ranked, counts, skip, used, min });
     if (fresh) push(take("fresh", `Something different: ${fresh.genre}`, fresh.picks, used, per, min, { genre: fresh.genre }));
@@ -15091,15 +15267,15 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
       if (!box.dataset?.draft || !slot.contains(box)) return;
       fitBox(box);
-      const count2 = document.getElementById("rv-count");
-      if (count2) {
-        count2.textContent = `${box.value.length} / 4000`;
-        count2.classList.toggle("near", box.value.length >= 3600);
+      const count3 = document.getElementById("rv-count");
+      if (count3) {
+        count3.textContent = `${box.value.length} / 4000`;
+        count3.classList.toggle("near", box.value.length >= 3600);
       }
       const state = document.getElementById("rv-state");
       if (state) state.textContent = box.value !== (box.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
-      const save2 = document.getElementById("rv-save");
-      if (save2) save2.disabled = box.value === (box.dataset.saved || "");
+      const save3 = document.getElementById("rv-save");
+      if (save3) save3.disabled = box.value === (box.dataset.saved || "");
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.draft) {
@@ -15249,7 +15425,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/confetti.js
   var running = false;
-  function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count: count2 = 36 } = {}) {
+  function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count: count3 = 36 } = {}) {
     play("pop");
     if (motionOff() || running) return;
     running = true;
@@ -15271,7 +15447,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       return;
     }
     g.scale(dpr, dpr);
-    const pieces = Array.from({ length: count2 }, () => ({
+    const pieces = Array.from({ length: count3 }, () => ({
       x,
       y,
       vx: (Math.random() - 0.5) * 9,
@@ -16074,10 +16250,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var genreCache = /* @__PURE__ */ new WeakMap();
   function genresShown(ctx2) {
     if (genreCache.has(ctx2)) return genreCache.get(ctx2);
-    const count2 = /* @__PURE__ */ new Map();
-    for (const m of ctx2.movies) for (const g of m.genres) count2.set(g, (count2.get(g) || 0) + 1);
-    const fav = (ctx2.taste.genres || []).map((g) => g.name).filter((g) => count2.has(g));
-    const rest = GENRES.filter((g) => count2.has(g) && !fav.includes(g)).sort((a, b) => count2.get(b) - count2.get(a));
+    const count3 = /* @__PURE__ */ new Map();
+    for (const m of ctx2.movies) for (const g of m.genres) count3.set(g, (count3.get(g) || 0) + 1);
+    const fav = (ctx2.taste.genres || []).map((g) => g.name).filter((g) => count3.has(g));
+    const rest = GENRES.filter((g) => count3.has(g) && !fav.includes(g)).sort((a, b) => count3.get(b) - count3.get(a));
     const list2 = [...fav, ...rest];
     genreCache.set(ctx2, list2);
     return list2;
@@ -16296,18 +16472,18 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function pickTonight({ marked: marked2 = [], picks = [], time: time2 = "any", skip = 0, entries = {}, hidden = {} }) {
     const ok = (r) => r?.movie && entries?.[r.movie.id]?.s !== "watched" && !hidden?.[r.movie.id] && fitsTime(r.movie, time2);
     let from = "marked";
-    let pool = marked2.filter(ok);
-    if (!pool.length) {
+    let pool2 = marked2.filter(ok);
+    if (!pool2.length) {
       from = "picks";
-      pool = [];
+      pool2 = [];
       for (const r of picks) {
-        if (ok(r)) pool.push(r);
-        if (pool.length === POOL) break;
+        if (ok(r)) pool2.push(r);
+        if (pool2.length === POOL) break;
       }
     }
-    if (!pool.length) return null;
-    const at = ((Math.trunc(skip) || 0) % pool.length + pool.length) % pool.length;
-    return { movie: pool[at].movie, score: pool[at].score, from, at, total: pool.length };
+    if (!pool2.length) return null;
+    const at = ((Math.trunc(skip) || 0) % pool2.length + pool2.length) % pool2.length;
+    return { movie: pool2[at].movie, score: pool2[at].score, from, at, total: pool2.length };
   }
 
   // src/logic/library.js
@@ -16386,7 +16562,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function genreCounts(list2) {
     const n = /* @__PURE__ */ new Map();
     for (const x of list2) for (const g of x.movie.genres || []) n.set(g, (n.get(g) || 0) + 1);
-    return [...n].map(([name, count2]) => ({ name, count: count2 })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    return [...n].map(([name, count3]) => ({ name, count: count3 })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }
   var byGenre = (list2, genre) => genre ? list2.filter((x) => (x.movie.genres || []).includes(genre)) : list2;
   var surprise = (list2, rand = Math.random) => list2.length ? list2[Math.min(list2.length - 1, Math.floor(rand() * list2.length))] : null;
@@ -16595,12 +16771,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const holder = rail.parentElement?.querySelector(".pages");
     if (!holder) return;
     const n = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
-    const count2 = n >= 2 && n <= 8 ? n : 0;
-    const at = count2 && max > 0 ? Math.round(row.scrollLeft / max * (count2 - 1)) : 0;
-    const key = `${count2}:${at}`;
+    const count3 = n >= 2 && n <= 8 ? n : 0;
+    const at = count3 && max > 0 ? Math.round(row.scrollLeft / max * (count3 - 1)) : 0;
+    const key = `${count3}:${at}`;
     if (holder.dataset.at === key) return;
     holder.dataset.at = key;
-    holder.innerHTML = Array.from({ length: count2 }, (_, i) => `<i${i === at ? ` class="on"` : ""}></i>`).join("");
+    holder.innerHTML = Array.from({ length: count3 }, (_, i) => `<i${i === at ? ` class="on"` : ""}></i>`).join("");
   }
   function arrowKeys(ev) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
@@ -17632,6 +17808,425 @@ Reply with JSON only: {"summary": "..."}`;
     };
   }
 
+  // src/logic/daily-game.js
+  var MAX_GUESSES = 6;
+  var POOL_SIZE = 400;
+  var SKIP = "";
+  var START = Date.UTC(2026, 11, 11);
+  var playable = (m) => Boolean(m && m.title && m.year && m.director && m.runtime > 0 && m.genres?.length && m.cast?.length >= 3);
+  function gamePool(catalog, size = POOL_SIZE) {
+    const pool2 = [];
+    for (const m of catalog) {
+      if (playable(m)) pool2.push(m);
+      if (pool2.length === size) break;
+    }
+    return pool2;
+  }
+  function dayNumber(now = Date.now()) {
+    const d = new Date(now);
+    return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - START) / 864e5) + 1;
+  }
+  function dayLabel(day) {
+    return new Date(START + (day - 1) * 864e5).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+  }
+  function msToNext(now = Date.now()) {
+    const d = new Date(now);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime() - now;
+  }
+  function clock(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1e3));
+    const two = (n) => String(n).padStart(2, "0");
+    return `${Math.floor(s / 3600)}:${two(Math.floor(s % 3600 / 60))}:${two(s % 60)}`;
+  }
+  function seeded(seed) {
+    let a = seed * 2654435761 + 2654435769 >>> 0;
+    return () => {
+      a = a + 1831565813 >>> 0;
+      let t = Math.imul(a ^ a >>> 15, a | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var orders = /* @__PURE__ */ new Map();
+  function dailyOrder(length, round = 0) {
+    const key = `${length}:${round}`;
+    if (orders.has(key)) return orders.get(key);
+    const rand = seeded(round + 1);
+    const order = Array.from({ length }, (_, i) => i);
+    for (let i = length - 1; i > 0; i--) {
+      const j = Math.floor(rand() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    if (orders.size > 8) orders.clear();
+    orders.set(key, order);
+    return order;
+  }
+  function dailyMovie(pool2, day, ok = null) {
+    const n = pool2.length;
+    if (!n) return null;
+    const at = ((Math.trunc(day) - 1) % n + n) % n;
+    const round = Math.floor((Math.trunc(day) - 1) / n);
+    const order = dailyOrder(n, round);
+    for (let step2 = 0; step2 < n; step2++) {
+      const m = pool2[order[(at + step2) % n]];
+      if (!ok || ok(m)) return m;
+    }
+    return null;
+  }
+  var lengthText2 = (min) => min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min}m`;
+  function titleMask(title) {
+    return String(title).split(" ").map((word) => {
+      let first = true;
+      return [...word].map((ch) => {
+        if (!/[\p{L}\p{N}]/u.test(ch)) return ch;
+        if (first) {
+          first = false;
+          return ch.toUpperCase();
+        }
+        return "_";
+      }).join("");
+    }).join(" ");
+  }
+  function cluesFor(m) {
+    const decade = `${Math.floor(m.year / 10) * 10}s`;
+    return [
+      { key: "genre", label: "Genre and decade", value: `${m.genres.join(", ")} \xB7 ${decade}` },
+      { key: "length", label: "Length and age rating", value: `${lengthText2(m.runtime)} \xB7 ${m.rating && m.rating !== "NR" ? `Rated ${m.rating}` : "Not rated"}` },
+      { key: "year", label: "Year", value: String(m.year) },
+      { key: "director", label: "Directed by", value: m.director },
+      { key: "cast", label: "Also starring", value: `${m.cast[2]} and ${m.cast[1]}` },
+      { key: "star", label: "The star, and the title's shape", value: m.cast[0], mask: titleMask(m.title) }
+    ];
+  }
+  var cluesOpen = (guessCount) => Math.min(MAX_GUESSES, Math.max(0, guessCount) + 1);
+  var same2 = (a, b) => String(a || "").toLowerCase() === String(b || "").toLowerCase();
+  function compare(guess, answer) {
+    if (!guess || !answer) return null;
+    if (guess.id === answer.id) return { right: true };
+    const gap = guess.year && answer.year ? answer.year - guess.year : null;
+    const genres = (guess.genres || []).filter((g) => answer.genres.includes(g));
+    const director = Boolean(guess.director) && same2(guess.director, answer.director);
+    const cast = (guess.cast || []).filter((c) => answer.cast.some((x) => same2(x, c)));
+    const year = gap == null ? null : gap === 0 ? "same" : gap < 0 ? "earlier" : "later";
+    return { right: false, year, near: gap != null && Math.abs(gap) <= 5, genres, director, cast, close: director || cast.length > 0 || year === "same" };
+  }
+  var KEEP_DAYS = 30;
+  var emptySave = () => ({ days: {}, played: 0, wins: 0, streak: 0, best: 0, lastWin: 0, dist: [0, 0, 0, 0, 0, 0] });
+  var count2 = (v, max = 1e6) => Number.isInteger(v) && v >= 0 && v <= max ? v : 0;
+  function cleanSave(raw) {
+    const out = emptySave();
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    for (const k of ["played", "wins", "streak", "best"]) out[k] = count2(raw[k]);
+    out.lastWin = Number.isInteger(raw.lastWin) ? raw.lastWin : 0;
+    if (Array.isArray(raw.dist)) out.dist = out.dist.map((_, i) => count2(raw.dist[i]));
+    out.wins = Math.min(out.wins, out.played);
+    out.best = Math.max(out.best, out.streak);
+    if (raw.days && typeof raw.days === "object" && !Array.isArray(raw.days)) {
+      const keys = Object.keys(raw.days).filter((k) => /^-?\d{1,7}$/.test(k)).sort((a, b) => b - a).slice(0, KEEP_DAYS);
+      for (const k of keys) {
+        const d = raw.days[k];
+        if (!d || !Array.isArray(d.g)) continue;
+        const g = d.g.filter((x) => typeof x === "string" && x.length <= 120).slice(0, MAX_GUESSES);
+        out.days[k] = { g, won: d.won === true ? true : d.won === false ? false : null, a: typeof d.a === "string" && d.a.length <= 120 ? d.a : "" };
+      }
+    }
+    return out;
+  }
+  function gameState(save3, day) {
+    const rec = save3?.days?.[String(day)];
+    const guesses = rec?.g || [];
+    const won = rec?.won === true;
+    const lost = rec?.won === false;
+    return { guesses, won, lost, over: won || lost, left: won || lost ? 0 : MAX_GUESSES - guesses.length, started: guesses.length > 0, answerId: rec?.a || "" };
+  }
+  function playTurn(save3, day, guessId, answerId) {
+    const now = gameState(save3, day);
+    if (now.over || typeof guessId !== "string") return save3;
+    if (guessId !== SKIP && now.guesses.includes(guessId)) return save3;
+    const g = [...now.guesses, guessId];
+    const won = guessId !== SKIP && guessId === answerId;
+    const lost = !won && g.length >= MAX_GUESSES;
+    const next = { ...save3, days: { ...save3.days, [String(day)]: { g, won: won ? true : lost ? false : null, a: answerId } }, dist: [...save3.dist] };
+    if (won) {
+      next.played += 1;
+      next.wins += 1;
+      next.dist[g.length - 1] += 1;
+      next.streak = save3.lastWin === day - 1 ? save3.streak + 1 : 1;
+      next.best = Math.max(save3.best, next.streak);
+      next.lastWin = day;
+    } else if (lost) {
+      next.played += 1;
+      next.streak = 0;
+    }
+    const keys = Object.keys(next.days).sort((a, b) => b - a);
+    for (const k of keys.slice(KEEP_DAYS)) delete next.days[k];
+    return next;
+  }
+  var liveStreak = (save3, today2) => save3.lastWin >= today2 - 1 && save3.lastWin <= today2 ? save3.streak : 0;
+  function gameStats(save3, today2) {
+    return {
+      played: save3.played,
+      wins: save3.wins,
+      winRate: save3.played ? Math.round(save3.wins / save3.played * 100) : 0,
+      streak: liveStreak(save3, today2),
+      best: save3.best,
+      dist: save3.dist,
+      most: Math.max(1, ...save3.dist)
+    };
+  }
+  function shareText({ day, guesses, answer, byId, won, streak = 0, link = "" }) {
+    const squares2 = guesses.map((id) => {
+      if (id === SKIP) return "\u2B1C";
+      if (id === answer.id) return "\u{1F7E9}";
+      return compare(byId.get(id), answer)?.close ? "\u{1F7E8}" : "\u{1F7E5}";
+    });
+    while (squares2.length < MAX_GUESSES) squares2.push("\u2B1B");
+    return [
+      `MovieMarkey \xB7 Guess the movie #${day}`,
+      `${squares2.join("")} ${won ? guesses.length : "X"}/${MAX_GUESSES}`,
+      streak > 1 ? `\u{1F525} ${streak} days in a row` : "",
+      link
+    ].filter(Boolean).join("\n");
+  }
+  var VERDICTS = ["First guess. Unbelievable.", "Two guesses. Sharp.", "Got it in three. Nice.", "Got it in four.", "Got it in five. Close one.", "Last guess. Phew."];
+
+  // src/ui/game-save.js
+  var GAME_KEY = "moviemarkey:daily-game";
+  var save2 = emptySave();
+  try {
+    save2 = cleanSave(JSON.parse(localStorage.getItem(GAME_KEY) || "null"));
+  } catch {
+  }
+  var getGame = () => save2;
+  function setGame(next) {
+    save2 = next;
+    try {
+      localStorage.setItem(GAME_KEY, JSON.stringify(save2));
+    } catch {
+    }
+  }
+  function reloadGame() {
+    try {
+      save2 = cleanSave(JSON.parse(localStorage.getItem(GAME_KEY) || "null"));
+    } catch {
+    }
+  }
+
+  // src/ui/views/game.js
+  var SUGGESTIONS = 7;
+  var pool = null;
+  var thePool = () => pool ?? (pool = gamePool(CATALOG));
+  function todayGame(ctx2, now = Date.now()) {
+    const day = dayNumber(now);
+    const state = gameState(getGame(), day);
+    const kept = state.answerId && thePool().find((m) => m.id === state.answerId);
+    const answer = kept || dailyMovie(thePool(), day, (m) => !ctx2.isExcluded(m)) || dailyMovie(thePool(), day);
+    return { day, answer, ...state };
+  }
+  var fame3 = new Map(CATALOG.map((m, i) => [m.id, i]));
+  var plain2 = (s) => String(s).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  function rankTitles(found2, text2) {
+    const q2 = plain2(text2);
+    const score = (m) => {
+      const t = plain2(m.title);
+      if (t === q2 || t === `the ${q2}`) return 0;
+      if (t.startsWith(q2) || t.startsWith(`the ${q2}`) || t.startsWith(`a ${q2}`)) return 1;
+      if (` ${t}`.includes(` ${q2}`)) return 2;
+      return t.includes(q2) ? 3 : 4;
+    };
+    return found2.map((m) => ({ m, s: score(m), f: fame3.get(m.id) ?? 1e9 })).sort((a, b) => a.s - b.s || a.f - b.f).map((x) => x.m);
+  }
+  var yesterdayMovie = (ctx2, day) => dailyMovie(thePool(), day - 1, (m) => !ctx2.isExcluded(m));
+  var FLAME = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.5 2c.6 3.2-1 5-2.6 6.7C8.3 10.5 6.5 12.4 6.5 15.5a5.5 5.5 0 0 0 11 0c0-2.1-.9-3.7-1.8-5-.3 1.2-.9 2-1.9 2.5.6-3.6-.2-7.6-1.3-11z"/></svg>`;
+  function squareKind(id, answer, byId) {
+    if (id === SKIP) return "skip";
+    if (id === answer.id) return "right";
+    return compare(byId.get(id), answer)?.close ? "close" : "miss";
+  }
+  var SQUARE_WORDS = { right: "right", close: "close", miss: "miss", skip: "skipped" };
+  function squares(game, byId) {
+    const cells = [];
+    for (let i = 0; i < MAX_GUESSES; i++) {
+      const id = game.guesses[i];
+      const kind = id === void 0 ? "" : squareKind(id, game.answer, byId);
+      cells.push(`<i class="gm-sq${kind ? ` gm-${kind}` : ""}"></i>`);
+    }
+    const said = game.guesses.map((id, i) => `${i + 1}: ${SQUARE_WORDS[squareKind(id, game.answer, byId)]}`).join(", ");
+    return `<div class="gm-sqs" role="img" aria-label="${game.guesses.length} of ${MAX_GUESSES} guesses used${said ? ` (${said})` : ""}">${cells.join("")}</div>`;
+  }
+  function screen(ctx2, game, open) {
+    if (game.over) {
+      return `<div class="gm-screen gm-revealed${ctx2.ui.game?.fresh ? " gm-flip" : ""}">${poster(game.answer, { size: "feat", badge: ctx2.badge(game.answer.id) })}</div>`;
+    }
+    const src = posterUrl2(game.answer.id, "w342");
+    return `<div class="gm-screen" style="--step:${open}" aria-hidden="true">
+    <div class="gm-mystery${src ? " gm-has" : ""}">
+      ${src ? `<img class="gm-blur" src="${src}" alt="" draggable="false">` : ""}
+      <b class="gm-q">?</b>
+      <span class="gm-reel">Clue ${open} of ${MAX_GUESSES}</span>
+    </div>
+  </div>`;
+  }
+  function clueList(game, open, fresh) {
+    const clues = cluesFor(game.answer);
+    return `<ol class="gm-clues" aria-label="Clues">${clues.map((c, i) => {
+      if (i < open) {
+        return `<li class="gm-clue gm-open${fresh && i === open - 1 && !game.over ? " gm-new" : ""}">
+        <span class="gm-n" aria-hidden="true">${i + 1}</span>
+        <div class="gm-ct"><span class="gm-k">${esc(c.label)}</span><b class="gm-v">${esc(c.value)}</b>${c.mask ? `<span class="gm-mask" aria-label="The title, with letters hidden">${esc(c.mask)}</span>` : ""}</div>
+      </li>`;
+      }
+      return `<li class="gm-clue gm-locked">
+      <span class="gm-n" aria-hidden="true">${ICONS.lock}</span>
+      <div class="gm-ct"><span class="gm-k">Clue ${i + 1}</span><span class="gm-v">${i === open ? "Opens if your next guess misses" : "Locked"}</span></div>
+    </li>`;
+    }).join("")}</ol>`;
+  }
+  function suggestionsHtml(ctx2, game, q2, at = 0) {
+    const text2 = String(q2 || "").trim();
+    if (!text2) return "";
+    const guessed = new Set(game.guesses);
+    const found2 = rankTitles(searchMovies(ctx2.movies, text2, 60), text2).filter((m) => !guessed.has(m.id)).slice(0, SUGGESTIONS);
+    if (!found2.length) return `<li class="gm-none" role="option" aria-disabled="true" aria-selected="false">No movie by that name. Check the spelling, or try fewer words.</li>`;
+    return found2.map((m, i) => `<li role="option" id="gm-opt-${i}" class="gm-opt${i === at ? " gm-on" : ""}" aria-selected="${i === at}" data-game-pick="${esc(m.id)}">
+    <b>${esc(m.title)}</b><span>${esc(m.year || "")}</span></li>`).join("");
+  }
+  function guessBox(ctx2, game) {
+    const g = ctx2.ui.game || {};
+    const picked = g.pick && ctx2.byId.get(g.pick);
+    const list2 = picked ? "" : suggestionsHtml(ctx2, game, g.q, g.at || 0);
+    return `<div class="gm-box">
+    <label class="gm-label" for="game-q">Guess ${game.guesses.length + 1} of ${MAX_GUESSES}</label>
+    <div class="gm-row">
+      <div class="gm-combo">
+        <input id="game-q" class="gm-in${picked ? " gm-picked" : ""}" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-controls="game-sug" aria-expanded="${Boolean(list2)}"${list2 && !list2.includes("gm-none") ? ` aria-activedescendant="gm-opt-${g.at || 0}"` : ""}
+          placeholder="Type a movie title" value="${esc(picked ? picked.title : g.q || "")}" maxlength="120">
+        <ul id="game-sug" class="gm-sug" role="listbox" aria-label="Movies that match"${list2 ? "" : " hidden"}>${list2}</ul>
+      </div>
+      <button class="btn pri gm-go" id="game-go" data-game="go"${picked ? "" : " disabled"}>Guess</button>
+    </div>
+    <div class="gm-under">
+      <span class="meta" id="game-hint">${picked ? `<b>${esc(picked.title)}</b>${picked.year ? ` (${esc(picked.year)})` : ""}. Press Guess to lock it in.` : "Pick a movie from the list, then press Guess."}</span>
+      <button class="link gm-skipbtn" data-game="skip">${game.left > 1 ? "Skip: use a guess to open the next clue" : "Give up and show the movie"}</button>
+    </div>
+  </div>`;
+  }
+  function guessRow(ctx2, game, id, i, fresh) {
+    const last = fresh && i === game.guesses.length - 1 ? " gm-new" : "";
+    if (id === SKIP) return `<li class="gm-g gm-skip${last}"><span class="gm-gn" aria-hidden="true">${i + 1}</span><div class="gm-gt"><b class="gm-gtitle">Skipped</b></div></li>`;
+    const m = ctx2.byId.get(id);
+    if (!m) return `<li class="gm-g gm-miss${last}"><span class="gm-gn" aria-hidden="true">${i + 1}</span><div class="gm-gt"><b class="gm-gtitle">A movie that isn't here any more</b></div></li>`;
+    const c = compare(m, game.answer);
+    if (c.right) {
+      return `<li class="gm-g gm-right${last}"><span class="gm-gn" aria-hidden="true">${ICONS.check}</span><div class="gm-gt"><b class="gm-gtitle">${esc(m.title)}</b><span class="gm-gy">${esc(m.year || "")}</span><div class="gm-tags"><span class="gm-tag gm-hit">That's the one</span></div></div></li>`;
+    }
+    const tags = [];
+    if (c.year === "same") tags.push(`<span class="gm-tag gm-hit">Same year</span>`);
+    else if (c.year) tags.push(`<span class="gm-tag${c.near ? " gm-near" : ""}">${c.year === "later" ? "\u2191 After" : "\u2193 Before"} ${esc(m.year)}${c.near ? `<i>&nbsp;\xB7 within 5 years</i>` : ""}</span>`);
+    if (c.director) tags.push(`<span class="gm-tag gm-hit">Same director</span>`);
+    for (const name of c.cast) tags.push(`<span class="gm-tag gm-hit">Also has ${esc(name)}</span>`);
+    for (const genre of c.genres) tags.push(`<span class="gm-tag gm-near">${esc(genre)}</span>`);
+    if (!c.genres.length) tags.push(`<span class="gm-tag">No genre in common</span>`);
+    return `<li class="gm-g ${c.close ? "gm-close" : "gm-miss"}${last}"><span class="gm-gn" aria-hidden="true">${i + 1}</span>
+    <div class="gm-gt"><b class="gm-gtitle">${esc(m.title)}</b><span class="gm-gy">${esc(m.year || "")}</span><div class="gm-tags">${tags.join("")}</div></div></li>`;
+  }
+  function guessList(ctx2, game, fresh) {
+    if (!game.guesses.length) return "";
+    const rows = game.guesses.map((id, i) => guessRow(ctx2, game, id, i, fresh)).reverse();
+    return `<section class="gm-past" aria-label="Your guesses">
+    <h3 class="gm-h3">Your guesses</h3>
+    <ol class="gm-gs" reversed>${rows.join("")}</ol>
+    <p class="meta gm-key"><span class="gm-tag gm-hit">Gold</span> matches the answer <span class="gm-tag gm-near">Outlined</span> a shared genre, or a close year</p>
+  </section>`;
+  }
+  function statsBlock(game, now) {
+    const s = gameStats(getGame(), game.day);
+    const mine2 = game.won ? game.guesses.length : 0;
+    return `<section class="gm-stats" aria-label="Your numbers">
+    <dl class="gm-nums">
+      <div><dt>Played</dt><dd>${s.played}</dd></div>
+      <div><dt>Won</dt><dd>${s.winRate}<small>%</small></dd></div>
+      <div><dt>Streak</dt><dd>${s.streak}</dd></div>
+      <div><dt>Best streak</dt><dd>${s.best}</dd></div>
+    </dl>
+    <h3 class="gm-h3">Guesses it took you</h3>
+    <ol class="gm-dist">${s.dist.map((n, i) => `<li class="${i + 1 === mine2 ? "gm-today" : ""}"><span class="gm-dn">${i + 1}</span><span class="gm-bar" style="--w:${Math.round(n / s.most * 100)}%"><b>${n}</b></span></li>`).join("")}</ol>
+    <p class="gm-next">Next movie in <b id="game-next" data-day="${game.day}">${clock(msToNext(now))}</b></p>
+  </section>`;
+  }
+  function ending(ctx2, game, now) {
+    const g = ctx2.ui.game || {};
+    const m = game.answer;
+    const line = game.won ? VERDICTS[game.guesses.length - 1] : "Not this time. The movie was:";
+    const mine2 = ctx2.state.me.entries[m.id]?.s;
+    return `<section class="gm-end ${game.won ? "gm-won" : "gm-lost"}" aria-live="polite">
+    <div class="gm-verdict">${markey(game.won ? "wow" : "sleepy", 54)}
+      <div><p class="gm-line">${esc(line)}</p>
+        <h3 class="gm-answer">${esc(m.title)}</h3>
+        <p class="gm-about">${[m.year, m.director].filter(Boolean).map(esc).join(" \xB7 ")}</p></div>
+    </div>
+    <div class="btns gm-btns">
+      <button class="btn pri" data-game="share">${ICONS.send}<span>Share my result</span></button>
+      <button class="btn" data-open="${esc(m.id)}">${mine2 === "watched" ? "Open the movie" : mine2 === "want" ? "It's on your Marked list" : "Open the movie to Mark it"}</button>
+    </div>
+    ${g.shareText ? `<label class="h3" for="game-share">Couldn't copy by itself. Select it all and copy:</label>
+      <textarea id="game-share" class="gm-share" rows="4" readonly>${esc(g.shareText)}</textarea>` : `<p class="meta">Sharing sends coloured squares only. It never names the movie.</p>`}
+  </section>
+  ${statsBlock(game, now)}`;
+  }
+  function gameView(ctx2, now = Date.now()) {
+    const game = todayGame(ctx2, now);
+    if (!game.answer) {
+      return `<section class="sec oops">${markey("sleepy", 88)}<h2>No game today</h2><p class="sub">Every movie in the game is on your exclude list. Loosen it in Settings and today's movie appears.</p></section>`;
+    }
+    const g = ctx2.ui.game || {};
+    const fresh = Boolean(g.fresh);
+    const open = game.over ? MAX_GUESSES : cluesOpen(game.guesses.length);
+    const streak = gameStats(getGame(), game.day).streak;
+    const yesterday = yesterdayMovie(ctx2, game.day);
+    return `<section class="gm${game.over ? " gm-over" : ""}" data-game-day="${game.day}">
+    <header class="gm-top">
+      <div>
+        <p class="gm-eyebrow">Daily game <span>No. ${game.day}</span> <span>${esc(dayLabel(game.day))}</span></p>
+        <h2 class="gm-title">Guess the movie</h2>
+        <p class="sub gm-sub">One mystery movie a day, the same for everyone. Six guesses. Every miss opens a new clue.</p>
+      </div>
+      <p class="gm-streak${streak ? " gm-lit" : ""}" title="Win on back-to-back days to build a streak">${FLAME}<b>${streak}</b><span>day${streak === 1 ? "" : "s"} in a row</span></p>
+    </header>
+    <div class="gm-stage">
+      <aside class="gm-side">
+        ${screen(ctx2, game, open)}
+        ${squares(game, ctx2.byId)}
+      </aside>
+      <div class="gm-main">
+        ${game.over ? ending(ctx2, game, now) : ""}
+        ${game.over ? "" : guessBox(ctx2, game)}
+        ${clueList(game, open, fresh)}
+        ${guessList(ctx2, game, fresh)}
+      </div>
+    </div>
+    <footer class="gm-foot">
+      <p class="meta">Your guesses and streak stay in this browser. Nothing about the game is saved to your account.</p>
+      ${yesterday && game.day > 1 ? `<p class="meta">Yesterday's movie: <button class="link" data-open="${esc(yesterday.id)}">${esc(yesterday.title)}</button></p>` : ""}
+    </footer>
+  </section>`;
+  }
+  function gameCard(ctx2, now = Date.now()) {
+    const game = todayGame(ctx2, now);
+    if (!game.answer) return "";
+    const streak = gameStats(getGame(), game.day).streak;
+    const text2 = game.won ? `Solved in ${game.guesses.length} of ${MAX_GUESSES}. A new movie arrives at midnight.` : game.lost ? "Today's movie got away. A new one arrives at midnight." : game.started ? `${game.guesses.length} guess${game.guesses.length === 1 ? "" : "es"} in, ${game.left} left. The next clue is waiting.` : "One mystery movie a day. Six guesses, and a new clue after every miss.";
+    return `<section class="sec gm-card-sec" aria-label="Guess the movie, the daily game">
+    <a class="gm-card${game.over ? " gm-done" : ""}" href="#game">
+      <span class="gm-card-q" aria-hidden="true">${game.won ? ICONS.check : "?"}</span>
+      <span class="gm-card-t"><span class="gm-card-k">Daily game \xB7 No. ${game.day}</span><b>Guess the movie</b><span class="gm-card-s">${text2}</span></span>
+      ${streak ? `<span class="gm-card-streak">${FLAME}<b>${streak}</b></span>` : ""}
+      <span class="btn ${game.over ? "" : "pri"} gm-card-go">${game.over ? "See my result" : game.started ? "Keep going" : "Play"}</span>
+    </a>
+  </section>`;
+  }
+
   // src/ui/views/home.js
   function homeView(ctx2) {
     const { taste } = ctx2;
@@ -17670,6 +18265,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
     }
     if (ctx2.inbox.length) parts.push(inboxSection(ctx2));
+    if (ready) parts.push(gameCard(ctx2));
     if (ctx2.notes?.length) parts.push(notesSection(ctx2));
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
@@ -18186,12 +18782,12 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     if (ver >= 2) {
-      const count2 = Math.floor(ver / 7) + 2;
-      const step2 = Math.floor((ver * 8 + count2 * 3 + 5) / (count2 * 4 - 4)) * 2;
+      const count3 = Math.floor(ver / 7) + 2;
+      const step2 = Math.floor((ver * 8 + count3 * 3 + 5) / (count3 * 4 - 4)) * 2;
       const at = [6];
-      for (let p = n - 7; at.length < count2; p -= step2) at.splice(1, 0, p);
+      for (let p = n - 7; at.length < count3; p -= step2) at.splice(1, 0, p);
       at.forEach((cx, i2) => at.forEach((cy, j) => {
-        if (i2 === 0 && j === 0 || i2 === 0 && j === count2 - 1 || i2 === count2 - 1 && j === 0) return;
+        if (i2 === 0 && j === 0 || i2 === 0 && j === count3 - 1 || i2 === count3 - 1 && j === 0) return;
         for (let dy = -2; dy <= 2; dy++) {
           for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
         }
@@ -18331,15 +18927,15 @@ Reply with JSON only: {"summary": "..."}`;
     const end = new Date(year + 1, 0, 1).getTime();
     const watched = Object.entries(entries || {}).filter(([, e]) => e?.s === "watched" && e.at >= start && e.at < end).map(([id, e]) => ({ id, rating: typeof e.r === "number" ? e.r : null, at: e.at, movie: moviesById.get(id) })).filter((x) => x.movie);
     const rated2 = watched.filter((x) => x.rating != null);
-    const count2 = watched.length;
+    const count3 = watched.length;
     const minutes = watched.reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
     const avg = rated2.length ? rated2.reduce((sum, x) => sum + x.rating, 0) / rated2.length : null;
     return {
       year,
-      count: count2,
+      count: count3,
       min,
-      ready: count2 >= min,
-      needed: Math.max(0, min - count2),
+      ready: count3 >= min,
+      needed: Math.max(0, min - count3),
       hours: Math.round(minutes / 60),
       ratedCount: rated2.length,
       avg,
@@ -19012,7 +19608,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/sheet.js
-  var fame3 = new Map(CATALOG.map((m, i) => [m.id, i]));
+  var fame4 = new Map(CATALOG.map((m, i) => [m.id, i]));
   var whenText2 = (ms) => {
     const t = timeAgo(ms);
     return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
@@ -19081,7 +19677,7 @@ Reply with JSON only: {"summary": "..."}`;
         <div class="tags">
           ${m.genres.map((g) => `<button class="tag" data-sheet="genre" data-v="${esc(g)}" title="See ${esc(g)} movies in Search" style="--c:${genreColour(g)}">${esc(g)}</button>`).join("")}
           ${isShort(m) ? `<button class="tag extra" data-sheet="extra" data-v="short" title="See movies under 2 hours in Search">Under 2 hours</button>` : ""}
-          ${isGem(m, fame3) ? `<button class="tag extra" data-sheet="extra" data-v="gems" title="See hidden gems in Search">Hidden gem</button>` : ""}
+          ${isGem(m, fame4) ? `<button class="tag extra" data-sheet="extra" data-v="gems" title="See hidden gems in Search">Hidden gem</button>` : ""}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
         ${tmdbLink(ctx2, id)}
@@ -19279,6 +19875,7 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain">
       <li>Sound volume, mute and Reduce animations</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
     </ul>
     <h3>Never saved</h3>
     <ul class="plain">
@@ -19723,7 +20320,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/chrome.js
-  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", game: "Guess the movie" };
   function pageTitle(ui3, { waiting: waiting2 = 0, friend = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
     const base = TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
@@ -19850,8 +20447,163 @@ Reply with JSON only: {"summary": "..."}`;
     });
   }
 
+  // src/ui/game-events.js
+  function bindGame({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    const $2 = (s) => document.querySelector(s);
+    const onGame = () => ui3.tab === "game" && !ui3.signIn;
+    const g = () => ui3.game || (ui3.game = { q: "", pick: null, at: 0, fresh: false, shareText: "" });
+    const drawList = () => {
+      const box = $2("#game-q");
+      const list2 = $2("#game-sug");
+      if (!box || !list2) return;
+      const html = suggestionsHtml(getCtx2(), todayGame(getCtx2()), g().q, g().at);
+      list2.innerHTML = html;
+      list2.hidden = !html;
+      box.setAttribute("aria-expanded", String(Boolean(html)));
+      if (html && !html.includes("gm-none")) box.setAttribute("aria-activedescendant", `gm-opt-${g().at}`);
+      else box.removeAttribute("aria-activedescendant");
+      list2.querySelector(".gm-opt.gm-on")?.scrollIntoView?.({ block: "nearest" });
+    };
+    const choose = (id) => {
+      if (!getCtx2().byId.has(id)) return;
+      Object.assign(g(), { pick: id, at: 0 });
+      play("click");
+      render2();
+    };
+    const turn = (guessId) => {
+      const ctx2 = getCtx2();
+      const game = todayGame(ctx2);
+      if (!game.answer || game.over) return;
+      const next = playTurn(getGame(), game.day, guessId, game.answer.id);
+      if (next === getGame()) {
+        toast2("You already guessed that one");
+        return;
+      }
+      setGame(next);
+      Object.assign(g(), { q: "", pick: null, at: 0, fresh: true, shareText: "" });
+      const after = todayGame(ctx2);
+      if (after.won) {
+        popcorn({ count: 60 });
+        play("chime");
+        const streak = gameStats(next, game.day).streak;
+        toast2(streak > 1 ? `Got it. That's ${streak} days in a row.` : "Got it!");
+      } else if (after.lost) {
+        play("whoosh");
+      } else {
+        play("click");
+        toast2(guessId === SKIP ? "Skipped. Here's the next clue." : "Not that one. Here's another clue.");
+      }
+      render2();
+      requestAnimationFrame(() => {
+        g().fresh = false;
+        if (!after.over && !isPhone()) $2("#game-q")?.focus({ preventScroll: true });
+        if (after.over) document.querySelector(".gm-end")?.scrollIntoView?.({ block: "nearest" });
+      });
+    };
+    const share = async () => {
+      const ctx2 = getCtx2();
+      const game = todayGame(ctx2);
+      if (!game.over) return;
+      const text2 = shareText({
+        day: game.day,
+        guesses: game.guesses,
+        answer: game.answer,
+        byId: ctx2.byId,
+        won: game.won,
+        streak: gameStats(getGame(), game.day).streak,
+        // The website's own address (share.js isn't imported here: it would pull the website's
+        // server addresses into the v1 page, which a test forbids).
+        link: store2.state.platform === "web" ? `${location.origin}${location.pathname}#game` : ""
+      });
+      if (isPhone() && typeof navigator.share === "function") {
+        try {
+          await navigator.share({ text: text2 });
+          return;
+        } catch (e) {
+          if (e?.name === "AbortError") return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(text2);
+        toast2("Copied. Paste it to a friend.");
+      } catch {
+        g().shareText = text2;
+        render2();
+      }
+    };
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "game-q") return;
+      const had = g().pick;
+      Object.assign(g(), { q: ev.target.value, pick: null, at: 0 });
+      if (had) {
+        render2();
+        return;
+      }
+      drawList();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.target.id !== "game-q" || !onGame()) return;
+      const rows = document.querySelectorAll("#game-sug .gm-opt");
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+        if (!rows.length) return;
+        ev.preventDefault();
+        g().at = (g().at + (ev.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length;
+        drawList();
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (g().pick) turn(g().pick);
+        else if (rows.length) choose(rows[Math.min(g().at, rows.length - 1)].dataset.gamePick);
+      } else if (ev.key === "Escape" && (g().q || g().pick)) {
+        ev.stopPropagation();
+        Object.assign(g(), { q: "", pick: null, at: 0 });
+        render2();
+      }
+    });
+    document.addEventListener("click", (ev) => {
+      const opt = ev.target.closest?.("[data-game-pick]");
+      if (opt) {
+        choose(opt.dataset.gamePick);
+        requestAnimationFrame(() => $2("#game-go")?.focus({ preventScroll: true }));
+        return;
+      }
+      const t = ev.target.closest?.("[data-game]");
+      if (!t) return;
+      const what = t.dataset.game;
+      if (what === "go") {
+        if (g().pick) turn(g().pick);
+      } else if (what === "skip") turn(SKIP);
+      else if (what === "share") share();
+    });
+    setInterval(() => {
+      const day = dayNumber();
+      const el = document.getElementById("game-next");
+      if (el) el.textContent = clock(msToNext());
+      const drawn = document.querySelector("[data-game-day]");
+      if (drawn && Number(drawn.dataset.gameDay) !== day) {
+        Object.assign(g(), { q: "", pick: null, at: 0, shareText: "" });
+        render2();
+      }
+    }, 1e3);
+    window.addEventListener("storage", (ev) => {
+      if (ev.key !== GAME_KEY) return;
+      reloadGame();
+      if (onGame() || ui3.tab === "home") render2();
+    });
+    const askPoster = () => {
+      if (!onGame() || store2.state.platform !== "web" || store2.state.mode !== "shared") return;
+      const game = todayGame(getCtx2());
+      const m = game.answer;
+      if (m && !posterUrl2(m.id)) store2.askPosters?.([{ id: m.id, title: m.title, year: m.year }]);
+    };
+    window.addEventListener("hashchange", () => {
+      ui3.game = null;
+      setTimeout(askPoster, 0);
+    });
+    store2.subscribe(askPoster);
+  }
+
   // src/ui/app.js
-  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView };
   var store = createStore(chooseAdapter);
   var ui2 = {
     tab: "home",
@@ -20149,6 +20901,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindGame({ store, ui: ui2, render, toast, getCtx });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
