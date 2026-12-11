@@ -68,3 +68,33 @@ export function activityFeed(friends, myEntries, { now = Date.now(), days = 30, 
   }
   return events.sort((a, b) => b.at - a.at).slice(0, limit);
 }
+
+// A taste match % in words, so the number means something at a glance.
+//
+// If you do this: change a cut-off here (say 90 to 80)
+// Then this happens: more friends get called "Movie soulmates". The popcorn for a 90%+
+// match (ui/events.js) does NOT move with it, so keep the top one at 90.
+export function matchWord(score) {
+  if (typeof score !== "number") return "";
+  if (score >= 90) return "Movie soulmates";
+  if (score >= 75) return "Close taste";
+  if (score >= 55) return "Plenty in common";
+  if (score >= 35) return "Some overlap";
+  return "Opposites attract";
+}
+
+// How many movies you've both watched (rated or not).
+export function bothWatched(myEntries, theirEntries) {
+  return Object.keys(myEntries || {})
+    .filter((id) => myEntries[id]?.s === "watched" && theirEntries?.[id]?.s === "watched").length;
+}
+
+// Movies on THEIR Marked list that you haven't watched or marked yet, newest first.
+// Shown when "Watch together" is empty: mark one and it becomes a movie night.
+export function onTheirList(myEntries, theirEntries, { hidden = {}, limit = 8 } = {}) {
+  return Object.entries(theirEntries || {})
+    .filter(([id, e]) => e?.s === "want" && !myEntries?.[id] && !hidden[id])
+    .sort((a, b) => (b[1].at || 0) - (a[1].at || 0))
+    .slice(0, limit)
+    .map(([id]) => id);
+}

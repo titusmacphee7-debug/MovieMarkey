@@ -7,11 +7,12 @@
 //   invite          your friend link (v2) or how to invite (v1). At the top until you have
 //                   a friend, then at the bottom.
 import { esc, avatar, starText, timeAgo, ICONS } from "../dom.js";
-import { activityFeed } from "../../logic/friends.js";
+import { activityFeed, matchWord } from "../../logic/friends.js";
 import { invitedBy } from "../../v2/friend-link.js";
 import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
 
+const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
 
 export function friendsView(ctx) {
@@ -93,7 +94,7 @@ function addFriends(ctx) {
       <input id="people-q" type="search" autocomplete="off" placeholder="Find someone by name" value="${esc(ctx.ui.peopleQ)}"></label>` : ""}
     ${shown.length ? `<ul class="people">${shown.map((id) => personRow(ctx, id, `
       ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
-      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, "")).join("")}</ul>`
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, tasteHint(ctx, id))).join("")}</ul>`
       : `<p class="empty">No one called “${esc(ctx.ui.peopleQ.trim())}” here yet. Send them your friend link instead.</p>`}
     ${!q && found.length > shown.length ? `<button class="link" data-action="people-all">Show all ${found.length}</button>` : ""}`;
 }
@@ -136,6 +137,13 @@ function qrCard(ctx, at) {
     <p class="sub"><b>Scan to add me.</b> Your friend points their phone camera at this and taps the link that pops up. It opens your friend link.</p></div>`;
 }
 
+// A line about someone's taste, only for people whose profile is open to everyone.
+function tasteHint(ctx, id) {
+  const p = ctx.publicPeople.find((x) => x.id === id);
+  if (!p || !p.taste.watchedCount) return "";
+  return `${p.taste.watchedCount} watched${p.taste.genres[0] ? ` · loves ${p.taste.genres[0].name}` : ""}`;
+}
+
 function personRow(ctx, id, buttons, note) {
   const p = ctx.profileOf(id);
   return `<li class="prow">
@@ -148,7 +156,9 @@ function personRow(ctx, id, buttons, note) {
 function friendRow(ctx, f) {
   const p = ctx.profileOf(f.id);
   const match = f.match.score != null
-    ? `<b class="match">${f.match.score}%</b><span class="meta">match · ${f.match.shared} shared</span>`
+    ? `<b class="match">${f.match.score}%</b>
+      <span class="match-bar" aria-hidden="true"><span style="width:${f.match.score}%"></span></span>
+      <span class="meta">${matchWord(f.match.score)} · ${f.match.shared} shared</span>`
     : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
   return `<li><button class="person" data-friend="${esc(f.id)}">
     ${avatar(p)}
@@ -163,14 +173,18 @@ const VERBS = { rated: "rated", watched: "watched", marked: "marked", reviewed: 
 function activity(ctx) {
   const people = ctx.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx.state.people.get(f.id)?.reviews }));
   const all = activityFeed(people, ctx.state.me.entries, { limit: 30 }).filter((e) => ctx.byId.has(e.movieId));
-  const feed = ctx.ui.feedAll ? all : all.slice(0, 6);
-  if (!feed.length) return "";
+  const feed = ctx.ui.feedAll ? all : all.slice(0, FEED_FIRST);
+  // Friends, but nothing from them in the last 30 days: say so instead of leaving a gap.
+  if (!feed.length) return ctx.friends.length ? `<h3 class="h3">Lately</h3><p class="sub">Quiet lately. Nothing new from your friends in the last 30 days.</p>` : "";
   return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
     const m = ctx.byId.get(e.movieId);
-    const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>`
+    const mine = ctx.state.me.entries[e.movieId];
+    const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine?.s === "watched" && mine.r ? ` <span class="meta">(you: ${esc(starText(mine.r))})</span>` : ""}`
       : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
     return `<li><button class="feed-i" data-open="${esc(m.id)}">
-      <span><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
+      ${avatar(ctx.profileOf(e.who))}
+      <span class="feed-t"><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
       <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
-  }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ""}`;
+  }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>`
+    : ctx.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;
 }

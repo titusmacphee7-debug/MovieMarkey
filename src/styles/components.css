@@ -658,3 +658,26 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   .more::after{content:"";position:absolute;inset:-12px -8px}
   .grail{padding-block:4px}
 }
+
+/* ---- Friends and Taste polish (every class here is new, so nothing else changes) ---- */
+.match-bar{display:block;width:84px;max-width:100%;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin:5px 0 3px}
+.match-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.match-word{color:var(--gold)}
+.fhead-more{margin:4px 0 0}
+.feed .feed-i{align-items:center}
+.feed .feed-i .av{width:30px;height:30px}
+.feed .feed-i .av.initial{font-size:14px}
+.feed-t{flex:1;min-width:0}
+.you-gave{margin-left:6px;white-space:nowrap}
+.unfriend{margin-top:14px;padding:12px 14px;border:1px solid #8a2d3a;background:#3b1a22;border-radius:12px}
+.unfriend .sub{margin:0}
+.fav-slot{aspect-ratio:2/3;width:100%;display:grid;place-items:center;background:none;border:2px dashed var(--line);border-radius:10px;color:var(--muted);font:800 30px/1 var(--disp);cursor:pointer;transition:border-color .15s,color .15s}
+.fav-slot:hover,.fav-slot:focus-visible{border-color:var(--accent,var(--gold));color:var(--accent,var(--gold))}
+.hcol.top span{background:var(--accent,var(--red))}
+.histo-top{margin:8px 0 0}
+.hidden-note{margin:4px 0 0}
+.taste-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0}
+.taste-empty .says,.taste-empty .bubble{margin-bottom:0}
+.ach-latest{margin:0 0 10px}
+.ach-latest b{color:var(--ink)}
+.recap-month b{color:var(--ink)}

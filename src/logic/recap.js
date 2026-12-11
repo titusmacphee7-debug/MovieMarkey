@@ -56,6 +56,7 @@ export function yearRecap({ entries, moviesById, friends = [], year, min = RECAP
     avg,
     topGenre: topGenre(watched),
     highest: highest(rated),
+    busiest: busiestMonth(watched),
     ...disagreement(rated, friends),
   };
 }
@@ -103,4 +104,14 @@ function disagreement(rated, friends) {
   }
   if (best) delete best.at;
   return { disagreement: best, compared };
+}
+
+// The month you logged the most movies in: { month: 0-11, count }. A tie goes to the
+// later month. null when there's nothing to count.
+function busiestMonth(watched) {
+  const counts = Array(12).fill(0);
+  for (const x of watched) counts[new Date(x.at).getMonth()] += 1;
+  let month = -1;
+  for (let i = 0; i < 12; i++) if (counts[i] && (month < 0 || counts[i] >= counts[month])) month = i;
+  return month < 0 ? null : { month, count: counts[month] };
 }

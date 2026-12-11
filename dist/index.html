@@ -777,6 +777,29 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   .more::after{content:"";position:absolute;inset:-12px -8px}
   .grail{padding-block:4px}
 }
+
+/* ---- Friends and Taste polish (every class here is new, so nothing else changes) ---- */
+.match-bar{display:block;width:84px;max-width:100%;height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin:5px 0 3px}
+.match-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold))}
+.match-word{color:var(--gold)}
+.fhead-more{margin:4px 0 0}
+.feed .feed-i{align-items:center}
+.feed .feed-i .av{width:30px;height:30px}
+.feed .feed-i .av.initial{font-size:14px}
+.feed-t{flex:1;min-width:0}
+.you-gave{margin-left:6px;white-space:nowrap}
+.unfriend{margin-top:14px;padding:12px 14px;border:1px solid #8a2d3a;background:#3b1a22;border-radius:12px}
+.unfriend .sub{margin:0}
+.fav-slot{aspect-ratio:2/3;width:100%;display:grid;place-items:center;background:none;border:2px dashed var(--line);border-radius:10px;color:var(--muted);font:800 30px/1 var(--disp);cursor:pointer;transition:border-color .15s,color .15s}
+.fav-slot:hover,.fav-slot:focus-visible{border-color:var(--accent,var(--gold));color:var(--accent,var(--gold))}
+.hcol.top span{background:var(--accent,var(--red))}
+.histo-top{margin:8px 0 0}
+.hidden-note{margin:4px 0 0}
+.taste-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0}
+.taste-empty .says,.taste-empty .bubble{margin-bottom:0}
+.ach-latest{margin:0 0 10px}
+.ach-latest b{color:var(--ink)}
+.recap-month b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -13063,6 +13086,20 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return events.sort((a, b) => b.at - a.at).slice(0, limit);
   }
+  function matchWord(score) {
+    if (typeof score !== "number") return "";
+    if (score >= 90) return "Movie soulmates";
+    if (score >= 75) return "Close taste";
+    if (score >= 55) return "Plenty in common";
+    if (score >= 35) return "Some overlap";
+    return "Opposites attract";
+  }
+  function bothWatched(myEntries, theirEntries) {
+    return Object.keys(myEntries || {}).filter((id) => myEntries[id]?.s === "watched" && theirEntries?.[id]?.s === "watched").length;
+  }
+  function onTheirList(myEntries, theirEntries, { hidden = {}, limit = 8 } = {}) {
+    return Object.entries(theirEntries || {}).filter(([id, e]) => e?.s === "want" && !myEntries?.[id] && !hidden[id]).sort((a, b) => (b[1].at || 0) - (a[1].at || 0)).slice(0, limit).map(([id]) => id);
+  }
 
   // src/logic/filter.js
   var EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all" });
@@ -15206,6 +15243,17 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           render2();
         }
       },
+      // Favourite four: move one a place earlier (the order is the order on your page).
+      "pe-fav-up": (d) => {
+        const p = ui3.profileEdit;
+        const i = p ? p.favs.indexOf(d.id) : -1;
+        if (i > 0) {
+          const favs = [...p.favs];
+          [favs[i - 1], favs[i]] = [favs[i], favs[i - 1]];
+          p.favs = favs;
+          render2();
+        }
+      },
       "pe-fav-remove": (d) => {
         if (ui3.profileEdit) {
           ui3.profileEdit.favs = ui3.profileEdit.favs.filter((x) => x !== d.id);
@@ -15302,11 +15350,25 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         const me = store2.state.me;
         if (did(store2.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [.../* @__PURE__ */ new Set([...me.ignored, d.id])] }), "Removed")) {
           if (ui3.friend === d.id) ui3.friend = null;
+          ui3.unfriend = null;
           render2();
         }
       },
       "feed-more": () => {
         ui3.feedAll = true;
+        render2();
+      },
+      "feed-less": () => {
+        ui3.feedAll = false;
+        render2();
+      },
+      // A friend's page: "Remove as a friend" asks once before it removes.
+      "unfriend-ask": (d) => {
+        ui3.unfriend = d.id;
+        render2();
+      },
+      "unfriend-cancel": () => {
+        ui3.unfriend = null;
         render2();
       },
       // Library: "Show more" adds another page of cards to the list you're looking at
@@ -15527,6 +15589,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (d.friend !== void 0) {
         ui3.friend = d.friend || null;
         ui3.friendTab = "all";
+        ui3.unfriend = null;
         render2();
         window.scrollTo(0, 0);
         play("click");
@@ -15613,7 +15676,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         render2();
       }
       if (t.dataset.draft) ui3.drafts[t.dataset.draft] = t.value;
-      if (ui3.profileEdit && t.id === "pe-tagline") ui3.profileEdit.tagline = t.value;
+      if (ui3.profileEdit && t.id === "pe-tagline") {
+        ui3.profileEdit.tagline = t.value;
+        const n = document.getElementById("pe-tagline-count");
+        if (n) n.textContent = String(t.value.length);
+      }
       if (ui3.profileEdit && t.id === "pe-bio") {
         ui3.profileEdit.bio = t.value;
         const n = document.getElementById("pe-bio-count");
@@ -16312,10 +16379,12 @@ Reply with JSON only: {"summary": "..."}`;
     const filter = ui3.achFilter || "all";
     const shown2 = list2.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
     const next = evaluated ? upNext(evaluated, 4) : [];
+    const [latestId, latestAt] = Object.entries(earned).filter(([id, at]) => byAchievementId.has(id) && typeof at === "number").sort((a, b) => b[1] - a[1])[0] || [];
     const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
     return `<div class="achs">
     <div class="sec-h"><h3 class="h3">Achievements</h3><span class="count">${earnedCount} of ${total}</span></div>
-    <span class="ach-total" aria-hidden="true"><span style="width:${Math.round(earnedCount / total * 100)}%"></span></span>
+    <span class="ach-total" role="img" aria-label="${Math.round(earnedCount / total * 100)}% of all achievements earned"><span style="width:${Math.round(earnedCount / total * 100)}%"></span></span>
+    ${latestId ? `<p class="meta ach-latest">Latest: <b>${esc(byAchievementId.get(latestId).name)}</b>, earned ${esc(timeAgo(latestAt))}</p>` : ""}
     ${pins.length ? `<ul class="ach-list pins">${pins.map((a) => tile({ ...a, done: true }, opts(a))).join("")}</ul>` : isMe && earnedCount ? `<p class="meta">Pin up to 3 earned achievements to show them at the top of your profile.</p>` : ""}
     ${next.length ? `<h4>Up next</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
     ${evaluated ? `<div class="seg small">${FILTERS.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
@@ -16365,6 +16434,7 @@ Reply with JSON only: {"summary": "..."}`;
       avg,
       topGenre: topGenre(watched),
       highest: highest(rated2),
+      busiest: busiestMonth(watched),
       ...disagreement(rated2, friends)
     };
   }
@@ -16407,10 +16477,18 @@ Reply with JSON only: {"summary": "..."}`;
     if (best) delete best.at;
     return { disagreement: best, compared };
   }
+  function busiestMonth(watched) {
+    const counts = Array(12).fill(0);
+    for (const x of watched) counts[new Date(x.at).getMonth()] += 1;
+    let month = -1;
+    for (let i = 0; i < 12; i++) if (counts[i] && (month < 0 || counts[i] >= counts[month])) month = i;
+    return month < 0 ? null : { month, count: counts[month] };
+  }
 
   // src/ui/views/recap.js
   var halves = (n) => `${Math.floor(n) || ""}${n % 1 ? "\xBD" : ""}`;
   var plural2 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function countCard(r) {
     const facts = [
       r.hours ? plural2(r.hours, "hour") : "",
@@ -16419,7 +16497,8 @@ Reply with JSON only: {"summary": "..."}`;
     return `<div class="recap-card recap-count">
     <b class="recap-big">${r.count.toLocaleString("en-US")}</b>
     <div class="recap-col"><span class="recap-k">Movies watched</span>
-      ${facts.length ? `<span class="recap-s">${facts.join(" \xB7 ")}</span>` : ""}</div>
+      ${facts.length ? `<span class="recap-s">${facts.join(" \xB7 ")}</span>` : ""}
+      ${r.busiest ? `<span class="recap-s recap-month">Biggest month: <b>${MONTHS[r.busiest.month]}</b> (${r.busiest.count})</span>` : ""}</div>
   </div>`;
   }
   function genreCard(r) {
@@ -16527,11 +16606,20 @@ Reply with JSON only: {"summary": "..."}`;
   function defaultLabel(g) {
     return g.avg != null ? `${g.count} \xB7 ${g.avg.toFixed(1)}\u2605` : `${g.count} watched`;
   }
+  function mostGiven(h) {
+    let top = -1;
+    h.forEach((n, i) => {
+      if (n && (top < 0 || n >= h[top])) top = i;
+    });
+    return top < 0 ? null : { rating: (top + 1) / 2, count: h[top] };
+  }
   function histogram(h) {
     const most = Math.max(1, ...h);
-    return `<div class="histo" aria-label="How often each rating is given">${h.map((n, i) => `
-    <span class="hcol" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
-  </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>`;
+    const top = mostGiven(h);
+    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
+    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
+  </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>
+  ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
   }
   function header(profile, taste) {
     const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -16542,16 +16630,19 @@ Reply with JSON only: {"summary": "..."}`;
     ${taste.tags.length ? `<div class="tags">${taste.tags.map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}</div>` : ""}
   </div>`;
   }
-  function favouriteFour(ctx2, profile) {
-    const movies = (profile.favs || []).map((id) => ctx2.byId.get(id)).filter(Boolean);
-    if (!movies.length) return "";
+  function favouriteFour(ctx2, profile, isMe) {
+    const movies = (profile.favs || []).map((id) => ctx2.byId.get(id)).filter(Boolean).slice(0, 4);
+    const canPick = isMe && ctx2.taste.watchedCount > 0;
+    if (!movies.length && !canPick) return "";
+    const slots = canPick ? Array.from({ length: 4 - movies.length }, (_, i) => `<button class="fav-slot" data-action="profile-edit"
+      aria-label="Pick favourite number ${movies.length + i + 1}"><span aria-hidden="true">+</span></button>`).join("") : "";
     return `<h3 class="h3">Favourite four</h3>
-    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}</div>`;
+    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
   }
   function tasteBlock(ctx2, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false } = {}) {
     const hide = new Set(profile.hide || []);
     const show = (key) => !hide.has(key);
-    const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+    const stat = (n, l) => `<div class="stat"><b>${typeof n === "number" ? n.toLocaleString("en-US") : n}</b><span>${l}</span></div>`;
     const panel2 = (key, body) => show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "";
     const panels = [
       panel2("genres", bars(taste.genres, { colourOf: genreColour })),
@@ -16563,7 +16654,7 @@ Reply with JSON only: {"summary": "..."}`;
     ].join("");
     return `
     ${header(profile, taste)}
-    ${favouriteFour(ctx2, profile)}
+    ${favouriteFour(ctx2, profile, isMe)}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
       ${stat(taste.hours, "hours")}
@@ -16597,6 +16688,8 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="sec-h"><h2>Your taste</h2>
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
+    ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
+    ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
     ${tasteBlock(ctx2, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx2.achievements, isMe: true })}
@@ -16623,18 +16716,23 @@ Reply with JSON only: {"summary": "..."}`;
     const together = watchTogether(ctx2.state.me.entries, person.doc.entries).filter((m) => ctx2.byId.has(m));
     const vs = youVsThem(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden });
     const name = p.name;
+    const seenBoth = bothWatched(ctx2.state.me.entries, person.doc.entries);
+    const theirList = together.length ? [] : onTheirList(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden }).filter((m) => ctx2.byId.has(m));
+    const isFriend = ctx2.friends.some((x) => x.id === id);
     const profile = person.doc.profile || {};
     return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     <button class="back" data-friend="">\u2039 All friends</button>
     <div class="fhead">
       ${avatar(p, true)}
       <div><h2>${esc(name)}</h2>
-        <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
+        <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : `Rate ${3 - f.match.shared} more of the same movie${3 - f.match.shared === 1 ? "" : "s"} to see your taste match`}</p>
+        <p class="meta fhead-more">${f.match.score != null ? `<b class="match-word">${matchWord(f.match.score)}</b> \xB7 ` : ""}${seenBoth ? `You've both watched ${seenBoth} movie${seenBoth === 1 ? "" : "s"}` : "No movies you've both watched yet"}</p></div>
     </div>
 
     <h3 class="h3">Watch together</h3>
     ${together.length ? `<p class="sub">You've both marked ${together.length === 1 ? "this" : `these ${together.length}`}. Movie night sorted.</p>
-      <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx2.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>` : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
+      <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx2.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>` : theirList.length ? `<p class="sub">Nothing you've both marked yet. These are on ${esc(name)}'s list: mark one and it's a movie night.</p>
+      <div class="row" id="row-their-list">${theirList.map((mid) => `<div class="card">${poster(ctx2.byId.get(mid), { badge: "Their list" })}</div>`).join("")}</div>` : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
 
     <h3 class="h3">You vs ${esc(name)}</h3>
     <div class="panels">
@@ -16654,14 +16752,19 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="reviews">${shown2.slice(0, 60).map((r) => {
       const m = ctx2.byId.get(r.movieId);
       if (!m) return "";
+      const mine = ctx2.state.me.entries[r.movieId];
       return `<li>${poster(m, { size: "xs" })}
         <div class="rv"><strong>${esc(m.title)}</strong> <span class="gold">${esc(starText(r.rating))}</span>
+          ${mine?.s === "watched" && mine.r ? `<span class="meta you-gave">you: ${esc(starText(mine.r))}</span>` : ""}
           <span class="meta"> ${esc(timeAgo(r.at))}</span>
           ${r.locked ? `<p class="locked">${ICONS.lock}<span>Watch it to read this review</span></p>` : r.review ? `<p>${esc(r.review)}</p>` : ""}
         </div></li>`;
-    }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
+    }).join("") || `<li class="empty">${ctx2.ui.friendTab === "reviews" ? `${esc(name)} hasn't written a review yet.` : `${esc(name)} hasn't marked a movie Watched yet.`}</li>`}</ul>
     ${shown2.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown2.length}.</p>` : ""}
-    ${ctx2.friends.some((x) => x.id === id) ? `<button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>` : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
+    ${isFriend && ctx2.ui.unfriend === id ? `<div class="unfriend" role="group" aria-label="Remove friend">
+        <p class="sub">Remove ${esc(name)}? You'll stop seeing each other's taste. You can add them again later.</p>
+        <span class="btns"><button class="btn sm danger-btn" data-action="friend-remove" data-id="${esc(id)}">Yes, remove</button>
+        <button class="btn sm" data-action="unfriend-cancel">Keep ${esc(name)}</button></span></div>` : isFriend ? `<button class="link" data-action="unfriend-ask" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>` : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
   </section>`;
   }
   function vsList(ctx2, title, items, line, empty) {
@@ -16671,6 +16774,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/friends.js
+  var FEED_FIRST = 6;
   var FIRST_PEOPLE = 6;
   function friendsView(ctx2) {
     const open = ctx2.ui.friend && (ctx2.friends.find((f) => f.id === ctx2.ui.friend) || ctx2.publicPeople.find((f) => f.id === ctx2.ui.friend));
@@ -16740,7 +16844,7 @@ Reply with JSON only: {"summary": "..."}`;
       <input id="people-q" type="search" autocomplete="off" placeholder="Find someone by name" value="${esc(ctx2.ui.peopleQ)}"></label>` : ""}
     ${shown2.length ? `<ul class="people">${shown2.map((id) => personRow(ctx2, id, `
       ${ctx2.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
-      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, "")).join("")}</ul>` : `<p class="empty">No one called \u201C${esc(ctx2.ui.peopleQ.trim())}\u201D here yet. Send them your friend link instead.</p>`}
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, tasteHint(ctx2, id))).join("")}</ul>` : `<p class="empty">No one called \u201C${esc(ctx2.ui.peopleQ.trim())}\u201D here yet. Send them your friend link instead.</p>`}
     ${!q2 && found.length > shown2.length ? `<button class="link" data-action="people-all">Show all ${found.length}</button>` : ""}`;
   }
   function invite(ctx2) {
@@ -16770,6 +16874,11 @@ Reply with JSON only: {"summary": "..."}`;
     return `<div class="qr-card">${svg}
     <p class="sub"><b>Scan to add me.</b> Your friend points their phone camera at this and taps the link that pops up. It opens your friend link.</p></div>`;
   }
+  function tasteHint(ctx2, id) {
+    const p = ctx2.publicPeople.find((x) => x.id === id);
+    if (!p || !p.taste.watchedCount) return "";
+    return `${p.taste.watchedCount} watched${p.taste.genres[0] ? ` \xB7 loves ${p.taste.genres[0].name}` : ""}`;
+  }
   function personRow(ctx2, id, buttons, note) {
     const p = ctx2.profileOf(id);
     return `<li class="prow">
@@ -16780,7 +16889,9 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function friendRow(ctx2, f) {
     const p = ctx2.profileOf(f.id);
-    const match = f.match.score != null ? `<b class="match">${f.match.score}%</b><span class="meta">match \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
+    const match = f.match.score != null ? `<b class="match">${f.match.score}%</b>
+      <span class="match-bar" aria-hidden="true"><span style="width:${f.match.score}%"></span></span>
+      <span class="meta">${matchWord(f.match.score)} \xB7 ${f.match.shared} shared</span>` : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
     return `<li><button class="person" data-friend="${esc(f.id)}">
     ${avatar(p)}
     <span class="hit-b"><strong>${esc(p.name)}</strong>
@@ -16792,15 +16903,17 @@ Reply with JSON only: {"summary": "..."}`;
   function activity(ctx2) {
     const people = ctx2.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx2.state.people.get(f.id)?.reviews }));
     const all = activityFeed(people, ctx2.state.me.entries, { limit: 30 }).filter((e) => ctx2.byId.has(e.movieId));
-    const feed = ctx2.ui.feedAll ? all : all.slice(0, 6);
-    if (!feed.length) return "";
+    const feed = ctx2.ui.feedAll ? all : all.slice(0, FEED_FIRST);
+    if (!feed.length) return ctx2.friends.length ? `<h3 class="h3">Lately</h3><p class="sub">Quiet lately. Nothing new from your friends in the last 30 days.</p>` : "";
     return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
       const m = ctx2.byId.get(e.movieId);
-      const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
+      const mine = ctx2.state.me.entries[e.movieId];
+      const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine?.s === "watched" && mine.r ? ` <span class="meta">(you: ${esc(starText(mine.r))})</span>` : ""}` : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
       return `<li><button class="feed-i" data-open="${esc(m.id)}">
-      <span><b>${esc(ctx2.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
+      ${avatar(ctx2.profileOf(e.who))}
+      <span class="feed-t"><b>${esc(ctx2.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
       <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
-    }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ""}`;
+    }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>` : ctx2.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;
   }
 
   // src/logic/links.js
@@ -17089,6 +17202,7 @@ Reply with JSON only: {"summary": "..."}`;
 
     <label class="h3" for="pe-tagline">Your line</label>
     <input id="pe-tagline" maxlength="60" value="${esc(draft.tagline)}" placeholder="e.g. Horror at night, cartoons in the morning">
+    <p class="meta"><span id="pe-tagline-count">${draft.tagline.length}</span> / 60</p>
 
     <label class="h3" for="pe-bio">About your taste</label>
     <textarea id="pe-bio" rows="6" maxlength="${BIO_MAX}" placeholder="What do you love in a movie? What do you always skip? Leave a blank line between paragraphs.">${esc(draft.bio)}</textarea>
@@ -17098,8 +17212,10 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="swatches">${ACCENTS.map((a) => `<button class="swatch${draft.accent === a ? " on" : ""}" data-action="pe-accent" data-id="${a}" style="--c:${ACCENT_COLOURS[a]}" aria-label="${a}" aria-pressed="${draft.accent === a}"></button>`).join("")}</div>
 
     <h3>Favourite four</h3>
-    ${favs.length ? `<ol class="fav-picked">${favs.map((m) => `<li><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
-      <button class="btn xs" data-action="pe-fav-remove" data-id="${esc(m.id)}">Remove</button></li>`).join("")}</ol>` : `<p class="sub">Pick up to four from the movies you've watched.</p>`}
+    ${favs.length ? `<ol class="fav-picked">${favs.map((m, i) => `<li><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
+      <span class="btns tight">${i ? `<button class="btn xs" data-action="pe-fav-up" data-id="${esc(m.id)}" aria-label="Move ${esc(m.title)} up">\u2191</button>` : ""}
+      <button class="btn xs" data-action="pe-fav-remove" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.title)}">Remove</button></span></li>`).join("")}</ol>
+      ${favs.length > 1 ? `<p class="meta">They show on your page in this order. Tap \u2191 to move one up.</p>` : ""}` : `<p class="sub">Pick up to four from the movies you've watched.</p>`}
     ${favs.length < 4 ? `<input id="pe-favq" value="${esc(draft.favQuery || "")}" placeholder="Find one of your watched movies" aria-label="Find one of your watched movies">
       ${choices.length ? `<ul class="pick-list">${choices.map(({ m, r }) => `<li>
         <button class="pick-row" data-action="pe-fav-add" data-id="${esc(m.id)}"><span>${esc(m.title)} <span class="meta">${esc(m.year || "")}</span></span>
@@ -17356,6 +17472,8 @@ Reply with JSON only: {"summary": "..."}`;
     friend: null,
     friendTab: "all",
     feedAll: false,
+    unfriend: null,
+    // a friend's page: the id you're being asked "Remove them?" about
     sheet: null,
     privacy: false,
     settings: false,
