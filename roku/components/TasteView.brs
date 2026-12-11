@@ -15,8 +15,15 @@ sub init()
     m.task = invalid
 end sub
 
+'' A new link (or no link) means a different person: the old taste must not stay on screen.
+'
+' If you do this: only forget the data here
+' Then this happens: after "Unlink this TV" the last person's numbers are still drawn,
+' and the next person to link sees them until their own arrive.
 sub onToken()
     m.data = invalid
+    m.body.visible = false
+    m.loading.text = ""
 end sub
 
 ' Loads every time it opens, so it's up to date after rating movies on the website.

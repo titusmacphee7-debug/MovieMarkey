@@ -160,3 +160,17 @@ test("/ does nothing while Settings is open, and Esc still closes", async () => 
   assert.deepEqual(errors, []);
   window.close();
 });
+
+test("/ then landing on another tab: the search box doesn't grab the cursor later (NOD-415)", async () => {
+  const { window, doc, errors } = await page();
+  press(window, "/");
+  window.location.hash = "#library"; // changed your mind before Search opened
+  await wait(120);
+  assert.equal(window.location.hash, "#library");
+  window.location.hash = "#search"; // a normal visit to Search, some time later
+  await wait(120);
+  assert.ok(doc.querySelector("#q"), "Search is open");
+  assert.notEqual(doc.activeElement?.id, "q", "the cursor is not pulled into the search box");
+  assert.deepEqual(errors, []);
+  window.close();
+});

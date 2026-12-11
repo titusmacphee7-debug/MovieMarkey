@@ -240,6 +240,9 @@ function watchPosters() {
 function route() {
   const h = location.hash.slice(1);
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+  // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
+  // is dropped, so the box can't grab the cursor on some later visit to Search.
+  if (ui.tab !== "search") ui.focusSearch = false;
   render();
 }
 
