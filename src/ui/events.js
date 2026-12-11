@@ -1,5 +1,6 @@
 // Every tap, form and keypress. Buttons say what they do with data-* attributes
 // (data-open, data-status, data-action, ...); this file reads them and acts.
+import { watchPosters } from "./dom.js";
 import { loadLook } from "./look.js";
 import { auth } from "../store/auth.js";
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
@@ -214,6 +215,8 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   // Actions that make their own sound; every other tap gets a soft click.
   const OWN_SOUND = new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
+
+  watchPosters(document);
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler

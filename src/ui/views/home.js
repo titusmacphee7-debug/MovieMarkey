@@ -71,7 +71,7 @@ function fit(score) {
 // v1 has drawn posters, so its background is the movie's genre colours instead.
 function hero(ctx, r, why) {
   const m = r.movie;
-  const bg = posterUrl(m.id, "w342");
+  const bg = posterUrl(m.id, "w92"); // blurred beyond recognition, so the tiniest size does
   const a = genreColour(m.genres[0]);
   const b = genreColour(m.genres[1] || m.genres[0]);
   const len = m.title.length;
