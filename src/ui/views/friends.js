@@ -23,6 +23,7 @@ export function friendsView(ctx) {
   const { rel } = ctx;
   const web = ctx.state.platform === "web";
   const none = !ctx.friends.length;
+  const waiting = rel.outgoing.filter(notOnCard(ctx));
   return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx.friends.length}</span>
@@ -33,7 +34,7 @@ export function friendsView(ctx) {
     ${none ? invite(ctx) : ""}
     ${activity(ctx)}
     ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>`}
-    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx, id, `
+    ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx)}
     ${none ? "" : invite(ctx)}
@@ -42,16 +43,23 @@ export function friendsView(ctx) {
 
 const shareWord = () => (typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy");
 
+// Whoever is on the invited card at the top is left out of the lists under it.
+//
+// If you do this: forget this filter on one of the lists (requests, waiting, add friends)
+// Then this happens: the same person shows twice on the page, on the card and in that list.
+const notOnCard = (ctx) => (id) => id !== invitedBy() || ctx.ui.inviteHidden;
+
 // You opened someone's friend link: show them first, with one button.
 function invitedCard(ctx) {
   const id = invitedBy();
   const { rel } = ctx;
   if (!id || ctx.ui.inviteHidden || id === ctx.state.meId || rel.friends.includes(id)) return "";
   const p = ctx.profileOf(id);
-  const name = esc(p.name === "A friend" ? "Someone" : p.name);
+  const name = esc(p.name);
   if (rel.outgoing.includes(id)) {
     return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>Request sent to ${name}</strong>
-      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span></div></div>`;
+      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span>
+      <span class="btns"><button class="link" data-action="friend-remove" data-id="${esc(id)}">Cancel request</button></span></div></div>`;
   }
   const accept = rel.incoming.includes(id);
   return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>${name} invited you</strong>
@@ -62,7 +70,7 @@ function invitedCard(ctx) {
 
 function requests(ctx) {
   const { incoming } = ctx.rel;
-  const list = incoming.filter((id) => id !== invitedBy() || ctx.ui.inviteHidden);
+  const list = incoming.filter(notOnCard(ctx));
   if (!list.length) return "";
   return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
     ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
@@ -73,7 +81,7 @@ function requests(ctx) {
 
 // Everyone you could add, with a box to find someone by name.
 function addFriends(ctx) {
-  const others = ctx.rel.others.filter((id) => id !== invitedBy() || ctx.ui.inviteHidden);
+  const others = ctx.rel.others.filter(notOnCard(ctx));
   if (!others.length) return "";
   const q = ctx.ui.peopleQ.trim().toLowerCase();
   const found = q ? others.filter((id) => ctx.nameOf(id).toLowerCase().includes(q)) : others;

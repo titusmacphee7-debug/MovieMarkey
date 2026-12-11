@@ -401,6 +401,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .grail::-webkit-scrollbar{display:none}
 .grail .chip{flex:none}
 .sbar + .fpanel{max-width:1240px}
+/* Recent searches: quieter than the genres under them, so the two rows don't look alike.
+   On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
+.recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}
+.recent-h{flex:none;margin-right:4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.recent-list{display:flex;gap:8px;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;padding:2px 20px 2px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.recent-list::-webkit-scrollbar{display:none}
+.recent .chip{flex:none;display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis;background:none;color:var(--muted)}
+.recent .chip:hover,.recent .chip:focus-visible{color:var(--ink);border-color:var(--muted)}
+.recent .link{flex:none;font-size:14px}
 .hero.compact{min-height:0;margin-top:14px}
 .hero.compact .hero-in{padding-block:clamp(20px,3vh,36px)}
 .hero.compact .hero-t{font-size:clamp(36px,4.4vw,72px)}
@@ -866,9 +875,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     function scheduleSave() {
       dirty = true;
       clearTimeout(timer);
-      timer = setTimeout(save, SAVE_DELAY);
+      timer = setTimeout(save2, SAVE_DELAY);
     }
-    async function save() {
+    async function save2() {
       if (saving || !dirty) return;
       saving = true;
       dirty = false;
@@ -12364,10 +12373,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     // shared ratings before a friend's match is half-trusted
   };
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  function affinity(list, keysOf, myAvg, seed = {}) {
+  function affinity(list2, keysOf, myAvg, seed = {}) {
     const acc = /* @__PURE__ */ new Map();
     for (const [key, amount] of Object.entries(seed)) acc.set(key, { sum: amount, count: 1 });
-    for (const item of list) {
+    for (const item of list2) {
       const w = item.w ?? 1;
       for (const key of keysOf(item.movie)) {
         const a = acc.get(key) || { sum: 0, count: 0 };
@@ -12794,16 +12803,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
   function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null } = {}) {
     const text2 = q2.trim();
-    let list = text2 ? searchMovies(movies, text2, 500) : movies.slice();
-    list = list.filter((m) => matches(m, filters, entries));
-    if (text2 && sort === "relevance") return list;
+    let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
+    list2 = list2.filter((m) => matches(m, filters, entries));
+    if (text2 && sort === "relevance") return list2;
     const by = {
       newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
       oldest: (a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title),
       title: (a, b) => a.title.localeCompare(b.title),
       guess: (a, b) => (guessFor(b.id) ?? -1) - (guessFor(a.id) ?? -1) || (b.year || 0) - (a.year || 0)
     };
-    return Object.hasOwn(by, sort) ? list.sort(by[sort]) : list;
+    return Object.hasOwn(by, sort) ? list2.sort(by[sort]) : list2;
   }
   function peopleIndex(movies) {
     const count2 = /* @__PURE__ */ new Map();
@@ -13096,9 +13105,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
     const known = watched.filter((x) => x.m);
     const ratings = watched.map((x) => x.e.r).filter((r) => typeof r === "number");
-    const count2 = (list, keyOf) => {
+    const count2 = (list2, keyOf) => {
       const map = {};
-      for (const x of list) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
+      for (const x of list2) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
       return map;
     };
     const genres = count2(known, (x) => x.m.genres || []);
@@ -13269,7 +13278,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
       return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
     };
-    const nameOf = (id) => profiles2.get(id)?.name || "A friend";
+    const friendIds = new Set(rel.friends);
+    const nameOf = (id) => profiles2.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
     return {
       store: store2,
       state,
@@ -13371,7 +13381,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   };
   function titleStyle(genres) {
     const first = Array.isArray(genres) ? genres[0] : null;
-    for (const [style, list] of Object.entries(STYLES)) if (list.includes(first)) return style;
+    for (const [style, list2] of Object.entries(STYLES)) if (list2.includes(first)) return style;
     return "tall";
   }
 
@@ -13672,6 +13682,99 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return { me: keep, reviews, counts: { movies: Object.keys(keep.entries).length, reviews: reviews.length } };
   }
 
+  // src/logic/recent.js
+  var MAX_RECENT = 5;
+  var MAX_LENGTH = 60;
+  var tidy = (q2) => String(q2 ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_LENGTH);
+  var same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  function addRecent(list2, q2, replace = null) {
+    const text2 = tidy(q2);
+    if (text2.length < 2) return list2;
+    const old = replace ? tidy(replace) : "";
+    const rest = list2.filter((x) => !same(x, text2) && !(old && same(x, old)));
+    return [text2, ...rest].slice(0, MAX_RECENT);
+  }
+  function cleanRecent(raw) {
+    if (!Array.isArray(raw)) return [];
+    let out = [];
+    for (const x of raw.slice(0, 20).reverse()) if (typeof x === "string") out = addRecent(out, x);
+    return out;
+  }
+
+  // src/ui/recent-searches.js
+  var KEY3 = "moviemarkey:recent-searches";
+  var PAUSE = 1500;
+  var list = [];
+  try {
+    list = cleanRecent(JSON.parse(localStorage.getItem(KEY3) || "[]"));
+  } catch {
+  }
+  function save() {
+    try {
+      if (list.length) localStorage.setItem(KEY3, JSON.stringify(list));
+      else localStorage.removeItem(KEY3);
+    } catch {
+    }
+  }
+  function clearRecent() {
+    list = [];
+    save();
+  }
+  function recentRow() {
+    if (!list.length) return "";
+    return `<div class="recent" role="group" aria-label="Recent searches">
+    <span class="recent-h" aria-hidden="true">Recent</span>
+    <div class="recent-list">${list.map((q2) => `<button class="chip" data-recent="${esc(q2)}" title="${esc(q2)}">${esc(q2)}</button>`).join("")}</div>
+    <button class="link" data-recent-clear aria-label="Clear recent searches">Clear</button>
+  </div>`;
+  }
+  function bindRecentSearches({ ui: ui2, render: render2 }) {
+    let timer = null;
+    let typed = null;
+    const remember = (lock) => {
+      clearTimeout(timer);
+      const next = addRecent(list, ui2.q, typed);
+      if (next === list) return;
+      list = next;
+      save();
+      typed = lock ? null : list[0];
+    };
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "q") return;
+      clearTimeout(timer);
+      if (!ev.target.value.trim()) {
+        typed = null;
+        return;
+      }
+      timer = setTimeout(() => remember(false), PAUSE);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && ev.target.id === "q" && ui2.q.trim()) remember(true);
+    });
+    document.addEventListener("click", (ev) => {
+      const chip = ev.target.closest("[data-recent]");
+      if (chip) {
+        clearTimeout(timer);
+        ui2.q = chip.dataset.recent;
+        list = addRecent(list, ui2.q);
+        typed = null;
+        save();
+        play("click");
+        render2();
+        return;
+      }
+      if (ev.target.closest("[data-recent-clear]")) {
+        clearTimeout(timer);
+        typed = null;
+        clearRecent();
+        play("click");
+        render2();
+        return;
+      }
+      if (ui2.tab === "search" && ui2.q.trim() && ev.target.closest("#view [data-open]")) remember(true);
+    });
+  }
+
   // src/ui/settings-events.js
   function bindSettingsEvents({ store: store2, ui: ui2, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
@@ -13690,11 +13793,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     }
     const actions = {
       // ---- v2 only ----
-      "sign-out": () => auth.signOut(),
+      // Recent searches live in this browser, not your account, so leaving forgets them:
+      // the next person to sign in on this device shouldn't see what you searched.
+      "sign-out": () => {
+        clearRecent();
+        return auth.signOut();
+      },
       "delete-account": async () => {
         ui2.confirmDelete = false;
         try {
           await auth.deleteAccount();
+          clearRecent();
           location.reload();
         } catch {
           toast2("Your account wasn't deleted. Try again.");
@@ -13766,6 +13875,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       "delete-mine": async () => {
         ui2.confirmDelete = false;
         if (await store2.deleteMine()) {
+          clearRecent();
           toast2("Your data is deleted");
           ui2.settings = false;
         } else did(false);
@@ -13783,8 +13893,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (!t || !t.closest(".side")) return;
       const d = t.dataset;
       if (d.unexclude !== void 0) {
-        const list = store2.state.me.settings.exclude[d.unexclude];
-        if (Array.isArray(list)) patchExclude({ [d.unexclude]: list.filter((x) => x !== d.v) });
+        const list2 = store2.state.me.settings.exclude[d.unexclude];
+        if (Array.isArray(list2)) patchExclude({ [d.unexclude]: list2.filter((x) => x !== d.v) });
       } else if (d.maxrating !== void 0) {
         patchSettings({ maxRating: d.maxrating });
       } else if (d.visibility !== void 0) {
@@ -13823,8 +13933,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           const hit = matchExclude(el.value);
           ui2.excludeMiss = hit ? "" : el.value.trim();
           if (hit) {
-            const list = store2.state.me.settings.exclude[hit.kind];
-            if (!list.includes(hit.value) && patchExclude({ [hit.kind]: [...list, hit.value] })) toast2("Excluded");
+            const list2 = store2.state.me.settings.exclude[hit.kind];
+            if (!list2.includes(hit.value) && patchExclude({ [hit.kind]: [...list2, hit.value] })) toast2("Excluded");
             el.value = "";
           }
           render2();
@@ -13928,13 +14038,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
     </div>`;
     return `<div class="card">${poster(movie, { badge })}${qa}
-    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
+    ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
   }
+  var tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
 
   // src/ui/views/search.js
   var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
   var PAGE = 48;
   var ROW = 20;
+  var MIN_ROW = 4;
   var FIRST_ROWS = 6;
   var resultsKey = (ui2) => `${ui2.q.trim()}|${JSON.stringify(ui2.filters)}|${ui2.searchSort}`;
   function searchView(ctx2) {
@@ -13958,6 +14070,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <button class="btn ${ui2.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui2.filtersOpen}">
         Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
     </div>
+    ${q2 ? "" : recentRow()}
     <div class="grail" role="group" aria-label="Genres">
       <button class="chip ${f.genres.length ? "" : "on"}" data-action="genres-clear" aria-pressed="${!f.genres.length}">All</button>
       ${shown.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
@@ -13977,9 +14090,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     for (const m of ctx2.movies) for (const g of m.genres) count2.set(g, (count2.get(g) || 0) + 1);
     const fav = (ctx2.taste.genres || []).map((g) => g.name).filter((g) => count2.has(g));
     const rest = GENRES.filter((g) => count2.has(g) && !fav.includes(g)).sort((a, b) => count2.get(b) - count2.get(a));
-    const list = [...fav, ...rest];
-    genreCache.set(ctx2, list);
-    return list;
+    const list2 = [...fav, ...rest];
+    genreCache.set(ctx2, list2);
+    return list2;
   }
   function caption(ctx2, m) {
     const g = ctx2.guessFor(m.id);
@@ -13996,11 +14109,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const byGenre = new Map(genresShown(ctx2).map((g) => [g, []]));
     for (const m of unseen) for (const g of m.genres) byGenre.get(g)?.push(m);
     const used = new Set(newest.map((m) => m.id));
-    const genres = [...byGenre].map(([g, list]) => {
-      const items = list.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
-      items.forEach((m) => used.add(m.id));
-      return { genre: g, total: list.length, items };
-    }).filter((r) => r.items.length >= 4);
+    const genres = [...byGenre].map(([g, list2]) => {
+      const items = list2.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
+      if (items.length >= MIN_ROW) items.forEach((m) => used.add(m.id));
+      return { genre: g, total: list2.length, items };
+    }).filter((r) => r.items.length >= MIN_ROW);
     const out = { newest, genres };
     browseCache.set(ctx2, out);
     return out;
@@ -14025,18 +14138,18 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function results(ctx2, q2, n) {
     const { ui: ui2 } = ctx2;
-    const list = filterMovies(ctx2.movies, { q: q2, filters: ui2.filters, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
-    const top = q2.length >= 2 && list[0] && norm2(list[0].title).includes(norm2(q2)) ? list[0] : null;
-    const rest = top ? list.slice(1) : list;
+    const list2 = filterMovies(ctx2.movies, { q: q2, filters: ui2.filters, sort: q2 && ui2.searchSort === "newest" ? "relevance" : ui2.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
+    const top = q2.length >= 2 && list2[0] && norm2(list2[0].title).includes(norm2(q2)) ? list2[0] : null;
+    const rest = top ? list2.slice(1) : list2;
     const shownCount = ui2.searchMore?.key === resultsKey(ui2) ? ui2.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
-      <span class="count">${list.length} movie${list.length === 1 ? "" : "s"}</span></div>`}
-    ${list.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+      <span class="count">${list2.length} movie${list2.length === 1 ? "" : "s"}</span></div>`}
+    ${list2.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
     ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${rest.length - page.length} left)</button></div>` : ""}
-    ${q2 ? addBlock(ctx2, q2, list.length) : ""}
+    ${q2 ? addBlock(ctx2, q2, list2.length) : ""}
   </section>`;
   }
   var optionsCache = /* @__PURE__ */ new WeakMap();
@@ -14137,7 +14250,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function libraryView(ctx2) {
     const { ui: ui2, state, taste } = ctx2;
     const tab = ui2.lib;
-    const list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
+    const list2 = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
     const by = {
       recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
       rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
@@ -14145,10 +14258,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
     };
     const sort = !Object.hasOwn(by, ui2.sort) || tab === "want" && ui2.sort === "rating" ? "recent" : ui2.sort;
-    list.sort(by[sort]);
+    list2.sort(by[sort]);
     const shown = ui2.libMore?.key === libKey(ui2) ? ui2.libMore.shown : PAGE;
-    const page = list.slice(0, shown);
-    const left = list.length - page.length;
+    const page = list2.slice(0, shown);
+    const left = list2.length - page.length;
     const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
     const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
     return `<section class="lbar">
@@ -14157,14 +14270,14 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
       <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
     </div>
-    ${list.length ? `<div class="ftools">
+    ${list2.length ? `<div class="ftools">
       ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
       <label class="sr" for="sort">Sort</label>
       <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
   </section>
   <section class="sec lib">
-    ${list.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
+    ${list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
     ${left > 0 ? `<div class="btns center"><button class="btn" data-action="lib-more">Show more (${left} left)</button></div>` : ""}
   </section>`;
   }
@@ -14207,7 +14320,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
-  var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+  var toggle = (list2, v) => list2.includes(v) ? list2.filter((x) => x !== v) : [...list2, v];
   function bindEvents({ store: store2, ui: ui2, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
     const $2 = (s) => document.querySelector(s);
     const did = (ok, message) => {
@@ -15153,12 +15266,12 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
     const ui2 = ctx2.ui;
-    const list = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
-    const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list.length;
+    const list2 = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
+    const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list2.length;
     const total = ACHIEVEMENTS.length;
     const pins = showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned);
     const filter = ui2.achFilter || "all";
-    const shown = list.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
+    const shown = list2.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
     const next = evaluated ? upNext(evaluated, 4) : [];
     const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
     return `<div class="achs">
@@ -15171,8 +15284,8 @@ Reply with JSON only: {"summary": "..."}`;
       const items = shown.filter((a) => a.group === g);
       if (!items.length) return "";
       const open = ui2.achOpen?.has(g);
-      const doneHere = list.filter((a) => a.group === g && a.done).length;
-      const allHere = evaluated ? list.filter((a) => a.group === g).length : null;
+      const doneHere = list2.filter((a) => a.group === g && a.done).length;
+      const allHere = evaluated ? list2.filter((a) => a.group === g).length : null;
       return `<div class="ach-group">
         <button class="ach-head" data-action="ach-group" data-id="${g}" aria-expanded="${Boolean(open)}">
           <span>${icon} ${esc(label)}</span><span class="meta">${doneHere}${allHere != null ? ` / ${allHere}` : ""} ${open ? "\u25B2" : "\u25BC"}</span></button>
@@ -15357,8 +15470,8 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
   function vsList(ctx2, title, items, line, empty) {
-    const list = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
-    return `<div class="panel"><h3>${title}</h3>${list.length ? `<ul class="vs">${list.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
+    const list2 = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
+    return `<div class="panel"><h3>${title}</h3>${list2.length ? `<ul class="vs">${list2.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
         <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   }
 
@@ -15374,6 +15487,7 @@ Reply with JSON only: {"summary": "..."}`;
     const { rel } = ctx2;
     const web = ctx2.state.platform === "web";
     const none = !ctx2.friends.length;
+    const waiting = rel.outgoing.filter(notOnCard(ctx2));
     return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx2.friends.length}</span>
@@ -15384,22 +15498,24 @@ Reply with JSON only: {"summary": "..."}`;
     ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
     ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>`}
-    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx2, id, `
+    ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx2)}
     ${none ? "" : invite(ctx2)}
   </section>`;
   }
   var shareWord = () => typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy";
+  var notOnCard = (ctx2) => (id) => id !== invitedBy() || ctx2.ui.inviteHidden;
   function invitedCard(ctx2) {
     const id = invitedBy();
     const { rel } = ctx2;
     if (!id || ctx2.ui.inviteHidden || id === ctx2.state.meId || rel.friends.includes(id)) return "";
     const p = ctx2.profileOf(id);
-    const name = esc(p.name === "A friend" ? "Someone" : p.name);
+    const name = esc(p.name);
     if (rel.outgoing.includes(id)) {
       return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>Request sent to ${name}</strong>
-      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span></div></div>`;
+      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span>
+      <span class="btns"><button class="link" data-action="friend-remove" data-id="${esc(id)}">Cancel request</button></span></div></div>`;
     }
     const accept = rel.incoming.includes(id);
     return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>${name} invited you</strong>
@@ -15409,16 +15525,16 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function requests(ctx2) {
     const { incoming } = ctx2.rel;
-    const list = incoming.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
-    if (!list.length) return "";
+    const list2 = incoming.filter(notOnCard(ctx2));
+    if (!list2.length) return "";
     return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
-    ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
-    <ul class="people">${list.map((id) => personRow(ctx2, id, `
+    ${list2.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list2.length}</button>` : ""}</div>
+    <ul class="people">${list2.map((id) => personRow(ctx2, id, `
       <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
   }
   function addFriends(ctx2) {
-    const others = ctx2.rel.others.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
+    const others = ctx2.rel.others.filter(notOnCard(ctx2));
     if (!others.length) return "";
     const q2 = ctx2.ui.peopleQ.trim().toLowerCase();
     const found = q2 ? others.filter((id) => ctx2.nameOf(id).toLowerCase().includes(q2)) : others;
@@ -15668,7 +15784,10 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
-    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
+    <ul class="plain">
+      <li>Sound volume, mute and Reduce animations</li>
+      <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+    </ul>
     <h3>Never saved</h3>
     <ul class="plain">
       ${web ? "<li>No phone number, birthday or location</li>" : `<li>No email, phone number or location</li>
@@ -16147,6 +16266,7 @@ Reply with JSON only: {"summary": "..."}`;
   var markey2 = createMarkeyActions({ store, ui, render });
   bindEvents({ store, ui, render, toast, markey: markey2, getCtx });
   bindRails();
+  bindRecentSearches({ ui, render });
   window.addEventListener("hashchange", route);
   store.subscribe(render);
   route();
