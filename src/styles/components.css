@@ -766,3 +766,45 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .ach-latest{margin:0 0 10px}
 .ach-latest b{color:var(--ink)}
 .recap-month b{color:var(--ink)}
+
+/* Movie nights (ui/nights.js): the planner on a movie, and the list on the Friends tab */
+.night-set{display:flex;gap:8px;align-items:flex-start;margin:8px 0;color:var(--ink)}
+.night-set svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--gold)}
+.night-set a{color:var(--gold)}
+.night-pick{border:0;margin:12px 0 0;padding:0;min-width:0}
+.night-pick legend{font-size:14px;color:var(--muted);padding:0;margin-bottom:6px}
+.night-pick{display:flex;flex-wrap:wrap;gap:8px}
+.night-pick legend{float:left;width:100%}
+.form label.night-friend{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 8px;min-height:44px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:15px;cursor:pointer}
+.form label.night-friend input{width:20px;height:20px;min-height:0;margin:0;padding:0;accent-color:var(--gold)}
+.night-friend:has(input:checked){border-color:var(--gold);background:#ffd23f1f}
+.night-friend .av{width:26px;height:26px;font-size:13px}
+.nights{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.night{display:flex;gap:16px;align-items:flex-start;padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.night.new{border-color:var(--gold);box-shadow:0 0 0 4px #ffd23f1a}
+.night .poster.sm{width:92px}
+.night-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.night-when{display:flex;align-items:center;gap:8px;margin:0;color:var(--gold);font-weight:700;font-size:15px;letter-spacing:.02em}
+.night-when svg{width:18px;height:18px;flex:none}
+.night-t{font-family:var(--disp);font-size:26px;line-height:1.1;letter-spacing:.01em}
+.night-note{margin:6px 0 0;color:var(--ink);font-style:italic;overflow-wrap:anywhere}
+.guests{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
+.guest{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+.guest .av{width:26px;height:26px;font-size:13px}
+.guest.going{border-color:#ffd23f80}
+.guest.no{opacity:.6}
+.night-chat{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.says-list{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px;max-height:220px;overflow-y:auto}
+.says-list li{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.says-list .say{color:var(--ink)}
+.says-list .meta{font-size:12.5px;margin-left:4px}
+.says-list .say-x{min-height:0;padding:0 0 0 6px;font-size:12.5px}
+.night-say{display:flex;gap:8px;align-items:center}
+.night-say input{flex:1;min-width:0}
+.night-say .btn{flex:none;padding:10px 12px}
+@media (max-width:520px){
+  .night{padding:12px;gap:12px}
+  .night .poster.sm{width:64px}
+  .night-t{font-size:22px}
+  .night .btns .btn{flex:1 1 auto}
+}

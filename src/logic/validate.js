@@ -196,6 +196,24 @@ export function validateRec(raw, id, from) {
   return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
 }
 
+// A movie night (v2): who hosts, which movie, when, a note, the guest list and its chat.
+// Anything odd in the guest list or chat is dropped; a night with no movie or time is refused.
+const REPLIES = new Set(["invited", "going", "no"]);
+export function validateNight(raw, id) {
+  if (!raw || !isSafeId(id) || !isSafeId(raw.host) || !isSafeId(raw.movieId)) return null;
+  const at = num(raw.at, 1, 8.64e15);
+  if (!at) return null;
+  const seen = new Set();
+  const invites = (Array.isArray(raw.invites) ? raw.invites : []).slice(0, 50)
+    .filter((i) => i && isSafeId(i.person) && i.person !== raw.host && !seen.has(i.person) && seen.add(i.person))
+    .map((i) => ({ person: i.person, reply: REPLIES.has(i.reply) ? i.reply : "invited" }));
+  const comments = (Array.isArray(raw.comments) ? raw.comments : []).slice(-200)
+    .filter((c) => c && isSafeId(c.id) && isSafeId(c.person) && text(c.text, 280).trim())
+    .map((c) => ({ id: c.id, person: c.person, text: text(c.text, 280).trim(), at: time(c.at) }))
+    .sort((a, b) => a.at - b.at);
+  return { id, host: raw.host, movieId: raw.movieId, at, note: text(raw.note, 280).trim(), invites, comments };
+}
+
 // A YouTube video id (the part after watch?v=). Anything else is not a trailer.
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
 export function youtubeId(v) {
