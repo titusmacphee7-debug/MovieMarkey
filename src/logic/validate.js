@@ -196,6 +196,14 @@ export function validateRec(raw, id, from) {
   return { id, from, to: raw.to, movieId: raw.movieId, note: text(raw.note, 280), at: time(raw.at) };
 }
 
+// A reply under a sent movie (movie notes). `recId` is the sent movie it hangs off.
+export const REPLY_MAX = 280;
+export function validateReply(raw, id) {
+  const t = text(raw?.text, REPLY_MAX).trim();
+  if (!t || typeof id !== "string" || typeof raw.recId !== "string" || typeof raw.from !== "string") return null;
+  return { id, recId: raw.recId, from: raw.from, text: t, at: time(raw.at) };
+}
+
 // A movie night (v2): who hosts, which movie, when, a note, the guest list and its chat.
 // Anything odd in the guest list or chat is dropped; a night with no movie or time is refused.
 const REPLIES = new Set(["invited", "going", "no"]);

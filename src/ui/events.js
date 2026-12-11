@@ -128,6 +128,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "inbox-add": (d) => { if (did(store.setStatus(d.id, "want"), "Marked it!")) { store.setSeen(d.rec, "added"); play("mark"); hop(); } },
     "inbox-dismiss": (d) => did(store.setSeen(d.rec, "dismissed")),
+    "reply-delete": async (d) => { if (await store.deleteReply(d.id)) toast("Reply deleted"); },
     "add-lookup": () => markey.lookUp(ui.q.trim()),
     "add-manual": () => { ui.add = { ...RESET_ADD(), manual: true }; render(); },
     "add-cancel": () => { ui.add = RESET_ADD(); render(); },
@@ -425,6 +426,19 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       const dupe = movie && findDuplicate(movie, getCtx().allMovies);
       if (errors.length || dupe) { ui.add = { ...ui.add, errors, dupe: dupe?.id || null, draft }; render(); return; }
       if (did(await store.addMovie(movie))) { ui.add = RESET_ADD(); open(movie.id); }
+    }
+    // Movie notes: reply under a sent movie.
+    if (form.dataset.form === "reply") {
+      const rec = form.dataset.rec;
+      const box = form.querySelector("input");
+      const words = (box?.value || "").trim();
+      if (!words || form.dataset.busy) return;
+      form.dataset.busy = "1";
+      const ok = await store.sendReply(rec, words);
+      delete form.dataset.busy;
+      if (ok) { delete ui.drafts[`reply:${rec}`]; if (box) box.value = ""; }
+      else toast("That didn't send. Try again.");
+      render();
     }
     if (form.dataset.form === "send") {
       const id = form.dataset.id;
