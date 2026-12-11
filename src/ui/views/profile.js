@@ -1,9 +1,11 @@
 // "Taste" tab: your taste profile, your way. tasteBlock() is also used for a friend's profile.
 // What's on it: a header you write yourself (a short line, a few paragraphs, an accent
 // colour), your favourite four, then the numbers, each section of which you can hide,
-// and your achievements (views/achievements.js).
+// and your achievements (views/achievements.js). Your own page starts with the year's
+// recap card (views/recap.js); a friend's page never shows it.
 import { esc, poster, starText, genreColour, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
+import { recapBlock } from "./recap.js";
 
 export const ACCENT_COLOURS = {
   red: "#e0313f", gold: "#f5b83d", orange: "#ff8a3d", green: "#3ecf7a",
@@ -109,6 +111,7 @@ export function meView(ctx) {
        ${canAsk ? "" : `<p class="meta">Rate 5 movies to unlock this.</p>`}
        ${ui.summaryError ? `<p class="sub err">${esc(ui.summaryError)}</p>` : ""}`;
   return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
+    ${recapBlock(ctx)}
     <div class="sec-h"><h2>Your taste</h2>
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
