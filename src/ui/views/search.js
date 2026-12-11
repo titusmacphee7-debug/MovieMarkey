@@ -1,5 +1,6 @@
 // Search tab, laid out like Home (the same rows, cards and spotlight, from ui/shelves.js):
 //   search bar      the box, then a sideways row of genres to tap, then Filters and Sort
+//   recent          your last 5 searches, under the box while it's empty (ui/recent-searches.js)
 //   empty box       browse: Newest, then a row per genre (your favourite genres first)
 //   typing          the top result in a spotlight (when the title matches), then a grid of
 //                   cards, 48 at a time with "Show more"
@@ -13,6 +14,7 @@ import { GENRES } from "../../logic/catalog.js";
 import { filterMovies, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
 import { findDuplicate } from "../../logic/movie-check.js";
 import { hero, shelf, card, fit } from "../shelves.js";
+import { recentRow } from "../recent-searches.js";
 
 const STATUSES = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
 export const PAGE = 48;      // results drawn at once; "Show more" adds this many
@@ -44,6 +46,7 @@ function bar(ctx, q, n) {
       <button class="btn ${ui.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui.filtersOpen}">
         Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
     </div>
+    ${q ? "" : recentRow()}
     <div class="grail" role="group" aria-label="Genres">
       <button class="chip ${f.genres.length ? "" : "on"}" data-action="genres-clear" aria-pressed="${!f.genres.length}">All</button>
       ${shown.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
