@@ -96,3 +96,18 @@ test("What we store and the Privacy Policy name the new device settings", async 
   assert.match(policy, /which tab the site opens on/);
   assert.match(policy, /how you sort your Library/);
 });
+
+test("the Exclude box suggests as you type, 40 at most, instead of drawing every movie up front", async () => {
+  const { doc } = await open(null, "#home");
+  doc.querySelector(".gear").click();
+  await until(() => doc.querySelector("#exclude-input"), "Settings opened");
+  assert.equal(doc.querySelectorAll("#exclude-list option").length, 0, "nothing drawn until you type");
+  const box = doc.querySelector("#exclude-input");
+  box.value = "the";
+  box.dispatchEvent(new doc.defaultView.Event("input", { bubbles: true }));
+  const n = doc.querySelectorAll("#exclude-list option").length;
+  assert.ok(n > 0 && n <= 40, `${n} suggestions`);
+  box.value = "horr";
+  box.dispatchEvent(new doc.defaultView.Event("input", { bubbles: true }));
+  assert.equal(doc.querySelector("#exclude-list option").value, "Horror", "genres come first");
+});

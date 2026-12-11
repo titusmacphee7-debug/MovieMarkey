@@ -4,8 +4,6 @@
 // list on the left; on a phone it's one column with a row of section chips at the top.
 import { esc, ICONS, markey } from "./dom.js";
 import { getPrefs, START_TABS } from "./prefs.js";
-import { GENRES } from "../logic/catalog.js";
-import { peopleIndex } from "../logic/filter.js";
 import { TMDB_CREDIT } from "../v2/tmdb.js";
 import { getRecent } from "./recent-searches.js";
 import { themeBlock } from "./theme-picker.js";
@@ -94,11 +92,7 @@ export function settingsView(ctx) {
     ${section("picks", "Your picks", "For You, Up next and the quick start", `
       ${row("Exclude", "Never show these in For You, Up next, Ask Markey or the quick start.", `
         <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
-        <datalist id="exclude-list">
-          ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
-          ${peopleIndex(ctx.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
-          ${ctx.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
-        </datalist>
+        <datalist id="exclude-list"></datalist>
         ${ui.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called “${esc(ui.excludeMiss)}”. Pick one from the list.</p>` : ""}
         ${ex.people.length + ex.genres.length + ex.movies.length ? `<div class="fchips">
           ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} ✕</button>`).join("")}

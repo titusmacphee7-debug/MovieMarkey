@@ -16690,7 +16690,35 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
           break;
       }
     });
+    function suggest(input) {
+      const list2 = document.querySelector("#exclude-list");
+      if (!list2) return;
+      const t = input.value.trim().toLowerCase();
+      if (t.length < 2) {
+        list2.replaceChildren();
+        return;
+      }
+      const movies = getCtx2().allMovies;
+      const out = [];
+      const add = (value, kind) => {
+        if (out.length < 40 && value.toLowerCase().includes(t)) out.push([value, kind]);
+      };
+      for (const g of GENRES) add(g, "Genre");
+      for (const p of peopleIndex(movies)) {
+        if (out.length >= 40) break;
+        add(p.name, "Actor or director");
+      }
+      for (const m of movies) {
+        if (out.length >= 40) break;
+        add(`${m.title} (${m.year || "?"})`, "Movie");
+      }
+      list2.replaceChildren(...out.map(([value, kind]) => Object.assign(document.createElement("option"), { value, textContent: kind })));
+    }
     document.addEventListener("input", (ev) => {
+      if (ev.target.id === "exclude-input") {
+        suggest(ev.target);
+        return;
+      }
       if (ev.target.id !== "set-volume") return;
       const label = ev.target.nextElementSibling;
       if (label) label.textContent = `${ev.target.value}%`;
@@ -21249,11 +21277,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${section("picks", "Your picks", "For You, Up next and the quick start", `
       ${row("Exclude", "Never show these in For You, Up next, Ask Markey or the quick start.", `
         <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
-        <datalist id="exclude-list">
-          ${GENRES.map((g) => `<option value="${g}">Genre</option>`).join("")}
-          ${peopleIndex(ctx2.allMovies).map((p) => `<option value="${esc(p.name)}">Actor or director</option>`).join("")}
-          ${ctx2.allMovies.map((m) => `<option value="${esc(`${m.title} (${m.year || "?"})`)}">Movie</option>`).join("")}
-        </datalist>
+        <datalist id="exclude-list"></datalist>
         ${ui3.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called \u201C${esc(ui3.excludeMiss)}\u201D. Pick one from the list.</p>` : ""}
         ${ex.people.length + ex.genres.length + ex.movies.length ? `<div class="fchips">
           ${ex.people.map((p) => `<button class="chip on" data-unexclude="people" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}

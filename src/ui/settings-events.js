@@ -173,8 +173,28 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     }
   });
 
+  // The Exclude box's suggestions are filled in as you type, the best 40 matches only.
+  //
+  // If you do this: put every genre, person and movie in the list up front
+  // Then this happens: Settings draws about 25,000 hidden suggestions every time you flip
+  // any switch, and gets slow to open and close, worst on phones.
+  function suggest(input) {
+    const list = document.querySelector("#exclude-list");
+    if (!list) return;
+    const t = input.value.trim().toLowerCase();
+    if (t.length < 2) { list.replaceChildren(); return; }
+    const movies = getCtx().allMovies;
+    const out = [];
+    const add = (value, kind) => { if (out.length < 40 && value.toLowerCase().includes(t)) out.push([value, kind]); };
+    for (const g of GENRES) add(g, "Genre");
+    for (const p of peopleIndex(movies)) { if (out.length >= 40) break; add(p.name, "Actor or director"); }
+    for (const m of movies) { if (out.length >= 40) break; add(`${m.title} (${m.year || "?"})`, "Movie"); }
+    list.replaceChildren(...out.map(([value, kind]) => Object.assign(document.createElement("option"), { value, textContent: kind })));
+  }
+
   // The volume label follows the slider while dragging.
   document.addEventListener("input", (ev) => {
+    if (ev.target.id === "exclude-input") { suggest(ev.target); return; }
     if (ev.target.id !== "set-volume") return;
     const label = ev.target.nextElementSibling;
     if (label) label.textContent = `${ev.target.value}%`;
