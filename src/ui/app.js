@@ -42,7 +42,13 @@ import { seriesView } from "./views/series.js";
 import { bindSeries } from "./series-events.js";
 
 // series isn't in the tab bar: it opens from Library, Home's "Finish the series" row and a movie's page.
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView };
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView };
+import { bindSwipe } from "./swipe-events.js";
+import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
+import { bindGame } from "./game-events.js";
+import { bindLetterboxd } from "./letterboxd.js";
+import { bindHoverPreview } from "./hover-preview.js";
+
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -312,6 +318,10 @@ bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
+bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
+bindGame({ store, ui, render, toast, getCtx });
+bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
+bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

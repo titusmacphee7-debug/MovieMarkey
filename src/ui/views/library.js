@@ -117,7 +117,7 @@ export function libraryView(ctx) {
     ? `<div class="grid cards">${page.map((x) => card(ctx, x.movie, caption(ctx, x, tab, sort, now), { badge: badge(x.movie) })).join("")}</div>`
     : all.length
       ? `<div class="lib-empty">${markeySays(q ? `No movie in your ${name} list matches “${esc(q)}”${genre || filter !== "all" ? " with those filters" : ""}.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>`
-      : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>
+      : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a>${tab === "watched" ? `<button class="btn" data-lb="open">Import from Letterboxd</button>` : ""}</div>
         ${starters.length ? `<h2 class="h3 lib-start-h">Markey would start with these</h2>
         <p class="meta">Picked from your ratings. Tap the + on one to Mark it.</p>
         <div class="grid cards lib-start">${starters.map((r) => card(ctx, r.movie, `<span>${esc(String(r.movie.year || ""))}</span>`, { quick: "mark" })).join("")}</div>` : ""}`;
