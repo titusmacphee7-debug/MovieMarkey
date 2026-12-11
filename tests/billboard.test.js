@@ -128,8 +128,12 @@ test("billboard: a dot jumps to its pick, and Mark it acts on the pick showing",
   assert.equal(doc.querySelector(".bb-slide.on").dataset.pick, movie);
 
   doc.querySelector(".bb-slide.on [data-status='want']").click();
-  await wait(700);
-  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  // The page saves half a second after a change. A fixed 700ms wait lost that race on a busy
+  // test machine (the same bug as NOD-411), so this asks again every 25ms, for up to 10 seconds.
+  let saved = null;
+  for (const end = Date.now() + 10_000; Date.now() < end && !saved?.me?.entries?.[movie]; await wait(25)) {
+    saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  }
   assert.equal(saved.me.entries[movie].s, "want", "the movie that was showing got Marked");
   assert.equal(Object.values(saved.me.entries).filter((e) => e.s === "want").length, 1, "and only that one");
   // It left the picks, so the next pick took its spot: still five, still the 4th dot.
