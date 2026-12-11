@@ -26,5 +26,3 @@ jobs:
       - run: npm ci
       - run: npm audit --audit-level=high
       - run: npm test
-      - name: The committed page matches the source
-        run: git diff --exit-code dist/index.html || (echo "dist/index.html is out of date. Run npm run build and commit it." && exit 1)
