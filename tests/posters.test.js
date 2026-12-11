@@ -32,11 +32,11 @@ test("posters: the shimmer stops when the picture arrives, and stays off on a re
   watchPosters(document);
   document.body.innerHTML = poster(movie("shimmer-test"));
   const box = document.querySelector(".poster");
-  assert.ok(box.classList.contains("img") && !box.classList.contains("in"), "shimmers while loading");
+  assert.ok(box.classList.contains("img") && !box.classList.contains("ploaded"), "shimmers while loading");
   box.querySelector("img").dispatchEvent(new Event("load"));
-  assert.ok(box.classList.contains("in"), "shimmer off once loaded");
+  assert.ok(box.classList.contains("ploaded"), "shimmer off once loaded");
   document.body.innerHTML = poster(movie("shimmer-test"));
-  assert.ok(document.querySelector(".poster").classList.contains("in"), "no shimmer flash on a redraw");
+  assert.ok(document.querySelector(".poster").classList.contains("ploaded"), "no shimmer flash on a redraw");
   usePosters(null);
 });
 
@@ -54,6 +54,6 @@ test("posters: a picture that fails to load falls back to the drawn poster with 
 
 test("posters: the shimmer has its styles, and they only apply while a picture is loading", async () => {
   const css = await readFile(new URL("../src/styles/components.css", import.meta.url), "utf8");
-  assert.match(css, /\.poster\.img:not\(\.in\)\{[^}]*animation:shimmer/);
+  assert.match(css, /\.poster\.img:not\(\.ploaded\)\{[^}]*animation:shimmer/);
   assert.match(css, /@keyframes shimmer/);
 });

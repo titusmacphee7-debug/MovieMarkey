@@ -44,7 +44,7 @@ const POSTER_SIZE = { xs: "w92", sm: "w154", feat: "w500" };
 
 // Pictures that have already arrived, so a redraw shows them at once with no shimmer.
 const loaded = new Set();
-// Each poster shimmers grey until its picture arrives ("in" switches the shimmer off).
+// Each poster shimmers grey until its picture arrives ("ploaded" switches the shimmer off).
 // A picture that fails to load is taken away, so the drawn poster and its title show instead.
 // Load and error don't bubble, so this listens on the way down (capture).
 export function watchPosters(doc) {
@@ -52,13 +52,13 @@ export function watchPosters(doc) {
     const box = posterBox(ev.target);
     if (!box) return;
     loaded.add(ev.target.getAttribute("src"));
-    box.classList.add("in");
+    box.classList.add("ploaded");
   }, true);
   doc.addEventListener("error", (ev) => {
     const box = posterBox(ev.target);
     if (!box) return;
     ev.target.remove();
-    box.classList.remove("img", "in");
+    box.classList.remove("img", "ploaded");
   }, true);
 }
 function posterBox(el) {
@@ -72,7 +72,7 @@ export function poster(movie, { badge = "", size = "" } = {}) {
   if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
   const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
   const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
-  const arrived = img && loaded.has(src) ? " in" : "";
+  const arrived = img && loaded.has(src) ? " ploaded" : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);
   const b = genreColour(movie.genres[1] || movie.genres[0]);
