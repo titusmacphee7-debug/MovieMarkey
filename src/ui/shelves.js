@@ -5,6 +5,7 @@
 // If you do this: copy these into a view and change the copy
 // Then this happens: Home and Search drift apart again, which is what this file fixed.
 import { esc, poster, posterUrl, markey, genreColour, ICONS } from "./dom.js";
+import { nightQuick } from "./nights.js";
 
 const half = (x) => Math.round(x * 2) / 2;
 
@@ -108,6 +109,7 @@ export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) 
 //   quick  true: Mark it and Not interested show when you point at the poster;
 //          "mark": Mark it only (Search, where Not interested would be confusing).
 //          Computers only; phones use the movie sheet.
+//          A small calendar joins them when you have friends: Plan a movie night (ui/nights.js).
 //   badge  your status on the poster ("Marked", "★★★★")
 export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
   const id = esc(movie.id);
@@ -118,6 +120,7 @@ export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
     : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
   const qa = !quick || (quick === "mark" && watched) ? "" : `<div class="qa">${markBtn}
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
+      ${nightQuick(ctx, movie)}
     </div>`;
   return `<div class="card">${poster(movie, { badge })}${qa}
     ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;

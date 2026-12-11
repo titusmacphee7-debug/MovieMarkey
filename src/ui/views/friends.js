@@ -13,6 +13,7 @@ import { sortFriends, bestMatch, lastActive, feedOfKind, FEED_KINDS, snippet } f
 import { invitedBy } from "../../v2/friend-link.js";
 import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
+import { nightsSection } from "../nights.js";
 
 const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
@@ -36,6 +37,7 @@ export function friendsView(ctx) {
     ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
     ${invitedCard(ctx)}
     ${requests(ctx)}
+    ${nightsSection(ctx)}
     ${none ? invite(ctx) : ""}
     ${activity(ctx)}
     ${none ? "" : yourFriends(ctx)}
