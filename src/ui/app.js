@@ -45,6 +45,7 @@ const ui = {
   browseAll: false,     // Search's "More genres"
   peopleQ: "",          // Friends: the find-people box
   peopleAll: false,     // Friends: show everyone, not just the first few
+  friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",

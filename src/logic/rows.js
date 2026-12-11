@@ -1,6 +1,10 @@
 // The extra rows on Home, like a streaming site:
 //   "Because you loved Se7en"     movies close to one you rated highly
 //   "Your top Thriller picks"     your best-guess movies in a genre you rate high
+//   "From directors you love"    unseen movies by directors you rate 4 stars or more
+//   "Hidden gems for you"         good guesses for you from outside the best-known movies
+//   "Under 100 minutes"           short picks for a weeknight
+//   "Your best decade: the 1990s" picks from the decade you rate best
 // and the row inside a movie's page:
 //   "More like this"              the movies closest to the one you're looking at
 // Pure functions: no page code, no AI, just counting. Tested in tests/rows.test.js.
@@ -127,6 +131,78 @@ export function genreRows({ genres, avg, ranked, used = new Set(), rows = 2, per
     items.forEach((r) => used.add(r.movie.id));
     out.push({ genre: g.name, items });
   }
+  return out;
+}
+
+// ---- Four more rows: directors you love, hidden gems, under 100 minutes, your decade ------
+// All four pick from `ranked` (recommend()'s list, best guess for you first), so every movie
+// in them is one Markey thinks you'd like. Each row adds one plain rule on top:
+//
+//   directors   the director is one you've rated 2+ movies from, averaging 4 stars or more.
+//               At most 6 per director, so one name can't fill the row.
+//   gems        the movie is one fewer people know. The catalog has no "how good is it"
+//               number. Its ORDER is the only fame signal: hand-picked movies first, then
+//               the rest by how many people voted on TMDB. A gem sits in places 3,000 to
+//               6,500 of that order: past the well-known ones, but not at the very bottom,
+//               where almost nobody voted. So "hidden gem" honestly means: less famous, and
+//               it fits your taste. Movies people added themselves have no place in that
+//               order, so they're left out.
+//   short       runtime under 100 minutes.
+//   decade      from the decade you rate best (3+ watched there, liked more than usual).
+//
+// If you do this: show a row with 2 movies in it
+// Then this happens: Home looks broken, a row that ends before the screen does. So a row
+// needs at least 6 movies (`min`) or it doesn't show at all.
+//
+// Every row skips movies already on the page and marks its own as shown (the `used` set),
+// so no movie is in two rows.
+export const GEM_FROM = 3000;
+export const GEM_TO = 6500;
+export const SHORT_UNDER = 100;
+const DIRECTOR_LOVED = 4;
+const PER_DIRECTOR = 6;
+
+function takeRow(key, title, picks, used, per, min) {
+  const items = picks.slice(0, per);
+  if (items.length < min) return null;
+  items.forEach((r) => used.add(r.movie.id));
+  return { key, title, items };
+}
+
+// directors: computeTaste().directors. Returns { key, title, items } or null.
+//
+// If you do this: work this row out AFTER the "Because you loved" rows
+// Then this happens: it never shows. Those rows count "same director" highest, so they
+// take every movie by the directors you love first. So Home works this row out first
+// (it only takes 6 per director, the rest stay free) and still shows it lower down.
+export function directorRow({ directors = [], ranked, used = new Set(), per = 14, min = 6 }) {
+  const loved = new Set(directors.filter((d) => d.avg != null && d.avg >= DIRECTOR_LOVED && d.name !== "Unknown").map((d) => d.name));
+  if (!loved.size) return null;
+  const count = new Map();
+  const picks = ranked.filter((r) => {
+    const d = r.movie.director;
+    if (used.has(r.movie.id) || !loved.has(d)) return false;
+    count.set(d, (count.get(d) || 0) + 1);
+    return count.get(d) <= PER_DIRECTOR;
+  });
+  return takeRow("directors", "From directors you love", picks, used, per, min);
+}
+
+//   decades   computeTaste().decades (best first)
+//   fame      Map of movie id -> place in the catalog (0 = best known)
+// Returns [{ key, title, items }]: gems, short, decade, each only if it has enough movies.
+export function moreRows({ ranked, decades = [], fame = new Map(), used = new Set(), per = 14, min = 6 }) {
+  const pool = ranked.slice(0, LOOK_AT);
+  const free = (r) => !used.has(r.movie.id);
+  const out = [];
+  const add = (key, title, test) => {
+    const row = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
+    if (row) out.push(row);
+  };
+  add("gems", "Hidden gems for you", (m) => fame.get(m.id) >= GEM_FROM && fame.get(m.id) < GEM_TO);
+  add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
+  const decade = decades.find((d) => d.name !== "Unknown" && d.count >= 3 && d.score > 0);
+  if (decade) add("decade", `Your best decade: the ${decade.name}`, (m) => decadeOf(m.year) === decade.name);
   return out;
 }
 

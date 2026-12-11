@@ -244,6 +244,13 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       try { await navigator.clipboard.writeText(link); toast("Friend link copied"); }
       catch { ui.friendLink = link; render(); }
     },
+    // Friends: show or hide your friend link as a QR code, under the button you pressed.
+    "friend-qr": (d) => {
+      const at = d.at || "top";
+      const link = friendLinkFor(store.state.meId, location.href);
+      ui.friendQr = !link || ui.friendQr?.at === at ? null : { link, at };
+      render();
+    },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
     // Search: the "All" genre chip, "More genres" and "Show more"
@@ -268,7 +275,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-fperson],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
@@ -321,6 +328,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.fgenre !== undefined) {
       ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
       if (t.classList.contains("more")) window.scrollTo(0, 0); // "See all" under a browse row
+      render();
+      return;
+    }
+    // "See all" on a person's row in Search: swap the typed name for that person as a filter.
+    if (d.fperson !== undefined) {
+      ui.q = "";
+      if (!f.people.includes(d.fperson)) ui.filters = { ...f, people: [...f.people, d.fperson] };
+      window.scrollTo(0, 0);
       render();
       return;
     }

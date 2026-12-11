@@ -10,5 +10,5 @@ end function
 
 ' The address people type on their phone to link a TV (shown on the link screen).
 function SiteShort() as String
-    return "titusmacphee7-debug.github.io/MovieMarkey"
+    return "moviemarkey.com"
 end function

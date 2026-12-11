@@ -1,7 +1,7 @@
 // v2 server function: movie search and details from TMDB, saved once for everyone.
 // Deploy with: npm run v2:shared && supabase functions deploy movies
-// Secrets: TMDB_TOKEN (TMDB "API Read Access Token"), DTDD_API_KEY (DoesTheDogDie.com, free plan). SITE_URL is optional: the website's
-// address isn't secret, so it defaults to the GitHub Pages address.
+// Secrets: TMDB_TOKEN (TMDB "API Read Access Token"), DTDD_API_KEY (DoesTheDogDie.com, free plan). The website's
+// addresses allowed to call this are listed in ../_lib/site.ts.
 // Deployed with verify_jwt off: Supabase's own check doesn't understand the new keys, so this
 // function checks the signed-in person itself (auth.getUser below) and refuses everyone else.
 //
@@ -15,6 +15,7 @@
 //        points at the account with "on delete cascade", so all their data goes with it.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { SUPABASE_URL, publishableKey, secretKey } from "../_lib/keys.ts";
+import { SITE, withSite } from "../_lib/site.ts";
 import { fromTmdbMovie, fromTmdbSearch, cleanPosterAsks, posterMatch } from "../_shared/src/v2/tmdb.js";
 import { pickDtddItem, fromDtdd, needsTopicNames } from "../_shared/src/v2/triggers.js";
 
@@ -23,7 +24,6 @@ import { pickDtddItem, fromDtdd, needsTopicNames } from "../_shared/src/v2/trigg
 const TRIGGER_DAYS = 30;
 const MOVIE_ID = /^[a-z0-9][a-z0-9:_-]{0,119}$/;
 
-const SITE = Deno.env.get("SITE_URL") || "https://titusmacphee7-debug.github.io";
 const cors = {
   "Access-Control-Allow-Origin": SITE,
   "Access-Control-Allow-Headers": "authorization, content-type, apikey, x-client-info",
@@ -53,7 +53,9 @@ async function tmdb(path: string, params: Record<string, string>) {
   return res.json();
 }
 
-Deno.serve(async (req) => {
+Deno.serve(async (req) => withSite(req, await handle(req)));
+
+async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return reply(405, { error: "POST only" });
 
@@ -150,4 +152,4 @@ Deno.serve(async (req) => {
   } catch {
     return reply(502, { error: "Movie info isn't reachable right now." });
   }
-});
+}
