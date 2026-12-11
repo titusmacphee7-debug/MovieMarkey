@@ -29,11 +29,14 @@ export function achievementsBlock(ctx, { earned = {}, evaluated = null, showcase
   const filter = ui.achFilter || "all";
   const shown = list.filter((a) => (filter === "earned" ? a.done : filter === "locked" ? !a.done : true));
   const next = evaluated ? upNext(evaluated, 4) : [];
+  // The one earned most recently (only badges saved with a time can be the latest).
+  const [latestId, latestAt] = Object.entries(earned).filter(([id, at]) => byAchievementId.has(id) && typeof at === "number").sort((a, b) => b[1] - a[1])[0] || [];
   const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
 
   return `<div class="achs">
     <div class="sec-h"><h3 class="h3">Achievements</h3><span class="count">${earnedCount} of ${total}</span></div>
-    <span class="ach-total" aria-hidden="true"><span style="width:${Math.round((earnedCount / total) * 100)}%"></span></span>
+    <span class="ach-total" role="img" aria-label="${Math.round((earnedCount / total) * 100)}% of all achievements earned"><span style="width:${Math.round((earnedCount / total) * 100)}%"></span></span>
+    ${latestId ? `<p class="meta ach-latest">Latest: <b>${esc(byAchievementId.get(latestId).name)}</b>, earned ${esc(timeAgo(latestAt))}</p>` : ""}
     ${pins.length ? `<ul class="ach-list pins">${pins.map((a) => tile({ ...a, done: true }, opts(a))).join("")}</ul>`
       : isMe && earnedCount ? `<p class="meta">Pin up to 3 earned achievements to show them at the top of your profile.</p>` : ""}
     ${next.length ? `<h4>Up next</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
