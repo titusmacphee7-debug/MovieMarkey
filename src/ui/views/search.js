@@ -2,7 +2,8 @@
 //   search bar      the box, then a sideways row of genres to tap, then Filters and Sort
 //   recent          your last 5 searches, under the box while it's empty (ui/recent-searches.js)
 //   empty box       browse: Newest, then a row per genre (your favourite genres first)
-//   typing          the top result in a spotlight (when the title matches), then a grid of
+//   typing          the top result in a spotlight (when the title matches), then a row per
+//                   person the text names ("Movies by Christopher Nolan"), then a grid of
 //                   cards, 48 at a time with "Show more"
 //   filters panel   genres (any or all), actors and directors, decades, status
 //   add a movie     when what you typed isn't listed
@@ -11,7 +12,8 @@
 // Then this happens: ~10,000 posters on screen, and the tab takes seconds to open.
 import { esc, poster } from "../dom.js";
 import { GENRES } from "../../logic/catalog.js";
-import { filterMovies, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
+import { filterMovies, matches, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
+import { findPeople } from "../../logic/people-search.js";
 import { findDuplicate } from "../../logic/movie-check.js";
 import { hero, shelf, card, fit } from "../shelves.js";
 import { recentRow } from "../recent-searches.js";
@@ -131,6 +133,25 @@ function browse(ctx) {
 // ---- typing or filtering: spotlight + grid ------------------------------------------
 const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
+// A row for each person the typed text names: "Movies by Christopher Nolan" for a
+// director, "Movies with Keanu Reeves" for an actor. Your filters apply to the row too,
+// and someone already picked in Filters gets no row (the results are theirs already).
+const PEOPLE_ROW = 20;       // posters in a person's row; "See all" shows the rest
+function peopleRows(ctx, q) {
+  const f = ctx.ui.filters;
+  const picked = f.people.map((p) => p.toLowerCase());
+  return findPeople(ctx.movies, q).filter((p) => !picked.includes(p.name.toLowerCase())).map((p, i) => {
+    const mine = p.movies.filter((m) => matches(m, f, ctx.state.me.entries));
+    if (!mine.length) return "";
+    return shelf({
+      id: `srow-p${i}`,
+      title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
+      more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${mine.length}</button>` : "",
+      cards: mine.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx, m)),
+    });
+  }).join("");
+}
+
 function results(ctx, q, n) {
   const { ui } = ctx;
   const list = filterMovies(ctx.movies, { q, filters: ui.filters, sort: q && ui.searchSort === "newest" ? "relevance" : ui.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
@@ -140,6 +161,7 @@ function results(ctx, q, n) {
   const shownCount = ui.searchMore?.key === resultsKey(ui) ? ui.searchMore.shown : PAGE;
   const page = rest.slice(0, shownCount);
   return `${top ? hero(ctx, { movie: top, score: ctx.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+  ${q ? peopleRows(ctx, q) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q ? `${top ? "More results" : "Results"} for <em>“${esc(q)}”</em>` : "Results"}</h2>
       <span class="count">${list.length} movie${list.length === 1 ? "" : "s"}</span></div>`}
