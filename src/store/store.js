@@ -5,7 +5,8 @@
 //
 // Every piece of data that comes back from an adapter goes through logic/validate.js.
 import { validateTriggers } from "../v2/triggers.js";
-import { validatePerson, validateMovie, validateReview, validateRec, validateDetails, isSafeId, validRating } from "../logic/validate.js";
+import { validatePerson, validateMovie, validateReview, validateRec, validateDetails, validateNight, isSafeId, validRating, text as cleanText } from "../logic/validate.js";
+import { checkNight } from "../logic/nights.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
 const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
@@ -27,6 +28,8 @@ export function createStore(chooseAdapter) {
     triggers: new Map(), // movieId -> { found, dtddId, topics } (v2, read when asked for)
     posters: new Map(), // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
+    nights: [],         // movie nights I host or am invited to (v2 only)
+    nightsOn: false,    // can movie nights be planned here? (only where the database has them)
   };
   const listeners = new Set();
   // rev goes up with every change, so the screens can skip re-working-out things that
@@ -206,6 +209,13 @@ export function createStore(chooseAdapter) {
         }
         emit();
       });
+      if (adapter.watchNights) {
+        state.nightsOn = true;
+        adapter.watchNights((rows) => {
+          state.nights = rows.map(({ id, data }) => validateNight(data, id)).filter(Boolean);
+          emit();
+        });
+      }
     },
 
     names: (ids) => (adapter ? adapter.names(ids) : Promise.resolve({})),
@@ -256,6 +266,61 @@ export function createStore(chooseAdapter) {
       } catch (e) { problem(e); return false; }
     },
 
+    // ---- movie nights (v2) ----
+    // Plan one: a movie, a time, a note and the friends to invite. Returns "" when it's
+    // saved, or what went wrong in plain words.
+    async planNight({ movieId, at, note, invite }) {
+      if (!canChange() || !state.nightsOn) return "Movie nights can't be saved right now.";
+      if (!isSafeId(movieId)) return "That movie can't be planned.";
+      const friends = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
+      const list = [...new Set(invite || [])];
+      const wrong = checkNight({ at, invite: list, friends });
+      if (wrong) return wrong;
+      const night = { id: crypto.randomUUID(), movieId, at, note: cleanText(String(note || ""), 280).trim(), invite: list };
+      try {
+        await retryOnce(() => adapter.planNight(state.meId, night));
+        return "";
+      } catch (e) {
+        if (e?.code === "invalid_argument") return "That night couldn't be saved. Check everyone you picked is still your friend.";
+        problem(e);
+        return "That night didn't save. Check your connection and try again.";
+      }
+    },
+    // Your answer to an invite: "going", "no" (can't make it) or "invited" (undecided again).
+    async replyNight(nightId, reply) {
+      if (!canChange() || !["going", "no", "invited"].includes(reply)) return false;
+      const before = state.nights;
+      // Shown straight away; put back if the save fails.
+      state.nights = before.map((n) => (n.id !== nightId ? n : { ...n, invites: n.invites.map((i) => (i.person === state.meId ? { ...i, reply } : i)) }));
+      emit();
+      try { await retryOnce(() => adapter.replyNight(state.meId, nightId, reply)); return true; }
+      catch (e) { state.nights = before; problem(e); return false; }
+    },
+    async cancelNight(nightId) {
+      if (!canChange() || !state.nights.some((n) => n.id === nightId && n.host === state.meId)) return false;
+      const before = state.nights;
+      state.nights = before.filter((n) => n.id !== nightId);
+      emit();
+      try { await retryOnce(() => adapter.cancelNight(state.meId, nightId)); return true; }
+      catch (e) { state.nights = before; problem(e); return false; }
+    },
+    // The night's chat: short text only, seen by the host and the people invited.
+    async sayInNight(nightId, words) {
+      const said = cleanText(String(words || ""), 280).trim();
+      if (!canChange() || !said || !state.nights.some((n) => n.id === nightId)) return false;
+      try { await retryOnce(() => adapter.sayInNight(state.meId, nightId, said)); return true; }
+      catch (e) { problem(e); return false; }
+    },
+    async unsayInNight(nightId, commentId) {
+      const night = state.nights.find((n) => n.id === nightId);
+      if (!canChange() || !night?.comments.some((c) => c.id === commentId && c.person === state.meId)) return false;
+      const before = state.nights;
+      state.nights = before.map((n) => (n.id !== nightId ? n : { ...n, comments: n.comments.filter((c) => c.id !== commentId) }));
+      emit();
+      try { await retryOnce(() => adapter.unsayInNight(state.meId, commentId)); return true; }
+      catch (e) { state.nights = before; problem(e); return false; }
+    },
+
     async addMovie(raw) {
       const movie = validateMovie(raw);
       if (!movie || !canChange()) return false;
@@ -301,6 +366,7 @@ export function createStore(chooseAdapter) {
       } catch (e) { problem(e); return false; }
       state.me = emptyMe();
       state.myReviews = {};
+      state.nights = [];
       emit();
       return true;
     },

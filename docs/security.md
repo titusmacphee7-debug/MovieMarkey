@@ -18,6 +18,7 @@ Anything we didn't write ourselves is untrusted:
 | A bad record crashes the page for everyone | `logic/validate.js` fixes or drops wrong types, huge text, impossible ratings and unsafe ids, once, as data arrives | `tests/validate.test.js`, `tests/store.test.js` |
 | Ids like `__proto__` breaking plain objects | `isSafeId()` refuses them everywhere | `tests/validate.test.js` |
 | Reading a friend's review of a movie you haven't seen | `logic/privacy.js` hides it until you've marked it Watched | `tests/logic.test.js`, `tests/page.test.js` |
+| Someone outside a movie night reading it, its guest list or its chat (v2) | Database rules: only the host and the invited can read a night; only the host invites, and only friends; you answer only your own invite and delete only your own chat lines (`supabase/migrations/0008_movie_nights.sql`) | `tests/sql.test.js` tries each one as a friend who wasn't invited and as a stranger |
 | Writing into someone else's record | Database rule: each person writes only under `people/<their id>` | Set when the page is published (`people/{self}` rule) |
 | Movie titles steering Claude (prompt injection) | Titles go into prompts quoted, as data. Every answer is checked before use | `tests/validate.test.js` |
 | AI usage running up | Buttons only, daily and weekly limits, cheapest tier, details saved once | `tests/logic.test.js` |

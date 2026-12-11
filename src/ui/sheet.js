@@ -12,6 +12,7 @@ import { lookOf } from "./look.js";
 import { triggersView } from "./triggers.js";
 import { shelf, card } from "./shelves.js";
 import { moreLikeThis } from "../logic/rows.js";
+import { nightBlock } from "./nights.js";
 
 export function sheetView(ctx, id) {
   const m = ctx.byId.get(id);
@@ -73,6 +74,7 @@ function movieView(ctx, m) {
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${triggersBlock(ctx, id)}
     ${friendsBlock(ctx, id, status)}
+    ${nightBlock(ctx, id)}
     ${moreBlock(ctx, m)}
     ${sendBlock(ctx, id)}`;
 }

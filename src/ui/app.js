@@ -31,6 +31,8 @@ import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
 import { syncBack, panelOpen } from "./closing.js";
+import { bindNights } from "./nights.js";
+import { waitingOnMe } from "../logic/nights.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -47,6 +49,9 @@ const ui = {
   peopleQ: "",          // Friends: the find-people box
   peopleAll: false,     // Friends: show everyone, not just the first few
   friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
+  night: null,          // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
+  nightCancel: null,    // Friends: the movie night whose "Cancel it?" question is showing
+  nightDrafts: {},      // Friends: half-typed chat lines, by night
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",
@@ -144,7 +149,10 @@ function draw() {
   const ctx = getCtx();
   if (ctx.state.mode === "shared" && !postersAsked) { postersAsked = true; store.loadPosters(); }
   const { state } = ctx;
-  lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
+  // Names for friends, and for anyone in a movie night with me (a host's other guests
+  // might not be my friends).
+  const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
+  lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
@@ -155,8 +163,10 @@ function draw() {
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
   const fbadge = $("#friends-badge");
-  fbadge.hidden = !ctx.rel.incoming.length;
-  fbadge.textContent = String(ctx.rel.incoming.length);
+  // Friend requests plus movie night invites you haven't answered.
+  const waiting = ctx.rel.incoming.length + waitingOnMe(state.nights, state.meId);
+  fbadge.hidden = !waiting;
+  fbadge.textContent = String(waiting);
 
   let main;
   try { main = VIEWS[ui.tab](ctx); } catch (e) {
@@ -263,6 +273,7 @@ bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
+bindNights({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
