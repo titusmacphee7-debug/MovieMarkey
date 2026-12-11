@@ -13,6 +13,20 @@ import { JSDOM, VirtualConsole } from "jsdom";
 const ATTACK = '"><img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// What the page has saved on this device, once `ready(saved)` is true.
+// The page saves half a second after a change (SAVE_DELAY in src/store/store.js). A fixed
+// wait of 700ms was only 200ms more than that, and on a busy test machine the save came
+// later, so the test read "nothing saved yet" and failed at random. This asks again every
+// 25ms instead, and gives up with a clear message after 10 seconds.
+async function savedWhen(window, ready, what) {
+  let saved = null;
+  for (const end = Date.now() + 10_000; Date.now() < end; await wait(25)) {
+    saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+    try { if (saved && ready(saved)) return saved; } catch { /* that part isn't saved yet */ }
+  }
+  assert.fail(`the page never saved ${what}; it last saved ${JSON.stringify(saved?.me ?? null).slice(0, 300)}`);
+}
+
 function fakeClaude() {
   const rows = {
     people: [
@@ -166,8 +180,7 @@ test("with no Claude at all, the page still works on this device", async () => {
   doc.querySelector('[data-status="watched"]').click();
   await wait(50);
   doc.querySelector('[data-rate="4.5"]').click();
-  await wait(700);
-  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  const saved = await savedWhen(window, (s) => s.me.entries["the-dark-knight-2008"].r > 0, "the rating");
   assert.equal(saved.me.entries["the-dark-knight-2008"].r, 4.5);
   assert.deepEqual(errors, []);
   window.close();
@@ -207,9 +220,8 @@ test("settings: excluding an actor removes their movies from For You", async () 
   await wait(50);
   assert.ok(doc.querySelector('.side [data-unexclude="people"]'), "the actor chip should show");
   doc.querySelector('.side [data-maxrating="PG-13"]').click();
-  await wait(700);
+  const saved = await savedWhen(window, (s) => s.me.settings.maxRating === "PG-13", "the settings");
   assert.ok(!recs().includes("interstellar-2014"), "excluded actor's movie still showing");
-  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
   assert.deepEqual(saved.me.settings.exclude.people, ["Matthew McConaughey"]);
   assert.equal(saved.me.settings.maxRating, "PG-13");
   assert.deepEqual(errors, []);
@@ -236,8 +248,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-status="watched"]').click();
   await wait(120);
   assert.match($("#toast").textContent, /Achievement unlocked|achievements unlocked/);
-  await wait(700);
-  let saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  let saved = await savedWhen(window, (s) => s.me.badges["watched-1"], "the first achievement");
   assert.ok(saved.me.badges["watched-1"] > 0, "earned badge is saved");
   assert.ok(saved.me.badgesSince > 0);
 
@@ -262,9 +273,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-action="pe-accent"][data-id="teal"]').click();
   await wait(50);
   $('[data-action="pe-save"]').click();
-  await wait(800);
-
-  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  saved = await savedWhen(window, (s) => s.me.profile.accent === "teal", "the customized taste page");
   assert.deepEqual(saved.me.profile.favs, ["the-dark-knight-2008"]);
   assert.deepEqual(saved.me.profile.hide, ["genres"]);
   assert.equal(saved.me.profile.accent, "teal");
@@ -280,8 +289,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-action="ach-group"][data-id="watching"]').click();
   await wait(50);
   $('[data-action="badge-pin"][data-id="watched-1"]').click();
-  await wait(700);
-  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  saved = await savedWhen(window, (s) => s.me.profile.showcase.length, "the pinned achievement");
   assert.deepEqual(saved.me.profile.showcase, ["watched-1"]);
   assert.ok($(".ach-list.pins"));
   assert.deepEqual(errors, []);

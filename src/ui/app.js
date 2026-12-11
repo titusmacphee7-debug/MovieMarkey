@@ -28,6 +28,7 @@ import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
+import { bindRecentSearches } from "./recent-searches.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -46,6 +47,7 @@ const ui = {
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",
+  libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
   friend: null,
   friendTab: "all",
   feedAll: false,
@@ -248,6 +250,7 @@ applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
+bindRecentSearches({ ui, render });
 window.addEventListener("hashchange", route);
 store.subscribe(render);
 route();

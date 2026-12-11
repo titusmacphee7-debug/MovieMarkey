@@ -24,7 +24,10 @@ export function privacyView(ui, web = false) {
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
-    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
+    <ul class="plain">
+      <li>Sound volume, mute and Reduce animations</li>
+      <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+    </ul>
     <h3>Never saved</h3>
     <ul class="plain">
       ${web ? "<li>No phone number, birthday or location</li>" : `<li>No email, phone number or location</li>
