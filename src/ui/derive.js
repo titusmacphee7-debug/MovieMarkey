@@ -11,6 +11,7 @@ import { achievementStats, evaluateAchievements } from "../logic/achievements.js
 import { becauseRows, genreRows, directorRow, moreRows } from "../logic/rows.js";
 import { BILLBOARD_PICKS } from "./billboard.js";
 import { pickRows, watchedRows } from "../logic/home-extra.js";
+import { noteThreads, recOwnId } from "../logic/notes.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 // A movie's place in the catalog, 0 = best known. The Hidden gems row uses it (logic/rows.js).
@@ -69,6 +70,16 @@ function work({ store, ui, profiles }) {
     .filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings))
     .sort((a, b) => b.at - a.at);
 
+  // Movie notes: replies under sent movies (v2 only). Inbox cards carry their own replies;
+  // threads that left the inbox (marked, dismissed, or ones I sent) show under "Movie notes".
+  const replies = state.replies || new Map();
+  const repliesFor = (recKey) => replies.get(recOwnId(recKey)) || [];
+  const notes = state.canReply ? noteThreads({
+    recs: [...(state.mySent || []), ...friends.flatMap((f) => state.people.get(f.id)?.sentToMe || [])],
+    replies, meId: state.meId, friendIds: new Set(rel.friends),
+    skip: new Set(inbox.map((r) => r.id)), knows: (id) => byId.has(id),
+  }) : [];
+
   const starter = state.me.starter;
   const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
   const unwatched = recommend({ ...base, limit: 1e6 });
@@ -114,7 +125,7 @@ function work({ store, ui, profiles }) {
   const friendIds = new Set(rel.friends);
   const nameOf = (id) => profiles.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
   return {
-    store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings, achievements,
+    store, state, ui, byId, taste, friends, inbox, notes, repliesFor, starter, rel, publicPeople, settings, achievements,
     movies: settings.excludeInSearch ? allowed : movies,
     allMovies: movies,
     isExcluded: (m) => isExcluded(m, settings),

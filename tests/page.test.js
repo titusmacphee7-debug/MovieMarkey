@@ -5,10 +5,20 @@
 //   - the privacy gate locks reviews of movies you haven't watched
 //   - the page never crashed
 // `npm test` builds the page first, so this always tests the latest code.
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { JSDOM, VirtualConsole } from "jsdom";
+import { JSDOM as RealJSDOM, VirtualConsole } from "jsdom";
+
+// Every page a test opens is closed when that test ends, pass or fail.
+// If you do this: let a failed test leave its page open
+// Then this happens: the page's timers keep running, the test file never exits, and the
+// whole test run (and a publish) freezes until GitHub gives up after 10 minutes.
+const openPages = [];
+class JSDOM extends RealJSDOM {
+  constructor(...args) { super(...args); openPages.push(this.window); }
+}
+afterEach(() => { for (const w of openPages.splice(0)) w.close(); });
 
 const ATTACK = '"><img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -195,14 +205,20 @@ test("settings: excluding an actor removes their movies from For You", async () 
   const { window } = dom;
   const doc = window.document;
   await wait(200);
+  const shown = async (sel) => {
+    for (const end = Date.now() + 5000; Date.now() < end; await wait(10)) {
+      const el = doc.querySelector(sel);
+      if (el) return el;
+    }
+    assert.fail(`${sel} never showed up`);
+  };
   const rate = async (id, r) => {
     doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
+    // Wait for each button to really be there. A fixed 30ms was too short on a busy machine.
+    (await shown('[data-status="watched"]')).click();
+    (await shown(`[data-rate="${r}"]`)).click();
     await wait(30);
-    doc.querySelector('[data-status="watched"]').click();
-    await wait(30);
-    doc.querySelector(`[data-rate="${r}"]`).click();
-    await wait(30);
-    window.document.querySelector('[data-action="close"]').click();
+    (await shown('[data-action="close"]')).click();
     await wait(220);
   };
   doc.querySelector('[data-action="welcome-done"]').click();

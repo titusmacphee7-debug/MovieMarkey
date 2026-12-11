@@ -66,7 +66,7 @@ test("Settings lists the keyboard shortcuts", async () => {
   dom.window.document.querySelector(".gear").click();
   await wait(200);
   const keys = [...dom.window.document.querySelectorAll(".side .keys kbd")].map((k) => k.textContent);
-  assert.deepEqual(keys, ["/", "M", "Esc"]);
+  assert.deepEqual(keys, ["/", "1", "5", ",", "M", "Esc"]);
   dom.window.close();
 });
 

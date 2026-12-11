@@ -58,6 +58,7 @@ export function homeView(ctx) {
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
+  if (ctx.notes?.length) parts.push(notesSection(ctx));
 
   const rows = ctx.homeRows();
   // Shuffle: each press shows the next 14 picks (movies in the rows below are left out, so
@@ -213,6 +214,47 @@ function quickStart(ctx, quiet) {
   </section>`;
 }
 
+// Movie notes: the replies under a sent movie, and a box to add yours.
+// Only on the website (ctx.state.canReply); the note itself stays the first line.
+//
+// If you do this: print r.text without esc()
+// Then this happens: a friend could type HTML into a reply and it would run on your page.
+function thread(ctx, recKey, replies) {
+  if (!ctx.state.canReply) return "";
+  const me = ctx.state.meId;
+  const draft = ctx.ui.drafts?.[`reply:${recKey}`] || "";
+  return `${replies.length ? `<ul class="replies">${replies.map((r) => `<li class="${r.from === me ? "mine" : ""}">
+      <b>${r.from === me ? "You" : esc(ctx.nameOf(r.from))}</b> <span>${esc(r.text)}</span>
+      ${r.from === me ? `<button class="link" data-action="reply-delete" data-id="${esc(r.id)}" aria-label="Delete your reply">Delete</button>` : ""}
+    </li>`).join("")}</ul>` : ""}
+    <form class="reply" data-form="reply" data-rec="${esc(recKey)}">
+      <input id="reply-${esc(recKey.replace(/[^a-z0-9-]/gi, "-"))}" data-draft="reply:${esc(recKey)}" value="${esc(draft)}" maxlength="280" placeholder="Reply…" aria-label="Reply about this movie" autocomplete="off">
+      <button class="btn sm" type="submit">Reply</button>
+    </form>`;
+}
+
+function notesSection(ctx) {
+  const me = ctx.state.meId;
+  return `<section class="sec">
+    <div class="sec-h"><h2>Movie notes</h2><span class="count">${ctx.notes.length}</span></div>
+    <div class="inbox">${ctx.notes.map((t) => {
+      const r = t.rec;
+      const m = ctx.byId.get(r.movieId);
+      if (!m) return "";
+      const who = r.from === me ? `You sent this to ${esc(ctx.nameOf(r.to))}` : `${esc(ctx.nameOf(r.from))} sent you this`;
+      return `<article class="rec">
+        ${poster(m, { size: "sm" })}
+        <div class="rec-b">
+          <p class="rec-who">${who}${t.yourTurn ? ` <span class="turn">New reply</span>` : ""}</p>
+          <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
+          ${r.note ? `<p class="note">“${esc(r.note)}”</p>` : ""}
+          ${thread(ctx, r.id, t.replies)}
+        </div>
+      </article>`;
+    }).join("")}</div>
+  </section>`;
+}
+
 function inboxSection(ctx) {
   return `<section class="sec">
     <div class="sec-h"><h2>From friends</h2><span class="count">${ctx.inbox.length} new</span>
@@ -230,6 +272,7 @@ function inboxSection(ctx) {
             <button class="btn sm pri" data-action="inbox-add" data-rec="${esc(r.id)}" data-id="${esc(m.id)}">Mark it</button>
             <button class="btn sm" data-action="inbox-dismiss" data-rec="${esc(r.id)}">Dismiss</button>
           </div>
+          ${thread(ctx, r.id, ctx.repliesFor?.(r.id) || [])}
         </div>
       </article>`;
     }).join("")}</div>
