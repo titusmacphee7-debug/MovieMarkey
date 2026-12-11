@@ -40,6 +40,8 @@ import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
+import { bindLetterboxd } from "./letterboxd.js";
+import { bindHoverPreview } from "./hover-preview.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView };
 const store = createStore(chooseAdapter);
@@ -311,6 +313,8 @@ bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
 bindGame({ store, ui, render, toast, getCtx });
+bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
+bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
