@@ -77,6 +77,9 @@ export function settingsView(ctx) {
     </div>
     ${ui.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui.exportText)}</textarea>` : ""}
     ${getRecent().length ? `<p class="meta">Your ${getRecent().length} recent search${getRecent().length === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${getRecent().length === 1 ? "it" : "them"}</button></p>` : ""}
+    <h3>Import from Letterboxd</h3>
+    <p class="meta">Bring over the films you've watched, your ratings, reviews and watchlist. You check everything before it's saved.</p>
+    <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
     ${web ? importBlock(ui) : ""}
     ${web ? webDelete(ui) : ui.confirmDelete
       ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
