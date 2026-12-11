@@ -30,6 +30,7 @@ import { usePosters, posterAsk } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
+import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
@@ -263,6 +264,7 @@ bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
+bindSearchEvents({ ui, render, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

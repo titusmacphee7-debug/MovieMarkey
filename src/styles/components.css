@@ -408,6 +408,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .grail::-webkit-scrollbar{display:none}
 .grail .chip{flex:none}
 .sbar + .fpanel{max-width:1240px}
+/* Search box: our own clear button (the browser's is hidden so there's never two) */
+.sbar .search{position:relative}
+.sbar .search input{padding-right:52px}
+.sbar .search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.qclear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:16px;cursor:pointer}
+.qclear:hover,.qclear:focus-visible{color:var(--ink);background:#ffffff14}
+.fpanel .fnote{margin:8px 0 0;max-width:60ch}
+.results .empty .btn{margin-left:8px;vertical-align:baseline}
+#did-you-mean{margin-top:10px}
 /* Recent searches: quieter than the genres under them, so the two rows don't look alike.
    On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
 .recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}
@@ -417,6 +426,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .recent .chip{flex:none;display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis;background:none;color:var(--muted)}
 .recent .chip:hover,.recent .chip:focus-visible{color:var(--ink);border-color:var(--muted)}
 .recent .link{flex:none;font-size:14px}
+/* One recent search: the words, then a small ✕ that forgets just that one */
+.rchip{display:inline-flex;flex:none;align-items:center;border:1px solid var(--line);border-radius:999px}
+.rchip:hover,.rchip:focus-within{border-color:var(--muted)}
+.rchip .chip{border:0;padding-right:4px}
+.rx{flex:none;width:32px;min-height:36px;border:0;border-radius:0 999px 999px 0;background:none;color:var(--muted);font-size:12px;cursor:pointer}
+.rx:hover,.rx:focus-visible{color:var(--ink)}
 .hero.compact{min-height:0;margin-top:14px}
 .hero.compact .hero-in{padding-block:clamp(20px,3vh,36px)}
 .hero.compact .hero-t{font-size:clamp(36px,4.4vw,72px)}
