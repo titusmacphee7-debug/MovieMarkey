@@ -6,6 +6,7 @@ import { auth } from "../store/auth.js";
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
 import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
+import { bindSheetEvents } from "./sheet-events.js";
 import { play } from "./sound.js";
 import { popcorn } from "./confetti.js";
 import { motionOff } from "./prefs.js";
@@ -35,6 +36,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   // Opening a movie: the sheet grows out of the poster you tapped.
   const open = (id, from) => {
     cancelClose();
+    // The poster at the top of an open movie is that same movie: tapping it does nothing.
+    //
+    // If you do this: leave this out
+    // Then this happens: tapping it plays the opening whoosh and zoom again, on the movie
+    // you're already looking at.
+    if (ui.sheet === id && document.querySelector("#sheet .sheet")) return;
     // Opening a movie from inside another one (More like this): the new one starts at the top.
     //
     // If you do this: leave this out
@@ -52,6 +59,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (store.state.platform === "web") {
       store.getDetails(id).then((d) => { if (d) render(); });
       loadLook(id, store.state.posters.get(id), render); // colour the card from its poster
+      store.getWatch?.(id).then((w) => { if (w && ui.sheet === id) render(); }); // where to watch, shown on the page
     }
     play("whoosh");
     render();
@@ -452,7 +460,6 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (ui.profileEdit && t.id === "pe-favq") { ui.profileEdit.favQuery = t.value; render(); }
   });
   document.addEventListener("change", (ev) => {
-    if (ev.target.id === "sort") { ui.sort = ev.target.value; render(); }
     if (ev.target.id === "search-sort") { ui.searchSort = ev.target.value; render(); }
     if (ev.target.id === "person-input") {
       // Only names that exist in the movie list can be added.
@@ -491,4 +498,5 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
   bindSettingsEvents({ store, ui, render, toast, getCtx, did });
+  bindSheetEvents({ ui, render, getCtx, closeNow: () => { cancelClose(); reallyClose(); } });
 }

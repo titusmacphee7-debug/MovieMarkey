@@ -307,6 +307,14 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       return { posters: obj(data?.posters), tmdbIds: obj(data?.tmdbIds) };
     },
 
+    // Where to watch: the movies server function asks TMDB (US). Nothing is saved anywhere.
+    // An older server that doesn't know this ask answers with an error: treated as "none".
+    async getWatch(movieId) {
+      const { data, error } = await supabase.functions.invoke("movies", { body: { watch: movieId } });
+      if (error) throw { code: "unavailable" };
+      return data?.watch ?? null;
+    },
+
     // Trigger warnings: the movies server function asks DoesTheDogDie.com (the key stays there).
     async getTriggers(movieId) {
       const { data, error } = await supabase.functions.invoke("movies", { body: { triggers: movieId } });
