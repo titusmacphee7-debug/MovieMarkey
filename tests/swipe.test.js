@@ -168,7 +168,17 @@ test("Swipe mode: right Marks, left hides, up asks for stars, down saves nothing
   const { window, doc, errors, saved, key, top, open, live } = await page("#swipe");
   assert.equal(open(), true, "the #swipe address opens it straight away");
   // Saves go out half a second after the last change (a burst of taps is one save).
-  const last = async () => { await wait(750); return saved.at(-1); };
+  // On a busy machine the save can come later than that, so after the half second it also
+  // waits until a save exists and no new one has arrived for a moment (at most 3 seconds).
+  //
+  // If you do this: just wait 750ms and read the last save
+  // Then this happens: on a slow GitHub runner the first save hasn't gone out yet, the
+  // test reads nothing, and it fails at random (it did on PR 63).
+  const last = async () => {
+    await wait(750);
+    for (let i = 0, n = -1; i < 12 && (!saved.length || saved.length !== n); i++) { n = saved.length; await wait(250); }
+    return saved.at(-1);
+  };
 
   const a = top();
   await key("ArrowRight");
