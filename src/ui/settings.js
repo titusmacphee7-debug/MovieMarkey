@@ -5,6 +5,7 @@ import { getPrefs } from "./prefs.js";
 import { GENRES } from "../logic/catalog.js";
 import { peopleIndex } from "../logic/filter.js";
 import { TMDB_CREDIT } from "../v2/tmdb.js";
+import { getRecent } from "./recent-searches.js";
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
@@ -32,6 +33,7 @@ export function settingsView(ctx) {
     <label class="range" for="set-volume"><span>Volume</span>
       <input type="range" id="set-volume" min="0" max="100" step="5" value="${Math.round(prefs.volume * 100)}" ${prefs.muted ? "disabled" : ""}>
       <span class="meta">${Math.round(prefs.volume * 100)}%</span></label>
+    <button class="link" data-action="sound-test" ${prefs.muted ? "disabled" : ""}>Play a test sound</button>
 
     <h3>Motion <span class="meta">on this device</span></h3>
     ${toggle("set-motion", prefs.reduceMotion, "Reduce animations", "Turns off transitions and confetti")}
@@ -70,9 +72,11 @@ export function settingsView(ctx) {
     <h3>Your data</h3>
     <div class="btns">
       <button class="btn sm" data-action="export">Copy my data</button>
+      <button class="btn sm" data-action="export-file">Download my data</button>
       <button class="btn sm" data-action="privacy">What we store</button>
     </div>
     ${ui.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui.exportText)}</textarea>` : ""}
+    ${getRecent().length ? `<p class="meta">Your ${getRecent().length} recent search${getRecent().length === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${getRecent().length === 1 ? "it" : "them"}</button></p>` : ""}
     ${web ? importBlock(ui) : ""}
     ${web ? webDelete(ui) : ui.confirmDelete
       ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
@@ -82,8 +86,10 @@ export function settingsView(ctx) {
       <h3>Keyboard shortcuts</h3>
       <ul class="keys">
         <li><kbd>/</kbd><span>Jump to Search</span></li>
+        <li><kbd>1</kbd>–<kbd>5</kbd><span>Home, Search, Library, Friends, Taste</span></li>
+        <li><kbd>,</kbd><span>Open Settings</span></li>
         <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
-        <li><kbd>Esc</kbd><span>Close what's open</span></li>
+        <li><kbd>Esc</kbd><span>Close what's open, or go back to all friends</span></li>
       </ul>
     </div>
     ${web ? `<h3>Account</h3>
