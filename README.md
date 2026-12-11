@@ -76,6 +76,7 @@ tests/
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording
   friends.test.js         friend requests, Watch together, You vs them, activity feed
+  library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words

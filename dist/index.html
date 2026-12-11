@@ -65,8 +65,7 @@ img{max-width:100%}
 @media (max-width:420px){.mode{display:none}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
-#view[data-tab=library]{max-width:1680px}
-/* Search runs the whole width, like Home: its rows and spotlight are Home's (ui/shelves.js). */
+/* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
 #view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -156,7 +155,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .poster.sm{width:76px;flex:none}
 .poster.sm .pm{display:none}
 .poster.md{width:116px;flex:none}
-.has-review .poster{box-shadow:inset 0 0 0 2px var(--gold),0 4px 14px #0006}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;margin-top:12px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
@@ -303,9 +301,24 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .seg button[aria-selected=true]{background:var(--red);color:#fff}
 .seg b{font-weight:400;opacity:.8;margin-left:4px}
 .seg.small button{min-height:40px;font-size:15px}
-.toolbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-.toolbar label{color:var(--muted);font-size:14px}
-.toolbar select{width:auto;min-height:40px;padding:6px 10px}
+/* Laid out like Home and Search: a title bar, then the same cards in a grid (.grid.cards).
+   On phones the title hides (the tab bar already says Library) and the two lists share the width. */
+.lbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px clamp(14px,2vw,28px);padding-top:20px}
+.lib-t{margin:0;font:900 clamp(38px,3.4vw,56px)/.9 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.lbar .seg{margin-top:0}
+.lbar .ftools{margin:0 0 0 auto}
+.lib{padding-top:8px}
+.rvd svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.lib-empty{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;padding:24px 0}
+.lib-empty .says,.lib-empty .bubble{margin-bottom:0}
+@media (max-width:759px){
+  .lib-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .lbar{padding-top:14px}
+  .lbar .seg{display:flex;flex:1 1 100%}
+  .lbar .seg button{flex:1}
+  .lbar .ftools{margin-left:0;flex:1}
+  .lbar .ftools select{margin-left:auto}
+}
 
 /* Taste profile */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
@@ -404,8 +417,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hero.compact .hero-t.s{font-size:clamp(28px,2.8vw,46px)}
 .hero.compact .hero-art{width:clamp(140px,11vw,210px)}
 .results .sec-h h2 em{font-style:normal;color:var(--gold)}
-/* Result cards: the same size and hover as Home's row posters, in a grid */
-.grid.cards{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),42vw),1fr));gap:18px clamp(8px,.8vw,14px)}
+/* Result cards: the same size and hover as Home's row posters, in a grid (Search and Library).
+   28vw fits three across on every phone; at 42vw an iPhone-width screen fit only two big ones. */
+.grid.cards{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),28vw),1fr));gap:18px clamp(8px,.8vw,14px)}
 .grid.cards .card{width:auto}
 .card .pb{right:auto;left:6px}
 @media (hover:hover) and (pointer:fine){
@@ -12670,6 +12684,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     plus: P('<path d="M12 5v14M5 12h14"/>'),
     download: P('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
     check: P('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+    pen: P('<path d="M4 20l1-4.5L16.3 4.2a2.3 2.3 0 0 1 3.3 3.3L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
     info: P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'),
     nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
     left: P('<path d="M15 5l-7 7 7 7"/>'),
@@ -13970,19 +13985,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return key === "/" || key === "m" ? key : "";
   }
 
-  // src/v2/friend-link.js
-  var ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  var isAccountId = (v) => typeof v === "string" && ACCOUNT_ID.test(v);
-  function friendLinkFor(meId, href) {
-    if (!isAccountId(meId)) return null;
-    const u = new URL(href);
-    u.search = `?friend=${meId}`;
-    u.hash = "friends";
-    return u.toString();
-  }
-  var invited = null;
-  var invitedBy = () => invited;
-
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
   function fit(score) {
@@ -14235,6 +14237,63 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     ${ctx2.ui.aiReady ? `<button class="btn" data-action="add-lookup">Markey looks it up</button>` : ""}</div>
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
+
+  // src/ui/views/library.js
+  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
+  var libKey = (ui2) => `${ui2.lib}|${ui2.sort}`;
+  function caption2(ctx2, m, tab) {
+    const rest = `<span>${[m.year, m.director && m.director !== "Unknown" ? m.director : ""].filter(Boolean).map(esc).join(" \xB7 ")}</span>`;
+    if (tab === "watched") return ctx2.state.myReviews[m.id] ? `<b class="fit rvd">${ICONS.pen}<span class="sr">Reviewed </span></b>${rest}` : rest;
+    const g = ctx2.guessFor(m.id);
+    return g != null ? `${fit(g)} ${rest}` : rest;
+  }
+  function libraryView(ctx2) {
+    const { ui: ui2, state, taste } = ctx2;
+    const tab = ui2.lib;
+    const list2 = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
+    const by = {
+      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
+      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
+      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
+      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
+    };
+    const sort = !Object.hasOwn(by, ui2.sort) || tab === "want" && ui2.sort === "rating" ? "recent" : ui2.sort;
+    list2.sort(by[sort]);
+    const shown = ui2.libMore?.key === libKey(ui2) ? ui2.libMore.shown : PAGE;
+    const page = list2.slice(0, shown);
+    const left = list2.length - page.length;
+    const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
+    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
+    return `<section class="lbar">
+    <h1 class="lib-t">Library</h1>
+    <div class="seg" role="tablist" aria-label="Your lists">
+      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
+      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
+    </div>
+    ${list2.length ? `<div class="ftools">
+      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
+      <label class="sr" for="sort">Sort</label>
+      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+    </div>` : ""}
+  </section>
+  <section class="sec lib">
+    ${list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
+    ${left > 0 ? `<div class="btns center"><button class="btn" data-action="lib-more">Show more (${left} left)</button></div>` : ""}
+  </section>`;
+  }
+
+  // src/v2/friend-link.js
+  var ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var isAccountId = (v) => typeof v === "string" && ACCOUNT_ID.test(v);
+  function friendLinkFor(meId, href) {
+    if (!isAccountId(meId)) return null;
+    const u = new URL(href);
+    u.search = `?friend=${meId}`;
+    u.hash = "friends";
+    return u.toString();
+  }
+  var invited = null;
+  var invitedBy = () => invited;
 
   // src/ui/rails.js
   function scrollRail(rowId, dir) {
@@ -14530,6 +14589,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       },
       "feed-more": () => {
         ui2.feedAll = true;
+        render2();
+      },
+      // Library: "Show more" adds another page of cards to the list you're looking at
+      "lib-more": () => {
+        const key = libKey(ui2);
+        ui2.libMore = { key, shown: (ui2.libMore?.key === key ? ui2.libMore.shown : PAGE) + PAGE };
         render2();
       },
       // ---- v2 only ----
@@ -15068,7 +15133,7 @@ Reply with JSON only: {"summary": "..."}`;
     const picks = ready ? rest : ctx2.recs;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
-      const caption2 = (r) => {
+      const caption3 = (r) => {
         const w = why(r);
         const n = (said.get(w) || 0) + 1;
         said.set(w, n);
@@ -15078,7 +15143,7 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-recs",
         title: "Top picks for you",
         recs: true,
-        cards: picks.map((r) => card(ctx2, r.movie, caption2(r), { quick: true }))
+        cards: picks.map((r) => card(ctx2, r.movie, caption3(r), { quick: true }))
       }));
     }
     if (ctx2.upNext.length) {
@@ -15182,38 +15247,6 @@ Reply with JSON only: {"summary": "..."}`;
     <p class="sub">${enough ? "Six picks you haven't seen, each with a reason. Once a day." : "Rate at least 3 movies first, so Markey has something to go on."}</p>
     <button class="btn pri" data-action="ask-markey" ${enough && !ai.loading ? "" : "disabled"}>${ICONS.spark}<span>${ai.picks.length ? "Ask again" : "Get picks"}</span></button>
     ${body}
-  </section>`;
-  }
-
-  // src/ui/views/library.js
-  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
-  function libraryView(ctx2) {
-    const { ui: ui2, state, taste } = ctx2;
-    const tab = ui2.lib;
-    let list2 = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
-    const by = {
-      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
-      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
-      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
-      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
-    };
-    const sort = !Object.hasOwn(by, ui2.sort) || tab === "want" && ui2.sort === "rating" ? "recent" : ui2.sort;
-    list2.sort(by[sort]);
-    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap Watched.` : `Nothing marked yet. Open any movie and tap Mark it.`;
-    return `<section class="sec">
-    <div class="seg" role="tablist">
-      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
-      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
-    </div>
-    <div class="toolbar">
-      <label for="sort">Sort</label>
-      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
-      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
-    </div>
-    ${list2.length ? `<div class="grid">${list2.map((x) => {
-      const reviewed = ctx2.state.myReviews[x.movie.id] ? "has-review" : "";
-      return `<div class="${reviewed}">${poster(x.movie, { badge: ctx2.badge(x.movie.id) })}</div>`;
-    }).join("")}</div>` : `<p class="empty">${esc(empty)}</p>`}
   </section>`;
   }
 
@@ -16013,6 +16046,8 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
     sort: "recent",
+    libMore: null,
+    // Library's "Show more": { key, shown } (views/library.js)
     friend: null,
     friendTab: "all",
     feedAll: false,
