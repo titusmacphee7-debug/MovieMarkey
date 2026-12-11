@@ -7,7 +7,9 @@
 //   invite          your friend link (v2) or how to invite (v1). At the top until you have
 //                   a friend, then at the bottom.
 import { esc, avatar, starText, timeAgo, ICONS } from "../dom.js";
-import { activityFeed, matchWord } from "../../logic/friends.js";
+import { activityFeed, matchWord, watchTogether } from "../../logic/friends.js";
+import { friendView } from "../../logic/privacy.js";
+import { sortFriends, bestMatch, lastActive, feedOfKind, FEED_KINDS, snippet } from "../../logic/friend-lists.js";
 import { invitedBy } from "../../v2/friend-link.js";
 import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
@@ -38,7 +40,7 @@ export function friendsView(ctx) {
     ${nightsSection(ctx)}
     ${none ? invite(ctx) : ""}
     ${activity(ctx)}
-    ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx.friends.map((f) => friendRow(ctx, f)).join("")}</ul>`}
+    ${none ? "" : yourFriends(ctx)}
     ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx)}
@@ -155,8 +157,23 @@ function personRow(ctx, id, buttons, note) {
   </li>`;
 }
 
-function friendRow(ctx, f) {
+// Your friends, with a choice of order once there are enough of them to need one.
+const SORTS = [["match", "Best match"], ["name", "A to Z"], ["active", "Lately active"]];
+const SORT_FROM = 3; // friends before the order buttons show
+function yourFriends(ctx) {
+  const how = SORTS.some(([k]) => k === ctx.ui.friendSort) ? ctx.ui.friendSort : "match";
+  const list = sortFriends(ctx.friends, how, ctx.nameOf);
+  const best = bestMatch(ctx.friends);
+  return `<div class="sec-h sub-h"><h3 class="h3">Your friends</h3>
+    ${ctx.friends.length >= SORT_FROM ? `<div class="seg small fr-sort" role="group" aria-label="Order of your friends">${SORTS.map(([k, v]) => `<button data-fr-sort="${k}" aria-selected="${how === k}">${v}</button>`).join("")}</div>` : ""}</div>
+    <ul class="people">${list.map((f) => friendRow(ctx, f, f.id === best)).join("")}</ul>`;
+}
+
+function friendRow(ctx, f, best = false) {
   const p = ctx.profileOf(f.id);
+  const seen = lastActive(f.entries);
+  const together = watchTogether(ctx.state.me.entries, f.entries).filter((m) => ctx.byId.has(m)).length;
+  const more = [seen ? `Active ${timeAgo(seen)}` : "", together ? `${together} to watch together` : ""].filter(Boolean).join(" · ");
   const match = f.match.score != null
     ? `<b class="match">${f.match.score}%</b>
       <span class="match-bar" aria-hidden="true"><span style="width:${f.match.score}%"></span></span>
@@ -164,28 +181,52 @@ function friendRow(ctx, f) {
     : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
   return `<li><button class="person" data-friend="${esc(f.id)}">
     ${avatar(p)}
-    <span class="hit-b"><strong>${esc(p.name)}</strong>
-      <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` · loves ${esc(f.taste.genres[0].name)}` : ""}</span></span>
+    <span class="hit-b"><strong>${esc(p.name)}${best ? ` <span class="best-tag">Best match</span>` : ""}</strong>
+      <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` · loves ${esc(f.taste.genres[0].name)}` : ""}</span>
+      ${more ? `<span class="meta fr-more">${esc(more)}</span>` : ""}</span>
     <span class="mcol">${match}</span>
   </button></li>`;
 }
 
 const VERBS = { rated: "rated", watched: "watched", marked: "marked", reviewed: "reviewed" };
 
+const FILTER_FROM = 4; // lines of Lately before the kind buttons show
+
 function activity(ctx) {
   const people = ctx.friends.map((f) => ({ id: f.id, entries: f.entries, reviews: ctx.state.people.get(f.id)?.reviews }));
-  const all = activityFeed(people, ctx.state.me.entries, { limit: 30 }).filter((e) => ctx.byId.has(e.movieId));
-  const feed = ctx.ui.feedAll ? all : all.slice(0, FEED_FIRST);
+  const everything = activityFeed(people, ctx.state.me.entries, { limit: 30 }).filter((e) => ctx.byId.has(e.movieId));
   // Friends, but nothing from them in the last 30 days: say so instead of leaving a gap.
-  if (!feed.length) return ctx.friends.length ? `<h3 class="h3">Lately</h3><p class="sub">Quiet lately. Nothing new from your friends in the last 30 days.</p>` : "";
-  return `<h3 class="h3">Lately</h3><ul class="feed">${feed.map((e) => {
+  if (!everything.length) return ctx.friends.length ? `<h3 class="h3">Lately</h3><p class="sub">Quiet lately. Nothing new from your friends in the last 30 days.</p>` : "";
+  const kind = FEED_KINDS.some(([k]) => k === ctx.ui.feedKind) ? ctx.ui.feedKind : "all";
+  const all = feedOfKind(everything, kind);
+  const feed = ctx.ui.feedAll ? all : all.slice(0, FEED_FIRST);
+  // A review you're allowed to read shows its first lines right here. It goes through the
+  // same gate as everywhere else (logic/privacy.js): only if you've watched that movie too.
+  //
+  // If you do this: read the text straight from the friend's reviews instead of friendView
+  // Then this happens: reviews of movies you haven't watched show up here, which breaks
+  // the no-spoilers promise.
+  const gates = new Map();
+  const readable = (e) => {
+    if (e.kind !== "reviewed" || e.locked) return "";
+    if (!gates.has(e.who)) {
+      const p = people.find((x) => x.id === e.who);
+      gates.set(e.who, new Map(friendView(p.entries, p.reviews, ctx.state.me.entries).rows.map((r) => [r.movieId, r])));
+    }
+    const row = gates.get(e.who).get(e.movieId);
+    return row && !row.locked && row.review ? snippet(row.review) : "";
+  };
+  const chips = everything.length >= FILTER_FROM ? `<div class="fchips fr-kinds" role="group" aria-label="Kind of news">${FEED_KINDS.map(([k, v]) => `<button class="chip${kind === k ? " on" : ""}" data-fr-feed="${k}" aria-pressed="${kind === k}">${v}</button>`).join("")}</div>` : "";
+  if (!feed.length) return `<h3 class="h3">Lately</h3>${chips}<p class="sub">Nothing of that kind in the last 30 days.</p>`;
+  return `<h3 class="h3">Lately</h3>${chips}<ul class="feed">${feed.map((e) => {
     const m = ctx.byId.get(e.movieId);
     const mine = ctx.state.me.entries[e.movieId];
     const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine?.s === "watched" && mine.r ? ` <span class="meta">(you: ${esc(starText(mine.r))})</span>` : ""}`
       : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
+    const words = readable(e);
     return `<li><button class="feed-i" data-open="${esc(m.id)}">
       ${avatar(ctx.profileOf(e.who))}
-      <span class="feed-t"><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}</span>
+      <span class="feed-t"><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}${words ? `<span class="feed-q">“${esc(words)}”</span>` : ""}</span>
       <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
   }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>`
     : ctx.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;
