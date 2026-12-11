@@ -21,7 +21,6 @@ function fitBox(box) {
 export function bindSheetEvents({ ui, render, getCtx, closeNow }) {
   const slot = document.querySelector("#sheet");
   if (!slot) return;
-  const baseTitle = document.title;
 
   // ---- links into Search, and the two-tap remove ----------------------------
   document.addEventListener("click", (ev) => {
@@ -81,9 +80,6 @@ export function bindSheetEvents({ ui, render, getCtx, closeNow }) {
     const id = ui.sheet || null;
     if (id !== shown) {
       ui.removeAsk = null;
-      const ctx = id ? getCtx() : null;
-      const m = ctx?.byId.get(id);
-      document.title = m ? `${m.title}${m.year ? ` (${m.year})` : ""} · MovieMarkey` : baseTitle;
       const panel = document.getElementById("movie-sheet");
       if (id && !shown) {
         // Remember the poster that opened it, by its place on the page (a redraw replaces
@@ -98,7 +94,14 @@ export function bindSheetEvents({ ui, render, getCtx, closeNow }) {
       }
       shown = id;
     }
-    if (id) fitBox(slot.querySelector("textarea[data-draft]"));
+    if (id) {
+      fitBox(slot.querySelector("textarea[data-draft]"));
+      // Every draw names the browser tab after the page you're on (app.js). With a movie
+      // open, the movie's name goes on top; once it closes, the next draw puts the page's back.
+      const m = getCtx().byId.get(id);
+      const name = m ? `${m.title}${m.year ? ` (${m.year})` : ""} · MovieMarkey` : "";
+      if (name && document.title !== name) document.title = name;
+    }
   };
   try { new MutationObserver(afterDraw).observe(slot, { childList: true }); } catch { /* very old browser: skip the extras */ }
 }

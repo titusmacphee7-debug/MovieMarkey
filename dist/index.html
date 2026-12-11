@@ -35,8 +35,16 @@ h2{font:800 34px/1.05 var(--disp);letter-spacing:-.01em}
 h3,.h3{font-size:17px;font-weight:700;margin:20px 0 8px;display:block}
 p{margin:6px 0}
 img{max-width:100%}
+/* The page's own colours for dragging over text, and for scrollbars (instead of the browser's grey ones). */
+::selection{background:var(--red);color:#fff}
+html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#view:focus{outline:none}
+/* "Skip to content": the first thing Tab lands on. Hidden until then; Enter jumps past the header. */
+.skip{position:fixed;z-index:90;top:8px;left:8px;padding:10px 16px;border-radius:10px;background:var(--gold);color:#1b0b10;font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+.noscript{margin:24px var(--g);padding:14px 16px;border-radius:12px;background:#3b1a22;border:1px solid #6b2a36}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Header: a red marquee band with a row of bulbs along the bottom */
@@ -52,7 +60,11 @@ img{max-width:100%}
 /* Tabs: a bar at the bottom on phones, in the header on wider screens */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
+.tabs a{transition:color .15s,background .15s,transform .1s}
+.tabs a:active{transform:scale(.94)}
 .tabs a[aria-current=page]{color:var(--gold)}
+/* Phones: a small lit strip on the top edge of the bar, above the tab you're on. */
+@media (max-width:759px){.tabs a[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px #ffd23f99}}
 .tabs a[aria-current=page] svg{stroke:var(--gold)}
 .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
 @media (min-width:760px){
@@ -60,10 +72,14 @@ img{max-width:100%}
   .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
   .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
   .tabs a svg{width:18px;height:18px}
+  .tabs a:hover{background:#0000001f;color:#fff}
   .tabs a[aria-current=page]{background:#0003;color:#fff}
   .nbadge{position:static}
 }
 @media (max-width:420px){.mode{display:none}}
+/* Phones: the header slides away while you scroll down and comes back the moment you scroll
+   up (ui/chrome.js adds "top-away"), so posters get the room. The tab bar always stays. */
+@media (max-width:759px){.top{transition:transform .22s ease}body.top-away .top{transform:translateY(-105%)}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
 /* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
@@ -82,6 +98,21 @@ img{max-width:100%}
 
 .note{max-width:1240px;width:calc(100% - 2*var(--g));margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
 .note[hidden]{display:none}
+.note-btns{display:flex;gap:14px;flex:none}
+.note-btns [hidden]{display:none}
+/* No internet: a slim strip inside the header until the connection is back. */
+.offline{padding:6px var(--g);background:#1b0b10;color:var(--gold);font-size:14px;font-weight:700;text-align:center}
+.offline[hidden]{display:none}
+/* The first second: grey shapes where the billboard and rows will be, instead of a line of text. */
+.skel{padding-top:8px}
+.skel-hero,.skel-h,.skel-row i{background:linear-gradient(100deg,#21131b 40%,#33202b 50%,#21131b 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
+.skel-hero{height:min(52vh,460px);margin:0 calc(-1 * var(--g));border-radius:0}
+.skel-h{width:min(240px,50%);height:24px;margin:28px 0 14px}
+.skel-row{display:flex;gap:clamp(8px,1vw,14px);overflow:hidden}
+.skel-row i{flex:none;width:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);aspect-ratio:2/3}
+/* A tab that failed to draw */
+.oops{display:grid;justify-items:center;text-align:center;gap:6px;padding:48px 0}
+.oops .btns{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
 #toast[hidden]{display:none}
 @media (min-width:760px){#toast{bottom:28px}}
@@ -141,6 +172,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .signin{display:grid;place-items:center;min-height:70vh}
 .signin-card{max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
 .signin-card h1{font:900 40px/1 var(--disp);text-transform:uppercase;margin:0}
+.signin-points{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:8px;text-align:left;font-size:15px}
+.signin-points li{display:flex;gap:10px;align-items:flex-start}
+.signin-points svg{flex:none;width:20px;height:20px;margin-top:2px;stroke:var(--gold)}
 .btn.big{padding:12px 20px;font-size:16px}
 .btn.google{display:inline-flex;align-items:center;gap:10px;background:#fff;border-color:#fff;color:#1f1f1f}
 .btn.google:hover{background:#f1f1f1}
@@ -281,6 +315,45 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .qbtn.on{background:var(--gold);border-color:var(--gold);color:#1b0b10;cursor:default}
 @media (hover:none){.qa{display:none}}
 @media (hover:hover) and (pointer:fine){.shelf .card:hover .qa{top:calc(8px - var(--cw) * .045);right:calc(8px - var(--cw) * .03)}}
+/* Home polish (the "17 improvements" pass). Everything here is scoped to the billboard, rows and cards.
+   - the showing pick's dot fills up as its 8 seconds run out (--p is set by ui/billboard.js)
+   - the pick's words rise a little as it fades in
+   - previous / next arrows at the bottom right, on computers
+   - dashes beside a row's title show which screenful of posters you're on (ui/rails.js)
+   - keyboard: a focused poster grows like a pointed-at one, and the row's arrows show
+   - the quick buttons on a poster say what they do at once, instead of after the browser's slow tooltip */
+.bb-dot{position:relative}
+.bb-dot.on::before{background:#ffd23f4d}
+.bb-dot.on::after{content:"";position:absolute;left:10px;top:10px;height:8px;width:calc(8px + 14px * var(--p,1));border-radius:999px;background:var(--gold);transition:width .5s linear}
+.bb-slide .hero-txt{transform:translateY(14px);transition:transform 0s .7s}
+.bb-slide.on .hero-txt{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.bb-arrows{position:absolute;z-index:2;right:var(--g);bottom:clamp(10px,2.2vh,24px);display:none;gap:8px;opacity:0;transition:opacity .2s}
+.bb-arrow{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffffff40;background:#0d060999;color:#fff;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.bb-arrow svg{width:20px;height:20px}
+.bb-arrow:hover{border-color:#fff;background:#ffffff1f}
+.bb-arrow:active{transform:scale(.92)}
+.pages{display:none;margin-left:auto;align-self:center;gap:3px;opacity:0;transition:opacity .2s}
+.pages i{width:14px;height:3px;border-radius:2px;background:#ffffff40}
+.pages i.on{background:var(--ink)}
+.shelf-h .seed{color:inherit;text-decoration:none}
+.shelf-h .seed:hover em,.shelf-h .seed:focus-visible em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+.shelf .card:has(.poster:focus-visible){z-index:2}
+.shelf .card .poster:focus-visible{transform:scale(1.06);box-shadow:inset 0 0 0 1px #ffffff26,0 14px 34px #000c}
+.qbtn{position:relative;transition:transform .12s,background .15s,border-color .15s}
+.qbtn:active{transform:scale(.9)}
+.qbtn[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 9px;border-radius:6px;background:var(--ink);color:#1b0b10;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.qbtn[data-tip]:hover::after,.qbtn[data-tip]:focus-visible::after{opacity:1}
+.tip.undo{gap:10px 12px}
+.tip.undo>svg{width:20px;height:20px;flex:none;color:var(--gold)}
+@media (hover:hover) and (pointer:fine){
+  .pages{display:flex}
+  .shelf:hover .pages,.shelf:focus-within .pages{opacity:1}
+  .rail:focus-within .rail-btn{opacity:1}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:760px){
+  .bb-arrows{display:flex}
+  .billboard:hover .bb-arrows,.bb-arrows:focus-within{opacity:1}
+}
 
 .tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tip .says{margin:0}
@@ -563,6 +636,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .gear:hover{background:#0004}
 .side{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(420px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding:20px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px;box-shadow:-10px 0 30px #000a}
 .side h3{margin-top:22px}
+/* Settings: the keyboard shortcuts, only where there's a keyboard to press them on. */
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.keys li{display:flex;align-items:center;gap:12px}
+kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--raised);font:700 14px/1 "DM Sans",system-ui,sans-serif;color:var(--gold)}
+@media (hover:none){.keys-help{display:none}}
 .side h3 .meta{font-weight:400;margin-left:6px}
 .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
 .tgl > span:first-child{display:flex;flex-direction:column}
@@ -814,6 +892,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#view" data-skip>Skip to content</a>
+<noscript><p class="noscript">MovieMarkey needs JavaScript to run. Turn it on in your browser's settings, then reload.</p></noscript>
 <header class="top">
   <div class="in">
     <a class="brand" href="#home"><svg class="markey" viewBox="0 0 80 100" width="26" height="32.5" role="img" aria-label="Markey">
@@ -835,11 +915,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
     </nav>
-    <button class="gear" data-action="settings-open" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>
 </header>
-<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
-<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="note" class="note" role="alert" hidden><span id="note-text"></span><span class="note-btns"><button class="link" id="note-reload" data-reload hidden>Reload</button><button class="link" data-action="dismiss-note">Dismiss</button></span></div>
+<main id="view" class="wrap" tabindex="-1"><div class="skel" aria-busy="true"><p class="sr">Loading your movies…</p><div class="skel-hero"></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></main>
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -12935,11 +13016,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function posterBox(el) {
     return el?.tagName === "IMG" && el.parentElement?.classList.contains("poster") ? el.parentElement : null;
   }
-  function poster(movie, { badge = "", size = "", later = false } = {}) {
+  function poster(movie, { badge = "", size = "", later = false, first = false } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
     const src = posterUrl2(movie.id, POSTER_SIZE[size] || "w342");
-    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : ""} decoding="async">` : "";
+    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : first ? ` fetchpriority="high"` : ""} decoding="async">` : "";
     const arrived = img && loaded.has(src) ? " ploaded" : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
@@ -12963,9 +13044,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function starInput(current, movieId, popTo = 0) {
     let html = `<div class="stars" role="group" aria-label="Your rating">`;
     for (let i = 1; i <= 5; i++) {
-      const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
+      const fill2 = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
       const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
-      html += `<span class="star ${fill}${pop}" style="--i:${i}">\u2605
+      html += `<span class="star ${fill2}${pop}" style="--i:${i}">\u2605
       <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars" aria-pressed="${current === i - 0.5}"></button>
       <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} ${i === 1 ? "star" : "stars"}" aria-pressed="${current === i}"></button>
     </span>`;
@@ -13775,18 +13856,48 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const slides = [...board()?.querySelectorAll(".bb-slide") || []];
     if (slides.length > 1) showPick(slides.findIndex((s) => s.classList.contains("on")) + dir);
   }
+  function fill(bb) {
+    bb.style.setProperty("--p", motionOff() ? "1" : String(Math.min(1, quiet2 / (EVERY - TICK))));
+  }
   function tick() {
     const bb = board();
-    if (!bb || waiting(bb)) {
+    if (!bb) {
       quiet2 = 0;
+      return;
+    }
+    if (waiting(bb)) {
+      quiet2 = 0;
+      fill(bb);
       return;
     }
     quiet2 += TICK;
     if (quiet2 >= EVERY) step(1);
+    fill(bb);
+  }
+  function followFocus(bb, was) {
+    const old = was?.closest?.(".bb-slide");
+    if (!old || old.classList.contains("on")) return;
+    const i = [...old.querySelectorAll("button")].indexOf(was);
+    const now = [...bb.querySelectorAll(".bb-slide.on button")];
+    (now[i] || now[0])?.focus({ preventScroll: true });
   }
   function bindBillboard(screen) {
     ui = screen;
     setInterval(tick, TICK);
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest?.("[data-bbstep]");
+      if (t) step(Number(t.dataset.bbstep) < 0 ? -1 : 1);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+      const was = document.activeElement;
+      const bb = board();
+      if (!dir || !bb || !inBoard(was)) return;
+      ev.preventDefault();
+      step(dir);
+      followFocus(bb, was);
+    });
     document.addEventListener("pointerdown", (ev) => {
       held = inBoard(ev.target);
     }, { passive: true });
@@ -14079,7 +14190,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   function bindSheetEvents({ ui: ui3, render: render2, getCtx: getCtx2, closeNow }) {
     const slot = document.querySelector("#sheet");
     if (!slot) return;
-    const baseTitle = document.title;
     document.addEventListener("click", (ev) => {
       const t = ev.target.closest?.("[data-sheet]");
       if (!t) return;
@@ -14149,9 +14259,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const id = ui3.sheet || null;
       if (id !== shown2) {
         ui3.removeAsk = null;
-        const ctx2 = id ? getCtx2() : null;
-        const m = ctx2?.byId.get(id);
-        document.title = m ? `${m.title}${m.year ? ` (${m.year})` : ""} \xB7 MovieMarkey` : baseTitle;
         const panel2 = document.getElementById("movie-sheet");
         if (id && !shown2) {
           const from = document.activeElement?.closest?.("#view [data-open]");
@@ -14164,7 +14271,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
         }
         shown2 = id;
       }
-      if (id) fitBox(slot.querySelector("textarea[data-draft]"));
+      if (id) {
+        fitBox(slot.querySelector("textarea[data-draft]"));
+        const m = getCtx2().byId.get(id);
+        const name = m ? `${m.title}${m.year ? ` (${m.year})` : ""} \xB7 MovieMarkey` : "";
+        if (name && document.title !== name) document.title = name;
+      }
     };
     try {
       new MutationObserver(afterDraw).observe(slot, { childList: true });
@@ -14643,6 +14755,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
+  function runtimeText2(mins) {
+    const n = Math.round(Number(mins));
+    if (!(n > 0)) return "";
+    const h = Math.floor(n / 60);
+    const m = n % 60;
+    return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
+  }
   function fit(score) {
     return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
   }
@@ -14663,7 +14782,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <div class="hero-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText2(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
@@ -14672,7 +14791,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
         </div>
       </div>
-      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on) })}</div>
+      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on), first: !slide || slide.on })}</div>
     </div>
   </section>`;
   }
@@ -14682,13 +14801,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const n = picks.length;
     return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
     ${picks.map((p, i) => hero(ctx2, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
-    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
+    <div class="bb-arrows">
+      <button class="bb-arrow" data-bbstep="-1" aria-label="Previous pick" title="Previous pick">${ICONS.left}</button>
+      <button class="bb-arrow" data-bbstep="1" aria-label="Next pick" title="Next pick">${ICONS.right}</button>
+    </div>
+    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" title="${esc(p.movie.title)}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
   }
   function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
     const h = level === 3 ? "h3" : "h2";
     return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}><span class="pages" aria-hidden="true"></span>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
@@ -14701,9 +14824,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const t = esc(movie.title);
     const marked2 = ctx2.state.me.entries[movie.id]?.s === "want";
     const watched = ctx2.state.me.entries[movie.id]?.s === "watched";
-    const markBtn = marked2 ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`;
+    const markBtn = marked2 ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
     const qa = !quick || quick === "mark" && watched ? "" : `<div class="qa">${markBtn}
-      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
     </div>`;
     return `<div class="card">${poster(movie, { badge })}${qa}
     ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
@@ -15118,6 +15241,27 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const max = row.scrollWidth - row.clientWidth;
     rail.toggleAttribute("data-start", row.scrollLeft <= 4);
     rail.toggleAttribute("data-end", row.scrollLeft >= max - 4);
+    pages(row, rail, max);
+  }
+  function pages(row, rail, max) {
+    const holder = rail.parentElement?.querySelector(".pages");
+    if (!holder) return;
+    const n = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
+    const count2 = n >= 2 && n <= 8 ? n : 0;
+    const at = count2 && max > 0 ? Math.round(row.scrollLeft / max * (count2 - 1)) : 0;
+    const key = `${count2}:${at}`;
+    if (holder.dataset.at === key) return;
+    holder.dataset.at = key;
+    holder.innerHTML = Array.from({ length: count2 }, (_, i) => `<i${i === at ? ` class="on"` : ""}></i>`).join("");
+  }
+  function arrowKeys(ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+    const here = dir && ev.target instanceof Element && ev.target.matches(".rail .row .poster") ? ev.target.closest(".card") : null;
+    if (!here) return;
+    const next = (dir > 0 ? here.nextElementSibling : here.previousElementSibling)?.querySelector(".poster");
+    ev.preventDefault();
+    next?.focus();
   }
   function updateRails() {
     for (const row of document.querySelectorAll(".rail .row")) mark(row);
@@ -15127,6 +15271,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (ev.target instanceof Element && ev.target.matches(".rail .row")) mark(ev.target);
     }, { capture: true, passive: true });
     window.addEventListener("resize", updateRails, { passive: true });
+    document.addEventListener("keydown", arrowKeys);
   }
 
   // src/ui/closing.js
@@ -16143,6 +16288,14 @@ Reply with JSON only: {"summary": "..."}`;
     } else if (!ready && ctx2.recs.length && !enough) {
       parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
     }
+    if (ready && !ctx2.recs.length) {
+      parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
+    }
+    const undo = justHidden(ctx2);
+    if (undo) {
+      parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
+      <button class="btn sm" data-action="unhide" data-id="${esc(undo.id)}">Undo</button></section>`);
+    }
     if (ready && !me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
       parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
@@ -16169,19 +16322,20 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-next",
         title: "Up next from your list",
         more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
-        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>Markey's guess</span>`))
+        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText2(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
     const rows = ctx2.homeRows();
     rows.because.forEach((row, i) => parts.push(shelf({
       id: `row-because-${i}`,
-      title: `Because you loved <em>${esc(row.seed.title)}</em>`,
+      title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
       cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     if (rows.friendsLoved.length) {
       parts.push(shelf({
         id: "row-friends",
         title: "Your friends loved these",
+        more: `<a class="more" href="#friends">See friends</a>`,
         cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
       }));
     }
@@ -16201,6 +16355,15 @@ Reply with JSON only: {"summary": "..."}`;
     })));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
+  }
+  var UNDO_FOR = 3e4;
+  function justHidden(ctx2) {
+    let last = null;
+    for (const [id, at] of Object.entries(ctx2.state.me.hidden || {})) {
+      if (typeof at === "number" && (!last || at > last.at)) last = { id, at };
+    }
+    const m = last && Date.now() - last.at < UNDO_FOR ? ctx2.byId.get(last.id) : null;
+    return m ? { id: m.id, title: m.title } : null;
   }
   function welcome() {
     return `<section class="sec welcome">
@@ -16232,7 +16395,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sec quick">
     ${quiet3 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
     <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of ${QUICK_START_GOAL}</span></div>
-    <div class="meter"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
+    <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n, QUICK_START_GOAL)}" aria-valuetext="${n} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx2.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
     <div class="grid rate">${movies.map((m) => rateCard(ctx2, m)).join("")}</div>
@@ -17534,6 +17697,14 @@ Reply with JSON only: {"summary": "..."}`;
     ${web ? importBlock(ui3) : ""}
     ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+    <div class="keys-help">
+      <h3>Keyboard shortcuts</h3>
+      <ul class="keys">
+        <li><kbd>/</kbd><span>Jump to Search</span></li>
+        <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
+        <li><kbd>Esc</kbd><span>Close what's open</span></li>
+      </ul>
+    </div>
     ${web ? `<h3>Account</h3>
     <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
     <h3>About</h3>
@@ -17572,6 +17743,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/signin.js
+  var POINTS = ["Rate with half stars and write reviews", "Picks worked out from your own ratings", "A friend's review unlocks once you've watched it too"];
   var GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
   function signInView(ui3) {
     return `<section class="sec signin">
@@ -17579,13 +17751,70 @@ Reply with JSON only: {"summary": "..."}`;
       ${markey("happy", 96)}
       <h1>MovieMarkey</h1>
       <p class="sub">Track what you've watched, mark what you want to see, and swap picks with friends.</p>
+      <ul class="signin-points">${POINTS.map((p) => `<li>${ICONS.check}<span>${p}</span></li>`).join("")}</ul>
       <button class="btn pri big google" data-action="sign-in" data-provider="google"${ui3.signingIn ? " disabled" : ""}>
         ${GOOGLE_G}<span>${ui3.signingIn ? "Opening Google\u2026" : "Continue with Google"}</span></button>
-      ${ui3.signInError ? `<p class="err">${esc(ui3.signInError)}</p>` : ""}
-      <p class="meta">We keep your name, photo and your movies. No ads, no tracking.<br>
+      ${ui3.signInError ? `<p class="err" role="alert">${esc(ui3.signInError)}</p>` : ""}
+      <p class="meta">Free. We keep your name, photo and your movies. No ads, no tracking.<br>
         By continuing you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     </div>
   </section>`;
+  }
+
+  // src/ui/chrome.js
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
+  function pageTitle(ui3) {
+    if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
+    return TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
+  }
+  function toTop(smooth = false) {
+    const el = document.documentElement;
+    if (smooth && !motionOff() && typeof el.scrollTo === "function") el.scrollTo({ top: 0, behavior: "smooth" });
+    else {
+      el.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+  }
+  var NUDGE = 8;
+  function bindChrome({ ui: ui3, toast: toast2 }) {
+    const $2 = (s) => document.querySelector(s);
+    const showOffline = () => {
+      const strip = $2("#offline");
+      if (!strip) return;
+      strip.hidden = navigator.onLine !== false;
+      if (!strip.hidden) document.body.classList.remove("top-away");
+    };
+    window.addEventListener("offline", showOffline);
+    window.addEventListener("online", () => {
+      showOffline();
+      toast2("Back online");
+    });
+    showOffline();
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest?.("[data-reload]")) {
+        window.location.reload();
+        return;
+      }
+      if (ev.target.closest?.("[data-skip]")) {
+        ev.preventDefault();
+        $2("#view")?.focus();
+        return;
+      }
+      const link = ev.target.closest?.("nav.tabs [data-tab], .brand");
+      if (link && !ui3.signIn && (link.dataset.tab || "home") === ui3.tab) toTop(true);
+    });
+    let lastY = 0;
+    window.addEventListener("scroll", () => {
+      const y = Math.max(0, window.scrollY || 0);
+      const body = document.body;
+      if (body.classList.contains("no-scroll")) {
+        lastY = y;
+        return;
+      }
+      if (y < 80 || y < lastY - NUDGE || navigator.onLine === false) body.classList.remove("top-away");
+      else if (y > lastY + NUDGE) body.classList.add("top-away");
+      if (Math.abs(y - lastY) > NUDGE || y < 80) lastY = y;
+    }, { passive: true });
   }
 
   // src/ui/app.js
@@ -17720,6 +17949,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function draw() {
+    if (document.title !== pageTitle(ui2)) document.title = pageTitle(ui2);
     if (ui2.signIn) {
       document.body.classList.add("signed-out");
       replaceKeeping($("#view"), signInView(ui2));
@@ -17736,19 +17966,24 @@ Reply with JSON only: {"summary": "..."}`;
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
+    $("#note-reload").hidden = !/reload/i.test(state.note);
     for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui2.tab ? "page" : "false");
     const badge = $("#inbox-badge");
     badge.hidden = !ctx2.inbox.length;
     badge.textContent = String(ctx2.inbox.length);
+    badge.setAttribute("aria-label", `${ctx2.inbox.length} new in your inbox`);
     const fbadge = $("#friends-badge");
     fbadge.hidden = !ctx2.rel.incoming.length;
     fbadge.textContent = String(ctx2.rel.incoming.length);
+    fbadge.setAttribute("aria-label", `${ctx2.rel.incoming.length} friend request${ctx2.rel.incoming.length === 1 ? "" : "s"}`);
     let main;
     try {
       main = VIEWS[ui2.tab](ctx2);
     } catch (e) {
       console.error(e);
-      main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
+      main = `<section class="sec oops">${markey("sleepy", 88)}<h2>This tab tripped over something</h2>
+      <p class="sub">Your movies are safe. Reloading usually fixes it.</p>
+      <div class="btns"><button class="btn pri" data-reload>Reload</button>${ui2.tab === "home" ? "" : `<a class="btn" href="#home">Go to Home</a>`}</div></section>`;
     }
     const view = $("#view");
     view.dataset.tab = ui2.tab;
@@ -17825,7 +18060,12 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function route() {
     const h = location.hash.slice(1);
+    const before = ui2.tab;
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+    if (ui2.tab !== before) {
+      toTop();
+      document.body.classList.remove("top-away");
+    }
     if (ui2.tab !== "search") ui2.focusSearch = false;
     render();
   }
@@ -17845,6 +18085,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindRails();
   bindBillboard(ui2);
   bindRecentSearches({ ui: ui2, render });
+  bindChrome({ ui: ui2, toast });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
