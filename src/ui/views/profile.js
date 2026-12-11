@@ -3,7 +3,7 @@
 // colour), your favourite four, then the numbers, each section of which you can hide,
 // and your achievements (views/achievements.js). Your own page starts with the year's
 // recap card (views/recap.js); a friend's page never shows it.
-import { esc, poster, starText, genreColour, ICONS } from "../dom.js";
+import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
 import { recapBlock } from "./recap.js";
 
@@ -33,11 +33,21 @@ function defaultLabel(g) {
   return g.avg != null ? `${g.count} · ${g.avg.toFixed(1)}★` : `${g.count} watched`;
 }
 
+// The rating given most often. A tie goes to the higher rating.
+export function mostGiven(h) {
+  let top = -1;
+  h.forEach((n, i) => { if (n && (top < 0 || n >= h[top])) top = i; });
+  return top < 0 ? null : { rating: (top + 1) / 2, count: h[top] };
+}
+
 function histogram(h) {
   const most = Math.max(1, ...h);
-  return `<div class="histo" aria-label="How often each rating is given">${h.map((n, i) => `
-    <span class="hcol" title="${(i + 1) / 2} stars: ${n}"><span style="height:${(n / most) * 100}%"></span></span>`).join("")}
-  </div><div class="hax"><span>½★</span><span>5★</span></div>`;
+  const top = mostGiven(h);
+  // role="img" makes a screen reader say the label once instead of reading ten empty bars.
+  return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
+    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${(n / most) * 100}%"></span></span>`).join("")}
+  </div><div class="hax"><span>½★</span><span>5★</span></div>
+  ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
 }
 
 // The part you write: tagline, about, taste words.
@@ -51,11 +61,16 @@ function header(profile, taste) {
   </div>`;
 }
 
-function favouriteFour(ctx, profile) {
-  const movies = (profile.favs || []).map((id) => ctx.byId.get(id)).filter(Boolean);
-  if (!movies.length) return "";
+// On your own page the empty places show as "+" slots that open Customize, so it's
+// obvious there's room for more. A friend only ever sees the movies.
+function favouriteFour(ctx, profile, isMe) {
+  const movies = (profile.favs || []).map((id) => ctx.byId.get(id)).filter(Boolean).slice(0, 4);
+  const canPick = isMe && ctx.taste.watchedCount > 0;
+  if (!movies.length && !canPick) return "";
+  const slots = canPick ? Array.from({ length: 4 - movies.length }, (_, i) => `<button class="fav-slot" data-action="profile-edit"
+      aria-label="Pick favourite number ${movies.length + i + 1}"><span aria-hidden="true">+</span></button>`).join("") : "";
   return `<h3 class="h3">Favourite four</h3>
-    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}</div>`;
+    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
 }
 
 // profile: their validated profile. earned: { badgeId: when }. evaluated: your own
@@ -63,7 +78,8 @@ function favouriteFour(ctx, profile) {
 export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false } = {}) {
   const hide = new Set(profile.hide || []);
   const show = (key) => !hide.has(key);
-  const stat = (n, l) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`;
+  // 1234 -> "1,234", so a big number is easy to read.
+  const stat = (n, l) => `<div class="stat"><b>${typeof n === "number" ? n.toLocaleString("en-US") : n}</b><span>${l}</span></div>`;
   const panel = (key, body) => (show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
   const panels = [
     panel("genres", bars(taste.genres, { colourOf: genreColour })),
@@ -78,7 +94,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
 
   return `
     ${header(profile, taste)}
-    ${favouriteFour(ctx, profile)}
+    ${favouriteFour(ctx, profile, isMe)}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
       ${stat(taste.hours, "hours")}
@@ -115,6 +131,8 @@ export function meView(ctx) {
     <div class="sec-h"><h2>Your taste</h2>
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
+    ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
+    ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
     ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true })}

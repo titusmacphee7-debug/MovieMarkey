@@ -11,6 +11,8 @@ import { yearRecap, recapYear, recapSeason } from "../../logic/recap.js";
 const halves = (n) => `${Math.floor(n) || ""}${n % 1 ? "½" : ""}`;
 const plural = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
 
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
 function countCard(r) {
   const facts = [
     r.hours ? plural(r.hours, "hour") : "",
@@ -19,7 +21,8 @@ function countCard(r) {
   return `<div class="recap-card recap-count">
     <b class="recap-big">${r.count.toLocaleString("en-US")}</b>
     <div class="recap-col"><span class="recap-k">Movies watched</span>
-      ${facts.length ? `<span class="recap-s">${facts.join(" · ")}</span>` : ""}</div>
+      ${facts.length ? `<span class="recap-s">${facts.join(" · ")}</span>` : ""}
+      ${r.busiest ? `<span class="recap-s recap-month">Biggest month: <b>${MONTHS[r.busiest.month]}</b> (${r.busiest.count})</span>` : ""}</div>
   </div>`;
 }
 
