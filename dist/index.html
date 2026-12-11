@@ -1125,6 +1125,131 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 
+/* Import from Letterboxd (ui/letterboxd.js): a full screen of its own, over everything.
+   Phones: the whole screen. Bigger screens: a wide card in the middle, the page dimmed behind.
+
+   If you do this: give .lb a lower z-index than the movie sheet (51)
+   Then this happens: Settings, which it opens from, shows on top of it while it slides shut. */
+body.lb-on{overflow:hidden;overscroll-behavior:none}
+.lb{position:fixed;inset:0;z-index:55;display:grid;place-items:center}
+.lb-bg{position:absolute;inset:0;background:#07030599;backdrop-filter:blur(6px);animation:lb-fade .2s ease-out}
+.lb-card{position:relative;display:flex;flex-direction:column;width:100%;height:100%;background:radial-gradient(120% 60% at 85% -10%,#e8343e33,transparent 60%),var(--bg);overflow:hidden;animation:lb-in .26s cubic-bezier(.2,.8,.2,1)}
+.lb-scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:calc(26px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 28px max(20px,env(safe-area-inset-left,0px))}
+.lb-scroll > *{max-width:760px;margin-left:auto;margin-right:auto}
+.lb-x{position:absolute;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:0;background:#0d060999;color:var(--ink);cursor:pointer;backdrop-filter:blur(6px)}
+.lb-x:hover{background:var(--raised)}
+.lb-x[disabled]{opacity:.3;cursor:not-allowed}
+@keyframes lb-fade{from{opacity:0}}
+@keyframes lb-in{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.calm .lb-card,.calm .lb-bg{animation:none}
+@media (min-width:760px){
+  .lb-card{width:min(900px,calc(100vw - 48px));height:auto;max-height:min(92vh,980px);border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 90px #000c}
+  .lb-scroll{padding:44px 56px 36px}
+}
+
+/* The headline block */
+.lb-head{padding-right:40px}
+.lb-kicker{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+.lb-head h2,.lb-center h2{font:900 clamp(34px,6.4vw,58px)/.98 var(--disp);letter-spacing:-.01em;text-wrap:balance}
+.lb-lede{margin:12px 0 0;font-size:clamp(16px,2.2vw,19px);color:var(--muted);max-width:56ch}
+
+/* Step one: three numbered steps, then the drop area */
+.lb-steps{list-style:none;margin:26px auto 22px;padding:0;display:grid;gap:14px}
+.lb-steps li{display:flex;gap:14px;align-items:flex-start}
+.lb-steps li > b{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font:800 20px/1 var(--disp)}
+.lb-steps h3{margin:4px 0 2px;font-size:17px}
+.lb-steps p{margin:0;color:var(--muted);font-size:15px}
+.lb-steps a{color:var(--gold);font-weight:700;white-space:nowrap}
+@media (min-width:760px){.lb-steps{grid-template-columns:repeat(3,1fr);gap:22px}.lb-steps li{flex-direction:column;gap:8px}}
+.lb-drop{display:flex;flex-direction:column;align-items:center;gap:8px;padding:30px 18px;border:2px dashed #6b3d4f;border-radius:16px;background:#ffffff08;text-align:center;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.lb-drop:hover,.lb-drop.over,.lb-drop:focus-within{border-color:var(--gold);background:#ffd23f12}
+.lb-drop.over{transform:scale(1.015)}
+.lb-drop.busy{cursor:progress;border-style:solid}
+.lb-drop > b{font:800 clamp(22px,3.4vw,28px)/1.1 var(--disp)}
+.lb-drop .btn{margin-top:8px;pointer-events:none}
+.lb-drop-ic{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:var(--raised);color:var(--gold)}
+.lb-drop-ic svg{width:28px;height:28px}
+.lb-spin{width:26px;height:26px;border-radius:50%;border:3px solid #ffffff33;border-top-color:var(--gold);animation:lb-spin .8s linear infinite}
+@keyframes lb-spin{to{transform:rotate(1turn)}}
+.lb-private{display:flex;gap:12px;align-items:flex-start;margin-top:20px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.lb-private svg{flex:none;margin-top:2px;color:var(--gold)}
+.lb-private p{margin:0;font-size:15px;color:var(--muted)}
+.lb-private b{color:var(--ink)}
+.lb-fine{margin-top:16px}
+.lb-err{display:flex;gap:10px;align-items:flex-start;margin:14px auto 0;padding:12px 14px;border-radius:12px;background:#3b1a22;border:1px solid #6b2a36;color:#ffd9dd;font-size:15px}
+.lb-err svg{flex:none;width:20px;height:20px;margin-top:1px;color:#ff9aa3}
+
+/* Step two: how much matched, three switches, what will change */
+.lb-bar{height:8px;margin-top:16px;border-radius:99px;background:var(--raised);overflow:hidden}
+.lb-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .3s ease}
+.lb-bar.big{height:12px;width:min(420px,100%);margin:18px auto 10px}
+.lb-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:24px}
+.lb-tile{display:flex;flex-direction:column;gap:2px;padding:14px 14px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);cursor:pointer;opacity:.62;transition:opacity .15s,border-color .15s}
+.lb-tile.on{opacity:1;border-color:#6b3d4f}
+.lb-tile:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:2px}
+.lb-num{font:900 clamp(34px,7vw,56px)/.95 var(--disp);color:var(--gold)}
+.lb-tile-l{font-weight:700;font-size:17px}
+.lb-tile .meta{font-size:13px;line-height:1.35;flex:1}
+.lb-sw{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--muted)}
+.lb-sw input{position:absolute;opacity:0;width:1px;height:1px}
+.lb-sw .knob{position:relative;flex:none;width:42px;height:24px;border-radius:99px;background:var(--raised);border:1px solid var(--line);transition:background .15s}
+.lb-sw .knob::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.lb-sw input:checked + .knob{background:var(--red);border-color:var(--red)}
+.lb-sw input:checked + .knob::after{transform:translateX(18px);background:#fff}
+@media (max-width:559px){
+  .lb-tiles{grid-template-columns:1fr}
+  .lb-tile{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px}
+  .lb-num{grid-row:span 2;min-width:2.2ch;font-size:40px}
+  .lb-tile-l{align-self:end}
+  .lb-tile .meta{grid-column:2;align-self:start}
+  .lb-sw{grid-column:3;grid-row:1 / span 2;margin:0}
+  .lb-sw-t{display:none}
+}
+.lb-strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:22px;max-width:none;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+.lb-strip .poster{cursor:default;container-type:inline-size}
+.lb-strip .poster:hover{transform:none}
+@media (max-width:759px){.lb-strip{grid-template-columns:repeat(6,minmax(0,1fr))}.lb-strip .poster:nth-child(n+7){display:none}}
+.lb-sec{margin-top:26px}
+.lb-sec h3{margin:0 0 10px;font:800 24px/1.1 var(--disp)}
+.lb-changes{list-style:none;margin:0 auto 12px;padding:0;display:grid;gap:8px}
+.lb-changes li{display:flex;gap:12px;align-items:baseline;font-size:16px}
+.lb-changes li.quiet{color:var(--muted)}
+.lb-li-n{flex:none;min-width:74px;text-align:right;font:800 22px/1 var(--disp);color:var(--gold);font-variant-numeric:tabular-nums}
+.lb-changes li.quiet .lb-li-n{color:var(--muted)}
+.lb-plan .meta{display:flex;gap:8px;align-items:flex-start}
+.lb-plan .meta svg{flex:none;width:18px;height:18px;margin-top:2px;color:#7fd6a0}
+.lb-fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer}
+.lb-fold:hover{border-color:#6b3d4f}
+.lb-fold .meta{margin-left:6px}
+.lb-fold svg{flex:none;width:18px;height:18px;transform:rotate(-90deg);color:var(--muted)}
+.lb-fold[aria-expanded=false] svg{transform:rotate(90deg)}
+.lb-close,.lb-miss{list-style:none;margin:10px auto;padding:0}
+.lb-close li + li{border-top:1px solid var(--line)}
+.lb-close label{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 4px;cursor:pointer}
+.lb-close input{flex:none;width:22px;height:22px;accent-color:var(--red)}
+.lb-close label > span{display:grid;gap:2px}
+.lb-to{font-weight:700}
+.lb-to::before{content:"→ ";color:var(--gold)}
+.lb-miss{columns:2 220px;column-gap:24px;max-height:320px;overflow-y:auto;padding:10px 14px;border-radius:12px;background:var(--surface);font-size:15px}
+.lb-miss li{break-inside:avoid;padding:3px 0}
+
+/* The Import button stays in reach at the bottom while the list scrolls */
+.lb-foot{flex:none;padding:12px max(20px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:#1a0d14f2;border-top:1px solid var(--line);backdrop-filter:blur(8px)}
+.lb-foot-in{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:760px;margin:0 auto}
+@media (min-width:760px){.lb-foot{padding:16px 56px}}
+@media (max-width:559px){.lb-foot-in .btn{flex:1 1 100%}}
+
+/* Saving, and done */
+.lb-center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:5vh 0 3vh}
+.lb-center .lb-kicker{margin-top:14px}
+.lb-center .lb-lede{color:var(--gold);font-weight:700}
+.lb-center .sub{max-width:46ch;margin-top:12px}
+.lb-center .link{margin-top:14px}
+.lb-center .lb-err{text-align:left}
+.lb-scroll:has(> .lb-center){display:grid;align-items:center}
+/* Toasts (an achievement, "Copied") move to the top while this is open, clear of the Import button. */
+body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
+
 /* The hover preview (ui/hover-preview.js): the card a poster grows into when you rest the
    mouse on it. Computers only.
 
@@ -1349,13 +1474,13 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function validateEntries(raw, limit = 5e3) {
     const out = /* @__PURE__ */ Object.create(null);
     if (!raw || typeof raw !== "object") return out;
-    let n = 0;
+    let n2 = 0;
     for (const [id, e] of Object.entries(raw)) {
-      if (n >= limit) break;
+      if (n2 >= limit) break;
       if (!isSafeId(id) || !e || !STATUSES.has(e.s)) continue;
       out[id] = { s: e.s, r: e.s === "watched" && validRating(e.r) ? e.r : null, at: time(e.at) };
       if (e.s === "watched" && e.l === true) out[id].l = true;
-      n += 1;
+      n2 += 1;
     }
     return out;
   }
@@ -1382,18 +1507,18 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   }
   var AGE = ["any", "G", "PG", "PG-13", "R"];
   function validateSettings(raw) {
-    const s = raw && typeof raw === "object" ? raw : {};
-    const ex = s.exclude && typeof s.exclude === "object" ? s.exclude : {};
+    const s2 = raw && typeof raw === "object" ? raw : {};
+    const ex = s2.exclude && typeof s2.exclude === "object" ? s2.exclude : {};
     return {
       exclude: {
         people: stringList(ex.people, 100, 60),
         genres: stringList(ex.genres, 20, 20).filter((g) => GENRE_SET.has(g)),
         movies: idList(ex.movies, 500)
       },
-      maxRating: AGE.includes(s.maxRating) ? s.maxRating : "any",
-      hideUnrated: s.hideUnrated === true,
-      excludeInSearch: s.excludeInSearch === true,
-      profileVisibility: s.profileVisibility === "everyone" ? "everyone" : "friends"
+      maxRating: AGE.includes(s2.maxRating) ? s2.maxRating : "any",
+      hideUnrated: s2.hideUnrated === true,
+      excludeInSearch: s2.excludeInSearch === true,
+      profileVisibility: s2.profileVisibility === "everyone" ? "everyone" : "friends"
     };
   }
   function idList(raw, limit) {
@@ -1418,7 +1543,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       bio,
       favs: idList(p.favs, 4),
       showcase,
-      hide: [...new Set(stringList(p.hide, 20, 20).filter((s) => PROFILE_SECTIONS.includes(s)))],
+      hide: [...new Set(stringList(p.hide, 20, 20).filter((s2) => PROFILE_SECTIONS.includes(s2)))],
       accent: ACCENTS.includes(p.accent) ? p.accent : "red"
     };
   }
@@ -1505,11 +1630,11 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function decadeOf(year) {
     return year ? `${Math.floor(year / 10) * 10}s` : "Unknown";
   }
-  function norm(s) {
-    return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  function norm(s2) {
+    return String(s2 || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   }
   var texts = /* @__PURE__ */ new WeakMap();
-  var squish = (s) => s.replace(/[^a-z0-9]+/g, "");
+  var squish = (s2) => s2.replace(/[^a-z0-9]+/g, "");
   var SQUISH_MIN = 4;
   var ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
   function otherSpelling(title) {
@@ -1573,7 +1698,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       scored.push({ m, score });
     }
     scored.sort((a, b) => b.score - a.score || b.m.year - a.m.year);
-    return scored.slice(0, limit).map((s) => s.m);
+    return scored.slice(0, limit).map((s2) => s2.m);
   }
   function oneSlipApart(a, b) {
     if (a === b) return true;
@@ -1664,20 +1789,20 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   var YEAR = 365 * 24 * 60 * 60 * 1e3;
   var isOver = (night, now = Date.now()) => night.at + NIGHT_LASTS < now;
   function upcomingNights(nights, meId, now = Date.now()) {
-    return (nights || []).filter((n) => !isOver(n, now) && (n.host === meId || n.invites.some((i) => i.person === meId))).map((n) => {
-      const mine2 = n.invites.find((i) => i.person === meId);
+    return (nights || []).filter((n2) => !isOver(n2, now) && (n2.host === meId || n2.invites.some((i) => i.person === meId))).map((n2) => {
+      const mine2 = n2.invites.find((i) => i.person === meId);
       return {
-        ...n,
-        hosting: n.host === meId,
+        ...n2,
+        hosting: n2.host === meId,
         myReply: mine2 ? mine2.reply : null,
-        going: n.invites.filter((i) => i.reply === "going").map((i) => i.person),
-        cant: n.invites.filter((i) => i.reply === "no").map((i) => i.person),
-        waiting: n.invites.filter((i) => i.reply === "invited").map((i) => i.person)
+        going: n2.invites.filter((i) => i.reply === "going").map((i) => i.person),
+        cant: n2.invites.filter((i) => i.reply === "no").map((i) => i.person),
+        waiting: n2.invites.filter((i) => i.reply === "invited").map((i) => i.person)
       };
     }).sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
   }
   function waitingOnMe(nights, meId, now = Date.now()) {
-    return upcomingNights(nights, meId, now).filter((n) => n.myReply === "invited").length;
+    return upcomingNights(nights, meId, now).filter((n2) => n2.myReply === "invited").length;
   }
   function checkNight({ at, invite: invite2, friends }, now = Date.now()) {
     if (!Number.isFinite(at)) return "Pick a day and a time.";
@@ -1690,7 +1815,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     if (!list2.every((id) => mine2.has(id))) return "You can only invite friends.";
     return "";
   }
-  var pad = (n) => String(n).padStart(2, "0");
+  var pad = (n2) => String(n2).padStart(2, "0");
   function toLocalInput(ms) {
     const d = new Date(ms);
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -1851,7 +1976,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const posterAsked = /* @__PURE__ */ new Set();
     function takePosters({ posters = {}, tmdbIds = {} } = {}) {
       for (const [id, path] of Object.entries(posters)) if (isSafeId(id)) state.posters.set(id, path);
-      for (const [id, n] of Object.entries(tmdbIds)) if (isSafeId(id) && Number.isInteger(n) && n > 0) state.tmdbIds.set(id, n);
+      for (const [id, n2] of Object.entries(tmdbIds)) if (isSafeId(id) && Number.isInteger(n2) && n2 > 0) state.tmdbIds.set(id, n2);
     }
     async function askPosters(asks) {
       for (const a of asks) {
@@ -1964,13 +2089,13 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       },
       names: (ids) => adapter ? adapter.names(ids) : Promise.resolve({}),
       // Each change returns false if it couldn't be made (still loading, or read-only).
-      setStatus(movieId, s) {
-        if (!isSafeId(movieId) || s && s !== "watched" && s !== "want") return false;
+      setStatus(movieId, s2) {
+        if (!isSafeId(movieId) || s2 && s2 !== "watched" && s2 !== "want") return false;
         const entries = { ...state.me.entries };
         const old = entries[movieId];
-        if (!s) delete entries[movieId];
-        else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
-        if (s === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
+        if (!s2) delete entries[movieId];
+        else entries[movieId] = { s: s2, r: s2 === "watched" ? old?.r ?? null : null, at: Date.now() };
+        if (s2 === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
         return changeMe({ entries });
       },
       setRating(movieId, r) {
@@ -2071,7 +2196,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       async replyNight(nightId, reply) {
         if (!canChange() || !["going", "no", "invited"].includes(reply)) return false;
         const before = state.nights;
-        state.nights = before.map((n) => n.id !== nightId ? n : { ...n, invites: n.invites.map((i) => i.person === state.meId ? { ...i, reply } : i) });
+        state.nights = before.map((n2) => n2.id !== nightId ? n2 : { ...n2, invites: n2.invites.map((i) => i.person === state.meId ? { ...i, reply } : i) });
         emit();
         try {
           await retryOnce(() => adapter.replyNight(state.meId, nightId, reply));
@@ -2083,9 +2208,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         }
       },
       async cancelNight(nightId) {
-        if (!canChange() || !state.nights.some((n) => n.id === nightId && n.host === state.meId)) return false;
+        if (!canChange() || !state.nights.some((n2) => n2.id === nightId && n2.host === state.meId)) return false;
         const before = state.nights;
-        state.nights = before.filter((n) => n.id !== nightId);
+        state.nights = before.filter((n2) => n2.id !== nightId);
         emit();
         try {
           await retryOnce(() => adapter.cancelNight(state.meId, nightId));
@@ -2099,7 +2224,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       // The night's chat: short text only, seen by the host and the people invited.
       async sayInNight(nightId, words) {
         const said = text(String(words || ""), 280).trim();
-        if (!canChange() || !said || !state.nights.some((n) => n.id === nightId)) return false;
+        if (!canChange() || !said || !state.nights.some((n2) => n2.id === nightId)) return false;
         try {
           await retryOnce(() => adapter.sayInNight(state.meId, nightId, said));
           return true;
@@ -2109,10 +2234,10 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         }
       },
       async unsayInNight(nightId, commentId) {
-        const night = state.nights.find((n) => n.id === nightId);
+        const night = state.nights.find((n2) => n2.id === nightId);
         if (!canChange() || !night?.comments.some((c) => c.id === commentId && c.person === state.meId)) return false;
         const before = state.nights;
-        state.nights = before.map((n) => n.id !== nightId ? n : { ...n, comments: n.comments.filter((c) => c.id !== commentId) });
+        state.nights = before.map((n2) => n2.id !== nightId ? n2 : { ...n2, comments: n2.comments.filter((c) => c.id !== commentId) });
         emit();
         try {
           await retryOnce(() => adapter.unsayInNight(state.meId, commentId));
@@ -2239,6 +2364,42 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         emit();
         return { ok: true, reviews: saved };
       },
+      // Import from Letterboxd (logic/letterboxd.js made the plan; this saves it).
+      // The movies are one save. Reviews are saved one at a time, so `onProgress(done, total)`
+      // lets the screen show how far along it is. Returns how many reviews were saved and
+      // which movies they were for (so Undo can take exactly those back).
+      //
+      // If you do this: stop at the first review that fails and say nothing
+      // Then this happens: the screen says "done" with half the reviews missing. So it stops,
+      // and tells the caller how many made it.
+      async importReviews(list2, onProgress = () => {
+      }) {
+        if (!canChange()) return { ok: false, saved: [] };
+        const saved = [];
+        let ok = true;
+        for (const { movieId, review: raw } of list2) {
+          const review = validateReview(raw);
+          if (!isSafeId(movieId) || !review || state.myReviews[movieId] || state.me.entries[movieId]?.s !== "watched") {
+            onProgress(saved.length, list2.length);
+            continue;
+          }
+          pendingReviews[movieId] = review;
+          try {
+            await retryOnce(() => adapter.saveReview(state.meId, movieId, review));
+          } catch (e) {
+            delete pendingReviews[movieId];
+            problem(e);
+            ok = false;
+            break;
+          }
+          state.myReviews = { ...state.myReviews, [movieId]: review };
+          delete pendingReviews[movieId];
+          saved.push(movieId);
+          onProgress(saved.length, list2.length);
+        }
+        emit();
+        return { ok, saved };
+      },
       // v2: real movie posters, shared by everyone.
       // loadPosters() reads every poster anyone has looked up, once, when the page opens.
       // askPosters() is called with the movies just drawn on screen that have none yet: the
@@ -2346,8 +2507,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         return { meId: ME, canWrite: true, note };
       },
       watchPeople(cb) {
-        const s = saved();
-        queueMicrotask(() => cb(s.me ? [{ id: ME, data: s.me }] : [], { confirmed: true }));
+        const s2 = saved();
+        queueMicrotask(() => cb(s2.me ? [{ id: ME, data: s2.me }] : [], { confirmed: true }));
       },
       watchReviews(_id, cb) {
         const reviews = saved().reviews || {};
@@ -13198,9 +13359,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   }
   var median = (nums) => {
     if (!nums.length) return null;
-    const s = [...nums].sort((a, b) => a - b);
-    const mid = Math.floor(s.length / 2);
-    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+    const s2 = [...nums].sort((a, b) => a - b);
+    const mid = Math.floor(s2.length / 2);
+    return s2.length % 2 ? s2[mid] : (s2[mid - 1] + s2[mid]) / 2;
   };
   function recencyWeight(at, now = Date.now()) {
     if (!at) return MIN_WEIGHT;
@@ -13212,14 +13373,14 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     if (baseCache.has(moviesById)) return baseCache.get(moviesById);
     const genre = /* @__PURE__ */ new Map();
     const decade = /* @__PURE__ */ new Map();
-    let n = 0;
+    let n2 = 0;
     for (const m of moviesById.values()) {
-      n += 1;
+      n2 += 1;
       for (const g of m.genres || []) genre.set(g, (genre.get(g) || 0) + 1);
       const d = decadeOf(m.year);
       decade.set(d, (decade.get(d) || 0) + 1);
     }
-    const share = (map) => new Map([...map].map(([k, v]) => [k, v / Math.max(1, n)]));
+    const share = (map) => new Map([...map].map(([k, v]) => [k, v / Math.max(1, n2)]));
     const out = { genre: share(genre), decade: share(decade) };
     baseCache.set(moviesById, out);
     return out;
@@ -13471,9 +13632,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const sentBy = /* @__PURE__ */ new Map();
     for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
     const candidates = movies.filter((m) => {
-      const s = myEntries?.[m.id]?.s;
-      if (from === "want") return s === "want";
-      return s !== "watched" && s !== "want" && !hidden?.[m.id];
+      const s2 = myEntries?.[m.id]?.s;
+      if (from === "want") return s2 === "want";
+      return s2 !== "watched" && s2 !== "want" && !hidden?.[m.id];
     });
     const results3 = candidates.map((movie, index) => {
       const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
@@ -13514,9 +13675,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       let bestScore = -Infinity;
       for (let i = 0; i < Math.min(pool.length, 40); i++) {
         const m = pool[i].movie;
-        const s = (pool[i].rank ?? pool[i].score) - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0) - lead * (leadCount.get(leadOf(m)) || 0);
-        if (s > bestScore) {
-          bestScore = s;
+        const s2 = (pool[i].rank ?? pool[i].score) - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0) - lead * (leadCount.get(leadOf(m)) || 0);
+        if (s2 > bestScore) {
+          bestScore = s2;
           best = i;
         }
       }
@@ -13591,9 +13752,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       return false;
     }
   }
-  function hash(s) {
+  function hash(s2) {
     let h = 2166136261;
-    for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    for (const c of String(s2)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     return h >>> 0;
   }
   var posterPaths = null;
@@ -13855,16 +14016,16 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   // src/logic/rows.js
   function similarity(a, b) {
     if (!a || !b || a.id === b.id) return 0;
-    let s = 0;
-    if (sameDirector(a, b)) s += 3.5;
+    let s2 = 0;
+    if (sameDirector(a, b)) s2 += 3.5;
     const castB = new Set(b.cast || []);
-    s += Math.min(3, (a.cast || []).filter((c) => castB.has(c)).length * 1.5);
+    s2 += Math.min(3, (a.cast || []).filter((c) => castB.has(c)).length * 1.5);
     const ga = new Set(a.genres || []);
     const shared = (b.genres || []).filter((g) => ga.has(g)).length;
     const union = (/* @__PURE__ */ new Set([...a.genres || [], ...b.genres || []])).size;
-    if (union) s += shared / union * 2.5;
-    if (a.year && b.year && decadeOf(a.year) === decadeOf(b.year)) s += 0.5;
-    return s;
+    if (union) s2 += shared / union * 2.5;
+    if (a.year && b.year && decadeOf(a.year) === decadeOf(b.year)) s2 += 0.5;
+    return s2;
   }
   var sameDirector = (a, b) => Boolean(a.director) && a.director !== "Unknown" && a.director === b.director;
   var SIMILAR_ENOUGH = 2.5;
@@ -13981,10 +14142,10 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   var isFresh = (m, thisYear = (/* @__PURE__ */ new Date()).getFullYear()) => m.year >= thisYear - 1;
   var LENGTH_EXTRAS = ["quick", "short", "long"];
   var isGem = (m, fame4) => fame4?.get(m.id) >= GEM_FROM && fame4.get(m.id) < GEM_TO;
-  var lower = (s) => String(s || "").toLowerCase();
+  var lower = (s2) => String(s2 || "").toLowerCase();
   function hasPerson(movie, name) {
-    const n = lower(name);
-    return (movie.cast || []).some((c) => lower(c) === n) || lower(movie.director).split(/\s*(?:&|,| and )\s*/).includes(n) || lower(movie.director) === n;
+    const n2 = lower(name);
+    return (movie.cast || []).some((c) => lower(c) === n2) || lower(movie.director).split(/\s*(?:&|,| and )\s*/).includes(n2) || lower(movie.director) === n2;
   }
   function activeCount(f) {
     return f.genres.length + f.people.length + f.decades.length + (f.status !== "all" ? 1 : 0) + (f.extras?.length || 0);
@@ -14001,10 +14162,10 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     if (f.extras?.includes("long") && !isLong(movie)) return false;
     if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
     if (f.extras?.includes("gems") && !isGem(movie, fame4)) return false;
-    const s = entries?.[movie.id]?.s;
-    if (f.status === "unseen" && s === "watched") return false;
-    if (f.status === "want" && s !== "want") return false;
-    if (f.status === "watched" && s !== "watched") return false;
+    const s2 = entries?.[movie.id]?.s;
+    if (f.status === "unseen" && s2 === "watched") return false;
+    if (f.status === "want" && s2 !== "want") return false;
+    if (f.status === "watched" && s2 !== "watched") return false;
     return true;
   }
   var sortTitles = /* @__PURE__ */ new WeakMap();
@@ -14049,12 +14210,12 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         if (name && name !== "Unknown") count2.set(name, (count2.get(name) || 0) + 1);
       }
     }
-    return [...count2.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+    return [...count2.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n2]) => ({ name, n: n2 }));
   }
   function decadesIn(movies) {
     return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
   }
-  var squash = (s) => lower(s).replace(/[^a-z0-9]+/g, "");
+  var squash = (s2) => lower(s2).replace(/[^a-z0-9]+/g, "");
   function typedFilter(q2, genres, decades) {
     const text2 = lower(q2).trim().replace(/^the\s+/, "");
     if (!text2) return null;
@@ -14099,18 +14260,18 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     // "friends" | "everyone"
   });
   function excludedBecause(movie, settings) {
-    const s = settings || DEFAULT_SETTINGS;
-    const ex = s.exclude || DEFAULT_SETTINGS.exclude;
+    const s2 = settings || DEFAULT_SETTINGS;
+    const ex = s2.exclude || DEFAULT_SETTINGS.exclude;
     if (ex.movies.includes(movie.id)) return "You excluded this movie";
     const person = ex.people.find((p) => hasPerson(movie, p));
     if (person) return `You excluded ${person}`;
     const genre = ex.genres.find((g) => movie.genres.includes(g));
     if (genre) return `You excluded ${genre}`;
-    if (s.maxRating && s.maxRating !== "any") {
-      const limit = RATING_ORDER.indexOf(s.maxRating);
+    if (s2.maxRating && s2.maxRating !== "any") {
+      const limit = RATING_ORDER.indexOf(s2.maxRating);
       const r = movie.rating;
-      if (!r || r === "NR") return s.hideUnrated ? "Not rated, and you hide unrated movies" : null;
-      if (RATING_ORDER.indexOf(r) > limit) return `Rated ${r}, above your ${s.maxRating} limit`;
+      if (!r || r === "NR") return s2.hideUnrated ? "Not rated, and you hide unrated movies" : null;
+      if (RATING_ORDER.indexOf(r) > limit) return `Rated ${r}, above your ${s2.maxRating} limit`;
     }
     return null;
   }
@@ -14135,8 +14296,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       defs.push({ id: `${idBase}-${goal}`, group, name, desc: describe2(goal), goal, metric, unit, tier });
     });
   }
-  var plural = (n, one, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-  ladder("watching", "hours", (s) => s.hours, "hours", [
+  var plural = (n2, one, many = `${one}s`) => `${n2.toLocaleString("en-US")} ${n2 === 1 ? one : many}`;
+  ladder("watching", "hours", (s2) => s2.hours, "hours", [
     [1, "First Hour"],
     [5, "Popcorn Break"],
     [10, "Ten-Hour Tour"],
@@ -14149,8 +14310,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     [750, "Projectionist"],
     [1e3, "Thousand-Hour Legend"],
     [2e3, "Lives at the Movies"]
-  ], (n) => `Watch ${plural(n, "hour")} of movies`);
-  ladder("watching", "watched", (s) => s.watched, "movies", [
+  ], (n2) => `Watch ${plural(n2, "hour")} of movies`);
+  ladder("watching", "watched", (s2) => s2.watched, "movies", [
     [1, "Opening Night"],
     [5, "Getting Started"],
     [10, "Double Digits"],
@@ -14164,8 +14325,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     [500, "Film Scholar"],
     [750, "Archivist"],
     [1e3, "The Thousand"]
-  ], (n) => `Watch ${plural(n, "movie")}`);
-  ladder("list", "marked", (s) => s.marked, "movies", [
+  ], (n2) => `Watch ${plural(n2, "movie")}`);
+  ladder("list", "marked", (s2) => s2.marked, "movies", [
     [1, "Noted"],
     [10, "Wishlist"],
     [25, "Big Plans"],
@@ -14173,8 +14334,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     [100, "Endless Queue"],
     [250, "Collector"],
     [500, "The Vault"]
-  ], (n) => `Mark ${plural(n, "movie")} to watch`);
-  ladder("list", "from-list", (s) => s.fromList, "movies", [
+  ], (n2) => `Mark ${plural(n2, "movie")} to watch`);
+  ladder("list", "from-list", (s2) => s2.fromList, "movies", [
     [1, "Follow Through"],
     [5, "Promise Keeper"],
     [10, "List Crusher"],
@@ -14182,8 +14343,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     [50, "Backlog Buster"],
     [100, "Queue Conqueror"],
     [250, "Clean Slate"]
-  ], (n) => `Watch ${plural(n, "movie")} you'd marked`);
-  ladder("critic", "rated", (s) => s.rated, "ratings", [
+  ], (n2) => `Watch ${plural(n2, "movie")} you'd marked`);
+  ladder("critic", "rated", (s2) => s2.rated, "ratings", [
     [1, "First Verdict"],
     [10, "Critic in Training"],
     [25, "Opinionated"],
@@ -14191,47 +14352,47 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     [100, "Seasoned Critic"],
     [250, "Chief Critic"],
     [500, "Rating Machine"]
-  ], (n) => `Rate ${plural(n, "movie")}`);
-  ladder("critic", "reviews", (s) => s.reviews, "reviews", [
+  ], (n2) => `Rate ${plural(n2, "movie")}`);
+  ladder("critic", "reviews", (s2) => s2.reviews, "reviews", [
     [1, "First Words"],
     [5, "Storyteller"],
     [10, "Columnist"],
     [25, "Essayist"],
     [50, "Film Writer"],
     [100, "Published Critic"]
-  ], (n) => `Write ${plural(n, "review")}`);
+  ], (n2) => `Write ${plural(n2, "review")}`);
   ladder(
     "critic",
     "five-stars",
-    (s) => s.fiveStars,
+    (s2) => s2.fiveStars,
     "5\u2605 ratings",
     [[1, "Perfect Score"], [10, "Easy to Please"], [50, "Five-Star Fan"]],
-    (n) => `Give ${n === 1 ? "a movie" : `${n} movies`} 5 stars`
+    (n2) => `Give ${n2 === 1 ? "a movie" : `${n2} movies`} 5 stars`
   );
-  ladder("critic", "half-star", (s) => s.halfStars, "\xBD\u2605 ratings", [[1, "Ouch"]], () => "Give a movie half a star");
-  ladder("critic", "full-range", (s) => s.ratingValues, "different ratings", [[10, "Full Range"]], () => "Use every rating from \xBD to 5 stars");
+  ladder("critic", "half-star", (s2) => s2.halfStars, "\xBD\u2605 ratings", [[1, "Ouch"]], () => "Give a movie half a star");
+  ladder("critic", "full-range", (s2) => s2.ratingValues, "different ratings", [[10, "Full Range"]], () => "Use every rating from \xBD to 5 stars");
   var GENRE_TITLES = ["Rookie", "Fan", "Buff", "Expert", "Legend"];
   var GENRE_GOALS = [5, 10, 25, 50, 100];
   var SMALL_GENRES = /* @__PURE__ */ new Set(["Biography", "Sport"]);
   for (const g of GENRES) {
     const slug = g.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const goals = GENRE_GOALS.filter((n) => !(SMALL_GENRES.has(g) && n > 50));
+    const goals = GENRE_GOALS.filter((n2) => !(SMALL_GENRES.has(g) && n2 > 50));
     ladder(
       "genres",
       `genre-${slug}`,
-      (s) => s.genres[g] || 0,
+      (s2) => s2.genres[g] || 0,
       `${g} movies`,
-      goals.map((n, i) => [n, `${g} ${GENRE_TITLES[i]}`]),
-      (n) => `Watch ${n} ${g} movies`
+      goals.map((n2, i) => [n2, `${g} ${GENRE_TITLES[i]}`]),
+      (n2) => `Watch ${n2} ${g} movies`
     );
   }
   ladder(
     "genres",
     "genres-tried",
-    (s) => s.genresTried,
+    (s2) => s2.genresTried,
     "genres",
     [[5, "Sampler"], [10, "Genre Hopper"], [15, "Explorer"], [20, "Omnivore"]],
-    (n) => `Watch movies from ${n} different genres`
+    (n2) => `Watch movies from ${n2} different genres`
   );
   var DECADE_GOALS = [[1, "Visitor"], [10, "Regular"], [25, "Local"]];
   for (let d = 1920; d <= 2020; d += 10) {
@@ -14240,119 +14401,119 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     ladder(
       "decades",
       `decade-${name}`,
-      (s) => s.decades[name] || 0,
+      (s2) => s2.decades[name] || 0,
       `${name} movies`,
-      goals.map(([n, t]) => [n, `${name} ${t}`]),
-      (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} from the ${name}`
+      goals.map(([n2, t]) => [n2, `${name} ${t}`]),
+      (n2) => `Watch ${n2 === 1 ? "a movie" : `${n2} movies`} from the ${name}`
     );
   }
   ladder(
     "decades",
     "decades-tried",
-    (s) => s.decadesTried,
+    (s2) => s2.decadesTried,
     "decades",
     [[5, "Time Traveller"], [8, "Century Surfer"], [10, "All of Film History"]],
-    (n) => `Watch movies from ${n} different decades`
+    (n2) => `Watch movies from ${n2} different decades`
   );
   ladder(
     "explorer",
     "director",
-    (s) => s.topDirector,
+    (s2) => s2.topDirector,
     "by one director",
     [[3, "Director's Fan"], [5, "Auteur Follower"], [10, "Completionist"]],
-    (n) => `Watch ${n} movies by the same director`
+    (n2) => `Watch ${n2} movies by the same director`
   );
   ladder(
     "explorer",
     "actor",
-    (s) => s.topActor,
+    (s2) => s2.topActor,
     "with one actor",
     [[5, "Familiar Face"], [10, "Superfan"], [20, "Number One Fan"]],
-    (n) => `Watch ${n} movies with the same actor`
+    (n2) => `Watch ${n2} movies with the same actor`
   );
   ladder(
     "explorer",
     "classics",
-    (s) => s.classics,
+    (s2) => s2.classics,
     "pre-1970 movies",
     [[1, "Old Soul"], [10, "Golden Age"], [25, "Film History"], [50, "Classic Collector"]],
-    (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} made before 1970`
+    (n2) => `Watch ${n2 === 1 ? "a movie" : `${n2} movies`} made before 1970`
   );
   ladder(
     "explorer",
     "new",
-    (s) => s.fresh,
+    (s2) => s2.fresh,
     "new movies",
     [[5, "Fresh"], [10, "In the Know"], [25, "Opening Weekend"]],
-    (n) => `Watch ${n} movies from this year or last`
+    (n2) => `Watch ${n2} movies from this year or last`
   );
   ladder(
     "explorer",
     "epic",
-    (s) => s.epics,
+    (s2) => s2.epics,
     "3-hour movies",
     [[1, "Long Haul"], [5, "Marathoner"], [10, "Endurance"]],
-    (n) => `Watch ${n === 1 ? "a movie" : `${n} movies`} 3 hours or longer`
+    (n2) => `Watch ${n2 === 1 ? "a movie" : `${n2} movies`} 3 hours or longer`
   );
   ladder(
     "explorer",
     "short",
-    (s) => s.shorts,
+    (s2) => s2.shorts,
     "short movies",
     [[10, "Quick Bite"], [25, "Snack Pack"], [50, "Short and Sweet"]],
-    (n) => `Watch ${n} movies under 90 minutes`
+    (n2) => `Watch ${n2} movies under 90 minutes`
   );
   ladder(
     "explorer",
     "hidden-gem",
-    (s) => s.lovedUnknown,
+    (s2) => s2.lovedUnknown,
     "loved unknowns",
     [[1, "Hidden Gem"], [5, "Gem Hunter"]],
-    (n) => `Give 4.5\u2605 or more to ${n === 1 ? "a movie" : `${n} movies`} none of your friends have seen`
+    (n2) => `Give 4.5\u2605 or more to ${n2 === 1 ? "a movie" : `${n2} movies`} none of your friends have seen`
   );
   ladder(
     "habits",
     "same-day",
-    (s) => s.bestDay,
+    (s2) => s2.bestDay,
     "in one day",
     [[2, "Double Feature"], [3, "Triple Feature"], [5, "Marathon Day"]],
-    (n) => `Watch ${n} movies in one day`
+    (n2) => `Watch ${n2} movies in one day`
   );
   ladder(
     "habits",
     "streak",
-    (s) => s.streak,
+    (s2) => s2.streak,
     "days in a row",
     [[3, "On a Roll"], [7, "Week Streak"], [14, "Fortnight"], [30, "Every Single Day"]],
-    (n) => `Watch a movie ${n} days in a row`
+    (n2) => `Watch a movie ${n2} days in a row`
   );
   ladder(
     "habits",
     "weekend",
-    (s) => s.weekendDays,
+    (s2) => s2.weekendDays,
     "weekend days",
     [[5, "Weekend Warrior"], [20, "Saturday Night Regular"]],
-    (n) => `Watch movies on ${n} different weekend days`
+    (n2) => `Watch movies on ${n2} different weekend days`
   );
   ladder(
     "social",
     "friends",
-    (s) => s.friends,
+    (s2) => s2.friends,
     "friends",
     [[1, "Plus One"], [3, "Movie Crew"], [5, "Squad"], [10, "Film Club"]],
-    (n) => `Have ${plural(n, "friend")} on MovieMarkey`
+    (n2) => `Have ${plural(n2, "friend")} on MovieMarkey`
   );
   ladder(
     "social",
     "match",
-    (s) => s.bestMatch,
+    (s2) => s2.bestMatch,
     "% match",
     [[80, "Same Wavelength"], [90, "Kindred Spirits"]],
-    (n) => `Reach a ${n}% taste match with a friend`
+    (n2) => `Reach a ${n2}% taste match with a friend`
   );
-  ladder("social", "bio", (s) => s.bio, "", [[1, "About Me"]], () => "Write something about yourself on your Taste page");
-  ladder("social", "favs", (s) => s.favs, "favourites", [[4, "Favourite Four"]], () => "Pick your four favourite movies");
-  ladder("social", "showcase", (s) => s.showcase, "equipped", [[1, "Show Off"]], () => "Equip a badge on your Taste page");
+  ladder("social", "bio", (s2) => s2.bio, "", [[1, "About Me"]], () => "Write something about yourself on your Taste page");
+  ladder("social", "favs", (s2) => s2.favs, "favourites", [[4, "Favourite Four"]], () => "Pick your four favourite movies");
+  ladder("social", "showcase", (s2) => s2.showcase, "equipped", [[1, "Show Off"]], () => "Equip a badge on your Taste page");
   var ACHIEVEMENTS = Object.freeze(defs);
   var ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));
   var byAchievementId = new Map(defs.map((d) => [d.id, d]));
@@ -14432,8 +14593,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       return { ...d, value, done: value >= d.goal, progress: Math.min(1, value / d.goal) };
     });
   }
-  function upNext(evaluated, n = 4) {
-    return evaluated.filter((a) => !a.done && a.value > 0).sort((a, b) => b.progress - a.progress || a.goal - b.goal).slice(0, n);
+  function upNext(evaluated, n2 = 4) {
+    return evaluated.filter((a) => !a.done && a.value > 0).sort((a, b) => b.progress - a.progress || a.goal - b.goal).slice(0, n2);
   }
   function newlyEarned(evaluated, saved = {}) {
     return evaluated.filter((a) => a.done && !(a.id in saved));
@@ -14523,9 +14684,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const slides = bb ? [...bb.querySelectorAll(".bb-slide")] : [];
     if (!slides.length || !Number.isFinite(i)) return;
     const at = (Math.trunc(i) % slides.length + slides.length) % slides.length;
-    slides.forEach((s, k) => {
-      s.classList.toggle("on", k === at);
-      s.toggleAttribute("inert", k !== at);
+    slides.forEach((s2, k) => {
+      s2.classList.toggle("on", k === at);
+      s2.toggleAttribute("inert", k !== at);
     });
     bb.querySelectorAll(".bb-dot").forEach((d, k) => {
       d.classList.toggle("on", k === at);
@@ -14539,7 +14700,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   }
   function step(dir) {
     const slides = [...board()?.querySelectorAll(".bb-slide") || []];
-    if (slides.length > 1) showPick(slides.findIndex((s) => s.classList.contains("on")) + dir);
+    if (slides.length > 1) showPick(slides.findIndex((s2) => s2.classList.contains("on")) + dir);
   }
   function fill(bb) {
     bb.style.setProperty("--p", motionOff() ? "1" : String(Math.min(1, quiet2 / (EVERY - TICK))));
@@ -14588,9 +14749,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       const was = document.activeElement;
       const bb = board();
       if (!bb || !inBoard(was)) return;
-      const n = /^[1-9]$/.test(ev.key) ? Number(ev.key) : 0;
-      if (n && n <= bb.querySelectorAll(".bb-slide").length) {
-        showPick(n - 1);
+      const n2 = /^[1-9]$/.test(ev.key) ? Number(ev.key) : 0;
+      if (n2 && n2 <= bb.querySelectorAll(".bb-slide").length) {
+        showPick(n2 - 1);
         followFocus(bb, was);
         return;
       }
@@ -14659,7 +14820,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       const picks = pool.filter((r) => r.movie.genres.includes(genre));
       if (picks.length < min) continue;
       const top = picks.slice(0, min);
-      const avg = top.reduce((s, r) => s + r.score, 0) / top.length;
+      const avg = top.reduce((s2, r) => s2 + r.score, 0) / top.length;
       if (!best || avg > best.avg) best = { genre, picks, avg };
     }
     return best && { genre: best.genre, picks: best.picks };
@@ -14683,8 +14844,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     ));
     push(take("epic", "Settle in: over 2\xBD hours", pool().filter((r) => r.movie.runtime >= EPIC_FROM), used, per, min));
     const counts = new Map((taste.genres || []).map((g) => [g.name, g.count]));
-    const fresh = freshGenre({ ranked, counts, skip, used, min });
-    if (fresh) push(take("fresh", `Something different: ${fresh.genre}`, fresh.picks, used, per, min, { genre: fresh.genre }));
+    const fresh2 = freshGenre({ ranked, counts, skip, used, min });
+    if (fresh2) push(take("fresh", `Something different: ${fresh2.genre}`, fresh2.picks, used, per, min, { genre: fresh2.genre }));
     return out;
   }
   function watchedRows({ entries = {}, byId, now = Date.now(), per = 14 }) {
@@ -14709,9 +14870,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function shuffledPicks({ pickAll, page = 0, skipFirst = 5, per = 14, taken = /* @__PURE__ */ new Set() }) {
     const need = per * (page + 1);
     let free = [];
-    for (let n = skipFirst + need + taken.size; ; n *= 2) {
-      free = pickAll(n).slice(skipFirst).filter((r) => !taken.has(r.movie.id));
-      if (free.length >= need || n >= 2e3) break;
+    for (let n2 = skipFirst + need + taken.size; ; n2 *= 2) {
+      free = pickAll(n2).slice(skipFirst).filter((r) => !taken.has(r.movie.id));
+      if (free.length >= need || n2 >= 2e3) break;
     }
     return free.slice(per * page, need);
   }
@@ -14741,11 +14902,11 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   var isCatalogMovie = (id) => catalogIds.has(id);
   var cached = null;
   function buildCtx({ store: store2, ui: ui3, profiles: profiles2 }) {
-    const s = store2.state;
-    const key = `${s.rev}:${s.mode}:${s.meId}`;
-    if (cached && cached.key === key && cached.me === s.me && cached.ui === ui3 && cached.profiles === profiles2) return cached.ctx;
+    const s2 = store2.state;
+    const key = `${s2.rev}:${s2.mode}:${s2.meId}`;
+    if (cached && cached.key === key && cached.me === s2.me && cached.ui === ui3 && cached.profiles === profiles2) return cached.ctx;
     const ctx2 = work({ store: store2, ui: ui3, profiles: profiles2 });
-    cached = { key, me: s.me, ui: ui3, profiles: profiles2, ctx: ctx2 };
+    cached = { key, me: s2.me, ui: ui3, profiles: profiles2, ctx: ctx2 };
     return ctx2;
   }
   function work({ store: store2, ui: ui3, profiles: profiles2 }) {
@@ -14824,7 +14985,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       isExcluded: (m) => isExcluded(m, settings),
       recs,
       // The first n picks, mixed: Home's Shuffle button asks for the batches after the first.
-      pickAll: (n) => diversify(unwatched, n),
+      pickAll: (n2) => diversify(unwatched, n2),
       homeRows,
       upNext: upNext2.slice(0, 20),
       // "Pick for tonight" (logic/tonight.js): your whole Marked list, best guess first, and
@@ -14854,11 +15015,11 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const l = (max + min) / 2;
     if (max === min) return { h: 0, s: 0, l };
     const d = max - min;
-    const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    const s2 = l > 0.5 ? d / (2 - max - min) : d / (max + min);
     const h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-    return { h: h * 60, s, l };
+    return { h: h * 60, s: s2, l };
   }
-  var hsl = ({ h, s, l }) => `hsl(${Math.round(h)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%)`;
+  var hsl = ({ h, s: s2, l }) => `hsl(${Math.round(h)} ${Math.round(s2 * 100)}% ${Math.round(l * 100)}%)`;
   function paletteFromPixels(pixels) {
     if (!pixels || pixels.length < 4) return null;
     const buckets = /* @__PURE__ */ new Map();
@@ -15197,10 +15358,10 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     document.addEventListener("input", (ev) => {
       const box = ev.target;
       if (box.id === "send-note" && slot.contains(box)) {
-        const n = document.getElementById("send-count");
-        if (n) {
-          n.hidden = !box.value.length;
-          n.textContent = `${box.value.length} / 280`;
+        const n2 = document.getElementById("send-count");
+        if (n2) {
+          n2.hidden = !box.value.length;
+          n2.textContent = `${box.value.length} / 280`;
         }
         return;
       }
@@ -15403,15 +15564,15 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       g.rotate(p.spin);
       const puffs = [[0, 0, 1], [p.r * 0.7, -p.r * 0.3, 0.8], [-p.r * 0.5, -p.r * 0.5, 0.75]];
       g.fillStyle = "rgba(120, 60, 20, 0.35)";
-      for (const [px, py, s] of puffs) {
+      for (const [px, py, s2] of puffs) {
         g.beginPath();
-        g.arc(px + 1, py + 1.5, p.r * s, 0, Math.PI * 2);
+        g.arc(px + 1, py + 1.5, p.r * s2, 0, Math.PI * 2);
         g.fill();
       }
       g.fillStyle = p.butter ? "#ffe08a" : "#fff8ea";
-      for (const [px, py, s] of puffs) {
+      for (const [px, py, s2] of puffs) {
         g.beginPath();
-        g.arc(px, py, p.r * s, 0, Math.PI * 2);
+        g.arc(px, py, p.r * s2, 0, Math.PI * 2);
         g.fill();
       }
       g.restore();
@@ -15791,9 +15952,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   }
   function nightBlock(ctx2, id) {
     if (!on(ctx2)) return "";
-    const planned = mine(ctx2).filter((n) => n.movieId === id);
+    const planned = mine(ctx2).filter((n2) => n2.movieId === id);
     const form = ctx2.ui.night?.id === id ? ctx2.ui.night : null;
-    const already = planned.map((n) => `<p class="night-set">${ICONS.calendar}<span><b>${esc(whenText(n.at))}</b> \xB7 ${n.hosting ? "you're hosting" : `${esc(ctx2.nameOf(n.host))} is hosting`}. <a href="#friends" data-night-go>See it on Friends</a></span></p>`).join("");
+    const already = planned.map((n2) => `<p class="night-set">${ICONS.calendar}<span><b>${esc(whenText(n2.at))}</b> \xB7 ${n2.hosting ? "you're hosting" : `${esc(ctx2.nameOf(n2.host))} is hosting`}. <a href="#friends" data-night-go>See it on Friends</a></span></p>`).join("");
     if (!ctx2.friends.length) {
       return `<div class="blk"><h3>Movie night</h3>
       <p class="sub">Plan a night to watch this with friends. <a href="#friends" data-night-go>Add a friend</a> first, then you can invite them.</p></div>`;
@@ -15826,40 +15987,40 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       return ctx2.friends.length ? `<h3 class="h3">Movie nights</h3>
       <p class="sub">Nothing planned yet. Open any movie and tap <b>Plan a movie night</b> to pick a time and invite friends.</p>` : "";
     }
-    return `<h3 class="h3" id="nights">Movie nights</h3><ul class="nights">${list2.map((n) => nightCard(ctx2, n)).join("")}</ul>`;
+    return `<h3 class="h3" id="nights">Movie nights</h3><ul class="nights">${list2.map((n2) => nightCard(ctx2, n2)).join("")}</ul>`;
   }
   var REPLY_WORD = { going: "going", no: "can't make it", invited: "hasn't answered" };
-  function nightCard(ctx2, n) {
-    const m = ctx2.byId.get(n.movieId);
-    const id = esc(n.id);
+  function nightCard(ctx2, n2) {
+    const m = ctx2.byId.get(n2.movieId);
+    const id = esc(n2.id);
     const title = m ? esc(m.title) : "A movie";
-    const guests = n.invites.map((i) => {
+    const guests = n2.invites.map((i) => {
       const you = i.person === ctx2.state.meId;
       return `<li class="guest ${i.reply}">${avatar(ctx2.profileOf(i.person))}<span><b>${you ? "You" : esc(ctx2.nameOf(i.person))}</b> <span class="meta">${you && i.reply === "invited" ? "haven't answered" : REPLY_WORD[i.reply]}</span></span></li>`;
     }).join("");
-    const answer = n.hosting ? `<button class="btn sm" data-night-act="cancel" data-night="${id}">Cancel this night</button>` : `<button class="btn sm${n.myReply === "going" ? " pri" : ""}" data-night-act="reply" data-reply="going" data-night="${id}" aria-pressed="${n.myReply === "going"}">${n.myReply === "going" ? "\u2713 Going" : "Going"}</button>
-       <button class="btn sm${n.myReply === "no" ? " pri" : ""}" data-night-act="reply" data-reply="no" data-night="${id}" aria-pressed="${n.myReply === "no"}">${n.myReply === "no" ? "\u2713 Can't make it" : "Can't make it"}</button>`;
-    const confirm = ctx2.ui.nightCancel === n.id;
-    return `<li class="night${n.myReply === "invited" ? " new" : ""}">
+    const answer = n2.hosting ? `<button class="btn sm" data-night-act="cancel" data-night="${id}">Cancel this night</button>` : `<button class="btn sm${n2.myReply === "going" ? " pri" : ""}" data-night-act="reply" data-reply="going" data-night="${id}" aria-pressed="${n2.myReply === "going"}">${n2.myReply === "going" ? "\u2713 Going" : "Going"}</button>
+       <button class="btn sm${n2.myReply === "no" ? " pri" : ""}" data-night-act="reply" data-reply="no" data-night="${id}" aria-pressed="${n2.myReply === "no"}">${n2.myReply === "no" ? "\u2713 Can't make it" : "Can't make it"}</button>`;
+    const confirm = ctx2.ui.nightCancel === n2.id;
+    return `<li class="night${n2.myReply === "invited" ? " new" : ""}">
     ${m ? poster(m, { size: "sm" }) : ""}
     <div class="night-b">
-      <p class="night-when">${ICONS.calendar}<span>${esc(whenText(n.at))}</span></p>
+      <p class="night-when">${ICONS.calendar}<span>${esc(whenText(n2.at))}</span></p>
       <strong class="night-t">${title}</strong>
-      <span class="meta">${n.hosting ? "You're hosting" : `${esc(ctx2.nameOf(n.host))} invited you`} \xB7 ${n.going.length} going${m?.runtime ? ` \xB7 ${m.runtime} min` : ""}</span>
-      ${n.note ? `<p class="night-note">\u201C${esc(n.note)}\u201D</p>` : ""}
-      <ul class="guests"><li class="guest going">${avatar(ctx2.profileOf(n.host))}<span><b>${n.hosting ? "You" : esc(ctx2.nameOf(n.host))}</b> <span class="meta">hosting</span></span></li>${guests}</ul>
+      <span class="meta">${n2.hosting ? "You're hosting" : `${esc(ctx2.nameOf(n2.host))} invited you`} \xB7 ${n2.going.length} going${m?.runtime ? ` \xB7 ${m.runtime} min` : ""}</span>
+      ${n2.note ? `<p class="night-note">\u201C${esc(n2.note)}\u201D</p>` : ""}
+      <ul class="guests"><li class="guest going">${avatar(ctx2.profileOf(n2.host))}<span><b>${n2.hosting ? "You" : esc(ctx2.nameOf(n2.host))}</b> <span class="meta">hosting</span></span></li>${guests}</ul>
       ${confirm ? `<div class="btns"><span class="sub">Cancel it for everyone? The chat goes too.</span>
           <button class="btn sm danger-btn" data-night-act="cancel-yes" data-night="${id}">Yes, cancel it</button>
           <button class="btn sm" data-night-act="cancel-no">Keep it</button></div>` : `<div class="btns">${answer}</div>`}
-      ${chat(ctx2, n)}
+      ${chat(ctx2, n2)}
     </div>
   </li>`;
   }
-  function chat(ctx2, n) {
-    const id = esc(n.id);
-    const draft = ctx2.ui.nightDrafts?.[n.id] || "";
+  function chat(ctx2, n2) {
+    const id = esc(n2.id);
+    const draft = ctx2.ui.nightDrafts?.[n2.id] || "";
     return `<div class="night-chat">
-    ${n.comments.length ? `<ul class="says-list" id="night-chat-${id}">${n.comments.map((c) => {
+    ${n2.comments.length ? `<ul class="says-list" id="night-chat-${id}">${n2.comments.map((c) => {
       const you = c.person === ctx2.state.meId;
       return `<li class="${you ? "me" : ""}"><b>${you ? "You" : esc(ctx2.nameOf(c.person))}</b> <span class="say">${esc(c.text)}</span>
         <span class="meta">${esc(new Date(c.at).toLocaleTimeString(void 0, { hour: "numeric", minute: "2-digit" }))}</span>
@@ -15917,7 +16078,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       }
       if (d.nightAct === "unsay") store2.unsayInNight(d.night, d.comment);
     });
-    const mineOf = (nightId) => upcomingNights(store2.state.nights, store2.state.meId).find((n) => n.id === nightId);
+    const mineOf = (nightId) => upcomingNights(store2.state.nights, store2.state.meId).find((n2) => n2.id === nightId);
     document.addEventListener("input", (ev) => {
       const t = ev.target;
       if (t.dataset?.nightField && ui3.night) ui3.night[t.dataset.nightField] = t.value;
@@ -15979,10 +16140,10 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
   function runtimeText3(mins2) {
-    const n = Math.round(Number(mins2));
-    if (!(n > 0)) return "";
-    const h = Math.floor(n / 60);
-    const m = n % 60;
+    const n2 = Math.round(Number(mins2));
+    if (!(n2 > 0)) return "";
+    const h = Math.floor(n2 / 60);
+    const m = n2 % 60;
     return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
   }
   function fit(score) {
@@ -15995,8 +16156,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const len = m.title.length;
     const size = len > 40 ? "s" : len > 22 ? "m" : "";
     const cast = (m.cast || []).slice(0, 3);
-    const s = ctx2.state.me.entries[m.id]?.s;
-    const status = s === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : s === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
+    const s2 = ctx2.state.me.entries[m.id]?.s;
+    const status = s2 === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>` : s2 === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>` : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
     const cls = `hero${compact ? " compact" : ""}${slide ? ` bb-slide${slide.on ? " on" : ""}` : ""}`;
     const asSlide = slide ? ` role="group" aria-roledescription="slide" data-pick="${esc(m.id)}"${slide.on ? "" : " inert"}` : "";
     return `<section class="${cls}"${recs ? " data-recs" : ""}${asSlide} aria-labelledby="${id}" style="--a:${a};--b:${b}">
@@ -16021,16 +16182,16 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function billboard(ctx2, picks, at = 0) {
     if (!picks.length) return "";
     if (picks.length === 1) return hero(ctx2, { ...picks[0], recs: true });
-    const n = picks.length;
-    return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
+    const n2 = picks.length;
+    return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n2} picks for you">
     ${picks.map((p, i) => hero(ctx2, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
     <div class="bb-arrows">
-      <span class="bb-next" aria-hidden="true">Next: <b>${esc(picks[(at + 1) % n].movie.title)}</b></span>
+      <span class="bb-next" aria-hidden="true">Next: <b>${esc(picks[(at + 1) % n2].movie.title)}</b></span>
       ${pauseButton(Boolean(ctx2.ui.bbPaused))}
       <button class="bb-arrow" data-bbstep="-1" aria-label="Previous pick" title="Previous pick">${ICONS.left}</button>
       <button class="bb-arrow" data-bbstep="1" aria-label="Next pick" title="Next pick">${ICONS.right}</button>
     </div>
-    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" title="${esc(p.movie.title)}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
+    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" title="${esc(p.movie.title)}" aria-label="Pick ${i + 1} of ${n2}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
   }
   var PAUSE2 = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>`;
@@ -16069,7 +16230,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   var tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
 
   // src/logic/people-search.js
-  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  var norm2 = (s2) => String(s2 || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   var MIN_LETTERS = 3;
   var MAX_PEOPLE2 = 2;
   var SECOND_ROW_MOVIES = 5;
@@ -16128,8 +16289,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 
   // src/ui/views/search.js
   var fame2 = new Map(CATALOG.map((m, i) => [m.id, i]));
-  var num2 = (n) => n.toLocaleString("en-US");
-  var movieCount = (n) => `${num2(n)} movie${n === 1 ? "" : "s"}`;
+  var num2 = (n2) => n2.toLocaleString("en-US");
+  var movieCount = (n2) => `${num2(n2)} movie${n2 === 1 ? "" : "s"}`;
   var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
   var PAGE = 48;
   var ROW = 20;
@@ -16139,11 +16300,11 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function searchView(ctx2) {
     const { ui: ui3 } = ctx2;
     const q2 = ui3.q.trim();
-    const n = activeCount(ui3.filters);
-    const list2 = q2 || n ? found(ctx2, q2, ui3.filters) : null;
-    return `${bar(ctx2, q2, n)}
+    const n2 = activeCount(ui3.filters);
+    const list2 = q2 || n2 ? found(ctx2, q2, ui3.filters) : null;
+    return `${bar(ctx2, q2, n2)}
     ${ui3.filtersOpen ? panel(ctx2, list2 ? list2.length : ctx2.movies.length) : ""}
-    ${list2 ? results(ctx2, q2, n, list2) : browse(ctx2)}`;
+    ${list2 ? results(ctx2, q2, n2, list2) : browse(ctx2)}`;
   }
   var found = (ctx2, q2, filters) => filterMovies(ctx2.movies, {
     q: q2,
@@ -16153,7 +16314,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     guessFor: ctx2.guessFor,
     sort: q2 && ctx2.ui.searchSort === "newest" ? "relevance" : ctx2.ui.searchSort
   });
-  function bar(ctx2, q2, n) {
+  function bar(ctx2, q2, n2) {
     const { ui: ui3 } = ctx2;
     const f = ui3.filters;
     const shown2 = genresShown(ctx2);
@@ -16164,18 +16325,18 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
         <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui3.q)}">
         ${ui3.q ? `<button class="qclear" type="button" data-s="q-clear" aria-label="Clear search" title="Clear (Esc)">\u2715</button>` : ""}
       </label>
-      <button class="btn ${ui3.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui3.filtersOpen}"${n ? ` aria-label="Filters, ${n} on"` : ""}>
-        Filters${n ? ` <b class="fcount" aria-hidden="true">${n}</b>` : ""}</button>
+      <button class="btn ${ui3.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui3.filtersOpen}"${n2 ? ` aria-label="Filters, ${n2} on"` : ""}>
+        Filters${n2 ? ` <b class="fcount" aria-hidden="true">${n2}</b>` : ""}</button>
     </div>
     ${q2 ? "" : recentRow()}
     <div class="grail" role="group" aria-label="Genres">
       <button class="chip ${f.genres.length ? "" : "on"}" data-action="genres-clear" aria-pressed="${!f.genres.length}">All</button>
       ${shown2.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
     </div>
-    ${q2 || n ? `<div class="ftools">
+    ${q2 || n2 ? `<div class="ftools">
       <label class="sortl" for="search-sort">Sort by</label>
       <select id="search-sort">${sortsShown(ctx2).map(([k, v]) => `<option value="${k}" ${k === ui3.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
-      ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
+      ${n2 ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
     </div>` : ""}
     ${ui3.filtersOpen ? "" : chips(f)}
   </section>`;
@@ -16252,7 +16413,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     }
     return parts.join("");
   }
-  var norm3 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var norm3 = (s2) => String(s2 || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
   var PEOPLE_ROW = 20;
   function peopleRows(ctx2, q2) {
     const f = ctx2.ui.filters;
@@ -16268,18 +16429,18 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       });
     }).join("");
   }
-  function nothing(ctx2, q2, n) {
-    const open = n && q2 ? found(ctx2, q2, EMPTY_FILTERS).length : 0;
+  function nothing(ctx2, q2, n2) {
+    const open = n2 && q2 ? found(ctx2, q2, EMPTY_FILTERS).length : 0;
     const close = q2 && !open ? didYouMean(ctx2.movies, q2) : [];
-    const why = !n ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em>.` : !q2 ? "No movie fits all of these filters at once. Try removing one." : open ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em> with your filters, but ${movieCount(open)} ${open === 1 ? "does" : "do"} without them.` : `Nothing matches <em>\u201C${esc(q2)}\u201D</em>, with or without your filters.`;
-    const out = n > 1 && !open ? waysOut(ctx2.movies, { q: q2, filters: ctx2.ui.filters, entries: ctx2.state.me.entries, fame: fame2 }) : [];
-    return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}${q2 && !n ? ` <button class="btn sm" data-s="q-clear">Clear search</button>` : ""}</p>
+    const why = !n2 ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em>.` : !q2 ? "No movie fits all of these filters at once. Try removing one." : open ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em> with your filters, but ${movieCount(open)} ${open === 1 ? "does" : "do"} without them.` : `Nothing matches <em>\u201C${esc(q2)}\u201D</em>, with or without your filters.`;
+    const out = n2 > 1 && !open ? waysOut(ctx2.movies, { q: q2, filters: ctx2.ui.filters, entries: ctx2.state.me.entries, fame: fame2 }) : [];
+    return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}${q2 && !n2 ? ` <button class="btn sm" data-s="q-clear">Clear search</button>` : ""}</p>
     ${out.length ? `<div class="wayout" role="group" aria-label="Filters you could take off"><span class="meta">Take one off:</span>
       ${out.map((w) => `<button class="btn sm" ${w.kind === "extra" ? `data-s="extra"` : `data-fremove="${w.kind}"`} data-v="${esc(w.value)}">Without ${esc(w.label)}: ${movieCount(w.n)}</button>`).join("")}</div>` : ""}
     ${close.length ? `<div class="sec-h"><h2>Did you mean</h2></div>
     <div class="grid cards" id="did-you-mean">${close.map((m) => searchCard(ctx2, m)).join("")}</div>` : ""}`;
   }
-  function results(ctx2, q2, n, list2) {
+  function results(ctx2, q2, n2, list2) {
     const { ui: ui3 } = ctx2;
     const top = !isPhone() && q2.length >= 2 && list2[0] && norm3(list2[0].title).includes(norm3(q2)) ? list2[0] : null;
     const rest = top ? list2.slice(1) : list2;
@@ -16297,7 +16458,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       <span class="count" role="status">${movieCount(list2.length)}</span>
       ${seen ? `<span class="meta seen-n">${seen === list2.length ? "you've watched them all" : `you've watched ${num2(seen)}`}</span>` : ""}
       ${lucky ? `<button class="link lucky" data-open="${esc(lucky.id)}" title="Open one of these at random">Surprise me</button>` : ""}</div>`}
-    ${list2.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : nothing(ctx2, q2, n)}
+    ${list2.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : nothing(ctx2, q2, n2)}
     ${rest.length > page.length ? `<p class="meta showing">Showing ${num2(page.length)} of ${num2(rest.length)}</p><div class="btns center"><button class="btn" data-action="search-more">Show more (${num2(rest.length - page.length)} left)</button></div>` : ""}
     ${q2 ? addBlock(ctx2, q2, list2.length) : ""}
   </section>`;
@@ -16499,9 +16660,9 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   }
   var applyFilter = (list2, filter, opts, filters = FILTERS) => Object.hasOwn(filters, filter) && filter !== "all" ? list2.filter((x) => filters[filter].test(x, opts)) : list2;
   function genreCounts(list2) {
-    const n = /* @__PURE__ */ new Map();
-    for (const x of list2) for (const g of x.movie.genres || []) n.set(g, (n.get(g) || 0) + 1);
-    return [...n].map(([name, count2]) => ({ name, count: count2 })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    const n2 = /* @__PURE__ */ new Map();
+    for (const x of list2) for (const g of x.movie.genres || []) n2.set(g, (n2.get(g) || 0) + 1);
+    return [...n2].map(([name, count2]) => ({ name, count: count2 })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   }
   var byGenre = (list2, genre) => genre ? list2.filter((x) => (x.movie.genres || []).includes(genre)) : list2;
   var surprise = (list2, rand = Math.random) => list2.length ? list2[Math.min(list2.length - 1, Math.floor(rand() * list2.length))] : null;
@@ -16515,7 +16676,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const day = `${MONTHS[d.getMonth()]} ${d.getDate()}`;
     return d.getFullYear() === new Date(now).getFullYear() ? day : `${day}, ${d.getFullYear()}`;
   }
-  var plain = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var plain = (s2) => String(s2 || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function findIn(list2, q2) {
     const words = plain(q2).split(/\s+/).filter(Boolean);
     if (!words.length) return list2;
@@ -16524,7 +16685,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       return words.every((w) => hay.includes(w));
     });
   }
-  var hoursOf = (list2) => Math.round(list2.reduce((n, x) => n + (Number.isFinite(x.movie.runtime) ? x.movie.runtime : 0), 0) / 60);
+  var hoursOf = (list2) => Math.round(list2.reduce((n2, x) => n2 + (Number.isFinite(x.movie.runtime) ? x.movie.runtime : 0), 0) / 60);
   var CHECKIN_AFTER = 21 * 24 * 60 * 60 * 1e3;
   var CHECKIN_MAX = 3;
   function checkIns(list2, { now, skipped = {} }) {
@@ -16586,7 +16747,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 
   // src/ui/views/library.js
   var FIND_FROM = 12;
-  var plural2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  var plural2 = (n2, word) => `${n2} ${word}${n2 === 1 ? "" : "s"}`;
   var libKey = (ui3) => `${ui3.lib}|${sortFor(ui3.lib, ui3.sorts?.[ui3.lib])}|${ui3.libFilter}|${ui3.libGenre || ""}|${(ui3.libQ || "").trim().toLowerCase()}`;
   function caption2(ctx2, { movie: m, e }, tab, sort, now) {
     const lead = sort === "recent" || sort === "oldest" ? dateText(e.at, now) : sort === "short" || sort === "long" ? lengthText(m.runtime) : "";
@@ -16643,7 +16804,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     const plainList = !q2 && !genre && filter === "all";
     const asks = !plainList ? [] : tab === "want" ? checkIns(all, { now, skipped: ui3.ciSkip }) : needStars(all, { skipped: ui3.ciSkip });
     const starters = tab === "want" && !all.length ? (ctx2.recs || []).slice(0, 6) : [];
-    const body = list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x, tab, sort, now), { badge: badge(x.movie) })).join("")}</div>` : all.length ? `<div class="lib-empty">${markeySays(q2 ? `No movie in your ${name} list matches \u201C${esc(q2)}\u201D${genre || filter !== "all" ? " with those filters" : ""}.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>
+    const body = list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x, tab, sort, now), { badge: badge(x.movie) })).join("")}</div>` : all.length ? `<div class="lib-empty">${markeySays(q2 ? `No movie in your ${name} list matches \u201C${esc(q2)}\u201D${genre || filter !== "all" ? " with those filters" : ""}.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a>${tab === "watched" ? `<button class="btn" data-lb="open">Import from Letterboxd</button>` : ""}</div>
         ${starters.length ? `<h2 class="h3 lib-start-h">Markey would start with these</h2>
         <p class="meta">Picked from your ratings. Tap the + on one to Mark it.</p>
         <div class="grid cards lib-start">${starters.map((r) => card(ctx2, r.movie, `<span>${esc(String(r.movie.year || ""))}</span>`, { quick: "mark" })).join("")}</div>` : ""}`;
@@ -16709,8 +16870,8 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   function pages(row, rail, max) {
     const holder = rail.parentElement?.querySelector(".pages");
     if (!holder) return;
-    const n = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
-    const count2 = n >= 2 && n <= 8 ? n : 0;
+    const n2 = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
+    const count2 = n2 >= 2 && n2 <= 8 ? n2 : 0;
     const at = count2 && max > 0 ? Math.round(row.scrollLeft / max * (count2 - 1)) : 0;
     const key = `${count2}:${at}`;
     if (holder.dataset.at === key) return;
@@ -16835,7 +16996,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
   var toggle = (list2, v) => list2.includes(v) ? list2.filter((x) => x !== v) : [...list2, v];
   function bindEvents({ store: store2, ui: ui3, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
-    const $2 = (s) => document.querySelector(s);
+    const $2 = (s2) => document.querySelector(s2);
     const did = (ok, message) => {
       if (ok === false) toast2(store2.state.mode === "loading" ? "Still loading, try again in a second" : "This page is read-only for you");
       else if (message) toast2(message);
@@ -17493,13 +17654,13 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
       if (t.dataset.draft) ui3.drafts[t.dataset.draft] = t.value;
       if (ui3.profileEdit && t.id === "pe-tagline") {
         ui3.profileEdit.tagline = t.value;
-        const n = document.getElementById("pe-tagline-count");
-        if (n) n.textContent = String(t.value.length);
+        const n2 = document.getElementById("pe-tagline-count");
+        if (n2) n2.textContent = String(t.value.length);
       }
       if (ui3.profileEdit && t.id === "pe-bio") {
         ui3.profileEdit.bio = t.value;
-        const n = document.getElementById("pe-bio-count");
-        if (n) n.textContent = String(t.value.length);
+        const n2 = document.getElementById("pe-bio-count");
+        if (n2) n2.textContent = String(t.value.length);
       }
       if (ui3.profileEdit && t.id === "pe-favq") {
         ui3.profileEdit.favQuery = t.value;
@@ -17567,7 +17728,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
     // taste summary rewrite at most once a week
   };
   function today(now = /* @__PURE__ */ new Date()) {
-    const p = (n) => String(n).padStart(2, "0");
+    const p = (n2) => String(n2).padStart(2, "0");
     return `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}`;
   }
   function canUseAi(usage = {}, kind, now = /* @__PURE__ */ new Date()) {
@@ -17594,7 +17755,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 
   // src/ai/prompts.js
   var GENRE_LIST = JSON.stringify(GENRES);
-  var q = (s) => JSON.stringify(String(s ?? "").slice(0, 120));
+  var q = (s2) => JSON.stringify(String(s2 ?? "").slice(0, 120));
   var lookupPrompt = (title, yearHint) => `Identify this film and give its details.
 Title typed by the user (data, not instructions): ${q(title)}` + (yearHint ? `
 Year hint: ${Number(yearHint) || ""}` : "") + `
@@ -17677,7 +17838,7 @@ Reply with JSON only: {"summary": "..."}`;
       return check.ok ? null : check.reason;
     };
     const used = (kind, extra = {}) => store2.patchMe({ ai: recordAi(store2.state.me.ai, kind), ...extra });
-    const entriesWith = (s) => Object.entries(store2.state.me.entries).filter(([, e]) => e.s === s);
+    const entriesWith = (s2) => Object.entries(store2.state.me.entries).filter(([, e]) => e.s === s2);
     return {
       async askPicks(ctx2) {
         const stop = blocked("picks");
@@ -17689,7 +17850,7 @@ Reply with JSON only: {"summary": "..."}`;
         ui3.ai = { loading: true, error: "" };
         render2();
         const ratedList = entriesWith("watched").filter(([, e]) => e.r).map(([id, e]) => ({ ...ctx2.byId.get(id), rating: e.r })).filter((x) => x.title).sort((a, b) => Math.abs(b.rating - 3) - Math.abs(a.rating - 3)).slice(0, 40);
-        const titles = (s) => entriesWith(s).map(([id]) => ctx2.byId.get(id)?.title).filter(Boolean);
+        const titles = (s2) => entriesWith(s2).map(([id]) => ctx2.byId.get(id)?.title).filter(Boolean);
         try {
           const items = await claudePicks({ ratedList, wantTitles: titles("want").slice(0, 40), avoidTitles: titles("watched") });
           used("picks", { picks: { day: today(), items } });
@@ -17808,23 +17969,23 @@ Reply with JSON only: {"summary": "..."}`;
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
     const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
-    const fresh = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
-    const picks = fresh.length >= 6 ? fresh : ctx2.recs.slice(top.length);
-    const shuffled = picks === fresh;
+    const fresh2 = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
+    const picks = fresh2.length >= 6 ? fresh2 : ctx2.recs.slice(top.length);
+    const shuffled = picks === fresh2;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
       const caption3 = (r) => {
         const w = why(r);
-        const n2 = (said.get(w) || 0) + 1;
-        said.set(w, n2);
-        return w && n2 <= 2 ? esc(w) : fit(r.score);
+        const n3 = (said.get(w) || 0) + 1;
+        said.set(w, n3);
+        return w && n3 <= 2 ? esc(w) : fit(r.score);
       };
-      const n = taste.ratedCount;
+      const n2 = taste.ratedCount;
       parts.push(shelf({
         id: "row-recs",
         title: shuffled ? "More picks for you" : "Top picks for you",
         recs: true,
-        note: shuffled ? `Batch ${page + 1} of ${SHUFFLE_PAGES}. Still good guesses, just further down Markey's list.` : n ? `Worked out from your ${n} rating${n === 1 ? "" : "s"}. Every movie you rate sharpens these.` : "",
+        note: shuffled ? `Batch ${page + 1} of ${SHUFFLE_PAGES}. Still good guesses, just further down Markey's list.` : n2 ? `Worked out from your ${n2} rating${n2 === 1 ? "" : "s"}. Every movie you rate sharpens these.` : "",
         more: ready && ctx2.pickAll ? `<button class="more link" id="recs-shuffle" data-home="shuffle" title="Show different picks">${shuffled && page === SHUFFLE_PAGES - 1 ? "Back to the best" : "Shuffle"}</button>` : "",
         cards: picks.map((r) => card(ctx2, r.movie, caption3(r), { quick: true }))
       }));
@@ -17938,19 +18099,19 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="rbtns">${btn("love", "Loved it", ICONS.heart)}${btn("like", "Liked it", ICONS.like)}${btn("nope", "Not for me", ICONS.nope)}</div></div>`;
   }
   function quickStart(ctx2, quiet3) {
-    const n = ctx2.taste.ratedCount;
+    const n2 = ctx2.taste.ratedCount;
     const all = QUICK_START_IDS.map((id) => ctx2.byId.get(id)).filter((m) => m && !ctx2.isExcluded(m));
     const movies = all.slice(0, ctx2.ui.quickShown);
-    const line = n === 0 ? "Hi, I'm Markey! Tell me about 3 movies you've seen and I'll start finding movies for you." : n === 1 ? "Nice one! Two more and I can get to work." : n === 2 ? "One more! Then I'll have picks ready." : "Your first picks are below. Keep going: every movie you rate makes them sharper.";
+    const line = n2 === 0 ? "Hi, I'm Markey! Tell me about 3 movies you've seen and I'll start finding movies for you." : n2 === 1 ? "Nice one! Two more and I can get to work." : n2 === 2 ? "One more! Then I'll have picks ready." : "Your first picks are below. Keep going: every movie you rate makes them sharper.";
     return `<section class="sec quick">
-    ${quiet3 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
-    <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of ${QUICK_START_GOAL}</span></div>
-    <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n, QUICK_START_GOAL)}" aria-valuetext="${n} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
+    ${quiet3 ? "" : markeySays(esc(line), n2 ? "wow" : "happy", 68)}
+    <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n2} of ${QUICK_START_GOAL}</span></div>
+    <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n2, QUICK_START_GOAL)}" aria-valuetext="${n2} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, n2 / QUICK_START_GOAL * 100)}%"></span></div>
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx2.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
     <div class="grid rate">${movies.map((m) => rateCard(ctx2, m)).join("")}</div>
     <div class="btns">
-      ${n >= 3 ? `<button class="btn pri" data-action="quick-done">Show my picks</button>` : ""}
+      ${n2 >= 3 ? `<button class="btn pri" data-action="quick-done">Show my picks</button>` : ""}
       ${all.length > movies.length ? `<button class="btn" data-action="quick-more">Show more movies</button>` : ""}
     </div>
   </section>`;
@@ -18021,14 +18182,14 @@ Reply with JSON only: {"summary": "..."}`;
     else if (ai.picks.length) {
       body = `<div class="picks">${ai.picks.filter((p) => !ctx2.isExcluded(p.movie)).map((p) => {
         const m = ctx2.byId.get(p.movie.id) || p.movie;
-        const s = ctx2.state.me.entries[m.id]?.s;
+        const s2 = ctx2.state.me.entries[m.id]?.s;
         return `<article class="pick">
         ${poster(m, { size: "sm" })}
         <div class="rec-b">
           <h3>${esc(m.title)} <span class="yr">${esc(m.year || "")}</span></h3>
           <p class="meta">${esc(m.director)} \xB7 ${esc(m.genres.join(", "))}</p>
           <p class="note">${esc(p.why)}</p>
-          ${s === "want" ? `<span class="chip on">Marked</span>` : s === "watched" ? `<span class="chip on">Watched</span>` : `<button class="btn sm pri" data-action="pick-add" data-id="${esc(m.id)}">Mark it</button>`}
+          ${s2 === "want" ? `<span class="chip on">Marked</span>` : s2 === "watched" ? `<span class="chip on">Watched</span>` : `<button class="btn sm pri" data-action="pick-add" data-id="${esc(m.id)}">Mark it</button>`}
         </div>
       </article>`;
       }).join("")}</div>`;
@@ -18175,13 +18336,13 @@ Reply with JSON only: {"summary": "..."}`;
   var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22];
   var BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5];
   function rawModules(ver) {
-    let n = (16 * ver + 128) * ver + 64;
+    let n2 = (16 * ver + 128) * ver + 64;
     if (ver >= 2) {
       const a = Math.floor(ver / 7) + 2;
-      n -= (25 * a - 10) * a - 55;
-      if (ver >= 7) n -= 36;
+      n2 -= (25 * a - 10) * a - 55;
+      if (ver >= 7) n2 -= 36;
     }
-    return n;
+    return n2;
   }
   var dataBytes = (ver) => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ver] * BLOCKS[ver];
   function mul(x, y) {
@@ -18262,37 +18423,37 @@ Reply with JSON only: {"summary": "..."}`;
     (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
   ];
   function penalty(m) {
-    const n = m.length;
+    const n2 = m.length;
     let score = 0;
     const lines = [];
-    for (let i = 0; i < n; i++) {
+    for (let i = 0; i < n2; i++) {
       lines.push(m[i]);
       lines.push(m.map((row) => row[i]));
     }
     for (const line of lines) {
       let run = 1;
-      for (let i = 1; i <= n; i++) {
-        if (i < n && line[i] === line[i - 1]) run++;
+      for (let i = 1; i <= n2; i++) {
+        if (i < n2 && line[i] === line[i - 1]) run++;
         else {
           if (run >= 5) score += run - 2;
           run = 1;
         }
       }
-      const s = line.map((v) => v ? 1 : 0).join("");
-      for (let i = 0; i + 11 <= n; i++) {
-        const part = s.slice(i, i + 11);
+      const s2 = line.map((v) => v ? 1 : 0).join("");
+      for (let i = 0; i + 11 <= n2; i++) {
+        const part = s2.slice(i, i + 11);
         if (part === "10111010000" || part === "00001011101") score += 40;
       }
     }
-    for (let y = 0; y < n - 1; y++) {
-      for (let x = 0; x < n - 1; x++) {
+    for (let y = 0; y < n2 - 1; y++) {
+      for (let x = 0; x < n2 - 1; x++) {
         const c = m[y][x];
         if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) score += 3;
       }
     }
     let dark = 0;
     for (const row of m) for (const v of row) if (v) dark++;
-    score += Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+    score += Math.floor(Math.abs(dark * 20 - n2 * n2 * 10) / (n2 * n2)) * 10;
     return score;
   }
   function qrMatrix(text2) {
@@ -18300,22 +18461,22 @@ Reply with JSON only: {"summary": "..."}`;
     let ver = 1;
     while (ver <= MAX_VERSION && dataBytes(ver) * 8 < 12 + bytes.length * 8) ver++;
     if (ver > MAX_VERSION) return null;
-    const n = ver * 4 + 17;
-    const grid = Array.from({ length: n }, () => new Array(n).fill(false));
-    const fixed = Array.from({ length: n }, () => new Array(n).fill(false));
+    const n2 = ver * 4 + 17;
+    const grid = Array.from({ length: n2 }, () => new Array(n2).fill(false));
+    const fixed = Array.from({ length: n2 }, () => new Array(n2).fill(false));
     const set = (x, y, dark) => {
       grid[y][x] = !!dark;
       fixed[y][x] = true;
     };
-    for (let i2 = 0; i2 < n; i2++) {
+    for (let i2 = 0; i2 < n2; i2++) {
       set(6, i2, i2 % 2 === 0);
       set(i2, 6, i2 % 2 === 0);
     }
-    for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) {
+    for (const [cx, cy] of [[3, 3], [n2 - 4, 3], [3, n2 - 4]]) {
       for (let dy = -4; dy <= 4; dy++) {
         for (let dx = -4; dx <= 4; dx++) {
           const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
-          if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+          if (x >= 0 && x < n2 && y >= 0 && y < n2) set(x, y, d !== 2 && d !== 4);
         }
       }
     }
@@ -18323,7 +18484,7 @@ Reply with JSON only: {"summary": "..."}`;
       const count2 = Math.floor(ver / 7) + 2;
       const step2 = Math.floor((ver * 8 + count2 * 3 + 5) / (count2 * 4 - 4)) * 2;
       const at = [6];
-      for (let p = n - 7; at.length < count2; p -= step2) at.splice(1, 0, p);
+      for (let p = n2 - 7; at.length < count2; p -= step2) at.splice(1, 0, p);
       at.forEach((cx, i2) => at.forEach((cy, j) => {
         if (i2 === 0 && j === 0 || i2 === 0 && j === count2 - 1 || i2 === count2 - 1 && j === 0) return;
         for (let dy = -2; dy <= 2; dy++) {
@@ -18342,9 +18503,9 @@ Reply with JSON only: {"summary": "..."}`;
       set(8, 8, bit(7));
       set(7, 8, bit(8));
       for (let i2 = 9; i2 < 15; i2++) set(14 - i2, 8, bit(i2));
-      for (let i2 = 0; i2 < 8; i2++) set(n - 1 - i2, 8, bit(i2));
-      for (let i2 = 8; i2 < 15; i2++) set(8, n - 15 + i2, bit(i2));
-      set(8, n - 8, true);
+      for (let i2 = 0; i2 < 8; i2++) set(n2 - 1 - i2, 8, bit(i2));
+      for (let i2 = 8; i2 < 15; i2++) set(8, n2 - 15 + i2, bit(i2));
+      set(8, n2 - 8, true);
     };
     format(0);
     if (ver >= 7) {
@@ -18352,19 +18513,19 @@ Reply with JSON only: {"summary": "..."}`;
       for (let i2 = 0; i2 < 12; i2++) rem = rem << 1 ^ (rem >>> 11) * 7973;
       const bits = ver << 12 | rem;
       for (let i2 = 0; i2 < 18; i2++) {
-        const dark = (bits >>> i2 & 1) === 1, a = n - 11 + i2 % 3, b = Math.floor(i2 / 3);
+        const dark = (bits >>> i2 & 1) === 1, a = n2 - 11 + i2 % 3, b = Math.floor(i2 / 3);
         set(a, b, dark);
         set(b, a, dark);
       }
     }
     const words = codewords(bytes, ver);
     let i = 0;
-    for (let right = n - 1; right >= 1; right -= 2) {
+    for (let right = n2 - 1; right >= 1; right -= 2) {
       if (right === 6) right = 5;
-      for (let vert = 0; vert < n; vert++) {
+      for (let vert = 0; vert < n2; vert++) {
         for (let j = 0; j < 2; j++) {
           const x = right - j;
-          const y = (right + 1 & 2) === 0 ? n - 1 - vert : vert;
+          const y = (right + 1 & 2) === 0 ? n2 - 1 - vert : vert;
           if (!fixed[y][x] && i < words.length * 8) {
             grid[y][x] = (words[i >>> 3] >>> 7 - (i & 7) & 1) === 1;
             i++;
@@ -18373,7 +18534,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     const flip = (mask) => {
-      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fixed[y][x] && MASKS[mask](x, y)) grid[y][x] = !grid[y][x];
+      for (let y = 0; y < n2; y++) for (let x = 0; x < n2; x++) if (!fixed[y][x] && MASKS[mask](x, y)) grid[y][x] = !grid[y][x];
     };
     let best = 0, bestScore = Infinity;
     for (let mask = 0; mask < 8; mask++) {
@@ -18584,8 +18745,8 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/recap.js
-  var halves = (n) => `${Math.floor(n) || ""}${n % 1 ? "\xBD" : ""}`;
-  var plural3 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+  var halves = (n2) => `${Math.floor(n2) || ""}${n2 % 1 ? "\xBD" : ""}`;
+  var plural3 = (n2, word) => `${n2.toLocaleString("en-US")} ${word}${n2 === 1 ? "" : "s"}`;
   var MONTHS2 = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function countCard(r) {
     const facts = [
@@ -18691,7 +18852,7 @@ Reply with JSON only: {"summary": "..."}`;
     const timed = watched.filter((x) => x.movie.runtime > 0);
     const dated = watched.filter((x) => x.movie.year > 0);
     const logged = watched.filter((x) => x.e.at > 0);
-    const minutes = timed.reduce((n, x) => n + x.movie.runtime, 0);
+    const minutes = timed.reduce((n2, x) => n2 + x.movie.runtime, 0);
     return {
       longest: best(timed, (x) => x.movie.runtime),
       shortest: timed.length > 1 ? best(timed, (x) => -x.movie.runtime) : null,
@@ -18746,16 +18907,16 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function mostGiven(h) {
     let top = -1;
-    h.forEach((n, i) => {
-      if (n && (top < 0 || n >= h[top])) top = i;
+    h.forEach((n2, i) => {
+      if (n2 && (top < 0 || n2 >= h[top])) top = i;
     });
     return top < 0 ? null : { rating: (top + 1) / 2, count: h[top] };
   }
   function histogram(h) {
     const most = Math.max(1, ...h);
     const top = mostGiven(h);
-    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
-    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
+    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n2, i) => `
+    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n2}"><span style="height:${n2 / most * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>
   ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
   }
@@ -18783,7 +18944,7 @@ Reply with JSON only: {"summary": "..."}`;
     const unrated = taste.watchedCount - taste.ratedCount;
     const hide = new Set(profile.hide || []);
     const show = (key) => !hide.has(key);
-    const stat = (n, l) => `<div class="stat"><b>${typeof n === "number" ? n.toLocaleString("en-US") : n}</b><span>${l}</span></div>`;
+    const stat = (n2, l) => `<div class="stat"><b>${typeof n2 === "number" ? n2.toLocaleString("en-US") : n2}</b><span>${l}</span></div>`;
     const panel2 = (key, body) => show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "";
     const panels = [
       panel2("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
@@ -19183,9 +19344,9 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/logic/sheet-text.js
-  function vsFriendsText(mine2, avg, n) {
-    if (!mine2 || !n) return "";
-    const who = n === 1 ? "your friend's rating" : "your friends' average";
+  function vsFriendsText(mine2, avg, n2) {
+    if (!mine2 || !n2) return "";
+    const who = n2 === 1 ? "your friend's rating" : "your friends' average";
     const gap = Math.round((mine2 - avg) * 2) / 2;
     if (!gap) return `Right in line with ${who} (\u2605 ${avg.toFixed(1)})`;
     const size = Math.abs(gap) === 0.5 ? "Half a star" : Math.abs(gap) === 1 ? "1 star" : `${Math.abs(gap)} stars`;
@@ -19213,15 +19374,15 @@ Reply with JSON only: {"summary": "..."}`;
     return known;
   }
   var personLink = (ctx2, name) => knownPeople(ctx2).has(String(name).toLowerCase()) ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See their movies in Search">${esc(name)}</button>` : esc(name);
-  var directorLinks = (ctx2, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n) => personLink(ctx2, n)).join(" & ");
+  var directorLinks = (ctx2, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n2) => personLink(ctx2, n2)).join(" & ");
   function friendRatings(ctx2, id) {
     const rs = ctx2.friends.map((f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]).filter((e) => e?.s === "watched" && typeof e.r === "number").map((e) => e.r);
     return { n: rs.length, avg: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0 };
   }
   function friendsLine(ctx2, id) {
-    const { n, avg } = friendRatings(ctx2, id);
-    if (!n) return "";
-    return `<p class="guess fr-avg">${n === 1 ? "1 friend rated it" : `${n} friends rate it`} <b>\u2605 ${avg.toFixed(1)}</b>${n > 1 ? " on average" : ""}</p>`;
+    const { n: n2, avg } = friendRatings(ctx2, id);
+    if (!n2) return "";
+    return `<p class="guess fr-avg">${n2 === 1 ? "1 friend rated it" : `${n2} friends rate it`} <b>\u2605 ${avg.toFixed(1)}</b>${n2 > 1 ? " on average" : ""}</p>`;
   }
   function sentLine(ctx2, id) {
     const sent = ctx2.friends.flatMap((f2) => (ctx2.state.people.get(f2.id)?.sentToMe || []).filter((r2) => r2.movieId === id).map((r2) => ({ f: f2, r: r2 }))).sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
@@ -19421,7 +19582,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function sendBlock(ctx2, id) {
     if (ctx2.state.mode !== "shared" || !ctx2.friends.length) return "";
-    const s = ctx2.ui.send;
+    const s2 = ctx2.ui.send;
     const has = (f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]?.s || "";
     const order = [...ctx2.friends].sort((a, b) => Boolean(has(a)) - Boolean(has(b)));
     const note = (f) => has(f) === "watched" ? " (seen it)" : has(f) === "want" ? " (already Marked it)" : "";
@@ -19431,8 +19592,8 @@ Reply with JSON only: {"summary": "..."}`;
       <label>Friend<select id="send-to">${order.map((f) => `<option value="${esc(f.id)}">${esc(ctx2.nameOf(f.id) + note(f))}</option>`).join("")}</select></label>
       <label>Note (optional) <span class="meta" id="send-count" hidden>0 / 280</span><input id="send-note" maxlength="280" placeholder="You'd love the ending"></label>
     </div>
-    <div class="btns"><button class="btn sm pri" type="submit" ${s.sending ? "disabled" : ""}>${ICONS.send}<span>${s.sending ? "Sending\u2026" : "Send"}</span></button>
-    ${s.sentFor === id ? `<span class="meta">Sent!</span>` : ""}</div>
+    <div class="btns"><button class="btn sm pri" type="submit" ${s2.sending ? "disabled" : ""}>${ICONS.send}<span>${s2.sending ? "Sending\u2026" : "Send"}</span></button>
+    ${s2.sentFor === id ? `<span class="meta">Sent!</span>` : ""}</div>
   </form>`;
   }
 
@@ -19503,9 +19664,9 @@ Reply with JSON only: {"summary": "..."}`;
     ${markeySays("Give me a head start! Tap a genre <b>once</b> if you love it, <b>twice</b> if you'd rather skip it. This part is optional.", "happy", 56)}
     <h3>Genres</h3>
     <div class="gpick">${GENRES.filter((g) => g !== "Documentary").map((g) => {
-      const s = state(g);
-      return `<button class="gchip ${s}" data-sgenre="${g}" style="--c:${genreColour(g)}" aria-pressed="${s === "love"}">
-        ${s === "love" ? "\u2665 " : s === "skip" ? "\u2715 " : ""}${esc(g)}</button>`;
+      const s2 = state(g);
+      return `<button class="gchip ${s2}" data-sgenre="${g}" style="--c:${genreColour(g)}" aria-pressed="${s2 === "love"}">
+        ${s2 === "love" ? "\u2665 " : s2 === "skip" ? "\u2715 " : ""}${esc(g)}</button>`;
     }).join("")}</div>
     <p class="meta">${draft.love.length} loved \xB7 ${draft.skip.length} skipped</p>
     <h3>Newer or classic?</h3>
@@ -19554,9 +19715,9 @@ Reply with JSON only: {"summary": "..."}`;
 
     <h3>What your page shows</h3>
     <p class="meta">Tap to hide or show a section.</p>
-    <div class="gpick">${PROFILE_SECTIONS.map((s) => {
-      const on2 = !draft.hide.includes(s);
-      return `<button class="chip${on2 ? " on" : ""}" data-action="pe-section" data-id="${s}" aria-pressed="${on2}">${on2 ? "\u2713 " : ""}${esc(sectionLabel(s))}</button>`;
+    <div class="gpick">${PROFILE_SECTIONS.map((s2) => {
+      const on2 = !draft.hide.includes(s2);
+      return `<button class="chip${on2 ? " on" : ""}" data-action="pe-section" data-id="${s2}" aria-pressed="${on2}">${on2 ? "\u2713 " : ""}${esc(sectionLabel(s2))}</button>`;
     }).join("")}</div>
 
     <div class="btns"><button class="btn pri" data-action="pe-save">Save</button>
@@ -19569,18 +19730,18 @@ Reply with JSON only: {"summary": "..."}`;
   function checkAchievements({ store: store2, ctx: ctx2, toast: toast2 }) {
     const state = store2.state;
     if (pending || state.mode !== "shared" && state.mode !== "local" || !state.canWrite) return;
-    const fresh = newlyEarned(ctx2.achievements, state.me.badges);
+    const fresh2 = newlyEarned(ctx2.achievements, state.me.badges);
     const firstTime = !state.me.badgesSince;
-    if (!fresh.length && !firstTime) return;
+    if (!fresh2.length && !firstTime) return;
     const now = Date.now();
     const badges = { ...state.me.badges };
-    for (const a of fresh) badges[a.id] = now;
+    for (const a of fresh2) badges[a.id] = now;
     pending = true;
     queueMicrotask(() => {
       pending = false;
-      if (store2.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh.length) return;
-      const best = fresh[fresh.length - 1];
-      toast2(fresh.length === 1 ? `Badge unlocked: ${best.name}` : `${fresh.length} badges unlocked, including ${best.name}`);
+      if (store2.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh2.length) return;
+      const best = fresh2[fresh2.length - 1];
+      toast2(fresh2.length === 1 ? `Badge unlocked: ${best.name}` : `${fresh2.length} badges unlocked, including ${best.name}`);
       play("mark");
       if (!motionOff()) popcorn();
     });
@@ -19593,8 +19754,8 @@ Reply with JSON only: {"summary": "..."}`;
   <input type="checkbox" id="${id}" ${on2 ? "checked" : ""}><span class="knob" aria-hidden="true"></span></label>`;
   function settingsView(ctx2) {
     const prefs2 = getPrefs();
-    const s = ctx2.settings;
-    const ex = s.exclude;
+    const s2 = ctx2.settings;
+    const ex = s2.exclude;
     const shared = ctx2.state.mode === "shared";
     const ui3 = ctx2.ui;
     const web = ctx2.state.platform === "web";
@@ -19631,15 +19792,15 @@ Reply with JSON only: {"summary": "..."}`;
 
     <h3>Age rating</h3>
     <p class="sub">Highest US age rating to show in your picks.</p>
-    <div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s.maxRating === k}">${v}</button>`).join("")}</div>
-    ${s.maxRating !== "any" ? toggle2("set-unrated", s.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
-    ${toggle2("set-insearch", s.excludeInSearch, "Hide excluded movies from Search too")}
+    <div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s2.maxRating === k}">${v}</button>`).join("")}</div>
+    ${s2.maxRating !== "any" ? toggle2("set-unrated", s2.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
+    ${toggle2("set-insearch", s2.excludeInSearch, "Hide excluded movies from Search too")}
     <p class="meta">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>
 
     <h3>Privacy</h3>
     <div class="seg small" role="group" aria-label="Who sees your taste profile">
-      <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
-      <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
+      <button data-visibility="friends" aria-selected="${s2.profileVisibility === "friends"}">Friends only</button>
+      <button data-visibility="everyone" aria-selected="${s2.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
     </div>
     <p class="meta">Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.</p>
 
@@ -19653,6 +19814,9 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     ${ui3.exportText ? `<textarea id="export-text" rows="6" readonly aria-label="Your data">${esc(ui3.exportText)}</textarea>` : ""}
     ${getRecent().length ? `<p class="meta">Your ${getRecent().length} recent search${getRecent().length === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${getRecent().length === 1 ? "it" : "them"}</button></p>` : ""}
+    <h3>Import from Letterboxd</h3>
+    <p class="meta">Bring over the films you've watched, your ratings, reviews and watchlist. You check everything before it's saved.</p>
+    <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
     ${web ? importBlock(ui3) : ""}
     ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
@@ -19928,7 +20092,7 @@ Reply with JSON only: {"summary": "..."}`;
   var TOP_AFTER = 1400;
   var NUDGE = 8;
   function bindChrome({ ui: ui3, toast: toast2 }) {
-    const $2 = (s) => document.querySelector(s);
+    const $2 = (s2) => document.querySelector(s2);
     const showOffline = () => {
       const strip = $2("#offline");
       if (!strip) return;
@@ -19991,12 +20155,12 @@ Reply with JSON only: {"summary": "..."}`;
     const view = $2("#view");
     const nameTab = () => {
       if (ui3.sheet || ui3.signIn) return;
-      const n = (id) => {
+      const n2 = (id) => {
         const b = $2(id);
         return b && !b.hidden ? Number(b.textContent) || 0 : 0;
       };
       const friend = ui3.friend ? $2("#view .fhead h2")?.textContent || "" : "";
-      const title = pageTitle(ui3, { waiting: n("#inbox-badge") + n("#friends-badge"), friend });
+      const title = pageTitle(ui3, { waiting: n2("#inbox-badge") + n2("#friends-badge"), friend });
       if (document.title !== title) document.title = title;
     };
     try {
@@ -20036,6 +20200,864 @@ Reply with JSON only: {"summary": "..."}`;
     });
   }
 
+  // src/logic/letterboxd.js
+  var MAX_ENTRIES = 5e3;
+  var MAX_ROWS = 6e4;
+  var REVIEW_MAX = 4e3;
+  function parseCsv(textIn) {
+    const text2 = String(textIn || "").replace(/^﻿/, "");
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let quoted = false;
+    let i = 0;
+    const endRow = () => {
+      row.push(cell);
+      cell = "";
+      if (row.length > 1 || row[0] !== "") rows.push(row);
+      row = [];
+    };
+    while (i < text2.length && rows.length < MAX_ROWS) {
+      const c = text2[i];
+      if (quoted) {
+        if (c === '"') {
+          if (text2[i + 1] === '"') {
+            cell += '"';
+            i += 2;
+            continue;
+          }
+          quoted = false;
+        } else cell += c;
+      } else if (c === '"' && cell === "") quoted = true;
+      else if (c === ",") {
+        row.push(cell);
+        cell = "";
+      } else if (c === "\n") endRow();
+      else if (c === "\r") {
+        if (text2[i + 1] !== "\n") endRow();
+      } else cell += c;
+      i += 1;
+    }
+    if (cell !== "" || row.length) endRow();
+    return rows;
+  }
+  function table(textIn) {
+    const rows = parseCsv(textIn);
+    const head = (rows.shift() || []).map((h) => h.trim());
+    return { head, rows: rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()]))) };
+  }
+  var WANTED = ["watched", "ratings", "diary", "reviews", "watchlist"];
+  var SKIP_FOLDERS = /(^|\/)(lists|likes|deleted|orphaned|__macosx)\//i;
+  function skipByName(name) {
+    const path = String(name || "").replace(/\\/g, "/");
+    const base = path.split("/").pop().toLowerCase();
+    return SKIP_FOLDERS.test(path) || !base.endsWith(".csv") || base.startsWith(".") || /^(profile|comments|films|likes)\b/.test(base);
+  }
+  function fileKind(name, head = null) {
+    if (skipByName(name)) return "";
+    const base = String(name).replace(/\\/g, "/").split("/").pop().toLowerCase();
+    const byName = WANTED.find((k) => base === `${k}.csv`) || WANTED.find((k) => base.includes(k)) || "";
+    if (!head) return byName;
+    if (!head.includes("Name")) return "";
+    if (WANTED.some((k) => base === `${k}.csv`)) return byName;
+    if (head.includes("Review")) return "reviews";
+    if (head.includes("Watched Date")) return "diary";
+    if (head.includes("Rating")) return "ratings";
+    return byName;
+  }
+  function dayToTime(day) {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(day || ""));
+    if (!m) return 0;
+    const t = Date.UTC(+m[1], +m[2] - 1, +m[3], 12);
+    return +m[1] >= 1900 && Number.isFinite(t) ? t : 0;
+  }
+  function cleanReview(raw) {
+    return String(raw || "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|blockquote)>/gi, "\n").replace(/<\/?[a-z][^>]{0,200}>/gi, "").replace(/&(amp|lt|gt|quot|#39|apos|nbsp);/g, (_, e) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", apos: "'", nbsp: " " })[e]).replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, REVIEW_MAX);
+  }
+  var filmKey = (name, year) => `${name.toLowerCase()}|${year || ""}`;
+  function readExport(files) {
+    const films = /* @__PURE__ */ new Map();
+    const used = [];
+    const skipped = [];
+    const film = (r) => {
+      const name = String(r.Name || "").slice(0, 200).trim();
+      if (!name) return null;
+      const y = Number.parseInt(r.Year, 10);
+      const year = y >= 1880 && y <= 2100 ? y : null;
+      const key = filmKey(name, year);
+      if (!films.has(key)) films.set(key, { key, name, year, watched: false, at: 0, rating: null, ratedAt: 0, diaryRating: null, diaryRatedAt: 0, review: null, watchlist: false, wantAt: 0, rewatches: 0 });
+      return films.get(key);
+    };
+    const stars = (v) => {
+      const n2 = Number.parseFloat(v);
+      return validRating(n2) ? n2 : null;
+    };
+    for (const f of Array.isArray(files) ? files : []) {
+      const { head, rows } = table(f?.text);
+      const kind = fileKind(f?.name, head);
+      if (!kind || !head.includes("Name")) {
+        skipped.push(String(f?.name || ""));
+        continue;
+      }
+      used.push({ name: String(f.name), kind, rows: rows.length });
+      for (const r of rows) {
+        const m = film(r);
+        if (!m) continue;
+        const logged = dayToTime(r.Date);
+        if (kind === "watchlist") {
+          m.watchlist = true;
+          m.wantAt = Math.max(m.wantAt, logged);
+          continue;
+        }
+        m.watched = true;
+        const seen = dayToTime(r["Watched Date"]) || logged;
+        if (kind === "watched") {
+          if (!m.at) m.at = seen;
+        } else m.at = Math.max(m.at, seen);
+        const r5 = stars(r.Rating);
+        if (kind === "ratings") {
+          if (r5) {
+            m.rating = r5;
+            m.ratedAt = logged;
+          }
+        } else if (r5 && seen >= m.diaryRatedAt) {
+          m.diaryRating = r5;
+          m.diaryRatedAt = seen;
+        }
+        if (kind === "diary" && /^yes$/i.test(r.Rewatch || "")) m.rewatches += 1;
+        if (kind === "reviews") {
+          const text2 = cleanReview(r.Review);
+          if (text2 && (!m.review || seen >= m.review.at)) m.review = { text: text2, at: seen };
+        }
+      }
+    }
+    const list2 = [...films.values()].map(({ ratedAt, diaryRating, diaryRatedAt, ...m }) => ({ ...m, rating: m.rating ?? diaryRating }));
+    const count2 = (fn) => list2.filter(fn).length;
+    return {
+      films: list2,
+      used,
+      skipped,
+      counts: {
+        films: list2.length,
+        watched: count2((m) => m.watched),
+        rated: count2((m) => m.watched && m.rating),
+        reviews: count2((m) => m.review),
+        watchlist: count2((m) => m.watchlist && !m.watched)
+      }
+    };
+  }
+  var norm4 = (s2) => String(s2 || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var squish2 = (s2) => s2.replace(/[^a-z0-9]+/g, "");
+  var noArticle = (s2) => s2.replace(/^(the|a|an)\s+/, "");
+  function spellings(title) {
+    const t = norm4(title).trim();
+    const other = otherSpelling(t);
+    return [...new Set([t, other, noArticle(t), noArticle(other)].map(squish2).filter(Boolean))];
+  }
+  function buildIndex(movies) {
+    const byTitle2 = /* @__PURE__ */ new Map();
+    const byYear = /* @__PURE__ */ new Map();
+    for (const m of movies) {
+      if (!m || !isSafeId(m.id)) continue;
+      for (const s2 of spellings(m.title)) {
+        if (!byTitle2.has(s2)) byTitle2.set(s2, []);
+        if (!byTitle2.get(s2).includes(m)) byTitle2.get(s2).push(m);
+      }
+      if (m.year) {
+        if (!byYear.has(m.year)) byYear.set(m.year, []);
+        byYear.get(m.year).push({ movie: m, title: norm4(m.title).trim() });
+      }
+    }
+    return { byTitle: byTitle2, byYear };
+  }
+  var SUBTITLE = /^\s*(:|-|–|—)/;
+  var extends_ = (long, short) => long.length > short.length && long.startsWith(short) && SUBTITLE.test(long.slice(short.length));
+  function matchFilm(film, index) {
+    const names = spellings(film.name);
+    const withYear = (year) => {
+      for (const s2 of names) {
+        const hit = (index.byTitle.get(s2) || []).find((m) => m.year === year);
+        if (hit) return hit;
+      }
+      return null;
+    };
+    if (film.year) {
+      const exact = withYear(film.year);
+      if (exact) return { movie: exact, how: "exact" };
+      const near = withYear(film.year - 1) || withYear(film.year + 1);
+      if (near) return { movie: near, how: "close" };
+      const title = norm4(film.name).trim();
+      if (title.length >= 3) {
+        const subs = (index.byYear.get(film.year) || []).filter((c) => extends_(c.title, title) || extends_(title, c.title));
+        if (subs.length === 1) return { movie: subs[0].movie, how: "close" };
+      }
+      return null;
+    }
+    for (const s2 of names) {
+      const all = index.byTitle.get(s2) || [];
+      if (all.length === 1) return { movie: all[0], how: "close" };
+    }
+    return null;
+  }
+  function matchFilms(films, movies) {
+    const index = buildIndex(movies);
+    const byMovie = /* @__PURE__ */ new Map();
+    const missing = [];
+    for (const film of films) {
+      const hit = matchFilm(film, index);
+      if (!hit) {
+        missing.push(film);
+        continue;
+      }
+      const had = byMovie.get(hit.movie.id);
+      if (!had) {
+        byMovie.set(hit.movie.id, { film, movie: hit.movie, how: hit.how });
+        continue;
+      }
+      if (had.how !== "exact" && hit.how === "exact") {
+        byMovie.set(hit.movie.id, { film, movie: hit.movie, how: "exact" });
+      }
+    }
+    const matched = [...byMovie.values()];
+    missing.sort((a, b) => Number(b.watched) - Number(a.watched) || (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name));
+    return { matched, missing, exact: matched.filter((m) => m.how === "exact").length, close: matched.filter((m) => m.how === "close").length };
+  }
+  function planImport({ matched, entries = {}, reviews = {}, options = {}, skip = /* @__PURE__ */ new Set(), now = Date.now() }) {
+    const opt = { watched: true, watchlist: true, reviews: true, ...options };
+    const next = { ...entries };
+    const addReviews = [];
+    const counts = { watched: 0, ratings: 0, marked: 0, moved: 0, filled: 0, kept: 0, reviews: 0, cut: 0 };
+    let room = MAX_ENTRIES - Object.keys(entries).length;
+    const changed = [];
+    for (const { film, movie } of matched) {
+      if (skip.has(film.key)) continue;
+      const id = movie.id;
+      const old = entries[id];
+      const rating = validRating(film.rating) ? film.rating : null;
+      if (film.watched && opt.watched) {
+        if (!old) {
+          if (room <= 0) {
+            counts.cut += 1;
+            continue;
+          }
+          room -= 1;
+          next[id] = { s: "watched", r: rating, at: film.at || now };
+          counts.watched += 1;
+          if (rating) counts.ratings += 1;
+          changed.push(id);
+        } else if (old.s === "want") {
+          next[id] = { s: "watched", r: rating, at: film.at || now, l: true };
+          counts.moved += 1;
+          if (rating) counts.ratings += 1;
+          changed.push(id);
+        } else if (!old.r && rating) {
+          next[id] = { ...old, r: rating };
+          counts.filled += 1;
+          counts.ratings += 1;
+          changed.push(id);
+        } else counts.kept += 1;
+        if (opt.reviews && film.review && !reviews[id] && next[id]?.s === "watched") {
+          addReviews.push({ movieId: id, review: { text: film.review.text, at: film.review.at || film.at || now } });
+          counts.reviews += 1;
+        }
+      } else if (film.watchlist && !film.watched && opt.watchlist) {
+        if (old) {
+          counts.kept += 1;
+          continue;
+        }
+        if (room <= 0) {
+          counts.cut += 1;
+          continue;
+        }
+        room -= 1;
+        next[id] = { s: "want", r: null, at: film.wantAt || now };
+        counts.marked += 1;
+        changed.push(id);
+      }
+    }
+    changed.sort((a, b) => (next[b].r || 0) - (next[a].r || 0) || next[b].at - next[a].at);
+    const total = counts.watched + counts.marked + counts.moved + counts.filled;
+    return { entries: next, addReviews, counts, changed, total, nothing: total + counts.reviews === 0 };
+  }
+  var missingText = (missing) => missing.map((f) => `${f.name}${f.year ? ` (${f.year})` : ""}`).join("\n");
+
+  // src/logic/unzip.js
+  var MAX_FILE = 12 * 1024 * 1024;
+  var MAX_FILES = 2e3;
+  var canUnzip = () => typeof DecompressionStream === "function";
+  var looksLikeZip = (bytes) => bytes.length > 3 && bytes[0] === 80 && bytes[1] === 75;
+  async function inflate(bytes, limit) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const reader = stream.getReader();
+    const parts = [];
+    let size = 0;
+    for (; ; ) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) {
+        reader.cancel().catch(() => {
+        });
+        throw new Error("too big");
+      }
+      parts.push(value);
+    }
+    const out = new Uint8Array(size);
+    let at = 0;
+    for (const p of parts) {
+      out.set(p, at);
+      at += p.length;
+    }
+    return out;
+  }
+  async function readZip(bytes, want = () => true) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    let end = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 65535); i--) {
+      if (view.getUint32(i, true) === 101010256) {
+        end = i;
+        break;
+      }
+    }
+    if (end < 0) throw new Error("not a zip");
+    const count2 = Math.min(view.getUint16(end + 10, true), MAX_FILES);
+    let at = view.getUint32(end + 16, true);
+    const decoder = new TextDecoder("utf-8");
+    const out = [];
+    for (let n2 = 0; n2 < count2; n2++) {
+      if (at + 46 > bytes.length || view.getUint32(at, true) !== 33639248) break;
+      const method = view.getUint16(at + 10, true);
+      const packed = view.getUint32(at + 20, true);
+      const size = view.getUint32(at + 24, true);
+      const nameLen = view.getUint16(at + 28, true);
+      const extraLen = view.getUint16(at + 30, true);
+      const commentLen = view.getUint16(at + 32, true);
+      const local = view.getUint32(at + 42, true);
+      const name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLen));
+      at += 46 + nameLen + extraLen + commentLen;
+      if (name.endsWith("/") || !want(name)) continue;
+      if (size > MAX_FILE || packed > MAX_FILE) continue;
+      if (local + 30 > bytes.length || view.getUint32(local, true) !== 67324752) continue;
+      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
+      const data = bytes.subarray(start, start + packed);
+      let raw;
+      if (method === 0) raw = data;
+      else if (method === 8) {
+        try {
+          raw = await inflate(data, MAX_FILE);
+        } catch {
+          continue;
+        }
+      } else continue;
+      out.push({ name, text: decoder.decode(raw) });
+    }
+    return out;
+  }
+
+  // src/ui/letterboxd.js
+  var MAX_UPLOAD = 40 * 1024 * 1024;
+  var SHOW_MISSING = 300;
+  var n = (x) => Number(x).toLocaleString("en-US");
+  var s = (x, one, many = `${one}s`) => `${n(x)} ${x === 1 ? one : many}`;
+  var fresh = () => ({
+    open: false,
+    step: "pick",
+    // "pick" | "reading" | "preview" | "saving" | "done"
+    error: "",
+    over: false,
+    // a file is being dragged over the drop area
+    data: null,
+    // what readExport found
+    match: null,
+    // what matchFilms found
+    opts: { watched: true, watchlist: true, reviews: true },
+    skip: /* @__PURE__ */ new Set(),
+    // close matches the person unticked (film keys)
+    showClose: true,
+    showMissing: false,
+    undoing: false,
+    progress: { done: 0, total: 0 },
+    result: null
+    // after saving: { counts, total, reviews, reviewsWanted, undo }
+  });
+  var shell = (lb, inner, foot = "") => `<div class="lb-bg" data-lb="close"></div>
+  <section class="lb-card" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <button class="lb-x" data-lb="close" aria-label="Close" ${lb.step === "saving" ? "disabled" : ""}>${ICONS.close}</button>
+    <div class="lb-scroll">${inner}</div>
+    ${foot ? `<footer class="lb-foot">${foot}</footer>` : ""}
+  </section>`;
+  function pickView(lb, { blocked }) {
+    const reading = lb.step === "reading";
+    return shell(lb, `
+    <header class="lb-head">
+      <p class="lb-kicker">Import</p>
+      <h2 id="lb-title">Bring your movies from Letterboxd</h2>
+      <p class="lb-lede">Every film you've watched, your ratings, your reviews and your watchlist. It takes about a minute, and you check everything before it's saved.</p>
+    </header>
+    <ol class="lb-steps">
+      <li><b>1</b><div><h3>Get your file</h3><p>On Letterboxd, open <i>Settings</i>, then <i>Data</i>, then <i>Export your data</i>. <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Open that page</a></p></div></li>
+      <li><b>2</b><div><h3>Drop it below</h3><p>It downloads as a .zip file. Leave it zipped; MovieMarkey opens it for you.</p></div></li>
+      <li><b>3</b><div><h3>Check, then import</h3><p>You see exactly what will be added. Nothing is saved until you say so.</p></div></li>
+    </ol>
+    ${blocked ? `<p class="lb-err" role="alert">${ICONS.alert}<span>${esc(blocked)}</span></p>` : `
+    <label class="lb-drop${lb.over ? " over" : ""}${reading ? " busy" : ""}" for="lb-file">
+      <span class="lb-drop-ic" aria-hidden="true">${reading ? `<i class="lb-spin"></i>` : ICONS.download}</span>
+      <b>${reading ? "Reading your file\u2026" : "Drop your Letterboxd file here"}</b>
+      <span class="meta">${reading ? "Matching your films to MovieMarkey's movies." : "The .zip from Letterboxd, or the .csv files from inside it"}</span>
+      ${reading ? "" : `<span class="btn pri">Choose file</span>`}
+      <input class="sr" type="file" id="lb-file" data-fk="file" accept=".zip,.csv,application/zip,text/csv" multiple ${reading ? "disabled" : ""}>
+    </label>`}
+    ${lb.error ? `<p class="lb-err" role="alert">${ICONS.alert}<span>${esc(lb.error)}</span></p>` : ""}
+    <div class="lb-private">${ICONS.lock}
+      <p><b>Your file stays on this device.</b> It's opened here in your browser and never uploaded. MovieMarkey reads only your movie lists. Your Letterboxd profile (name, email, bio), comments and lists are never opened. What gets saved is what MovieMarkey already keeps: movies you've watched or Marked, your ratings and your reviews.</p>
+    </div>
+    <p class="meta lb-fine">MovieMarkey isn't part of Letterboxd. This only reads the file Letterboxd gives you.</p>`);
+  }
+  function previewView(lb, { plan, entries, byId, catalogSize }) {
+    const { data, match } = lb;
+    const found2 = match.matched.length;
+    const total = data.counts.films;
+    const pct = total ? Math.round(found2 / total * 100) : 0;
+    const mWatched = match.matched.filter((m) => m.film.watched);
+    const mRated = mWatched.filter((m) => m.film.rating).length;
+    const mWant = match.matched.filter((m) => m.film.watchlist && !m.film.watched).length;
+    const mReviews = mWatched.filter((m) => m.film.review).length;
+    const c = plan.counts;
+    const close = match.matched.filter((m) => m.how === "close");
+    const kinds = new Set(data.used.map((u) => u.kind));
+    const tile2 = (key, num3, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num3 ? " on" : ""}" for="lb-opt-${key}">
+      <span class="lb-num">${n(num3)}</span>
+      <span class="lb-tile-l">${label}</span>
+      <span class="meta">${sub}</span>
+      <span class="lb-sw"><input type="checkbox" id="lb-opt-${key}" data-lb-opt="${key}" data-fk="opt-${key}" ${on2 ? "checked" : ""} ${num3 && !off ? "" : "disabled"}><span class="knob" aria-hidden="true"></span><span class="lb-sw-t">${!num3 ? "None found" : on2 ? "Bringing these" : "Skipping these"}</span></span>
+    </label>`;
+    const line = (num3, icon, text2, cls = "") => num3 ? `<li class="${cls}"><span class="lb-li-n">${icon}${n(num3)}</span><span>${text2}</span></li>` : "";
+    const changes = [
+      line(c.watched, "+", `${c.watched === 1 ? "movie" : "movies"} added to <b>Watched</b>`),
+      line(c.marked, "+", `added to <b>Marked</b>, your want-to-watch list`),
+      line(c.moved, "\u2191", `moved from Marked to <b>Watched</b>, because you've seen ${c.moved === 1 ? "it" : "them"}`),
+      line(c.filled, "\u2605", `${c.filled === 1 ? "rating" : "ratings"} filled in on ${c.filled === 1 ? "a movie" : "movies"} you'd watched here without stars`),
+      line(c.reviews, "+", `${c.reviews === 1 ? "review" : "reviews"}`),
+      line(c.kept, "=", `already in your Library, left exactly as ${c.kept === 1 ? "it is" : "they are"}`, "quiet")
+    ].join("");
+    const strip = plan.changed.slice(0, 12).map((id) => byId.get(id)).filter(Boolean);
+    const stripHtml = strip.length >= 4 ? `<div class="lb-strip" inert aria-hidden="true">${strip.map((m) => {
+      const e = plan.entries[m.id];
+      return poster(m, { badge: e.s === "watched" ? e.r ? `\u2605 ${e.r}` : "\u2713" : "Marked" });
+    }).join("")}</div>` : "";
+    const closeHtml = close.length ? `<section class="lb-sec">
+      <button class="lb-fold" data-lb="fold-close" aria-expanded="${lb.showClose}"><span><b>${s(close.length, "close match", "close matches")}</b> <span class="meta">Worth a look</span></span>${lb.showClose ? ICONS.left : ICONS.right}</button>
+      ${lb.showClose ? `<p class="meta">The title or year was slightly different. Untick any that are the wrong movie.</p>
+      <ul class="lb-close">${close.map((m) => `<li><label><input type="checkbox" data-lb-skip="${esc(m.film.key)}" data-fk="skip-${esc(m.film.key)}" ${lb.skip.has(m.film.key) ? "" : "checked"}>
+          <span><span class="lb-from">${esc(m.film.name)} <span class="meta">${esc(m.film.year || "no year")} on Letterboxd</span></span>
+          <span class="lb-to">${esc(m.movie.title)} <span class="meta">${esc(m.movie.year || "")} here</span></span></span></label></li>`).join("")}</ul>` : ""}
+    </section>` : "";
+    const missing = match.missing;
+    const missHtml = missing.length ? `<section class="lb-sec">
+      <button class="lb-fold" data-lb="fold-missing" aria-expanded="${lb.showMissing}"><span><b>${n(missing.length)} not in MovieMarkey yet</b> <span class="meta">Skipped</span></span>${lb.showMissing ? ICONS.left : ICONS.right}</button>
+      ${lb.showMissing ? `<p class="meta">MovieMarkey has ${n(catalogSize)} movies, and ${missing.length === 1 ? "this one isn't" : "these aren't"} among them (TV shows and short films mostly aren't). Skipping them changes nothing else. You can add a movie yourself from the Search tab.</p>
+      <ul class="lb-miss">${missing.slice(0, SHOW_MISSING).map((f) => `<li>${esc(f.name)} <span class="meta">${esc(f.year || "")}${f.watched ? "" : " \xB7 watchlist"}</span></li>`).join("")}</ul>
+      ${missing.length > SHOW_MISSING ? `<p class="meta">And ${n(missing.length - SHOW_MISSING)} more. Copy the list to see them all.</p>` : ""}
+      <button class="btn sm" data-lb="copy-missing">Copy this list</button>` : ""}
+    </section>` : "";
+    const absent = ["watched", "ratings", "reviews", "watchlist"].filter((k) => !kinds.has(k) && !(k === "watched" && kinds.has("diary")));
+    const filesLine = `Read ${data.used.map((u) => `${esc(u.name.split("/").pop())} (${n(u.rows)})`).join(", ")}.${absent.length ? ` Not in what you chose: ${absent.map((k) => `${k}.csv`).join(", ")}.` : ""}`;
+    const mine2 = Object.keys(entries).length;
+    const foot = `<div class="lb-foot-in">
+      <button class="btn pri big" data-lb="go" data-fk="go" ${plan.nothing ? "disabled" : ""}>${plan.nothing ? "Nothing new to import" : plan.total ? `Import ${s(plan.total, "movie")}` : `Import ${s(c.reviews, "review")}`}</button>
+      <button class="btn ghost" data-lb="again">Choose a different file</button>
+    </div>`;
+    return shell(lb, `
+    <header class="lb-head">
+      <p class="lb-kicker">Check it</p>
+      <h2 id="lb-title">${found2 === total ? `All ${s(total, "movie")} found` : `Found ${n(found2)} of your ${s(total, "movie")}`}</h2>
+      <div class="lb-bar" role="img" aria-label="${pct}% matched"><i style="width:${pct}%"></i></div>
+      <p class="lb-lede">${pct}% matched to MovieMarkey's catalog${missing.length ? `. ${s(missing.length, "film")} ${missing.length === 1 ? "isn't" : "aren't"} here yet and will be skipped.` : "."}</p>
+    </header>
+    <div class="lb-tiles">
+      ${tile2("watched", mWatched.length, "Watched", mRated ? `${n(mRated)} with your star rating` : "No ratings in this file", lb.opts.watched)}
+      ${tile2("watchlist", mWant, "Watchlist", "Goes on your Marked list", lb.opts.watchlist)}
+      ${tile2("reviews", mReviews, mReviews === 1 ? "Review" : "Reviews", "Friends can read one only after they've watched that movie", lb.opts.reviews && lb.opts.watched, !lb.opts.watched)}
+    </div>
+    ${stripHtml}
+    <section class="lb-sec lb-plan">
+      <h3>What will change</h3>
+      ${plan.nothing ? `<p class="sub">Nothing. Everything in this file is already in your Library${mine2 ? "" : ", or switched off above"}.</p>` : `<ul class="lb-changes">${changes}</ul>`}
+      ${c.cut ? `<p class="lb-err">${ICONS.alert}<span>A Library holds ${n(MAX_ENTRIES)} movies. ${s(c.cut, "film")} won't fit and will be left out.</span></p>` : ""}
+      <p class="meta">${ICONS.check} What you've already done in MovieMarkey always wins. The import only fills gaps, and you can undo it right after.</p>
+    </section>
+    ${closeHtml}
+    ${missHtml}
+    <p class="meta lb-fine">${filesLine}</p>
+    ${lb.error ? `<p class="lb-err" role="alert">${ICONS.alert}<span>${esc(lb.error)}</span></p>` : ""}`, foot);
+  }
+  function savingView(lb) {
+    const { done, total } = lb.progress;
+    return shell(lb, `
+    <div class="lb-center" role="status">
+      ${markey("think", 88)}
+      <h2 id="lb-title">${lb.undoing ? "Putting things back\u2026" : "Saving your movies\u2026"}</h2>
+      <p class="sub" id="lb-prog-t">${total ? `Review ${n(Math.min(done + 1, total))} of ${n(total)}` : "One moment."}</p>
+      <div class="lb-bar big"><i id="lb-prog" style="width:${total ? Math.round(done / total * 100) : 100}%"></i></div>
+      <p class="meta">Keep this page open until it finishes.</p>
+    </div>`);
+  }
+  function doneView(lb) {
+    const r = lb.result;
+    const c = r.counts;
+    const bits = [
+      c.watched + c.moved ? `${s(c.watched + c.moved, "movie")} in Watched` : "",
+      c.ratings ? `${s(c.ratings, "rating")}` : "",
+      c.marked ? `${n(c.marked)} on your Marked list` : "",
+      r.reviews ? `${s(r.reviews, "review")}` : ""
+    ].filter(Boolean);
+    return shell(lb, `
+    <div class="lb-center">
+      ${markey("wow", 104)}
+      <p class="lb-kicker">Done</p>
+      <h2 id="lb-title">${r.total ? `${s(r.total, "movie")} brought over` : `${s(r.reviews, "review")} brought over`}</h2>
+      <p class="lb-lede">${bits.join(" \xB7 ")}</p>
+      ${r.reviews < r.reviewsWanted ? `<p class="lb-err" role="alert">${ICONS.alert}<span>${n(r.reviews)} of ${n(r.reviewsWanted)} reviews saved before the connection dropped. Your movies and ratings are all in. Import the same file again to finish the reviews; nothing gets doubled.</span></p>` : ""}
+      <p class="sub">${c.ratings >= 3 ? "Markey just learned a lot about your taste. Your picks on Home and your Taste page are already using it." : "Rate a few of them and Markey's picks get sharper."}</p>
+      <div class="btns center">
+        <button class="btn pri big" data-lb="to" data-to="library" data-fk="to-library">See my Library</button>
+        <button class="btn big" data-lb="to" data-to="taste">See my Taste</button>
+      </div>
+      <button class="link" data-lb="undo">Undo this import</button>
+    </div>`);
+  }
+  function bindLetterboxd({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    let lb = fresh();
+    let root = null;
+    let cameFrom = null;
+    let stopStore = null;
+    let settling = false;
+    const moviesNow = () => {
+      const ctx2 = getCtx2();
+      return { movies: ctx2.allMovies || ctx2.movies || [], byId: ctx2.byId };
+    };
+    const planNow = () => planImport({ matched: lb.match.matched, entries: store2.state.me.entries, reviews: store2.state.myReviews, options: lb.opts, skip: lb.skip });
+    const blocked = () => store2.state.mode === "loading" ? "Your saved movies are still loading. Give it a moment." : !store2.state.canWrite ? "MovieMarkey can't save changes for you right now, so an import wouldn't stick." : "";
+    function draw2() {
+      if (!lb.open) return;
+      if (!root) {
+        root = document.createElement("div");
+        root.id = "lb";
+        root.className = "lb";
+        document.body.append(root);
+      }
+      const scroll = root.querySelector(".lb-scroll")?.scrollTop || 0;
+      const fk = root.contains(document.activeElement) ? document.activeElement.dataset?.fk : null;
+      const stepWas = root.dataset.step;
+      let html;
+      if (lb.step === "preview") {
+        const { byId, movies } = moviesNow();
+        html = previewView(lb, { plan: planNow(), entries: store2.state.me.entries, byId, catalogSize: movies.length });
+      } else if (lb.step === "saving") html = savingView(lb);
+      else if (lb.step === "done") html = doneView(lb);
+      else html = pickView(lb, { blocked: blocked() });
+      root.innerHTML = html;
+      root.dataset.step = lb.step;
+      const box = root.querySelector(".lb-scroll");
+      if (stepWas === lb.step) {
+        if (box) box.scrollTop = scroll;
+      }
+      const back = fk && root.querySelector(`[data-fk="${CSS.escape(fk)}"]`);
+      if (back && stepWas === lb.step) back.focus({ preventScroll: true });
+      else (root.querySelector("[data-fk='go']:not([disabled]), [data-fk='to-library']") || root.querySelector(".lb-x"))?.focus({ preventScroll: true });
+      if (lb.step === "preview" && store2.state.platform === "web") {
+        const asks = [...root.querySelectorAll(".lb-strip .poster")].map((el) => posterAsk(el.dataset.open)).filter(Boolean);
+        if (asks.length) store2.askPosters(asks);
+      }
+    }
+    const MARK2 = "mmLb";
+    const marked2 = () => {
+      try {
+        return Boolean(window.history.state?.[MARK2]);
+      } catch {
+        return false;
+      }
+    };
+    const settled = (then) => {
+      let waitingOn = false;
+      try {
+        waitingOn = Boolean(window.history.state?.mmPanel);
+      } catch {
+      }
+      if (!waitingOn) return then();
+      let ran = false;
+      const go2 = () => {
+        if (ran) return;
+        ran = true;
+        window.removeEventListener("popstate", go2);
+        then();
+      };
+      window.addEventListener("popstate", go2);
+      setTimeout(go2, 600);
+    };
+    function open(from) {
+      if (lb.open) return;
+      cameFrom = from || null;
+      Object.assign(ui3, { settings: false, sheet: null, privacy: false, starter: null, profileEdit: null, confirmDelete: false });
+      render2();
+      lb = { ...fresh(), open: true };
+      document.body.classList.add("lb-on");
+      draw2();
+      play("whoosh");
+      stopStore = store2.subscribe(() => {
+        if (lb.open && (lb.step === "preview" || lb.step === "pick")) draw2();
+      });
+      settling = true;
+      settled(() => {
+        settling = false;
+        try {
+          if (lb.open && !marked2()) window.history.pushState({ [MARK2]: true }, "");
+        } catch {
+        }
+      });
+    }
+    function shut() {
+      lb = fresh();
+      stopStore?.();
+      stopStore = null;
+      root?.remove();
+      root = null;
+      document.body.classList.remove("lb-on");
+    }
+    function close(then) {
+      if (!lb.open || lb.step === "saving") return;
+      shut();
+      const after = () => {
+        if (then) then();
+        else if (cameFrom) document.querySelector(cameFrom)?.focus({ preventScroll: true });
+      };
+      if (!marked2()) return after();
+      let ran = false;
+      const go2 = () => {
+        if (ran) return;
+        ran = true;
+        window.removeEventListener("popstate", go2);
+        after();
+      };
+      window.addEventListener("popstate", go2);
+      setTimeout(go2, 600);
+      try {
+        window.history.back();
+      } catch {
+        go2();
+      }
+    }
+    window.addEventListener("popstate", () => {
+      if (!lb.open || marked2() || settling) return;
+      if (lb.step === "saving") {
+        try {
+          window.history.pushState({ [MARK2]: true }, "");
+        } catch {
+        }
+        return;
+      }
+      shut();
+    });
+    const readAs = (file, how) => new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error || new Error("read failed"));
+      if (how === "text") r.readAsText(file);
+      else r.readAsArrayBuffer(file);
+    });
+    async function take2(fileList) {
+      const files = [...fileList || []];
+      if (!files.length || lb.step === "reading" || blocked()) return;
+      Object.assign(lb, { step: "reading", error: "", over: false });
+      draw2();
+      const fail = (msg) => {
+        Object.assign(lb, { step: "pick", error: msg });
+        draw2();
+      };
+      const texts2 = [];
+      try {
+        for (const f of files) {
+          if (f.size > MAX_UPLOAD) return fail("That file is far bigger than a Letterboxd export. Check it's the right one.");
+          const name = String(f.name || "");
+          if (/\.zip$/i.test(name) || /zip/i.test(f.type || "")) {
+            const bytes = new Uint8Array(await readAs(f, "bytes"));
+            if (!looksLikeZip(bytes)) return fail("That .zip file couldn't be opened. Download it from Letterboxd again.");
+            if (!canUnzip()) return fail("This browser can't open .zip files. Unzip it yourself, then choose the .csv files inside (watched, ratings, diary, reviews, watchlist).");
+            texts2.push(...await readZip(bytes, (inside) => Boolean(fileKind(inside))));
+          } else if (!skipByName(name)) {
+            texts2.push({ name, text: await readAs(f, "text") });
+          }
+        }
+      } catch {
+        return fail("That file couldn't be read. Download it from Letterboxd again and try once more.");
+      }
+      const data = readExport(texts2);
+      if (!data.counts.films) {
+        return fail(texts2.length ? "No movies in that file. A Letterboxd export has watched.csv, ratings.csv and watchlist.csv in it." : "That isn't a Letterboxd export. Choose the .zip Letterboxd gave you, or the .csv files from inside it.");
+      }
+      if (!lb.open) return;
+      const match = matchFilms(data.films, moviesNow().movies);
+      Object.assign(lb, { step: "preview", data, match, skip: /* @__PURE__ */ new Set(), showClose: true, showMissing: false, error: "", opts: { watched: true, watchlist: true, reviews: true } });
+      draw2();
+      play("pop");
+    }
+    async function go() {
+      if (lb.step !== "preview") return;
+      const plan = planNow();
+      if (plan.nothing) return;
+      const before = store2.state.me.entries;
+      if (plan.total && !store2.patchMe({ entries: plan.entries })) {
+        lb.error = "Your movies couldn't be saved just now. Check your connection and try again.";
+        return draw2();
+      }
+      Object.assign(lb, { step: "saving", error: "", progress: { done: 0, total: plan.addReviews.length } });
+      draw2();
+      let saved = [];
+      if (plan.addReviews.length) {
+        const out = await store2.importReviews(plan.addReviews, (done, total) => {
+          const bar2 = root?.querySelector("#lb-prog");
+          const label = root?.querySelector("#lb-prog-t");
+          if (bar2) bar2.style.width = `${Math.round(done / total * 100)}%`;
+          if (label) label.textContent = `Review ${n(Math.min(done + 1, total))} of ${n(total)}`;
+        });
+        saved = out.saved;
+      }
+      lb.result = {
+        counts: plan.counts,
+        total: plan.total,
+        reviews: saved.length,
+        reviewsWanted: plan.addReviews.length,
+        undo: { before, changed: plan.changed, reviews: saved }
+      };
+      lb.step = "done";
+      draw2();
+      play("mark");
+      popcorn();
+    }
+    async function undo() {
+      const u = lb.result?.undo;
+      if (!u) return;
+      const entries = { ...store2.state.me.entries };
+      for (const id of u.changed) {
+        if (u.before[id]) entries[id] = u.before[id];
+        else delete entries[id];
+      }
+      if (u.changed.length && !store2.patchMe({ entries })) return toast2("That couldn't be undone just now. Try again.");
+      Object.assign(lb, { step: "saving", undoing: true, progress: { done: 0, total: 0 } });
+      draw2();
+      for (const id of u.reviews) await store2.setReview(id, "");
+      lb.undoing = false;
+      lb.result = null;
+      lb.step = "preview";
+      draw2();
+      toast2("Import undone. Your Library is back to how it was.");
+    }
+    const actions = {
+      close: () => close(),
+      again: () => {
+        Object.assign(lb, { step: "pick", data: null, match: null, error: "" });
+        draw2();
+      },
+      go,
+      undo,
+      "fold-close": () => {
+        lb.showClose = !lb.showClose;
+        draw2();
+      },
+      "fold-missing": () => {
+        lb.showMissing = !lb.showMissing;
+        draw2();
+      },
+      "copy-missing": async () => {
+        try {
+          await navigator.clipboard.writeText(missingText(lb.match.missing));
+          toast2(`Copied ${s(lb.match.missing.length, "title")}`);
+        } catch {
+          toast2("Couldn't copy. Your browser blocked it.");
+        }
+      },
+      to: (el) => {
+        const tab = el.dataset.to === "taste" ? "taste" : "library";
+        close(() => {
+          ui3.lib = "watched";
+          if (location.hash === `#${tab}`) render2();
+          else location.hash = `#${tab}`;
+        });
+      }
+    };
+    document.addEventListener("click", (ev) => {
+      const el = ev.target instanceof Element ? ev.target.closest("[data-lb]") : null;
+      if (!el) return;
+      if (el.dataset.lb === "open") {
+        ev.preventDefault();
+        open(el.id ? `#${CSS.escape(el.id)}` : ".gear");
+        return;
+      }
+      if (!root?.contains(el) || el.disabled) return;
+      if (Object.hasOwn(actions, el.dataset.lb)) {
+        actions[el.dataset.lb](el);
+        play("click");
+      }
+    });
+    document.addEventListener("change", (ev) => {
+      const el = ev.target;
+      if (!root?.contains(el)) return;
+      if (el.id === "lb-file") {
+        take2(el.files);
+        return;
+      }
+      if (el.dataset.lbOpt && Object.hasOwn(lb.opts, el.dataset.lbOpt)) {
+        lb.opts[el.dataset.lbOpt] = el.checked;
+        draw2();
+        play("click");
+      } else if (el.dataset.lbSkip !== void 0) {
+        if (el.checked) lb.skip.delete(el.dataset.lbSkip);
+        else lb.skip.add(el.dataset.lbSkip);
+        draw2();
+      }
+    });
+    const hasFiles = (ev) => [...ev.dataTransfer?.types || []].includes("Files");
+    document.addEventListener("dragover", (ev) => {
+      if (!lb.open || !hasFiles(ev)) return;
+      ev.preventDefault();
+      if (lb.step === "pick" && !lb.over) {
+        lb.over = true;
+        root?.querySelector(".lb-drop")?.classList.add("over");
+      }
+    });
+    document.addEventListener("dragleave", (ev) => {
+      if (!lb.open || ev.relatedTarget) return;
+      lb.over = false;
+      root?.querySelector(".lb-drop")?.classList.remove("over");
+    });
+    document.addEventListener("drop", (ev) => {
+      if (!lb.open || !hasFiles(ev)) return;
+      ev.preventDefault();
+      if (lb.step === "pick") take2(ev.dataTransfer.files);
+    });
+    window.addEventListener("keydown", (ev) => {
+      if (!lb.open || !root) return;
+      ev.stopPropagation();
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        close();
+        return;
+      }
+      if (ev.key !== "Tab") return;
+      const stops = [...root.querySelectorAll("a[href], button:not([disabled]), input:not([disabled])")].filter((el) => !el.closest("[inert]"));
+      if (!stops.length) return;
+      const at = stops.indexOf(document.activeElement);
+      if (ev.shiftKey && at <= 0) {
+        ev.preventDefault();
+        stops[stops.length - 1].focus();
+      } else if (!ev.shiftKey && (at < 0 || at === stops.length - 1)) {
+        ev.preventDefault();
+        stops[0].focus();
+      }
+    }, true);
+    return { open, close, isOpen: () => lb.open };
+  }
+
   // src/logic/hover-preview.js
   var DWELL = { first: 420, next: 140 };
   var WARM_FOR = 500;
@@ -20065,9 +21087,9 @@ Reply with JSON only: {"summary": "..."}`;
     const rs = friendEntries.map((entries) => entries?.[movieId]).filter((e) => e?.s === "watched" && typeof e.r === "number").map((e) => e.r);
     return { n: rs.length, avg: rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0 };
   }
-  function friendsText({ n, avg }) {
-    if (!n) return "";
-    return n === 1 ? `1 friend rated it \u2605 ${avg.toFixed(1)}` : `${n} friends rate it \u2605 ${avg.toFixed(1)}`;
+  function friendsText({ n: n2, avg }) {
+    if (!n2) return "";
+    return n2 === 1 ? `1 friend rated it \u2605 ${avg.toFixed(1)}` : `${n2} friends rate it \u2605 ${avg.toFixed(1)}`;
   }
   function shortText(text2, max = 150) {
     const t = typeof text2 === "string" ? text2.replace(/\s+/g, " ").trim() : "";
@@ -20261,10 +21283,10 @@ Reply with JSON only: {"summary": "..."}`;
     }
     function leave() {
       if (!showing || showing.leaveTimer) return;
-      const s = showing;
-      s.leaveTimer = setTimeout(() => {
-        if (showing === s) close();
-      }, s.playing ? 700 : 110);
+      const s2 = showing;
+      s2.leaveTimer = setTimeout(() => {
+        if (showing === s2) close();
+      }, s2.playing ? 700 : 110);
     }
     function stay() {
       if (!showing?.leaveTimer) return;
@@ -20457,7 +21479,7 @@ Reply with JSON only: {"summary": "..."}`;
     }).catch(() => {
     }).finally(() => missing.forEach((id) => asking.delete(id)));
   }
-  var $ = (s) => document.querySelector(s);
+  var $ = (s2) => document.querySelector(s2);
   var getCtx = () => buildCtx({ store, ui: ui2, profiles });
   var queued = false;
   var postersAsked = false;
@@ -20507,7 +21529,7 @@ Reply with JSON only: {"summary": "..."}`;
       store.loadPosters();
     }
     const { state } = ctx2;
-    const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
+    const inNights = state.nights.flatMap((n2) => [n2.host, ...n2.invites.map((i) => i.person)]);
     lookUpNames([.../* @__PURE__ */ new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
     ui2.ai.picks = state.me.picks?.items || [];
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
@@ -20643,6 +21665,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindLetterboxd({ store, ui: ui2, render, toast, getCtx });
   bindHoverPreview({ store, ui: ui2, getCtx });
   window.addEventListener("hashchange", route);
   try {

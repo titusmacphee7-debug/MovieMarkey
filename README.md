@@ -6,6 +6,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
 - **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
+- **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
 - **Ask Markey**: AI picks, heavily limited (see `src/logic/limits.js`)
 
@@ -20,6 +21,7 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
+    letterboxd.css        the Import from Letterboxd screen only
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -39,6 +41,8 @@ src/
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
+    letterboxd.js         Import from Letterboxd: reads the export's .csv files, matches films to the catalog, plans what changes
+    unzip.js              opens a .zip in the browser, only the files asked for (the Letterboxd import uses it)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
@@ -67,6 +71,7 @@ src/
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
+    letterboxd.js         Import from Letterboxd: the full-screen steps (drop the file, check the preview, import, undo)
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
@@ -80,6 +85,7 @@ waves/                    wave files waiting to be checked and added (TEMPLATE.j
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
   tonight.test.js         "Pick for tonight": the math, and the button in the real page
+  letterboxd.test.js      Import from Letterboxd: the file reader, matching, the plan, the zip opener, and the real page
   rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
   more-like-this.test.js  the "More like this" row in the real page
   validate.test.js        the checkpoint, fed junk and attack text
