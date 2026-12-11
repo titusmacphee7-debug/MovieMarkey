@@ -38,6 +38,7 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { bindBracket } from "./bracket-events.js"; // the watchlist bracket: its own full-screen stage
 import { personView } from "./views/person.js";
 import { bindPerson, openPerson } from "./person-events.js";
 import { seriesView } from "./views/series.js";
@@ -328,6 +329,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindBracket({ store, ui, render, getCtx });
 bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)

@@ -53,6 +53,7 @@ src/
     swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
     daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
+    bracket.js            the watchlist bracket: 4, 8 or 16 Marked movies face off until one wins (math only, saves nothing)
     franchises.js         the franchise tracker's math: progress through each series, up next, Home's "Finish the series" row
     letterboxd.js         Import from Letterboxd: reads the export's .csv files, matches films to the catalog, plans what changes
     unzip.js              opens a .zip in the browser, only the files asked for (the Letterboxd import uses it)
@@ -112,6 +113,7 @@ tests/
   swipe.test.js           swipe mode: the deck, the drag math, and the real page driven by the keyboard
   daily-game.test.js      "Guess the movie": the date math and rules, a whole game played in the real page, the privacy wording
   tonight.test.js         "Pick for tonight": the math, and the button in the real page
+  bracket.test.js         the watchlist bracket: seeding, picks, Undo, and a whole bracket played in the real page
   letterboxd.test.js      Import from Letterboxd: the file reader, matching, the plan, the zip opener, and the real page
   rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
   more-like-this.test.js  the "More like this" row in the real page
