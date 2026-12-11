@@ -1,4 +1,4 @@
-# Publishes the website (v2) to GitHub Pages: https://titusmacphee7-debug.github.io/MovieMarkey/
+# Publishes the website (v2) to GitHub Pages: https://moviemarkey.com/
 # Builds dist/v2/index.html, adds the Privacy Policy and Terms from site/, runs the tests,
 # then publishes. A failing test stops the publish, so a broken site never goes live.
 # One-time setup in GitHub: Settings -> Pages -> Source: "GitHub Actions".
