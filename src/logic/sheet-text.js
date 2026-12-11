@@ -1,0 +1,20 @@
+// Small lines of text on the movie page that are worked out, not just printed.
+// Plain functions, tested in tests/movie-page-2.test.js.
+
+// Your rating next to your friends' average: "Half a star above your friends".
+export function vsFriendsText(mine, avg, n) {
+  if (!mine || !n) return "";
+  const who = n === 1 ? "your friend's rating" : "your friends' average";
+  const gap = Math.round((mine - avg) * 2) / 2; // to the nearest half star
+  if (!gap) return `Right in line with ${who} (★ ${avg.toFixed(1)})`;
+  const size = Math.abs(gap) === 0.5 ? "Half a star" : Math.abs(gap) === 1 ? "1 star" : `${Math.abs(gap)} stars`;
+  return `${size} ${gap > 0 ? "above" : "below"} ${who} (★ ${avg.toFixed(1)})`;
+}
+
+// "Press play now and the credits roll around 11:40 PM": the runtime added to the time
+// right now, to the nearest 5 minutes.
+export function endsAround(runtime, now = Date.now()) {
+  if (!(runtime > 0)) return "";
+  const five = 5 * 60000;
+  return new Date(Math.round((now + runtime * 60000) / five) * five).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}

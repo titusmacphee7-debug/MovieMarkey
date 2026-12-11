@@ -6,6 +6,9 @@
 import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
 import { recapBlock } from "./recap.js";
+import { GENRES } from "../../data/genres.js";
+import { lengthText, dateText } from "../../logic/library.js";
+import { nextMilestone, yearCompare, records, blindSpots } from "../../logic/taste-extras.js";
 
 export const ACCENT_COLOURS = {
   red: "#e0313f", gold: "#f5b83d", orange: "#ff8a3d", green: "#3ecf7a",
@@ -19,12 +22,14 @@ const SECTION_LABELS = {
 };
 export const sectionLabel = (key) => SECTION_LABELS[key] || key;
 
-function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel } = {}) {
+// link: on your own page, (group) => the data- attributes that make its name a button
+// into your Library (ui/library-events.js reads them). A friend's page has plain names.
+function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null } = {}) {
   if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
   const top = groups.slice(0, max);
   const most = Math.max(...top.map(value), 1);
   return `<ul class="bars">${top.map((g) => `<li>
-    <span class="bl">${esc(g.name)}</span>
+    ${link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
     <span class="bt"><span style="width:${Math.max(6, (value(g) / most) * 100)}%;background:${colourOf(g.name)}"></span></span>
     <span class="bv">${esc(label(g))}</span>
   </li>`).join("")}</ul>`;
@@ -75,22 +80,28 @@ function favouriteFour(ctx, profile, isMe) {
 
 // profile: their validated profile. earned: { badgeId: when }. evaluated: your own
 // achievements with progress (only on your page). isMe: show the edit controls.
-export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false } = {}) {
+// extraPanels: more panels for your own page only (Records, Not tried yet).
+export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false, extraPanels = "" } = {}) {
+  const goGenre = isMe ? (g) => `data-genre="${esc(g.name)}"` : null;
+  const goName = isMe ? (g) => `data-q="${esc(g.name)}"` : null;
+  const unrated = taste.watchedCount - taste.ratedCount;
   const hide = new Set(profile.hide || []);
   const show = (key) => !hide.has(key);
   // 1234 -> "1,234", so a big number is easy to read.
   const stat = (n, l) => `<div class="stat"><b>${typeof n === "number" ? n.toLocaleString("en-US") : n}</b><span>${l}</span></div>`;
   const panel = (key, body) => (show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
   const panels = [
-    panel("genres", bars(taste.genres, { colourOf: genreColour })),
-    panel("ratings", taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`),
+    panel("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
+    panel("ratings", (taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`)
+      + (isMe && unrated > 0 && taste.ratedCount ? `<p class="meta rate-rest">You've rated ${taste.ratedCount} of ${taste.watchedCount} watched.
+        <button class="link" data-libgo data-filter="unrated">Rate the other ${unrated}</button></p>` : "")),
     panel("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
     panel("decades", bars(taste.decades, { max: 4 })),
-    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)" })
+    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName })
       : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
-    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)" })
+    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName })
       : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`),
-  ].join("");
+  ].join("") + extraPanels;
 
   return `
     ${header(profile, taste)}
@@ -101,6 +112,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
       ${stat(taste.hoursThisYear, "hours this year")}
       ${stat(taste.avg != null ? taste.avg.toFixed(1) : "–", "average ★")}
       ${stat(taste.wantCount, "marked")}
+      ${taste.runtime ? stat(lengthText(Math.round(taste.runtime)), "typical length") : ""}
     </div>` : ""}
     ${show("style") ? `<div class="style-card">
       <p class="style">${esc(taste.style.label)}</p>
@@ -109,7 +121,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
       ${summaryControl}
     </div>` : ""}
     ${panels ? `<div class="panels">${panels}</div>` : ""}
-    ${show("favourites") && taste.favourites.length ? `<h3 class="h3">Highest rated</h3>
+    ${show("favourites") && taste.favourites.length ? `<div class="sub-h hr-h"><h3 class="h3">Highest rated</h3>${isMe && taste.ratedCount > taste.favourites.length ? `<button class="link" data-libgo data-sort="rating">See all ${taste.ratedCount} by rating</button>` : ""}</div>
       <div class="row">${taste.favourites.map((f) => {
         const m = ctx.byId.get(f.id);
         return m ? `<div class="card">${poster(m)}<p class="cap">${starText(f.rating)}</p></div>` : "";
@@ -117,9 +129,49 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
     ${show("achievements") ? achievementsBlock(ctx, { earned, evaluated, showcase: profile.showcase || [], isMe }) : ""}`;
 }
 
+// "3 movies to go until 50 watched. 12 this year, 20 last year."
+function progressLine(taste, entries, now) {
+  if (!taste.watchedCount) return "";
+  const { goal, left } = nextMilestone(taste.watchedCount);
+  const y = yearCompare(entries, now);
+  const years = y.thisYear || y.lastYear ? ` ${y.thisYear} watched in ${y.year}${y.lastYear ? `, ${y.lastYear} in ${y.year - 1}` : ""}.` : "";
+  return `<p class="meta taste-progress"><b>${left} movie${left === 1 ? "" : "s"} to go</b> until ${goal.toLocaleString("en-US")} watched.${years}</p>`;
+}
+
+// Your records, each one a button that opens the movie.
+function recordsPanel(ctx, now) {
+  const r = records(ctx.state.me.entries, ctx.byId);
+  const row = (label, x, note) => (x ? `<li><span class="rec-l">${label}</span>
+    <button class="link rec-m" data-open="${esc(x.movie.id)}">${esc(x.movie.title)}</button><span class="rec-n">${esc(note(x))}</span></li>` : "");
+  const rows = [
+    row("Longest", r.longest, (x) => lengthText(x.movie.runtime)),
+    row("Shortest", r.shortest, (x) => lengthText(x.movie.runtime)),
+    row("Oldest", r.oldest, (x) => String(x.movie.year)),
+    row("Newest", r.newest, (x) => String(x.movie.year)),
+    row("First logged", r.first, (x) => dateText(x.e.at, now)),
+  ].join("");
+  if (!rows) return "";
+  return `<div class="panel"><h3>Your records</h3><ul class="recs">${rows}</ul>
+    ${r.days >= 1 ? `<p class="meta">Played back to back, your movies would run for ${r.days} day${r.days === 1 ? "" : "s"}.</p>` : ""}
+    <p class="meta">Only you see this panel.</p></div>`;
+}
+
+// Genres with nothing watched yet. Shown once you've watched a few, and only when the
+// list is short enough to be a nudge and not a telling-off.
+function blindSpotsPanel(taste) {
+  const spots = blindSpots(taste.genres, GENRES);
+  if (taste.watchedCount < 10 || !spots.length || spots.length > 8) return "";
+  return `<div class="panel"><h3>Not tried yet</h3>
+    <p class="sub">You haven't watched ${spots.length === 1 ? "a single movie from this genre" : "anything from these genres"}:</p>
+    <div class="tags">${spots.map((g) => `<span class="tag" style="--c:${genreColour(g)}">${esc(g)}</span>`).join("")}</div>
+    <p class="meta">Only you see this panel.</p></div>`;
+}
+
 export function meView(ctx) {
   const { taste, state, ui } = ctx;
   const profile = state.me.profile;
+  const now = Date.now();
+  const hiddenMovies = Object.keys(state.me.hidden).map((id) => ctx.byId.get(id)).filter(Boolean);
   const canAsk = taste.ratedCount >= 5;
   const control = !ui.aiReady ? "" : ui.summaryLoading
     ? `<p class="sub pulse">Claude is reading your ratings…</p>`
@@ -132,10 +184,12 @@ export function meView(ctx) {
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
+    ${progressLine(taste, state.me.entries, now)}
     ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
-    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true })}
+    ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true,
+      extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
     <div class="panel starter">
       <h3>Your taste starter</h3>
       ${state.me.starter?.love?.length || state.me.starter?.skip?.length
@@ -147,6 +201,7 @@ export function meView(ctx) {
     </div>
     ${Object.keys(state.me.hidden).length ? `<div class="panel starter"><h3>Not interested</h3>
       <p class="sub">${Object.keys(state.me.hidden).length} movie${Object.keys(state.me.hidden).length === 1 ? " is" : "s are"} hidden from your picks, and similar ones rank lower.</p>
+      ${hiddenMovies.length ? `<div class="hid-row">${hiddenMovies.slice(0, 8).map((m) => poster(m, { size: "xs", later: true })).join("")}${hiddenMovies.length > 8 ? `<span class="meta">and ${hiddenMovies.length - 8} more</span>` : ""}</div>` : ""}
       <button class="btn sm" data-action="unhide-all">Show them all again</button></div>` : ""}
   </section>`;
 }

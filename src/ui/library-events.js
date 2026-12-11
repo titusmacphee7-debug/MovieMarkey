@@ -21,9 +21,27 @@ export function bindLibrary({ ui, render }) {
   });
 
   document.addEventListener("change", (ev) => {
+    if (ev.target.id === "lib-genre") { ui.libGenre = ev.target.value; render(); return; }
     if (ev.target.id !== "lib-sort") return;
     ui.sorts = { ...ui.sorts, [ui.lib]: ev.target.value };
     render();
+  });
+
+  // Shortcuts into the Library from your Taste page: a genre, a director or actor, a
+  // filter or an order. They always open Watched, with everything else cleared, so what
+  // you see is exactly what you tapped.
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest("[data-libgo]");
+    if (!t) return;
+    const d = t.dataset;
+    ui.lib = "watched";
+    ui.libGenre = d.genre || "";
+    ui.libQ = d.q || "";
+    ui.libFilter = d.filter || "all";
+    if (d.sort) ui.sorts = { ...ui.sorts, watched: d.sort };
+    if (location.hash !== "#library") location.hash = "#library";
+    else render();
+    window.scrollTo(0, 0);
   });
 
   document.addEventListener("click", (ev) => {
@@ -33,7 +51,7 @@ export function bindLibrary({ ui, render }) {
     if (t.dataset.libf !== undefined) { ui.libFilter = t.dataset.libf; render(); return; }
     if (t.dataset.ciSkip !== undefined) { ui.ciSkip = { ...ui.ciSkip, [t.dataset.ciSkip]: true }; render(); return; }
     if (t.dataset.libReset !== undefined) {
-      ui.libQ = ""; ui.libFilter = "all"; render();
+      ui.libQ = ""; ui.libFilter = "all"; ui.libGenre = ""; render();
       afterDraw(() => document.getElementById("lib-q")?.focus());
       return;
     }

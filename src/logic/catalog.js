@@ -38,15 +38,42 @@ const texts = new WeakMap();
 // Letters and numbers only: "Spider-Man" and "spiderman" both become "spiderman".
 const squish = (s) => s.replace(/[^a-z0-9]+/g, "");
 const SQUISH_MIN = 4; // shorter than this and squished text would match half the catalog
+// A second way to type a title: sequel numbers as digits and "&" spelled out.
+//   "Rocky II" -> "rocky 2"     "Fast & Furious" -> "fast and furious"
+// V and X only count as numbers after another word, so "V for Vendetta" and "X-Men" are
+// left alone while "Rocky V" still becomes "rocky 5".
+//
+// If you do this: only keep the title exactly as it's printed on the poster
+// Then this happens: "rocky 2" finds nothing, because the poster says "II".
+const ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+export function otherSpelling(title) {
+  return title
+    .replace(/\s*&\s*/g, " and ")
+    .replace(/(^|[^a-z0-9])(ii|iii|iv|vi|vii|viii|ix)(?![a-z0-9])/g, (_, pre, r) => `${pre}${ROMAN[r]}`)
+    .replace(/([a-z0-9]:?\s)(v|x)(?![a-z0-9-])/g, (_, pre, r) => `${pre}${ROMAN[r]}`);
+}
+// How well a typed text fits a title: the whole title, its start, a whole word inside it
+// ("art" in "The Art of Racing"), or just letters inside a word ("art" in "Party").
+const WORD_END = /[a-z0-9']/;
+function titleScore(title, q) {
+  if (title === q) return 100;
+  if (title.startsWith(q)) return 60;
+  const at = title.indexOf(q);
+  if (at < 0) return 0;
+  return WORD_END.test(title[at - 1]) ? 40 : 50; // starts a word: a better match
+}
 function textOf(m) {
   let t = texts.get(m);
   if (!t) {
     const title = norm(m.title);
+    const other = otherSpelling(title);
     const director = norm(m.director);
     const cast = (m.cast || []).map(norm);
     t = {
       title, director, cast,
-      hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
+      other: other === title ? "" : other,
+      hay: `${title} ${other === title ? "" : other} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
+      squishOther: other === title ? "" : squish(other),      // "rocky ii" -> "rocky2"
       squish: squish(title),                                  // "spider-man" -> "spiderman"
       words: title.split(/[^a-z0-9]+/).filter(Boolean),       // for "Did you mean"
     };
@@ -70,20 +97,22 @@ export function prepareSearch(movies) {
 export function searchMovies(movies, query, limit = 40) {
   const q = norm(query).trim();
   if (!q) return [];
-  const words = q.split(/\s+/);
+  // "&" can be typed either way: the words compared are "fast", "and", "furious".
+  const qAnd = q.replace(/\s*&\s*/g, " and ").trim();
+  const words = (qAnd || q).split(/\s+/);
   const qs = squish(q);
   const scored = [];
   for (const m of movies) {
     const t = textOf(m);
     const { title, director, cast, hay } = t;
     const plain = words.every((w) => hay.includes(w));
-    const squished = qs.length >= SQUISH_MIN && t.squish.includes(qs);
+    const sq = qs.length < SQUISH_MIN ? "" : t.squish.includes(qs) ? t.squish : t.squishOther.includes(qs) ? t.squishOther : "";
+    const squished = !!sq;
     if (!plain && !squished) continue;
     let score = 0;
-    if (title === q) score += 100;
-    else if (title.startsWith(q)) score += 60;
-    else if (title.includes(q)) score += 40;
-    else if (squished) score += t.squish === qs ? 90 : t.squish.startsWith(qs) ? 55 : 35;
+    const fits = Math.max(titleScore(title, q), t.other ? titleScore(t.other, qAnd || q) : 0);
+    if (fits) score += fits;
+    else if (squished) score += sq === qs ? 90 : sq.startsWith(qs) ? 55 : 35;
     if (director.includes(q)) score += 20;
     if (cast.some((c) => c.includes(q))) score += 20;
     scored.push({ m, score });
