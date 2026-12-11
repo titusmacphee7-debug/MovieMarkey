@@ -47,9 +47,14 @@ import { gameView } from "./views/game.js"; // "Guess the movie", the daily game
 import { bindGame } from "./game-events.js";
 import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
+import { statsView } from "./views/stats.js";
+import { bindStats } from "./stats-events.js";
 
-// series, game and person aren't in the tab bar: they open from links on other screens.
+// series, game, person and stats aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView };
+VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
+// Pages that light up another tab in the tab bar: Stats lives under Taste, Series under Library.
+const NAV_TAB = { stats: "taste", series: "library" };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -182,7 +187,7 @@ function draw() {
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
   $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
-  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (ui.tab === "series" ? "library" : ui.tab) ? "page" : "false"); // Series lives under Library
+  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (NAV_TAB[ui.tab] || ui.tab) ? "page" : "false");
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
@@ -329,6 +334,7 @@ bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/sw
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
 bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
+bindStats({ ui, render });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
