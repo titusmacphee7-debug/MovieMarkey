@@ -304,6 +304,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .sheet.themed .btn.pri{background:var(--mm-accent);border-color:var(--mm-accent);color:var(--mm-on)}
 .sheet.themed .btn.pri:hover{filter:brightness(1.08)}
 .sheet.themed .x{background:color-mix(in oklab,var(--mm-glow) 60%,#0000)}
+/* More like this: a Home-style row inside the movie sheet. Inside it, --g is the sheet's own
+   padding, so the row runs to the sheet's edges; --scw is the poster width (smaller than Home's).
+   If you do this: delete the --g line
+   Then this happens: the row uses the page's gutter (up to 64px) and pokes out of the sheet. */
+.sheet .shelf{--g:18px;--scw:clamp(104px,27vw,128px);border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
+.sheet .shelf-h h3{font:800 24px/1.05 var(--disp);letter-spacing:.005em;margin:18px 0 0}
+.sheet .shelf .card{--cw:var(--scw)}
+.sheet .shelf .rail .row{padding-bottom:4px}
+.sheet .rail-btn{height:calc(var(--scw) * 1.5)}
+.sheet .rail-btn.prev{background:linear-gradient(90deg,var(--mm-bg,var(--surface)),transparent)}
+.sheet .rail-btn.next{background:linear-gradient(270deg,var(--mm-bg,var(--surface)),transparent)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
 .tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}

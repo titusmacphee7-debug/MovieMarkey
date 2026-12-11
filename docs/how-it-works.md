@@ -45,6 +45,22 @@ The taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). 
 If you do this: raise `WEIGHTS.director` in `recommend.js`
 Then this happens: movies by directors you rate highly jump up the list.
 
+## More like this (`logic/rows.js`)
+
+Every movie's page has a row of up to 12 movies close to it. No AI: each other movie gets points for how alike it is.
+
+```
+same director                +3.5
+each shared main actor       +1.5 (up to 3)
+shared genres                up to +2.5
+same decade                  +0.5
+```
+
+Highest points first. Two rules keep the row honest: a movie has to share at least one genre, and at most 4 can come from the same director. Movies you marked Not interested, or that your exclude lists cover, never show. Your taste only settles ties.
+
+If you do this: raise `SAME_DIRECTOR_MAX` from 4 to 12 in `rows.js`
+Then this happens: The Dark Knight's row is all Christopher Nolan movies and nothing else.
+
 ## The privacy gate (`logic/privacy.js`)
 
 A friend's review shows only if your entry for that movie is `watched`. Marked doesn't count.
