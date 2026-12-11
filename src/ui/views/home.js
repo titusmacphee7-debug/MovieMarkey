@@ -1,7 +1,8 @@
 // Home tab, laid out like a streaming site:
 //   the billboard   Markey's top 5 picks, big, one at a time, each with Mark it / More info /
 //                   Not interested. It moves to the next every few seconds (ui/billboard.js).
-//   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks
+//   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks,
+//                   From directors you love, Hidden gems, Under 100 minutes, Your best decade
 //   onboarding      new people see a welcome and "rate 3 movies" instead of the billboard
 // The billboard, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
 // sideways with arrows (ui/rails.js).
@@ -65,6 +66,14 @@ export function homeView(ctx) {
   }
   rows.genres.forEach((row, i) => parts.push(shelf({ id: `row-genre-${i}`, title: `Your top ${esc(row.genre)} picks`,
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
+  // Directors you love, Hidden gems, Under 100 minutes, your best decade (logic/rows.js).
+  // The line under each poster says the thing the row is about.
+  const under = {
+    directors: (r) => esc(r.movie.director),
+    short: (r) => `${esc(r.movie.runtime)} min`,
+  };
+  rows.more.forEach((row) => parts.push(shelf({ id: `row-${row.key}`, title: esc(row.title),
+    cards: row.items.map((r) => card(ctx, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick: true })) })));
   if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   return parts.join("");
 }
