@@ -135,7 +135,15 @@ export function tvLibrary({ catalog, me }) {
 }
 
 // Search by title. Exact starts first, then the rest in catalog order (popular first).
-const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+// Letters from every alphabet are kept (Japanese, Russian, Greek titles), accents are
+// dropped (é is found by e), and letters a TV keyboard doesn't have get their plain twin.
+//
+// If you do this: keep only a to z and 0 to 9
+// Then this happens: "千と千尋の神隠し" folds to nothing and can never be found, and
+// "Jørgen" becomes "j rgen", so typing "jorgen" misses it.
+const TWINS = { ø: "o", æ: "ae", œ: "oe", ß: "ss", đ: "d", ð: "d", ł: "l", þ: "th", ı: "i" };
+export const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "")
+  .replace(/[øæœßđðłþı]/g, (c) => TWINS[c]).replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
 export function tvSearch({ catalog, me, q }) {
   const query = fold(q).slice(0, 60);
   if (!query) return { items: [] };

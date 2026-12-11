@@ -12,9 +12,11 @@ import { bindEvents } from "./events.js";
 import { createMarkeyActions } from "./markey-actions.js";
 import { aiAvailable } from "../ai/claude.js";
 import { EMPTY_FILTERS } from "../logic/filter.js";
+import { prepareSearch } from "../logic/catalog.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
+import { bindLibrary } from "./library-events.js";
 import { friendsView } from "./views/friends.js";
 import { meView } from "./views/profile.js";
 import { sheetView } from "./sheet.js";
@@ -25,10 +27,24 @@ import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
 import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
-import { usePosters, posterAsk } from "./dom.js";
+import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
+import { bindBillboard } from "./billboard.js";
+import { bindHome } from "./home-events.js";
+import { bindRecentSearches } from "./recent-searches.js";
+import { bindSearchEvents } from "./search-events.js";
+import { syncBack, panelOpen } from "./closing.js";
+import { bindNights } from "./nights.js";
+import { waitingOnMe } from "../logic/nights.js";
+import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
+import { bindFriendsEvents } from "./friends-events.js";
+import { bindSwipe } from "./swipe-events.js";
+import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
+import { bindGame } from "./game-events.js";
+import { bindLetterboxd } from "./letterboxd.js";
+import { bindHoverPreview } from "./hover-preview.js";
 
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -38,11 +54,27 @@ const ui = {
   filters: { ...EMPTY_FILTERS },
   filtersOpen: false,
   searchSort: "newest",
+  searchMore: null,     // Search's "Show more": { key, shown } (views/search.js)
+  browseAll: false,     // Search's "More genres"
+  peopleQ: "",          // Friends: the find-people box
+  peopleAll: false,     // Friends: show everyone, not just the first few
+  friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
+  night: null,          // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
+  nightCancel: null,    // Friends: the movie night whose "Cancel it?" question is showing
+  nightDrafts: {},      // Friends: half-typed chat lines, by night
+  inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
-  sort: "recent",
+  sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
+  libQ: "",             // Library: the find box
+  libFilter: "all",     // Library: the quick filter (All, Loved, Reviewed... / Great match, Under 2 hours...)
+  libGenre: "",         // Library: the genre menu ("" = all genres)
+  ciSkip: {},           // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
+  tonight: null,        // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
+  libMore: null,        // Library's "Show more": { key, shown } (views/library.js)
   friend: null,
   friendTab: "all",
   feedAll: false,
+  unfriend: null,       // a friend's page: the id you're being asked "Remove them?" about
   sheet: null,
   privacy: false,
   settings: false,      // the settings sidebar
@@ -52,7 +84,13 @@ const ui = {
   sheetOrigin: null,    // where the tapped poster was, so the sheet grows from it
   pop: null,            // { id, r }: stars to pop after a rating
   flip: null,           // movie id whose Mark it button just flipped
+  focusSearch: false,   // "/" was pressed: put the cursor in the search box on the next draw
+  billboard: { at: 0, id: null }, // Home's billboard: which of the top picks is showing (ui/billboard.js)
   starter: null, // the taste starter being edited: { love, skip, era }
+  quick: false,    // rating from the quick start right now: it stays up until 8 ratings or "Show my picks"
+  recsPage: 0,     // Home: which batch "Top picks for you" shows (the Shuffle button, ui/home-events.js)
+  bbPaused: false, // Home: the billboard's pause button is pressed (ui/billboard.js)
+  quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
   achOpen: new Set(), // achievement groups opened on the Taste page
@@ -94,6 +132,7 @@ let queued = false;
 let postersAsked = false;
 if (__V2__) usePosters(store.state.posters); // v1 keeps its drawn posters
 let lastViewKey = null;
+let searchReady = false;
 function render() {
   if (queued) return;
   queued = true;
@@ -119,6 +158,7 @@ function replaceKeeping(container, html) {
 }
 
 function draw() {
+  if (document.title !== pageTitle(ui)) document.title = pageTitle(ui); // the browser tab's name follows the tab you're on
   if (ui.signIn) {
     document.body.classList.add("signed-out");
     replaceKeeping($("#view"), signInView(ui));
@@ -127,28 +167,47 @@ function draw() {
   const ctx = getCtx();
   if (ctx.state.mode === "shared" && !postersAsked) { postersAsked = true; store.loadPosters(); }
   const { state } = ctx;
-  lookUpNames([...state.people.keys()].filter((id) => id !== state.meId));
+  // Names for friends, and for anyone in a movie night with me (a host's other guests
+  // might not be my friends).
+  const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
+  lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
+  $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
   for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
+  badge.setAttribute("aria-label", `${ctx.inbox.length} new in your inbox`); // read out as more than a bare number
   const fbadge = $("#friends-badge");
-  fbadge.hidden = !ctx.rel.incoming.length;
-  fbadge.textContent = String(ctx.rel.incoming.length);
+  // Friend requests plus movie night invites you haven't answered.
+  const nightsWaiting = waitingOnMe(state.nights, state.meId);
+  const waiting = ctx.rel.incoming.length + nightsWaiting;
+  fbadge.hidden = !waiting;
+  fbadge.textContent = String(waiting);
+  fbadge.setAttribute("aria-label", [
+    ctx.rel.incoming.length ? `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}` : "",
+    nightsWaiting ? `${nightsWaiting} movie night invite${nightsWaiting === 1 ? "" : "s"}` : "",
+  ].filter(Boolean).join(", "));
 
   let main;
   try { main = VIEWS[ui.tab](ctx); } catch (e) {
     console.error(e);
-    main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
+    main = `<section class="sec oops">${markeyArt("sleepy", 88)}<h2>This tab tripped over something</h2>
+      <p class="sub">Your movies are safe. Reloading usually fixes it.</p>
+      <div class="btns"><button class="btn pri" data-reload>Reload</button>${ui.tab === "home" ? "" : `<a class="btn" href="#home">Go to Home</a>`}</div></section>`;
   }
   const view = $("#view");
   view.dataset.tab = ui.tab; // the page width and layout follow the tab (base.css)
   replaceKeeping(view, main);
+  if (ui.focusSearch && ui.tab === "search") {
+    ui.focusSearch = false;
+    const q = $("#q");
+    if (q) { q.focus(); q.select(); } // select: typing replaces the old search
+  }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
   const key = `${ui.tab}:${ui.friend || ""}`;
@@ -158,6 +217,11 @@ function draw() {
     view.classList.add("enter");
   }
   lastViewKey = key;
+  // Search: get its text ready while the page is idle, so the first letter typed is quick.
+  if (ui.tab === "search" && !searchReady) {
+    searchReady = true;
+    (window.requestIdleCallback || setTimeout)(() => prepareSearch(ctx.movies));
+  }
 
   let sheet = "";
   try {
@@ -175,6 +239,7 @@ function draw() {
     slot.classList.add("in");
   }
   ui.justOpened = false;
+  syncBack(() => panelOpen(ui)); // the phone's Back button closes an open panel (ui/closing.js)
   if (store.state.platform === "web") watchPosters();
   checkAchievements({ store, ctx, toast });
   // One-shot effects: shown in this draw only.
@@ -213,7 +278,17 @@ function watchPosters() {
 // ---- routing ------------------------------------------------------------
 function route() {
   const h = location.hash.slice(1);
+  const before = ui.tab;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+  // A new tab starts at its top.
+  //
+  // If you do this: leave this out
+  // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
+  // down too, because the page never moved.
+  if (ui.tab !== before) { toTop(); document.body.classList.remove("top-away"); }
+  // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
+  // is dropped, so the box can't grab the cursor on some later visit to Search.
+  if (ui.tab !== "search") ui.focusSearch = false;
   render();
 }
 
@@ -223,14 +298,29 @@ function toast(text) {
   t.textContent = text;
   t.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+  toastTimer = setTimeout(() => { t.hidden = true; }, toastTime(text)); // longer messages stay up longer
 }
 
 applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
+bindLibrary({ ui, render }); // before bindEvents: its Esc must see an open movie before that closes
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
+bindBillboard(ui);
+bindHome({ store, ui, render, toast });
+bindRecentSearches({ ui, render });
+bindNights({ store, ui, render, toast, getCtx });
+bindSearchEvents({ ui, render, getCtx });
+bindChrome({ ui, toast });
+bindFriendsEvents({ ui, render });
+bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
+bindGame({ store, ui, render, toast, getCtx });
+bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
+bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
 window.addEventListener("hashchange", route);
+// Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
+// screen crosses that width: turning a tablet, or dragging a window narrower.
+try { window.matchMedia("(max-width:759px)").addEventListener("change", () => render()); } catch { /* no matchMedia here */ }
 store.subscribe(render);
 route();
 aiAvailable().then((ok) => { ui.aiReady = ok; render(); }).catch(() => {});

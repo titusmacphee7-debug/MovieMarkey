@@ -12,18 +12,25 @@ export function privacyView(ui, web = false) {
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
+      ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
-      <li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>
+      <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>
+      ${web ? "<li>Your taste summary from the old MovieMarkey, if you brought your data over</li>" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
+      ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
       ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
-    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
+    <ul class="plain">
+      <li>Sound volume, mute and Reduce animations</li>
+      <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
+    </ul>
     <h3>Never saved</h3>
     <ul class="plain">
       ${web ? "<li>No phone number, birthday or location</li>" : `<li>No email, phone number or location</li>
@@ -34,6 +41,7 @@ export function privacyView(ui, web = false) {
     <ul class="plain">
       ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
+      <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
       <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>

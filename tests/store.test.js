@@ -119,8 +119,21 @@ test("a failed save shows a note and retries with the next change", async () => 
 test("export holds only your own data", async () => {
   const { a, store } = await started();
   a.push([{ id: "u_me", data: { joinedAt: 1 } }, { id: "u_friend", data: { joinedAt: 2, tasteSummary: "theirs" } }]);
-  const out = JSON.stringify(store.exportMine());
+  const out = JSON.stringify(await store.exportMine());
   assert.ok(!out.includes("theirs"));
+});
+
+test("export adds what the adapter holds about you, and still works if that fails", async () => {
+  const { a, store } = await started();
+  a.push([{ id: "u_me", data: { joinedAt: 1 } }]);
+  a.exportExtras = async (id) => ({ account: { id, email: "me@example.com" } });
+  const out = await store.exportMine();
+  assert.equal(out.account.email, "me@example.com");
+  assert.equal(out.me.joinedAt, 1);
+  a.exportExtras = async () => { throw new Error("offline"); };
+  const partial = await store.exportMine();
+  assert.equal(partial.me.joinedAt, 1);
+  assert.equal(partial.couldNotRead.length, 1);
 });
 
 test("delete my data erases everything of mine and stops pending saves", async () => {

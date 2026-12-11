@@ -5,10 +5,14 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Watched**: rate from ½ to 5 stars and write a review
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
+- **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
+- **Swipe mode**: one poster at a time. Right to Mark it, left for Not interested, up if you've seen it (then the stars), down to skip. Arrow keys on a computer.
+- **Guess the movie**: one mystery movie a day, the same for everyone. Six guesses, a new clue after every miss, a streak kept in your browser (no AI)
+- **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
 - **Ask Markey**: AI picks, heavily limited (see `src/logic/limits.js`)
 
-Live site: https://claude.ai/artifact/GFsWQJMMp46ejoaSUdCSBN
+Live site: https://moviemarkey.com
 
 ## Where everything lives
 
@@ -18,6 +22,10 @@ src/
   styles/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
+    sheet.css             the movie page only (where to watch, links, review box)
+    swipe.css             swipe mode only (the card stack, stamps, round-up) and its banner on Home
+    game.css              "Guess the movie", the daily game (every class starts with gm)
+    letterboxd.css        the Import from Letterboxd screen only
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -27,11 +35,20 @@ src/
     validate.js           THE CHECKPOINT: every piece of data we didn't write goes through here
     catalog.js            movie ids, search, cleaning up added movies
     taste.js              taste profile math and taste match %
+    taste-extras.js       your own Taste page's extras: next milestone, this year vs last, records, genres not tried
     privacy.js            the review privacy gate
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
-    rows.js               Home's extra rows: "Because you loved X", "Your top Thriller picks"
+    rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks", directors you love, Hidden gems, Under 100 minutes, your best decade) and a movie's "More like this"
     filter.js             the Search tab's filters
+    recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
+    recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
+    nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
+    daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
+    tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
+    letterboxd.js         Import from Letterboxd: reads the export's .csv files, matches films to the catalog, plans what changes
+    unzip.js              opens a .zip in the browser, only the files asked for (the Letterboxd import uses it)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
@@ -48,13 +65,27 @@ src/
     app.js                START HERE: screen state, drawing, routes
     derive.js             taste, friends, inbox and picks worked out for the screens
     events.js             every tap and form
+    shortcuts.js          keyboard shortcuts: / for search, M to Mark, and when they stay quiet
+    chrome.js             what every tab shares: the browser tab's title, the offline strip, Reload buttons,
+                          tap-the-tab-to-go-up, the header that slides away on phones, Skip to content
     markey-actions.js     every Markey (AI) button, with limits checked first
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
-    sheet.js              the movie sheet (opens when you tap a poster)
+    sheet.js              the movie sheet (opens when you tap a poster), with its "More like this" row
     rails.js              the sideways rows on Home: arrows, no scrollbar
+    billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
+    recent-searches.js    your last 5 searches under the Search box, kept in this browser only
+    nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    swipe-events.js       swipe mode (#swipe): opening it, drags, arrow keys, saving, Undo. It draws itself, outside app.js
+    game-events.js        "Guess the movie": typing, picking, guessing, sharing, the midnight clock
+    game-save.js          "Guess the movie": your guesses and streak, kept in this browser only
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
+    letterboxd.js         Import from Letterboxd: the full-screen steps (drop the file, check the preview, import, undo)
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
+                          home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
+                          recap.js: the "Your year at the movies" card at the top of Taste
+                          swipe.js: swipe mode's screen (not a tab: it covers the page), and its banner on Home
+                          game.js: "Guess the movie" (#game, not a tab), and its card on Home
                           home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
@@ -64,14 +95,25 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
-  rows.test.js            Home's "Because you loved" and genre rows
+  swipe.test.js           swipe mode: the deck, the drag math, and the real page driven by the keyboard
+  daily-game.test.js      "Guess the movie": the date math and rules, a whole game played in the real page, the privacy wording
+  tonight.test.js         "Pick for tonight": the math, and the button in the real page
+  letterboxd.test.js      Import from Letterboxd: the file reader, matching, the plan, the zip opener, and the real page
+  rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
+  more-like-this.test.js  the "More like this" row in the real page
   validate.test.js        the checkpoint, fed junk and attack text
   store.test.js           saving and loading, with a pretend database
   page.test.js            the real page, with a "friend" whose data is attack text
   v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
   sql.test.js             v2 database rules in a real Postgres, as three different people
+  nights.test.js          movie nights: the checks, saving, and the planner and list on the page
   filter.test.js          the Search filters
+  recent-searches.test.js recent searches: the list, the real page, and the privacy wording
+  billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
+  recap.test.js           Your year at the movies: the math, and the card on the real page
+  taste-extras.test.js    the Taste extras, and the shortcuts from Taste into the Library
+  library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
@@ -97,7 +139,7 @@ npm run movies:add   -- waves/file.json   # add it to the catalog
 ## The website (v2)
 
 `npm run build:v2` builds MovieMarkey's own website (`dist/v2/index.html`), published to
-https://titusmacphee7-debug.github.io/MovieMarkey/ by `.github/workflows/pages.yml`.
+https://moviemarkey.com by `.github/workflows/pages.yml`.
 How it differs from v1: the end of `docs/v2-migration.md`.
 
 ## Moving off Claude later (v2)

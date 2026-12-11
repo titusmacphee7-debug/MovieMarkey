@@ -1,0 +1,236 @@
+// The movie page's own small behaviours, kept apart from events.js:
+//   links        a genre, the director or a cast name opens Search showing their movies
+//   remove       asks once more before a rating or review is thrown away
+//   review box   grows as you type, counts characters, says "Not saved yet",
+//                and Ctrl+Enter (⌘+Enter on a Mac) saves
+//   the tab      shows the movie's name while it's open
+//   keyboard     the cursor moves into the movie when it opens, Tab stays inside it,
+//                and closing puts the cursor back on the poster you opened it from
+//   trailer      plays in a player over the movie, instead of sending you to YouTube
+//   poster       tap the movie's own poster to see it big
+//   share        a link that opens MovieMarkey on this movie (and opening such a link)
+//   keys         1 to 5 rates, W marks it Watched, T plays the trailer
+//   title bar    scroll down and the movie's name stays at the top; tap it to go back up
+import { EMPTY_FILTERS } from "../logic/filter.js";
+import { movieLinkFor, movieFromLink } from "../logic/links.js";
+import { isTyping } from "./shortcuts.js";
+
+const YOUTUBE_ID = /^[A-Za-z0-9_-]{6,20}$/;
+const OPEN_KEY = "moviemarkey:open-movie";
+const escAttr = (v) => String(v).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+const SCROLLED_AT = 170; // px scrolled before the title bar shows
+const FOCUSABLE = "a[href], button:not([disabled]), textarea, input, select";
+
+// The review box is as tall as its text (up to 320px), so a long review isn't read
+// through a four-line slot.
+function fitBox(box) {
+  if (!box) return;
+  box.style.height = "auto";
+  if (box.scrollHeight > box.clientHeight) box.style.height = `${Math.min(box.scrollHeight + 2, 320)}px`;
+}
+
+export function bindSheetEvents({ ui, render, getCtx, closeNow, toast = () => {}, open = () => {}, store = null }) {
+  const slot = document.querySelector("#sheet");
+  if (!slot) return;
+
+  // ---- the layer over the movie: the trailer player, or the big poster --------
+  // It lives outside the part of the page that gets redrawn.
+  //
+  // If you do this: draw the player inside the movie like everything else
+  // Then this happens: any redraw (you Mark it, a friend's rating arrives) rebuilds the
+  // player and the trailer starts again from 0:00.
+  let over = null;
+  const closeOver = () => { if (over) { over.remove(); over = null; } };
+  const showOver = (label, inner) => {
+    closeOver();
+    over = document.createElement("div");
+    over.className = "sheet-over";
+    over.setAttribute("role", "dialog");
+    over.setAttribute("aria-modal", "true");
+    over.setAttribute("aria-label", label);
+    over.innerHTML = `<button class="sheet-over-x" aria-label="Close" title="Close (Esc)">✕</button>${inner}`;
+    over.addEventListener("click", (ev) => { if (ev.target === over || ev.target.closest(".sheet-over-x")) closeOver(); });
+    document.body.append(over);
+    over.querySelector(".sheet-over-x").focus();
+  };
+  // Esc closes the player first, and only the next Esc closes the movie under it.
+  window.addEventListener("keydown", (ev) => {
+    if (!over) return;
+    if (ev.key === "Escape") { ev.stopImmediatePropagation(); ev.preventDefault(); closeOver(); }
+    else if (ev.key === "Tab") { ev.stopImmediatePropagation(); ev.preventDefault(); over.querySelector(".sheet-over-x").focus(); }
+  }, true);
+  window.addEventListener("popstate", closeOver); // the phone's Back button
+
+  // ---- a link to one movie (?movie=<id>) ---------------------------------------
+  // The id is taken out of the address and kept for this browser tab only, so it survives
+  // the trip to Google sign-in and back. The movie opens once your movies have loaded.
+  let pending = movieFromLink(location.href);
+  try {
+    if (pending) window.sessionStorage.setItem(OPEN_KEY, pending);
+    else pending = movieFromLink(`https://x/?movie=${window.sessionStorage.getItem(OPEN_KEY) || ""}`);
+  } catch { /* storage blocked: the link still works if you're already signed in */ }
+  if (pending) {
+    try {
+      const u = new URL(location.href);
+      if (u.searchParams.has("movie")) { u.searchParams.delete("movie"); window.history.replaceState(window.history.state, "", u); }
+    } catch { /* leave the address as it is */ }
+    const tryOpen = () => {
+      if (!pending) return;
+      const ctx = getCtx();
+      if (ui.signIn || ctx.state.mode === "loading") return;
+      const id = pending;
+      pending = null;
+      try { window.sessionStorage.removeItem(OPEN_KEY); } catch { /* ignore */ }
+      if (ctx.byId.has(id)) open(id); else toast("That movie isn't on MovieMarkey");
+    };
+    store?.subscribe?.(tryOpen);
+    setTimeout(tryOpen, 0);
+  }
+
+  // ---- links into Search, and the two-tap remove ----------------------------
+  document.addEventListener("click", async (ev) => {
+    // The movie's own poster: tap it to see it big (only real poster pictures, v2).
+    const pic = ev.target.closest?.("#movie-sheet .sh-head > .poster")?.querySelector("img");
+    if (pic?.src) {
+      showOver("Poster", `<img class="sheet-over-poster" src="${escAttr(pic.src.replace(/\/t\/p\/w\d+\//, "/t/p/w780/"))}" alt="${escAttr(pic.alt || "Poster")}">`);
+      return;
+    }
+    const t = ev.target.closest?.("[data-sheet]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.sheet === "trailer") {
+      // Ctrl-click, middle-click and friends still open YouTube in a new tab, like any link.
+      if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || ev.button || !YOUTUBE_ID.test(d.v)) return;
+      ev.preventDefault();
+      // youtube-nocookie.com is YouTube's own player address that sets no cookies until you press play.
+      showOver(`Trailer for ${d.name || "this movie"}`, `<div class="sheet-over-video"><iframe src="https://www.youtube-nocookie.com/embed/${d.v}?autoplay=1&rel=0&playsinline=1" title="Trailer for ${escAttr(d.name || "this movie")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        <a class="sheet-over-link" href="https://www.youtube.com/watch?v=${d.v}" target="_blank" rel="noopener noreferrer">Not playing? Open it on YouTube ↗</a>`);
+      return;
+    }
+    if (d.sheet === "top") { document.getElementById("movie-sheet")?.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    if (d.sheet === "more") { // Read more / Show less on a friend's long review
+      const set = (ui.sheetOpen ||= new Set());
+      if (set.has(d.v)) set.delete(d.v); else set.add(d.v);
+      render();
+      return;
+    }
+    if (d.sheet === "share") {
+      const link = movieLinkFor(d.id, location.href);
+      const m = getCtx().byId.get(d.id);
+      if (!link || !m) return;
+      // Phones: the share sheet (Messages, Snapchat, ...). Elsewhere: copy it.
+      if (navigator.share) {
+        try { await navigator.share({ title: m.title, text: `${m.title}${m.year ? ` (${m.year})` : ""} on MovieMarkey`, url: link }); return; }
+        catch (e) { if (e?.name === "AbortError") return; }
+      }
+      try { await navigator.clipboard.writeText(link); toast("Movie link copied"); }
+      catch { toast("Couldn't copy the link"); }
+      return;
+    }
+    if (d.sheet === "remove") { ui.removeAsk = d.id; render(); return; }
+    if (d.sheet === "watch") { // "Where to watch": the list is on this page, so go to it
+      const here = document.getElementById("watch-here");
+      if (here) { ev.preventDefault(); here.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return;
+    }
+    const one = { person: "people", genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
+    if (one) {
+      // Close the movie and show Search with just this one filter on.
+      ui.q = "";
+      ui.filters = { ...EMPTY_FILTERS, [one]: [d.v] };
+      closeNow();
+      window.scrollTo(0, 0);
+      if (ui.tab === "search") render(); else location.hash = "#search";
+    }
+  });
+
+  // ---- the review box --------------------------------------------------------
+  document.addEventListener("input", (ev) => {
+    const box = ev.target;
+    if (box.id === "send-note" && slot.contains(box)) { // the note to a friend counts its letters too
+      const n = document.getElementById("send-count");
+      if (n) { n.hidden = !box.value.length; n.textContent = `${box.value.length} / 280`; }
+      return;
+    }
+    if (!box.dataset?.draft || !slot.contains(box)) return;
+    fitBox(box);
+    const count = document.getElementById("rv-count");
+    if (count) { count.textContent = `${box.value.length} / 4000`; count.classList.toggle("near", box.value.length >= 3600); }
+    const state = document.getElementById("rv-state");
+    if (state) state.textContent = box.value !== (box.dataset.saved || "") ? "Not saved yet" : state.dataset.when || "";
+    // Nothing changed, nothing to save: the button rests until you type.
+    const save = document.getElementById("rv-save");
+    if (save) save.disabled = box.value === (box.dataset.saved || "");
+  });
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey) && ev.target.dataset?.draft) {
+      ev.preventDefault();
+      document.getElementById("rv-save")?.click();
+      return;
+    }
+    // Keys for the open movie (never while typing): 1 to 5 rates it, W marks it Watched,
+    // T plays the trailer. Pressing the number you already gave does nothing, so a slip
+    // can't wipe a rating. W never un-watches, for the same reason.
+    if (ui.sheet && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !ev.repeat && !isTyping(ev.target)) {
+      const page = document.getElementById("movie-sheet");
+      const k = String(ev.key || "").toLowerCase();
+      const hit = /^[1-5]$/.test(k) ? page?.querySelector(`[data-rate="${k}"][aria-pressed="false"]`)
+        : k === "w" ? page?.querySelector('[data-status="watched"][aria-pressed="false"]')
+        : k === "t" ? page?.querySelector('[data-sheet="trailer"]') : null;
+      if (hit) { ev.preventDefault(); hit.click(); return; }
+    }
+    // Tab stays inside the open movie instead of wandering onto the page behind it.
+    if (ev.key !== "Tab" || !ui.sheet) return;
+    const panel = document.getElementById("movie-sheet");
+    if (!panel) return;
+    const stops = [...panel.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement;
+    if (!panel.contains(at) || at === panel) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
+    else if (ev.shiftKey && at === first) { ev.preventDefault(); last.focus(); }
+    else if (!ev.shiftKey && at === last) { ev.preventDefault(); first.focus(); }
+  });
+
+  // ---- after every draw of the movie ----------------------------------------
+  let shown = null;  // the movie open at the last draw
+  let cameFrom = null; // { id, n }: the nth poster of that movie on the page behind
+  const afterDraw = () => {
+    const id = ui.sheet || null;
+    if (id !== shown) {
+      ui.removeAsk = null;
+      closeOver();
+      const panel = document.getElementById("movie-sheet");
+      if (id && !shown) {
+        // Remember the poster that opened it, by its place on the page (a redraw replaces
+        // the element itself), then move the keyboard's cursor into the movie.
+        const from = document.activeElement?.closest?.("#view [data-open]");
+        cameFrom = from ? { id: from.dataset.open, n: [...document.querySelectorAll(`#view [data-open="${CSS.escape(from.dataset.open)}"]`)].indexOf(from) } : null;
+      }
+      if (id && panel) panel.focus({ preventScroll: true });
+      if (!id && shown && cameFrom && !slot.firstElementChild) {
+        document.querySelectorAll(`#view [data-open="${CSS.escape(cameFrom.id)}"]`)[cameFrom.n]?.focus({ preventScroll: true });
+        cameFrom = null;
+      }
+      shown = id;
+    }
+    if (id) {
+      const page = document.getElementById("movie-sheet");
+      page?.classList.toggle("scrolled", page.scrollTop > SCROLLED_AT);
+      fitBox(slot.querySelector("textarea[data-draft]"));
+      // Every draw names the browser tab after the page you're on (app.js). With a movie
+      // open, the movie's name goes on top; once it closes, the next draw puts the page's back.
+      const m = getCtx().byId.get(id);
+      const name = m ? `${m.title}${m.year ? ` (${m.year})` : ""} · MovieMarkey` : "";
+      if (name && document.title !== name) document.title = name;
+    }
+  };
+  // Scrolling inside the movie: past the header, the slim title bar slides in.
+  document.addEventListener("scroll", (ev) => {
+    const page = ev.target;
+    if (page?.id === "movie-sheet") page.classList.toggle("scrolled", page.scrollTop > SCROLLED_AT);
+  }, true);
+  try { new MutationObserver(afterDraw).observe(slot, { childList: true }); } catch { /* very old browser: skip the extras */ }
+}

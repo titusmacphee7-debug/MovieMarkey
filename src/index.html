@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MovieMarkey</title>
+<!--SHARE-->
 <meta name="claude:search" content="MovieMarkey is a movie tracker and review site for friends. Mark movies to watch, log what you've watched with half-star ratings and reviews, see a taste profile, and get recommendations from Markey, a small red bookmark mascot. Dark cinema look with genre-coloured posters, like a shared Letterboxd-style watchlist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,22 +12,26 @@
 <!--CSS-->
 </head>
 <body>
+<a class="skip" href="#view" data-skip>Skip to content</a>
+<noscript><p class="noscript">MovieMarkey needs JavaScript to run. Turn it on in your browser's settings, then reload.</p></noscript>
 <header class="top">
   <div class="in">
     <a class="brand" href="#home"><!--MARKEY--><span>MovieMarkey</span></a>
     <span id="mode" class="mode"></span>
     <nav class="tabs" aria-label="Main">
       <a href="#home" data-tab="home"><!--I:home--><span>Home</span><b id="inbox-badge" class="nbadge" hidden></b></a>
-      <a href="#search" data-tab="search"><!--I:search--><span>Search</span></a>
+      <a href="#search" data-tab="search" title="Search (shortcut: /)"><!--I:search--><span>Search</span></a>
       <a href="#library" data-tab="library"><!--I:library--><span>Library</span></a>
       <a href="#friends" data-tab="friends"><!--I:friends--><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><!--I:me--><span>Taste</span></a>
     </nav>
-    <button class="gear" data-action="settings-open" aria-label="Settings"><!--I:gear--></button>
+    <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings (shortcut: ,)"><!--I:gear--></button>
   </div>
+  <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>
 </header>
-<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
-<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="note" class="note" role="alert" hidden><span id="note-text"></span><span class="note-btns"><button class="link" id="note-reload" data-reload hidden>Reload</button><button class="link" data-action="dismiss-note">Dismiss</button></span></div>
+<main id="view" class="wrap" tabindex="-1"><div class="skel" aria-busy="true"><p class="sr">Loading your movies…</p><div class="skel-hero"></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></main>
+<button id="totop" class="totop" aria-label="Back to top" title="Back to top" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 <!--JS-->

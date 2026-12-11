@@ -1,0 +1,111 @@
+// Phone behaviour, tested in the real built page (dist/index.html) with a pretend database:
+//   - Back closes an open movie and stays on the same tab
+//   - closing with ✕ leaves no spare place behind in the browser's Back list
+//   - on a phone-sized screen, Search has no giant "Top result": the best match is the
+//     first card in the grid
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { JSDOM, VirtualConsole } from "jsdom";
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function fakeClaude() {
+  const entries = { "heat-1995": { s: "watched", r: 4, at: 2 }, "up-2009": { s: "watched", r: 3, at: 2 }, "alien-1979": { s: "watched", r: 5, at: 2 } };
+  const rows = { people: [{ id: "u_me", data: { joinedAt: 1, welcomed: true, friends: [], entries } }] };
+  const snap = (list) => ({ docs: list.map((r) => ({ id: r.id, data: () => r.data, exists: true })), metadata: { fromCache: false, hasPendingWrites: false } });
+  const doc = () => ({ set: async () => {}, delete: async () => {}, get: async () => ({ exists: false, data: () => undefined }) });
+  const collection = (path) => ({ where() { return this; }, onSnapshot(n) { setTimeout(() => n(snap(rows[path] || [])), 0); return () => {}; }, add: async () => ({}), doc });
+  const user = { id: async () => "u_me", can: async () => true, profiles: async (ids) => Object.fromEntries(ids.map((id) => [id, { id, name: "Titus" }])) };
+  const sample = Object.assign(async () => ({ text: "" }), { json: async () => ({}) });
+  return { use: async (name) => ({ db: { collection, doc }, user, sample }[name] ?? null) };
+}
+
+// phone: true pretends the screen is phone-sized (the simulated browser has no screen).
+async function page({ phone = false } = {}) {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const errors = [];
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", (e) => { if (!/Could not parse CSS|Not implemented/.test(e.message)) errors.push(e.message); });
+  const dom = new JSDOM(html, { url: "https://moviemarkey.test/#home", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc,
+    beforeParse(w) {
+      w.claude = fakeClaude();
+      w.matchMedia = (q) => ({ matches: phone && /max-width:\s*759px/.test(q), media: q, addEventListener() {}, removeEventListener() {} });
+    } });
+  await wait(400);
+  return { window: dom.window, doc: dom.window.document, errors };
+}
+const type = async (window, el, text) => { el.focus(); el.value = text; el.dispatchEvent(new window.Event("input", { bubbles: true })); await wait(160); };
+const panel = (doc) => doc.querySelector("#sheet .sheet, #sheet .side");
+
+test("Back closes an open movie and stays on the same tab", async () => {
+  const { window, doc, errors } = await page();
+  window.location.hash = "#library";
+  await wait(120);
+  const before = window.history.length;
+  doc.querySelector("#view [data-open]").click();
+  await wait(60);
+  assert.ok(panel(doc), "the movie is open");
+  assert.equal(window.history.length, before + 1, "opening a movie adds one spare place to the Back list");
+
+  window.history.back();
+  await wait(400);
+  assert.equal(panel(doc), null, "Back closed the movie");
+  assert.equal(window.location.hash, "#library", "and the tab did not change");
+
+  // Opening one movie from inside another (More like this) is still one Back away from closed.
+  doc.querySelector("#view [data-open]").click();
+  await wait(60);
+  const inside = doc.querySelector("#sheet .shelf [data-open]");
+  if (inside) { inside.click(); await wait(60); }
+  window.history.back();
+  await wait(400);
+  assert.equal(panel(doc), null, "one Back closes it, however many movies were opened inside");
+  assert.equal(window.location.hash, "#library");
+  assert.deepEqual(errors, []);
+  window.close();
+});
+
+test("Closing with ✕ uses up the spare place, so the next Back goes to the last tab", async () => {
+  const { window, doc, errors } = await page();
+  window.location.hash = "#search";
+  await wait(120);
+  window.location.hash = "#library";
+  await wait(120);
+  doc.querySelector("#view [data-open]").click();
+  await wait(60);
+  assert.ok(window.history.state?.mmPanel, "the spare place is marked");
+  doc.querySelector("#sheet .x").click();
+  await wait(500);
+  assert.equal(panel(doc), null, "✕ closed the movie");
+  assert.ok(!window.history.state?.mmPanel, "the spare place is gone again");
+  assert.equal(window.location.hash, "#library");
+
+  window.history.back();
+  await wait(300);
+  assert.equal(window.location.hash, "#search", "one Back goes to the tab before, not a dead press");
+
+  // Settings closes with Back too.
+  doc.querySelector('[data-action="settings-open"]').click();
+  await wait(60);
+  assert.ok(doc.querySelector("#sheet .side"), "Settings is open");
+  window.history.back();
+  await wait(400);
+  assert.equal(panel(doc), null, "Back closed Settings");
+  assert.equal(window.location.hash, "#search");
+  assert.deepEqual(errors, []);
+  window.close();
+});
+
+test("Search on a phone: no giant Top result, the best match is the first card", async () => {
+  const { window, doc, errors } = await page({ phone: true });
+  window.location.hash = "#search";
+  await wait(120);
+  await type(window, doc.querySelector("#q"), "Alien");
+  assert.equal(doc.querySelector("#view .hero.compact"), null, "no spotlight on a phone");
+  const first = doc.querySelector("#view .results .grid.cards .card [data-open]");
+  assert.equal(first?.dataset.open, "alien-1979", "the best match leads the grid, so it isn't lost");
+  assert.match(doc.querySelector("#view .results .sec-h h2").textContent, /^Results for/, "the heading doesn't say More results when nothing sits above it");
+  assert.deepEqual(errors, []);
+  window.close();
+});

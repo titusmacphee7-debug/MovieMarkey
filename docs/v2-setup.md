@@ -44,12 +44,13 @@ Then this happens: the files and the real database drift apart, and the tests st
 ## 3. Sign-in: Google done (Dec 8, 2026)
 
 - **Google:** Google Cloud project `moviemarkey`, OAuth client "MovieMarkey website"
-  (JavaScript origin `https://titusmacphee7-debug.github.io`, redirect
+  (JavaScript origins `https://moviemarkey.com` and the old `https://titusmacphee7-debug.github.io`, redirect
   `https://bzrdmpwpobqgackirbao.supabase.co/auth/v1/callback`). Turned on in Supabase.
 - **Email and password sign-up: off.** MovieMarkey only signs people in with Google
   (and later Microsoft), so the unused door is closed.
-- **Supabase URL settings:** Site URL `https://titusmacphee7-debug.github.io/MovieMarkey/`,
-  allowed redirect `https://titusmacphee7-debug.github.io/MovieMarkey/**`.
+- **Supabase URL settings:** Site URL `https://moviemarkey.com/`, allowed redirects
+  `https://moviemarkey.com/**`, `https://www.moviemarkey.com/**` and the old
+  `https://titusmacphee7-debug.github.io/MovieMarkey/**`.
 - **Before friends sign up:** Google's sign-in screen is in "Testing" mode, which only lets
   listed test users in. In Google Cloud: Google Auth Platform → Audience → **Publish app**.
   Basic sign-in (name, email, photo) needs no review from Google.
@@ -63,7 +64,7 @@ for each one (the value goes straight into the Supabase dashboard, Claude never 
 | Name | Value |
 | --- | --- |
 | `TMDB_TOKEN` | TMDB's "API Read Access Token" (needs the TMDB account) |
-| `SITE_URL` | `https://titusmacphee7-debug.github.io` (saved; functions also default to it) |
+| `SITE_URL` | Optional extra address allowed to call the functions. They already allow `https://moviemarkey.com` and the old github.io address (`supabase/functions/_lib/site.ts`) |
 | `DTDD_API_KEY` | DoesTheDogDie.com API key, free plan (saved). From doesthedogdie.com/profile → API. Free plan: non-commercial, 5,000 lookups a month, "Powered by DoesTheDogDie.com" credit required |
 
 ## 5. Server functions: done (Dec 8, 2026)
@@ -107,7 +108,7 @@ Both are public (the website uses them too), so they're fine to copy from the re
 
 - [ ] Google Cloud → Google Auth Platform → Audience → **Publish app** (right now only test users can sign in)
 - [ ] Google Cloud → Branding: add the Privacy Policy and Terms links
-      (`https://titusmacphee7-debug.github.io/MovieMarkey/privacy.html` and `/terms.html`)
+      (`https://moviemarkey.com/privacy.html` and `/terms.html`)
 - [x] GitHub → Settings → Pages → Source: **GitHub Actions** (done Dec 8, 2026; the site is live)
 - [ ] Step 6 above (keep Supabase awake)
 - [ ] Use it yourself for a bit, then send friends your friend link (Friends tab)

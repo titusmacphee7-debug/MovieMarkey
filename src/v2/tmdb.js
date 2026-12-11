@@ -115,6 +115,45 @@ export function posterMatch(raw, year = null) {
 // Just the poster path. null when TMDB has nothing usable.
 export const pickPoster = (raw, year = null) => posterMatch(raw, year)?.posterPath ?? null;
 
+// ---- where to watch (the movie page) ----
+// A /movie/{id}/watch/providers answer -> the services showing the movie in one country:
+//   { link, stream: [{ name, logo }], free: [...], buy: [...] }   or null when there are none.
+// TMDB gets this list from JustWatch, and asks for a JustWatch credit wherever it's shown.
+// "link" is TMDB's own where-to-watch page for the movie. "buy" is rent and buy together
+// (they're nearly always the same shops). Runs on the server and again on the page, so
+// nothing odd from either side reaches the screen.
+const WATCH_MAX = 8;
+function watchList(list) {
+  const seen = new Set();
+  const out = [];
+  for (const p of [...(Array.isArray(list) ? list : [])].sort((a, b) => (a?.display_priority ?? a?.rank ?? 999) - (b?.display_priority ?? b?.rank ?? 999))) {
+    const name = typeof (p?.provider_name ?? p?.name) === "string" ? String(p.provider_name ?? p.name).trim().slice(0, 40) : "";
+    const logo = p?.logo_path ?? p?.logo;
+    if (!name || seen.has(name) || out.length >= WATCH_MAX) continue;
+    seen.add(name);
+    out.push({ name, logo: posterUrl(logo, "w92") ? logo : null });
+  }
+  return out;
+}
+const watchLink = (link) => (typeof link === "string" && /^https:\/\/www\.themoviedb\.org\/movie\/[A-Za-z0-9%/_.?=&-]{1,200}$/.test(link) ? link : null);
+export function fromTmdbWatch(raw, region = "US") {
+  const r = raw?.results?.[region];
+  if (!r || typeof r !== "object") return null;
+  const out = {
+    link: watchLink(r.link),
+    stream: watchList(r.flatrate),
+    free: watchList([...(Array.isArray(r.free) ? r.free : []), ...(Array.isArray(r.ads) ? r.ads : [])]),
+    buy: watchList([...(Array.isArray(r.rent) ? r.rent : []), ...(Array.isArray(r.buy) ? r.buy : [])]),
+  };
+  return out.stream.length || out.free.length || out.buy.length ? out : null;
+}
+// The page's check of what the server sent back: same shape, or null.
+export function cleanWatch(doc) {
+  if (!doc || typeof doc !== "object") return null;
+  const out = { link: watchLink(doc.link), stream: watchList(doc.stream), free: watchList(doc.free), buy: watchList(doc.buy) };
+  return out.stream.length || out.free.length || out.buy.length ? out : null;
+}
+
 // A movie's page on TMDB, from its number. Anything odd -> null.
 export function tmdbPage(id) {
   return Number.isInteger(id) && id > 0 && id < 1e9 ? `https://www.themoviedb.org/movie/${id}` : null;

@@ -5,6 +5,7 @@ import { getPrefs, setPrefs } from "./prefs.js";
 import { play } from "./sound.js";
 import { auth } from "../store/auth.js";
 import { parseV1Export } from "../v2/import-v1.js";
+import { clearRecent } from "./recent-searches.js";
 
 export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
@@ -26,10 +27,12 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
 
   const actions = {
     // ---- v2 only ----
-    "sign-out": () => auth.signOut(),
+    // Recent searches live in this browser, not your account, so leaving forgets them:
+    // the next person to sign in on this device shouldn't see what you searched.
+    "sign-out": () => { clearRecent(); return auth.signOut(); },
     "delete-account": async () => {
       ui.confirmDelete = false;
-      try { await auth.deleteAccount(); location.reload(); }
+      try { await auth.deleteAccount(); clearRecent(); location.reload(); }
       catch { toast("Your account wasn't deleted. Try again."); render(); }
     },
     "import-check": () => {
@@ -80,11 +83,30 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       render();
     },
 
+    // Your data as a file (the same thing "Copy my data" copies), made in the browser:
+    // nothing is sent anywhere.
+    "export-file": async () => {
+      try {
+        const json = JSON.stringify(await store.exportMine(), null, 2);
+        const url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+        const a = Object.assign(document.createElement("a"), { href: url, download: "moviemarkey-my-data.json" });
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        toast("Saved to your downloads as moviemarkey-my-data.json");
+      } catch { toast("Couldn't make the file. Use Copy my data instead."); }
+    },
+    // Hear how loud the sounds are without having to mark a movie.
+    "sound-test": () => play("mark"),
+    // Recent searches are kept in this browser only: forget them here.
+    "recent-clear": () => { clearRecent(); toast("Recent searches forgotten"); render(); },
+
     "delete-ask": () => { ui.confirmDelete = true; render(); },
     "delete-cancel": () => { ui.confirmDelete = false; render(); },
     "delete-mine": async () => {
       ui.confirmDelete = false;
-      if (await store.deleteMine()) { toast("Your data is deleted"); ui.settings = false; }
+      if (await store.deleteMine()) { clearRecent(); toast("Your data is deleted"); ui.settings = false; }
       else did(false);
       render();
     },

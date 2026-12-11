@@ -8,12 +8,30 @@ import { starText } from "./dom.js";
 import { relationships } from "../logic/friends.js";
 import { isExcluded } from "../logic/exclude.js";
 import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
-import { becauseRows, genreRows } from "../logic/rows.js";
+import { becauseRows, genreRows, directorRow, moreRows } from "../logic/rows.js";
+import { BILLBOARD_PICKS } from "./billboard.js";
+import { pickRows, watchedRows } from "../logic/home-extra.js";
+import { noteThreads, recOwnId } from "../logic/notes.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
+// A movie's place in the catalog, 0 = best known. The Hidden gems row uses it (logic/rows.js).
+const fame = new Map(CATALOG.map((m, i) => [m.id, i]));
 export const isCatalogMovie = (id) => catalogIds.has(id);
 
+// Working all this out takes a while with ~10,000 movies (the For You picks alone run
+// twice over every movie). So it's done once per change of saved data, and reused while
+// only the screen changes: typing in Search, opening Filters, switching tabs.
+let cached = null;
 export function buildCtx({ store, ui, profiles }) {
+  const s = store.state;
+  const key = `${s.rev}:${s.mode}:${s.meId}`;
+  if (cached && cached.key === key && cached.me === s.me && cached.ui === ui && cached.profiles === profiles) return cached.ctx;
+  const ctx = work({ store, ui, profiles });
+  cached = { key, me: s.me, ui, profiles, ctx };
+  return ctx;
+}
+
+function work({ store, ui, profiles }) {
   const state = store.state;
   const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
   const movies = [...CATALOG, ...added];
@@ -52,6 +70,16 @@ export function buildCtx({ store, ui, profiles }) {
     .filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings))
     .sort((a, b) => b.at - a.at);
 
+  // Movie notes: replies under sent movies (v2 only). Inbox cards carry their own replies;
+  // threads that left the inbox (marked, dismissed, or ones I sent) show under "Movie notes".
+  const replies = state.replies || new Map();
+  const repliesFor = (recKey) => replies.get(recOwnId(recKey)) || [];
+  const notes = state.canReply ? noteThreads({
+    recs: [...(state.mySent || []), ...friends.flatMap((f) => state.people.get(f.id)?.sentToMe || [])],
+    replies, meId: state.meId, friendIds: new Set(rel.friends),
+    skip: new Set(inbox.map((r) => r.id)), knows: (id) => byId.has(id),
+  }) : [];
+
   const starter = state.me.starter;
   const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
   const unwatched = recommend({ ...base, limit: 1e6 });
@@ -61,34 +89,54 @@ export function buildCtx({ store, ui, profiles }) {
   // Your achievements, with progress on each (logic/achievements.js).
   const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
 
-  // For you: 1 big pick at the top of Home (the hero) + a row of 14 more.
-  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
+  // For you: 5 big picks at the top of Home (the billboard) + a row of 14 more.
+  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
 
   // Home's extra rows, worked out only when Home asks (the other tabs don't need them).
   // Each row skips movies already shown above it, so nothing repeats down the page.
-  const homeRows = () => {
-    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
+  let rowsMemo = null;
+  const homeRows = () => (rowsMemo ??= buildHomeRows());
+  const buildHomeRows = () => {
+    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [], yours: [] };
     const used = new Set(recs.map((r) => r.movie.id));
     const loved = Object.entries(state.me.entries)
       .filter(([, e]) => e.s === "watched" && e.r)
       .map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at }))
       .filter((x) => x.movie);
+    // Worked out before "Because you loved" (which would take all its movies), shown after.
+    const directors = directorRow({ directors: taste.directors, ranked: unwatched, used });
     const because = becauseRows({ loved, ranked: unwatched, used });
     const friendsLoved = unwatched.filter((r) => !used.has(r.movie.id) && r.reasons.some((x) => x.type === "friend")).slice(0, 14);
     friendsLoved.forEach((r) => used.add(r.movie.id));
     const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
-    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
+    const more = [directors, ...moreRows({ ranked: unwatched, decades: taste.decades, fame, used })].filter(Boolean);
+    // Seven more rows (logic/home-extra.js): five of picks, worked out last so the older rows
+    // keep first choice of movies, and two made from movies you've already watched.
+    more.push(...pickRows({ ranked: unwatched, taste, fame, skip: starter?.skip || [], used }));
+    const yours = watchedRows({ entries: state.me.entries, byId });
+    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres, more, yours };
   };
 
-  const nameOf = (id) => profiles.get(id)?.name || "A friend";
+  // A stand-in for a name that hasn't loaded (or was never set): "A friend" for your
+  // friends, "Someone" for everybody else. Decided here only, so every screen agrees.
+  //
+  // If you do this: swap the stand-in inside one view (the invited card used to)
+  // Then this happens: the same person is "Someone" in one spot and "A friend" in another.
+  const friendIds = new Set(rel.friends);
+  const nameOf = (id) => profiles.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
   return {
-    store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings, achievements,
+    store, state, ui, byId, taste, friends, inbox, notes, repliesFor, starter, rel, publicPeople, settings, achievements,
     movies: settings.excludeInSearch ? allowed : movies,
     allMovies: movies,
     isExcluded: (m) => isExcluded(m, settings),
     recs,
+    // The first n picks, mixed: Home's Shuffle button asks for the batches after the first.
+    pickAll: (n) => diversify(unwatched, n),
     homeRows,
     upNext: upNext.slice(0, 20),
+    // "Pick for tonight" (logic/tonight.js): your whole Marked list, best guess first, and
+    // your picks to fall back on.
+    tonight: { marked: upNext, picks: unwatched },
     // No guesses until Markey has something to go on.
     guessFor: (id) => (guesses.has(id) && (taste.ratedCount >= 3 || starter) ? Math.round(guesses.get(id) * 2) / 2 : null),
     nameOf,

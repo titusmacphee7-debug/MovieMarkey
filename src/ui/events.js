@@ -1,17 +1,25 @@
 // Every tap, form and keypress. Buttons say what they do with data-* attributes
 // (data-open, data-status, data-action, ...); this file reads them and acts.
+import { watchPosters } from "./dom.js";
 import { loadLook } from "./look.js";
 import { auth } from "../store/auth.js";
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
 import { EMPTY_FILTERS, peopleIndex } from "../logic/filter.js";
+import { bindSheetEvents } from "./sheet-events.js";
 import { play } from "./sound.js";
 import { popcorn } from "./confetti.js";
 import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
+import { shortcutKey } from "./shortcuts.js";
+import { libKey } from "./views/library.js";
 import { friendLinkFor } from "../v2/friend-link.js";
+import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
+import { QUICK_RATINGS, QUICK_START_GOAL } from "../data/movies.js";
+import { showPick } from "./billboard.js";
+import { bindBack, bindSwipeClose, panelOpen } from "./closing.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -28,6 +36,22 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   // Opening a movie: the sheet grows out of the poster you tapped.
   const open = (id, from) => {
     cancelClose();
+    // The poster at the top of an open movie is that same movie: tapping it does nothing.
+    //
+    // If you do this: leave this out
+    // Then this happens: tapping it plays the opening whoosh and zoom again, on the movie
+    // you're already looking at.
+    if (ui.sheet === id && document.querySelector("#sheet .sheet")) return;
+    // Opening a movie from inside another one (More like this): the new one starts at the top.
+    //
+    // If you do this: leave this out
+    // Then this happens: a redraw keeps scroll spots, so the new movie opens scrolled down
+    // to where the row was, and you never see its title.
+    const openNow = document.querySelector("#sheet .sheet");
+    if (openNow && ui.sheet && ui.sheet !== id) {
+      openNow.scrollTop = 0;
+      for (const row of openNow.querySelectorAll(".row")) row.scrollLeft = 0;
+    }
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
     Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
@@ -35,6 +59,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (store.state.platform === "web") {
       store.getDetails(id).then((d) => { if (d) render(); });
       loadLook(id, store.state.posters.get(id), render); // colour the card from its poster
+      store.getWatch?.(id).then((w) => { if (w && ui.sheet === id) render(); }); // where to watch, shown on the page
     }
     play("whoosh");
     render();
@@ -59,7 +84,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     document.querySelector("#sheet").classList.add("out");
     closeTimer = setTimeout(() => { closeTimer = null; document.querySelector("#sheet").classList.remove("out"); reallyClose(); }, 170);
   };
+  bindBack({ isOpen: () => panelOpen(ui), close }); // the phone's Back button closes it too
+  bindSwipeClose({ close });                         // and so does dragging a movie down
   const ratedCount = () => Object.values(store.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
+  // Putting a movie on a list: "watched", "want" (Marked) or "" (neither).
+  const setStatus = (id, status, msg = status === "want" ? "Marked it!" : status === "watched" ? "Nice. Now rate it." : "") => {
+    if (!did(store.setStatus(id, status || null), msg)) return;
+    if (status === "want") { ui.flip = id; play("mark"); hop(); } else play(status === "watched" ? "star" : "click");
+  };
 
   const actions = {
     close,
@@ -96,6 +128,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "inbox-add": (d) => { if (did(store.setStatus(d.id, "want"), "Marked it!")) { store.setSeen(d.rec, "added"); play("mark"); hop(); } },
     "inbox-dismiss": (d) => did(store.setSeen(d.rec, "dismissed")),
+    "reply-delete": async (d) => { if (await store.deleteReply(d.id)) toast("Reply deleted"); },
     "add-lookup": () => markey.lookUp(ui.q.trim()),
     "add-manual": () => { ui.add = { ...RESET_ADD(), manual: true }; render(); },
     "add-cancel": () => { ui.add = RESET_ADD(); render(); },
@@ -105,6 +138,9 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       if (m && did(await store.addMovie(m))) { ui.add = RESET_ADD(); open(m.id); }
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
+    // ---- the quick start (one-tap ratings for new people) ----
+    "quick-more": () => { ui.quickShown += 12; render(); },
+    "quick-done": () => { ui.quick = false; window.scrollTo(0, 0); render(); },
     "friend-tip-done": () => did(store.patchMe({ friendTipDone: true })),
     // ---- your taste page ----
     "profile-edit": () => {
@@ -120,6 +156,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     "pe-fav-add": (d) => {
       const p = ui.profileEdit;
       if (p && p.favs.length < 4 && !p.favs.includes(d.id)) { p.favs = [...p.favs, d.id]; p.favQuery = ""; render(); }
+    },
+    // Favourite four: move one a place earlier (the order is the order on your page).
+    "pe-fav-up": (d) => {
+      const p = ui.profileEdit;
+      const i = p ? p.favs.indexOf(d.id) : -1;
+      if (i > 0) { const favs = [...p.favs]; [favs[i - 1], favs[i]] = [favs[i], favs[i - 1]]; p.favs = favs; render(); }
     },
     "pe-fav-remove": (d) => { if (ui.profileEdit) { ui.profileEdit.favs = ui.profileEdit.favs.filter((x) => x !== d.id); render(); } },
     "pe-section": (d) => {
@@ -176,16 +218,43 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
         if (nowFriends) popcorn(center(el)); else play("click");
       }
     },
+    // Every request at once: adding them all accepts them all.
+    "friend-accept-all": (d, el) => {
+      const me = store.state.me;
+      const ids = getCtx().rel.incoming;
+      if (ids.length && did(store.patchMe({ friends: [...new Set([...me.friends, ...ids])], ignored: me.ignored.filter((x) => !ids.includes(x)) }))) {
+        toast(`You're friends with ${ids.length} more people!`);
+        popcorn(center(el));
+      }
+    },
+    "invite-hide": () => { ui.inviteHidden = true; render(); },
+    "people-all": () => { ui.peopleAll = true; render(); },
     "friend-ignore": (d) => did(store.patchMe({ ignored: [...new Set([...store.state.me.ignored, d.id])] }), "Request ignored"),
     "friend-remove": (d) => {
       const me = store.state.me;
       // Also ignored, so their old request doesn't pop straight back up.
       if (did(store.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [...new Set([...me.ignored, d.id])] }), "Removed")) {
         if (ui.friend === d.id) ui.friend = null;
+        ui.unfriend = null;
         render();
       }
     },
     "feed-more": () => { ui.feedAll = true; render(); },
+    "feed-less": () => { ui.feedAll = false; render(); },
+    // A friend's page: "Remove as a friend" asks once before it removes.
+    "unfriend-ask": (d) => { ui.unfriend = d.id; render(); },
+    "unfriend-cancel": () => { ui.unfriend = null; render(); },
+    // Library: "Show more" adds another page of cards to the list you're looking at
+    "lib-more": () => {
+      const key = libKey(ui);
+      ui.libMore = { key, shown: (ui.libMore?.key === key ? ui.libMore.shown : PAGE) + PAGE };
+      render();
+    },
+    // Library: "Pick for tonight" (ui/tonight.js). Changing the time starts from the best pick again.
+    tonight: () => { ui.tonight = ui.tonight ? null : { time: "any", skip: 0 }; render(); },
+    "tonight-time": (d) => { ui.tonight = { time: d.time, skip: 0 }; render(); },
+    "tonight-next": () => { if (ui.tonight) { ui.tonight = { ...ui.tonight, skip: ui.tonight.skip + 1 }; render(); } },
+    "tonight-close": () => { ui.tonight = null; render(); },
     // ---- v2 only ----
     "sign-in": async (d) => {
       ui.signingIn = true; ui.signInError = ""; render();
@@ -203,25 +272,43 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       try { await navigator.clipboard.writeText(link); toast("Friend link copied"); }
       catch { ui.friendLink = link; render(); }
     },
+    // Friends: show or hide your friend link as a QR code, under the button you pressed.
+    "friend-qr": (d) => {
+      const at = d.at || "top";
+      const link = friendLinkFor(store.state.meId, location.href);
+      ui.friendQr = !link || ui.friendQr?.at === at ? null : { link, at };
+      render();
+    },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
+    // Search: the "All" genre chip, "More genres" and "Show more"
+    "genres-clear": () => { ui.filters = { ...ui.filters, genres: [] }; render(); },
+    "browse-all": () => { ui.browseAll = true; render(); },
+    "search-more": () => {
+      const key = resultsKey(ui);
+      ui.searchMore = { key, shown: (ui.searchMore?.key === key ? ui.searchMore.shown : PAGE) + PAGE };
+      render();
+    },
     export: async () => {
-      const json = JSON.stringify(store.exportMine(), null, 2);
+      const json = JSON.stringify(await store.exportMine(), null, 2);
       try { await navigator.clipboard.writeText(json); toast("Your data is copied"); }
       catch { ui.exportText = json; render(); } // show it so it can be copied by hand
     },
   };
 
   // Actions that make their own sound; every other tap gets a soft click.
-  const OWN_SOUND = new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
+  const OWN_SOUND = new Set(["friend-add", "friend-accept-all", "pick-add", "inbox-add", "close", "settings-open"]);
+
+  watchPosters(document);
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-scroll],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-fperson],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
     if (d.scroll !== undefined) { scrollRail(d.row, Number(d.scroll) || 1); return; }
+    if (d.bb !== undefined) { showPick(Number(d.bb)); return; } // a dot on Home's billboard
     if (d.addgenre !== undefined) {
       const g = ui.add.genres;
       ui.add = { ...ui.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };
@@ -232,10 +319,21 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       return;
     }
     if (d.open !== undefined) { ev.preventDefault(); open(d.open, t); return; }
-    if (d.status !== undefined) {
-      const msg = d.status === "want" ? "Marked it!" : d.status === "watched" ? "Nice. Now rate it." : "";
-      if (did(store.setStatus(d.id, d.status || null), msg)) {
-        if (d.status === "want") { ui.flip = d.id; play("mark"); hop(); } else play(d.status === "watched" ? "star" : "click");
+    if (d.status !== undefined) { setStatus(d.id, d.status); return; }
+    // One tap on the quick start: Loved it / Liked it / Not for me, saved as 5, 4 or 2 stars.
+    // Tapping the lit button again takes the movie back off your Watched list.
+    if (d.quick !== undefined) {
+      const r = QUICK_RATINGS[d.quick];
+      if (!r) return;
+      const before = ratedCount();
+      const cur = store.state.me.entries[d.id];
+      const undo = cur?.s === "watched" && cur.r === r;
+      if (did(undo ? store.setStatus(d.id, null) : store.setRating(d.id, r))) {
+        ui.quick = true;
+        const now = ratedCount();
+        if (before === 2 && now === 3) { play("chime"); popcorn(center(t)); toast("Your picks are ready! Keep going to sharpen them."); }
+        else if (before < QUICK_START_GOAL && now === QUICK_START_GOAL) { play("chime"); popcorn(center(t)); toast("Markey's got your taste!"); window.scrollTo(0, 0); }
+        else play(undo ? "whoosh" : "star");
       }
       return;
     }
@@ -255,7 +353,20 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.lib !== undefined) { ui.lib = d.lib === "want" ? "want" : "watched"; if (ui.tab !== "library") location.hash = "#library"; render(); return; }
     // Search filters
     const f = ui.filters;
-    if (d.fgenre !== undefined) { ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) }; render(); return; }
+    if (d.fgenre !== undefined) {
+      ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
+      if (t.classList.contains("more")) window.scrollTo(0, 0); // "See all" under a browse row
+      render();
+      return;
+    }
+    // "See all" on a person's row in Search: swap the typed name for that person as a filter.
+    if (d.fperson !== undefined) {
+      ui.q = "";
+      if (!f.people.includes(d.fperson)) ui.filters = { ...f, people: [...f.people, d.fperson] };
+      window.scrollTo(0, 0);
+      render();
+      return;
+    }
     if (d.gmode !== undefined) { ui.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" }; render(); return; }
     if (d.fdecade !== undefined) { ui.filters = { ...f, decades: toggle(f.decades, d.fdecade) }; render(); return; }
     if (d.fstatus !== undefined) { ui.filters = { ...f, status: d.fstatus }; render(); return; }
@@ -268,6 +379,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.friend !== undefined) {
       ui.friend = d.friend || null;
       ui.friendTab = "all";
+      ui.unfriend = null;
       render();
       window.scrollTo(0, 0);
       play("click");
@@ -315,6 +427,19 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       if (errors.length || dupe) { ui.add = { ...ui.add, errors, dupe: dupe?.id || null, draft }; render(); return; }
       if (did(await store.addMovie(movie))) { ui.add = RESET_ADD(); open(movie.id); }
     }
+    // Movie notes: reply under a sent movie.
+    if (form.dataset.form === "reply") {
+      const rec = form.dataset.rec;
+      const box = form.querySelector("input");
+      const words = (box?.value || "").trim();
+      if (!words || form.dataset.busy) return;
+      form.dataset.busy = "1";
+      const ok = await store.sendReply(rec, words);
+      delete form.dataset.busy;
+      if (ok) { delete ui.drafts[`reply:${rec}`]; if (box) box.value = ""; }
+      else toast("That didn't send. Try again.");
+      render();
+    }
     if (form.dataset.form === "send") {
       const id = form.dataset.id;
       if (!getCtx().rel.friends.includes($("#send-to").value)) { toast("You can only send to friends"); return; }
@@ -327,12 +452,20 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
 
+  let qTimer = null;
   document.addEventListener("input", (ev) => {
     const t = ev.target;
-    if (t.id === "q") { ui.q = t.value; ui.add = RESET_ADD(); render(); }
+    // Search redraws once you pause (about a tenth of a second), not on every letter:
+    // fast typing stays smooth, and the box itself always shows what you typed.
+    if (t.id === "q") { ui.q = t.value; ui.add = RESET_ADD(); clearTimeout(qTimer); qTimer = setTimeout(render, ui.q ? 90 : 0); }
+    if (t.id === "people-q") { ui.peopleQ = t.value; render(); }
     if (t.dataset.draft) ui.drafts[t.dataset.draft] = t.value;
     // Customize: typing updates the draft without redrawing (so the cursor stays put).
-    if (ui.profileEdit && t.id === "pe-tagline") ui.profileEdit.tagline = t.value;
+    if (ui.profileEdit && t.id === "pe-tagline") {
+      ui.profileEdit.tagline = t.value;
+      const n = document.getElementById("pe-tagline-count");
+      if (n) n.textContent = String(t.value.length);
+    }
     if (ui.profileEdit && t.id === "pe-bio") {
       ui.profileEdit.bio = t.value;
       const n = document.getElementById("pe-bio-count");
@@ -341,7 +474,6 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (ui.profileEdit && t.id === "pe-favq") { ui.profileEdit.favQuery = t.value; render(); }
   });
   document.addEventListener("change", (ev) => {
-    if (ev.target.id === "sort") { ui.sort = ev.target.value; render(); }
     if (ev.target.id === "search-sort") { ui.searchSort = ev.target.value; render(); }
     if (ev.target.id === "person-input") {
       // Only names that exist in the movie list can be added.
@@ -351,8 +483,26 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       if (hit) { ev.target.value = ""; render(); }
     }
   });
+  // Keyboard shortcuts. ui/shortcuts.js decides which key presses count (none while typing).
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && (ui.sheet || ui.privacy || ui.starter || ui.settings || ui.profileEdit)) close();
+    const panel = ui.privacy || ui.starter || ui.settings || ui.profileEdit;
+    if (ev.key === "Escape" && (ui.sheet || panel)) { close(); return; }
+    const key = shortcutKey(ev);
+    // "/" jumps to the search box. An open movie closes first; a panel like Settings
+    // stays put, so choices you haven't saved in it aren't thrown away.
+    if (key === "/" && !panel && !ui.signIn) {
+      ev.preventDefault(); // without this, the "/" itself lands in the search box
+      if (ui.sheet) { cancelClose(); reallyClose(); }
+      ui.focusSearch = true; // app.js puts the cursor in the box once Search is drawn
+      if (ui.tab === "search") render(); else location.hash = "#search";
+    }
+    // "M" Marks the open movie; M again unmarks it. A movie you've watched is left
+    // alone, because moving it back to Marked would wipe its rating.
+    if (key === "m" && ui.sheet) {
+      const now = store.state.me.entries[ui.sheet]?.s;
+      if (now === "watched") toast("You've already watched this one");
+      else setStatus(ui.sheet, now === "want" ? "" : "want", now === "want" ? "Unmarked" : undefined);
+    }
   });
   // Closing from inside the sidebar (the ✕ and the backdrop) goes through the same close.
   document.addEventListener("click", (ev) => {
@@ -362,4 +512,5 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
   bindSettingsEvents({ store, ui, render, toast, getCtx, did });
+  bindSheetEvents({ ui, render, getCtx, toast, open, store, closeNow: () => { cancelClose(); reallyClose(); } });
 }

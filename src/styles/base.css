@@ -15,7 +15,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.no-scroll{overflow:hidden}
+body.no-scroll{overflow:hidden;overscroll-behavior:none}
+html:has(body.no-scroll){overscroll-behavior:none} /* a panel is open: dragging it down closes it, it mustn't also pull the page down to refresh */
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 h2,h3{margin:0;line-height:1.1;text-wrap:balance}
@@ -23,8 +24,16 @@ h2{font:800 34px/1.05 var(--disp);letter-spacing:-.01em}
 h3,.h3{font-size:17px;font-weight:700;margin:20px 0 8px;display:block}
 p{margin:6px 0}
 img{max-width:100%}
+/* The page's own colours for dragging over text, and for scrollbars (instead of the browser's grey ones). */
+::selection{background:var(--red);color:#fff}
+html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#view:focus{outline:none}
+/* "Skip to content": the first thing Tab lands on. Hidden until then; Enter jumps past the header. */
+.skip{position:fixed;z-index:90;top:8px;left:8px;padding:10px 16px;border-radius:10px;background:var(--gold);color:#1b0b10;font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+.noscript{margin:24px var(--g);padding:14px 16px;border-radius:12px;background:#3b1a22;border:1px solid #6b2a36}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Header: a red marquee band with a row of bulbs along the bottom */
@@ -40,7 +49,11 @@ img{max-width:100%}
 /* Tabs: a bar at the bottom on phones, in the header on wider screens */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
+.tabs a{transition:color .15s,background .15s,transform .1s}
+.tabs a:active{transform:scale(.94)}
 .tabs a[aria-current=page]{color:var(--gold)}
+/* Phones: a small lit strip on the top edge of the bar, above the tab you're on. */
+@media (max-width:759px){.tabs a[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px #ffd23f99}}
 .tabs a[aria-current=page] svg{stroke:var(--gold)}
 .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
 @media (min-width:760px){
@@ -48,13 +61,21 @@ img{max-width:100%}
   .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
   .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
   .tabs a svg{width:18px;height:18px}
+  .tabs a:hover{background:#0000001f;color:#fff}
   .tabs a[aria-current=page]{background:#0003;color:#fff}
   .nbadge{position:static}
 }
 @media (max-width:420px){.mode{display:none}}
+/* Phones: the header slides away while you scroll down and comes back the moment you scroll
+   up (ui/chrome.js adds "top-away"), so posters get the room. The tab bar always stays. */
+/* The header leaves by moving its sticking point above the screen, NOT with transform.
+   If you do this: slide it with transform:translateY(...)
+   Then this happens: the tab bar lives inside the header, and a transformed header drags its
+   "fixed" children along, so the tab bar flies off the top of the phone with it. */
+@media (max-width:759px){.top{transition:top .22s ease}body.top-away .top{top:-140px}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
-#view[data-tab=search],#view[data-tab=library]{max-width:1680px}
+/* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
 #view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -70,6 +91,45 @@ img{max-width:100%}
 
 .note{max-width:1240px;width:calc(100% - 2*var(--g));margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
 .note[hidden]{display:none}
+.note-btns{display:flex;gap:14px;flex:none}
+.note-btns [hidden]{display:none}
+/* No internet: a slim strip inside the header until the connection is back. */
+.offline{padding:6px var(--g);background:#1b0b10;color:var(--gold);font-size:14px;font-weight:700;text-align:center}
+.offline[hidden]{display:none}
+/* The first second: grey shapes where the billboard and rows will be, instead of a line of text. */
+.skel{padding-top:8px}
+.skel-hero,.skel-h,.skel-row i{background:linear-gradient(100deg,#21131b 40%,#33202b 50%,#21131b 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
+.skel-hero{height:min(52vh,460px);margin:0 calc(-1 * var(--g));border-radius:0}
+.skel-h{width:min(240px,50%);height:24px;margin:28px 0 14px}
+.skel-row{display:flex;gap:clamp(8px,1vw,14px);overflow:hidden}
+.skel-row i{flex:none;width:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);aspect-ratio:2/3}
+/* A tab that failed to draw */
+.oops{display:grid;justify-items:center;text-align:center;gap:6px;padding:48px 0}
+.oops .btns{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
 #toast[hidden]{display:none}
 @media (min-width:760px){#toast{bottom:28px}}
+
+/* "Back to top": shows once you're a few screens down. Phones: above the tab bar. Hidden while a panel is open. */
+.totop{position:fixed;z-index:25;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));width:46px;height:46px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:#1a0d14f2;color:var(--ink);cursor:pointer;box-shadow:0 6px 18px #0008;animation:totop-in .18s ease}
+.totop[hidden],body.no-scroll .totop,body.signed-out .totop{display:none}
+.totop:hover{background:var(--raised);border-color:var(--gold);color:var(--gold)}
+@keyframes totop-in{from{opacity:0;transform:translateY(8px)}}
+@media (min-width:760px){.totop{bottom:24px}#toast{bottom:28px}}
+#toast{cursor:pointer;max-width:calc(100vw - 32px);text-align:center}
+/* Friends: the order buttons, Best match tag, kind-of-news chips and review lines in Lately */
+.fr-sort{margin-top:0}
+.best-tag{display:inline-block;vertical-align:middle;margin-left:4px;padding:1px 8px;border-radius:999px;background:var(--gold);color:#1b0b10;font-size:11px;font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+.fr-more{display:block}
+.fr-kinds{margin:0 0 6px}
+.feed-q{display:block;margin-top:2px;color:var(--muted);font-style:italic;font-weight:400}
+.their-sort{margin-left:8px}
+@media (max-width:520px){.their-sort{margin-left:0}}
+/* People who ask their device for more contrast: brighter quiet text, stronger lines and a thicker focus ring. */
+@media (prefers-contrast:more){
+  :root{--muted:#f3e3ea;--line:#8a6577}
+  :focus-visible{outline-width:4px}
+  .tabs a{color:#f3e3ea}
+}
+/* Windows high-contrast mode drops background colours, so the tab you're on gets an underline instead. */
+@media (forced-colors:active){.tabs a[aria-current=page]{text-decoration:underline}.totop,.btn,.chip{border:1px solid ButtonText}}

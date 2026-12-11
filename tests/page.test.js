@@ -5,13 +5,37 @@
 //   - the privacy gate locks reviews of movies you haven't watched
 //   - the page never crashed
 // `npm test` builds the page first, so this always tests the latest code.
-import test from "node:test";
+import test, { afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { JSDOM, VirtualConsole } from "jsdom";
+import { JSDOM as RealJSDOM, VirtualConsole } from "jsdom";
+
+// Every page a test opens is closed when that test ends, pass or fail.
+// If you do this: let a failed test leave its page open
+// Then this happens: the page's timers keep running, the test file never exits, and the
+// whole test run (and a publish) freezes until GitHub gives up after 10 minutes.
+const openPages = [];
+class JSDOM extends RealJSDOM {
+  constructor(...args) { super(...args); openPages.push(this.window); }
+}
+afterEach(() => { for (const w of openPages.splice(0)) w.close(); });
 
 const ATTACK = '"><img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What the page has saved on this device, once `ready(saved)` is true.
+// The page saves half a second after a change (SAVE_DELAY in src/store/store.js). A fixed
+// wait of 700ms was only 200ms more than that, and on a busy test machine the save came
+// later, so the test read "nothing saved yet" and failed at random. This asks again every
+// 25ms instead, and gives up with a clear message after 10 seconds.
+async function savedWhen(window, ready, what) {
+  let saved = null;
+  for (const end = Date.now() + 10_000; Date.now() < end; await wait(25)) {
+    saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+    try { if (saved && ready(saved)) return saved; } catch { /* that part isn't saved yet */ }
+  }
+  assert.fail(`the page never saved ${what}; it last saved ${JSON.stringify(saved?.me ?? null).slice(0, 300)}`);
+}
 
 function fakeClaude() {
   const rows = {
@@ -166,8 +190,7 @@ test("with no Claude at all, the page still works on this device", async () => {
   doc.querySelector('[data-status="watched"]').click();
   await wait(50);
   doc.querySelector('[data-rate="4.5"]').click();
-  await wait(700);
-  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  const saved = await savedWhen(window, (s) => s.me.entries["the-dark-knight-2008"].r > 0, "the rating");
   assert.equal(saved.me.entries["the-dark-knight-2008"].r, 4.5);
   assert.deepEqual(errors, []);
   window.close();
@@ -182,14 +205,29 @@ test("settings: excluding an actor removes their movies from For You", async () 
   const { window } = dom;
   const doc = window.document;
   await wait(200);
+  const shown = async (sel) => {
+    for (const end = Date.now() + 5000; Date.now() < end; await wait(10)) {
+      const el = doc.querySelector(sel);
+      if (el) return el;
+    }
+    assert.fail(`${sel} never showed up`);
+  };
   const rate = async (id, r) => {
-    doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
+    const open = () => doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
+    // Open the movie, and wait for its buttons to really be there. On a busy machine the
+    // page can still be closing the last movie when the click lands, so ask again if needed.
+    let watched = null;
+    for (let tries = 0; tries < 5 && !watched; tries++) {
+      open();
+      for (const end = Date.now() + 1500; Date.now() < end && !watched; await wait(10)) watched = doc.querySelector('[data-status="watched"]');
+    }
+    assert.ok(watched, `the page for ${id} never opened`);
+    watched.click();
+    (await shown(`[data-rate="${r}"]`)).click();
     await wait(30);
-    doc.querySelector('[data-status="watched"]').click();
-    await wait(30);
-    doc.querySelector(`[data-rate="${r}"]`).click();
-    await wait(30);
-    window.document.querySelector('[data-action="close"]').click();
+    (await shown('[data-action="close"]')).click();
+    // Wait until the movie's page is really gone (it closes with a short animation).
+    for (const end = Date.now() + 3000; Date.now() < end && doc.querySelector('[data-action="close"]'); await wait(10));
     await wait(220);
   };
   doc.querySelector('[data-action="welcome-done"]').click();
@@ -197,20 +235,19 @@ test("settings: excluding an actor removes their movies from For You", async () 
   // For You = the big pick at the top (the hero) plus the Top picks row; both are marked data-recs.
   const recs = () => [...doc.querySelectorAll("[data-recs] [data-open]")].map((b) => b.dataset.open);
   assert.ok(recs().length > 0, "For You should show");
-  assert.ok(recs().includes("interstellar-2014"), "a Nolan fan should get Interstellar");
+  assert.ok(recs().includes("the-dark-knight-rises-2012"), "a Nolan fan should get The Dark Knight Rises");
 
   doc.querySelector('[data-action="settings-open"]').click();
-  await wait(50);
-  const input = doc.querySelector("#exclude-input");
-  input.value = "Matthew McConaughey";
+  // Wait for the box to really be there. A fixed 50ms was too short on a busy machine.
+  const input = await shown("#exclude-input");
+  input.value = "Christian Bale";
   input.dispatchEvent(new window.Event("change", { bubbles: true }));
   await wait(50);
   assert.ok(doc.querySelector('.side [data-unexclude="people"]'), "the actor chip should show");
   doc.querySelector('.side [data-maxrating="PG-13"]').click();
-  await wait(700);
-  assert.ok(!recs().includes("interstellar-2014"), "excluded actor's movie still showing");
-  const saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
-  assert.deepEqual(saved.me.settings.exclude.people, ["Matthew McConaughey"]);
+  const saved = await savedWhen(window, (s) => s.me.settings.maxRating === "PG-13", "the settings");
+  assert.ok(!recs().includes("the-dark-knight-rises-2012"), "excluded actor's movie still showing");
+  assert.deepEqual(saved.me.settings.exclude.people, ["Christian Bale"]);
   assert.equal(saved.me.settings.maxRating, "PG-13");
   assert.deepEqual(errors, []);
   window.close();
@@ -236,8 +273,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-status="watched"]').click();
   await wait(120);
   assert.match($("#toast").textContent, /Achievement unlocked|achievements unlocked/);
-  await wait(700);
-  let saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  let saved = await savedWhen(window, (s) => s.me.badges["watched-1"], "the first achievement");
   assert.ok(saved.me.badges["watched-1"] > 0, "earned badge is saved");
   assert.ok(saved.me.badgesSince > 0);
 
@@ -262,9 +298,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-action="pe-accent"][data-id="teal"]').click();
   await wait(50);
   $('[data-action="pe-save"]').click();
-  await wait(800);
-
-  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  saved = await savedWhen(window, (s) => s.me.profile.accent === "teal", "the customized taste page");
   assert.deepEqual(saved.me.profile.favs, ["the-dark-knight-2008"]);
   assert.deepEqual(saved.me.profile.hide, ["genres"]);
   assert.equal(saved.me.profile.accent, "teal");
@@ -280,8 +314,7 @@ test("taste page: achievements unlock with a toast, and the page can be customiz
   $('[data-action="ach-group"][data-id="watching"]').click();
   await wait(50);
   $('[data-action="badge-pin"][data-id="watched-1"]').click();
-  await wait(700);
-  saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+  saved = await savedWhen(window, (s) => s.me.profile.showcase.length, "the pinned achievement");
   assert.deepEqual(saved.me.profile.showcase, ["watched-1"]);
   assert.ok($(".ach-list.pins"));
   assert.deepEqual(errors, []);

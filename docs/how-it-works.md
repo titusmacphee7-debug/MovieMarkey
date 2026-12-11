@@ -34,16 +34,42 @@ Each person can only write inside their own `people/<id>`. That rule is declared
 For every movie you haven't watched:
 
 ```
-guess = your average rating
-      + genre, director and decade bonus (from how you rated similar movies)
+guess = your baseline (your average rating; for a new person, pulled toward a neutral 3 stars)
+      + genre, genre mix, director, actor, decade and age-rating bonus (from how you rated similar movies)
+      + up to 1 star for being well known (earlier in the catalog = better known)
       + friend bonus (friends with high taste match who rated it above their own average)
       + 0.5 if a friend sent it to you
 ```
 
-The taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). Each counts like one rated movie, so after 10 or 20 real ratings it barely matters.
+The order uses the real guess. The guess that's shown never tops 5 stars.
+
+New people start on Home with the quick start: 36 famous posters picked to split tastes, each
+with three one-tap buttons. Loved it saves 5 stars, Liked it 4, Not for me 2. They are normal
+ratings, so nothing new is stored. Picks show after 3 ratings and the quick start stays until 8.
+
+The optional taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). Each counts like one rated movie, so after 10 or 20 real ratings it barely matters.
 
 If you do this: raise `WEIGHTS.director` in `recommend.js`
 Then this happens: movies by directors you rate highly jump up the list.
+
+If you do this: set `WEIGHTS.wellKnown` to 0
+Then this happens: a movie nobody has heard of can tie with a classic that has the same genres, and For You fills with forgotten movies.
+
+## More like this (`logic/rows.js`)
+
+Every movie's page has a row of up to 12 movies close to it. No AI: each other movie gets points for how alike it is.
+
+```
+same director                +3.5
+each shared main actor       +1.5 (up to 3)
+shared genres                up to +2.5
+same decade                  +0.5
+```
+
+Highest points first. Two rules keep the row honest: a movie has to share at least one genre, and at most 4 can come from the same director. Movies you marked Not interested, or that your exclude lists cover, never show. Your taste only settles ties.
+
+If you do this: raise `SAME_DIRECTOR_MAX` from 4 to 12 in `rows.js`
+Then this happens: The Dark Knight's row is all Christopher Nolan movies and nothing else.
 
 ## The privacy gate (`logic/privacy.js`)
 

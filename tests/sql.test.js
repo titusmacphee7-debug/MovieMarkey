@@ -104,6 +104,48 @@ test("recommendations: only to friends, only seen by sender and receiver", async
   assert.equal((await as(db, STRANGER, "select id from recs")).rows.length, 0);
 });
 
+test("movie notes: only the two people on a sent movie can read or reply, and only as friends", async () => {
+  const db = await setup();
+  await db.query("insert into friendships values ($1, $2, 'accepted')", [TITUS, SAM]);
+  const rec = (await as(db, TITUS, "insert into recs (from_id, to_id, movie_id, note, at) values ($1, $2, 'up-2009', 'cry', 1) returning id", [TITUS, SAM])).rows[0].id;
+  const reply = "insert into rec_replies (rec_id, from_id, text, at) values ($1, $2, $3, 2) returning id";
+
+  // Both people on it can reply; each sees both replies.
+  const samsReply = (await as(db, SAM, reply, [rec, SAM, "I did cry"])).rows[0].id;
+  await as(db, TITUS, reply, [rec, TITUS, "Told you"]);
+  assert.equal((await as(db, SAM, "select id from rec_replies")).rows.length, 2);
+  assert.equal((await as(db, TITUS, "select id from rec_replies")).rows.length, 2);
+
+  // A stranger can't read them, can't reply, and can't reply pretending to be Sam.
+  assert.equal((await as(db, STRANGER, "select id from rec_replies")).rows.length, 0);
+  await fails(as(db, STRANGER, reply, [rec, STRANGER, "hi"]));
+  await fails(as(db, STRANGER, reply, [rec, SAM, "hi"]));
+  await fails(as(db, TITUS, reply, [rec, SAM, "words in Sam's mouth"]));
+  // Signed-out visitors get nothing at all.
+  await fails(as(db, null, "select id from rec_replies", [], "anon"));
+
+  // Empty, spaces-only and too-long replies are refused. Nobody can edit a reply.
+  await fails(as(db, SAM, reply, [rec, SAM, ""]));
+  await fails(as(db, SAM, reply, [rec, SAM, "   "]));
+  await fails(as(db, SAM, reply, [rec, SAM, "x".repeat(281)]));
+  await fails(as(db, SAM, "update rec_replies set text = 'changed' where id = $1", [samsReply]));
+
+  // You can delete your own reply, not your friend's.
+  await as(db, TITUS, "delete from rec_replies where id = $1", [samsReply]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 2);
+  await as(db, SAM, "delete from rec_replies where id = $1", [samsReply]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 1);
+
+  // Once they stop being friends, no new replies. The old ones can still be read and deleted.
+  await db.query("delete from friendships");
+  await fails(as(db, SAM, reply, [rec, SAM, "still there?"]));
+  assert.equal((await as(db, SAM, "select id from rec_replies")).rows.length, 1);
+
+  // Deleting the sent movie takes its replies with it.
+  await as(db, TITUS, "delete from recs where id = $1", [rec]);
+  assert.equal((await db.query("select id from rec_replies")).rows.length, 0);
+});
+
 test("bad data is refused by the database too", async () => {
   const db = await setup();
   await fails(as(db, TITUS, "insert into reviews (person_id, movie_id, text, at) values ($1, '__proto__/../x', 'hi', 1)", [TITUS]));
@@ -123,7 +165,7 @@ test("accepting a request can't swap who sent it (no forced friendships)", async
 
 test("signed-out visitors can't read or write anything", async () => {
   const db = await setup();
-  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage"]) {
+  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments"]) {
     await fails(as(db, null, `select * from ${table}`, [], "anon"));
   }
   await fails(as(db, null, "insert into movies (id, doc) values ('x-2000', '{}')", [], "anon"));
@@ -174,4 +216,98 @@ test("triggers: only the server function can read or write them, not visitors or
   // The server (no role switch) can save one, and odd ids are refused.
   await db.query(`insert into triggers (movie_id, doc) values ('heat-1995', '{"found":true,"topics":[]}')`);
   await assert.rejects(db.query(`insert into triggers (movie_id, doc) values ('../evil', '{}')`));
+});
+
+// ---- movie nights (0009_movie_nights.sql) -----------------------------------
+const FOURTH = "00000000-0000-0000-0000-00000000000d";
+const NIGHT = "11111111-1111-1111-1111-111111111111";
+// Titus is friends with Sam and with a fourth person (Ana). The stranger is nobody's friend.
+// Titus hosts a night for Heat tomorrow and invites Sam.
+async function withNight() {
+  const db = await setup();
+  await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2)", [FOURTH, { full_name: "Ana" }]);
+  await db.query("insert into friendships values ($1, $2, 'accepted'), ($1, $3, 'accepted')", [TITUS, SAM, FOURTH]);
+  await as(db, TITUS, "insert into movie_nights (id, host_id, movie_id, starts_at, note) values ($1, $2, 'heat-1995', now() + interval '1 day', 'My place')", [NIGHT, TITUS]);
+  await as(db, TITUS, "insert into movie_night_invites (night_id, person_id) values ($1, $2)", [NIGHT, SAM]);
+  return db;
+}
+
+test("movie nights: only the host and the people invited can see a night", async () => {
+  const db = await withNight();
+  for (const who of [TITUS, SAM]) {
+    assert.equal((await as(db, who, "select id from movie_nights")).rows.length, 1);
+    assert.equal((await as(db, who, "select person_id from movie_night_invites")).rows.length, 1);
+  }
+  // Ana is Titus's friend but wasn't invited; the stranger is nobody. Neither sees a thing.
+  for (const who of [FOURTH, STRANGER]) {
+    assert.equal((await as(db, who, "select id from movie_nights")).rows.length, 0);
+    assert.equal((await as(db, who, "select person_id from movie_night_invites")).rows.length, 0);
+    assert.equal((await as(db, who, "select id from movie_night_comments")).rows.length, 0);
+  }
+});
+
+test("movie nights: only the host invites, and only their own friends", async () => {
+  const db = await withNight();
+  await fails(as(db, TITUS, "insert into movie_night_invites (night_id, person_id) values ($1, $2)", [NIGHT, STRANGER]));
+  // Sam is invited, not hosting: he can't bring anyone, even his host's friend.
+  await fails(as(db, SAM, "insert into movie_night_invites (night_id, person_id) values ($1, $2)", [NIGHT, FOURTH]));
+  // Nobody invites themselves to a night they can't see.
+  await fails(as(db, STRANGER, "insert into movie_night_invites (night_id, person_id) values ($1, $2)", [NIGHT, STRANGER]));
+  // An invite can't arrive already answered.
+  await fails(as(db, TITUS, "insert into movie_night_invites (night_id, person_id, reply) values ($1, $2, 'going')", [NIGHT, FOURTH]));
+  await as(db, TITUS, "insert into movie_night_invites (night_id, person_id) values ($1, $2)", [NIGHT, FOURTH]);
+  assert.equal((await as(db, FOURTH, "select id from movie_nights")).rows.length, 1);
+});
+
+test("movie nights: you can't host one as someone else, in the past, or with junk in it", async () => {
+  const db = await withNight();
+  await fails(as(db, TITUS, "insert into movie_nights (host_id, movie_id, starts_at) values ($1, 'heat-1995', now() + interval '1 day')", [SAM]));
+  await fails(as(db, TITUS, "insert into movie_nights (host_id, movie_id, starts_at) values ($1, 'heat-1995', now() - interval '3 days')", [TITUS]));
+  await fails(as(db, TITUS, "insert into movie_nights (host_id, movie_id, starts_at) values ($1, 'heat-1995', now() + interval '3 years')", [TITUS]));
+  await fails(as(db, TITUS, "insert into movie_nights (host_id, movie_id, starts_at) values ($1, '../evil', now() + interval '1 day')", [TITUS]));
+  await fails(as(db, TITUS, "insert into movie_nights (host_id, movie_id, starts_at, note) values ($1, 'heat-1995', now() + interval '1 day', $2)", [TITUS, "x".repeat(281)]));
+});
+
+test("movie nights: you answer only your own invite, and can't change anything else about it", async () => {
+  const db = await withNight();
+  await as(db, SAM, "update movie_night_invites set reply = 'going' where night_id = $1 and person_id = $2", [NIGHT, SAM]);
+  assert.equal((await db.query("select reply from movie_night_invites")).rows[0].reply, "going");
+  // The host can't answer for Sam.
+  const r = await as(db, TITUS, "update movie_night_invites set reply = 'no' where night_id = $1 and person_id = $2", [NIGHT, SAM]);
+  assert.equal(r.affectedRows, 0);
+  await fails(as(db, SAM, "update movie_night_invites set reply = 'maybe' where person_id = $1", [SAM]));
+  // Sam can't hand his invite to someone else, or change the night itself.
+  await fails(as(db, SAM, "update movie_night_invites set person_id = $1 where person_id = $2", [STRANGER, SAM]));
+  await fails(as(db, SAM, "update movie_nights set note = 'hacked' where id = $1", [NIGHT]));
+  await fails(as(db, TITUS, "update movie_nights set movie_id = 'up-2009' where id = $1", [NIGHT]));
+});
+
+test("movie nights: the chat is for the host and the invited, and you delete only your own lines", async () => {
+  const db = await withNight();
+  await as(db, TITUS, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'Bring snacks')", [NIGHT, TITUS]);
+  await as(db, SAM, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'On it')", [NIGHT, SAM]);
+  assert.equal((await as(db, SAM, "select id from movie_night_comments")).rows.length, 2);
+  // Not invited: can't read it, can't write in it.
+  await fails(as(db, FOURTH, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'hi')", [NIGHT, FOURTH]));
+  await fails(as(db, STRANGER, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'hi')", [NIGHT, STRANGER]));
+  // Can't speak as someone else, send nothing, or send an essay.
+  await fails(as(db, SAM, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'fake')", [NIGHT, TITUS]));
+  await fails(as(db, SAM, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, '')", [NIGHT, SAM]));
+  await fails(as(db, SAM, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, $3)", [NIGHT, SAM, "x".repeat(281)]));
+  await fails(as(db, SAM, "update movie_night_comments set text = 'edited' where person_id = $1", [SAM]));
+  // Sam can't delete Titus's line, but can delete his own.
+  assert.equal((await as(db, SAM, "delete from movie_night_comments where person_id = $1", [TITUS])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from movie_night_comments where person_id = $1", [SAM])).affectedRows, 1);
+});
+
+test("movie nights: only the host cancels, and the guest list and chat go with it", async () => {
+  const db = await withNight();
+  await as(db, SAM, "insert into movie_night_comments (night_id, person_id, text) values ($1, $2, 'On it')", [NIGHT, SAM]);
+  assert.equal((await as(db, SAM, "delete from movie_nights where id = $1", [NIGHT])).affectedRows, 0);
+  // Sam can leave, though: then he no longer sees the night.
+  await as(db, SAM, "delete from movie_night_invites where night_id = $1 and person_id = $2", [NIGHT, SAM]);
+  assert.equal((await as(db, SAM, "select id from movie_nights")).rows.length, 0);
+  assert.equal((await as(db, TITUS, "delete from movie_nights where id = $1", [NIGHT])).affectedRows, 1);
+  assert.equal((await db.query("select 1 from movie_night_invites")).rows.length, 0);
+  assert.equal((await db.query("select 1 from movie_night_comments")).rows.length, 0);
 });

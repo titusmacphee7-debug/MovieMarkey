@@ -57,6 +57,19 @@ test("the tv function's bundled logic is up to date (run npm run v2:shared if th
   const a = tvHome({ catalog: CATALOG, me: { entries } });
   const b = bundled.tvHome({ catalog: CATALOG, me: { entries } });
   assert.deepEqual(b, a);
+  // Every tab, not only Home. The search fix in NOD-415 changed the source but not the bundle,
+  // and this test didn't notice, because it only compared Home.
+  //
+  // If you do this: change src/tv/tv-home.js and skip npm run v2:shared
+  // Then this happens: the website's tests pass, but the TV keeps running the old code.
+  const source = await import("../src/tv/tv-home.js");
+  assert.deepEqual(Object.keys(bundled).sort(), Object.keys(source).sort(), "the bundle offers the same functions");
+  const me = { entries };
+  for (const q of ["dark knight", "J\u00f8rgen", "\u5343\u3068\u5343\u5c0b"]) {
+    assert.deepEqual(bundled.tvSearch({ catalog: CATALOG, me, q }), source.tvSearch({ catalog: CATALOG, me, q }), `search "${q}"`);
+    assert.equal(bundled.fold(q), source.fold(q), `fold "${q}"`);
+  }
+  for (const tab of ["tvLibrary", "tvTaste"]) assert.deepEqual(bundled[tab]({ catalog: CATALOG, me }), source[tab]({ catalog: CATALOG, me }), tab);
   const src = await readFile("supabase/functions/tv/index.ts", "utf8");
   for (const name of ["tvHome", "markFromTv", "makeCode", "cleanCode"]) assert.ok(src.includes(name));
 });
@@ -82,4 +95,21 @@ test("the TV's other tabs: Library, Search, Taste, Friends", async () => {
   const fr = tvFriends({ catalog: CATALOG, me, friends: [friend] }).friends[0];
   assert.equal(fr.name, "Ian");
   assert.deepEqual(fr.favourites.map((m) => [m.id, m.theirs]), [["heat-1995", 5]], "only their 4-star-and-up movies, with their rating");
+});
+
+test("TV search finds titles in other alphabets and with letters like ø (NOD-415)", async () => {
+  const { tvSearch, fold } = await import("../src/tv/tv-home.js");
+  const catalog = [
+    { id: "spirited-away-2001", title: "千と千尋の神隠し", year: 2001, genres: [] },
+    { id: "brother-1997", title: "Брат", year: 1997, genres: [] },
+    { id: "jorgen-2020", title: "Jørgen & Æsa: Straße", year: 2020, genres: [] },
+    { id: "amelie-2001", title: "Amélie", year: 2001, genres: [] },
+  ];
+  const ids = (q) => tvSearch({ catalog, me: { entries: {} }, q }).items.map((m) => m.id);
+  assert.deepEqual(ids("千と千尋"), ["spirited-away-2001"]);
+  assert.deepEqual(ids("брат"), ["brother-1997"]);
+  assert.deepEqual(ids("jorgen"), ["jorgen-2020"], "ø is found by typing o");
+  assert.deepEqual(ids("aesa strasse"), ["jorgen-2020"], "æ and ß are found by ae and ss");
+  assert.deepEqual(ids("amelie"), ["amelie-2001"], "accents still fold away");
+  assert.equal(fold("  WALL·E!! "), "wall e");
 });

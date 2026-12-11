@@ -20,6 +20,43 @@ function mark(row) {
   const max = row.scrollWidth - row.clientWidth;
   rail.toggleAttribute("data-start", row.scrollLeft <= 4);
   rail.toggleAttribute("data-end", row.scrollLeft >= max - 4);
+  pages(row, rail, max);
+}
+
+// The little dashes beside a row's title: one for each screenful of posters, the one
+// you're on lit. They only show on computers, while you point at the row (.pages in
+// components.css). A row that fits on one screen, or a very long one, gets none.
+function pages(row, rail, max) {
+  const holder = rail.parentElement?.querySelector(".pages");
+  if (!holder) return;
+  const n = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
+  const count = n >= 2 && n <= 8 ? n : 0;
+  const at = count && max > 0 ? Math.round((row.scrollLeft / max) * (count - 1)) : 0;
+  const key = `${count}:${at}`;
+  if (holder.dataset.at === key) return; // nothing moved: leave the page alone
+  holder.dataset.at = key;
+  holder.innerHTML = Array.from({ length: count }, (_, i) => `<i${i === at ? ` class="on"` : ""}></i>`).join("");
+}
+
+// Keyboard: on a poster in a row, the left and right arrow keys step to the poster beside
+// it (Tab still works too). The row scrolls along by itself to keep the poster in view.
+function arrowKeys(ev) {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  // Home and End jump to the first and last poster of the row.
+  const edge = ev.key === "Home" ? "first" : ev.key === "End" ? "last" : "";
+  if (edge && ev.target instanceof Element && ev.target.matches(".rail .row .poster")) {
+    const row = ev.target.closest(".row");
+    const to = (edge === "first" ? row.firstElementChild : row.lastElementChild)?.querySelector(".poster");
+    ev.preventDefault(); // or the whole page would jump to its top or bottom
+    to?.focus();
+    return;
+  }
+  const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+  const here = dir && ev.target instanceof Element && ev.target.matches(".rail .row .poster") ? ev.target.closest(".card") : null;
+  if (!here) return;
+  const next = (dir > 0 ? here.nextElementSibling : here.previousElementSibling)?.querySelector(".poster");
+  ev.preventDefault(); // the arrow key would also nudge the row sideways
+  next?.focus();
 }
 
 export function updateRails() {
@@ -32,4 +69,5 @@ export function bindRails() {
     if (ev.target instanceof Element && ev.target.matches(".rail .row")) mark(ev.target);
   }, { capture: true, passive: true });
   window.addEventListener("resize", updateRails, { passive: true });
+  document.addEventListener("keydown", arrowKeys);
 }
