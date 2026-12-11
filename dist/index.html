@@ -1976,6 +1976,155 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
 /* No mouse, or a small screen: no layer at all, whatever the script thinks. */
 @media (hover:none),(max-width:759px){#hp-layer{display:none}}
 @media (forced-colors:active){.hp{border:1px solid CanvasText}.hp-btn,.hp-play,.hp-stop{border-color:ButtonText}}
+
+/* The Stats page (#stats): ui/views/stats.js draws it, logic/stats.js does the math.
+   Everything here starts with .st- so it can't change another tab by accident.
+
+   Chart rules: amounts are gold (one colour), a genre always wears its own colour, and
+   words stay in the page's normal text colours. Bars keep a 2px gap between neighbours.
+
+   If you do this: give the upright bars a fixed pixel width
+   Then this happens: 12 months fit a laptop, but on a phone they push the page sideways.
+   The columns share the width evenly instead (the --n on each chart is how many). */
+#view[data-tab=stats]{max-width:1240px}
+.taste-btns{display:inline-flex;gap:8px;flex-wrap:wrap}
+.st-promo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin:12px 0;padding:14px 16px;border-radius:14px;text-decoration:none;background:linear-gradient(135deg,#3a1220,var(--surface));border:1px solid var(--line);transition:border-color .15s,transform .15s}
+.st-promo:hover{border-color:var(--gold);transform:translateY(-1px)}
+.st-promo b{font:800 24px/1.05 var(--disp);color:var(--gold)}
+.st-promo span{grid-column:1;color:var(--muted);font-size:14px}
+.st-promo i{grid-column:2;grid-row:1/3;font:400 34px/1 var(--disp);color:var(--gold);font-style:normal}
+
+.st-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin-bottom:2px;color:var(--muted);text-decoration:none;font-weight:700;font-size:15px}
+.st-back:hover{color:var(--ink)}
+.st-range{padding-top:10px}
+.st-range .chip{flex:none}
+
+/* The big numbers */
+.st-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.st-tile{background:linear-gradient(160deg,var(--raised),var(--surface) 70%);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.st-tile b{display:block;font:800 clamp(34px,7vw,56px)/.95 var(--disp);color:var(--gold);font-variant-numeric:tabular-nums}
+.st-tile span{display:block;margin-top:4px;font-weight:700}
+.st-tile i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+@media (max-width:480px){.st-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.st-tile:first-child{grid-column:1/-1}}
+
+/* The headlines: a sideways row of small cards */
+.st-h{margin-top:22px}
+.st-heads{list-style:none;margin:0;padding:0 0 4px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,1fr);gap:10px;overflow-x:auto;scrollbar-width:thin}
+.st-heads li{background:var(--surface);border-radius:14px;padding:12px 14px;border-top:3px solid var(--red)}
+.st-heads span{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.st-heads b{display:block;font:800 26px/1.1 var(--disp);margin:2px 0;overflow-wrap:anywhere}
+.st-heads i{display:block;font-style:normal;font-size:13px;color:var(--muted)}
+
+/* The panels: two side by side on a wide screen, the big charts take the whole row */
+.st-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:18px}
+@media (min-width:900px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.st-panel.wide{grid-column:1/-1}}
+.st-panel{position:relative;padding:4px 18px 16px}
+.st-panel h3{font:800 24px/1.1 var(--disp);margin:16px 0 4px}
+.st-sub{margin:0 0 12px;max-width:70ch}
+.st-foot{margin-top:16px;max-width:80ch}
+
+/* Upright bars. --n is how many columns; each bar's height is --h (0 to 1) of the room
+   left under its number. */
+.st-cols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(2px,.8vw,10px);margin-top:10px}
+.st-col{display:flex;flex-direction:column;align-items:stretch;border-radius:6px;cursor:default}
+.st-colbar{height:190px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--line)}
+.st-colbar em{font-style:normal;font-size:12px;line-height:18px;height:18px;color:var(--muted);font-variant-numeric:tabular-nums}
+.st-colbar i{display:block;width:100%;max-width:56px;height:calc((100% - 18px)*var(--h));border-radius:4px 4px 0 0;transition:filter .15s}
+.st-col.peak .st-colbar em{color:var(--ink);font-weight:700}
+.st-col:hover .st-colbar i,.st-col:focus-visible .st-colbar i{filter:brightness(1.2)}
+.st-col.dim{opacity:.35}
+.st-x{display:block;text-align:center;font-size:12px;color:var(--muted);padding-top:4px;white-space:nowrap;overflow:hidden}
+.st-cols.tight .st-colbar{height:150px}
+.st-axis{text-align:center;font-size:12px;color:var(--muted);margin:0}
+/* Stacked: the genres of one month, biggest series at the bottom, 2px between them */
+.st-colbar i.st-stack{display:flex;flex-direction:column-reverse;gap:2px;background:none;border-radius:0}
+.st-stack b{display:block;min-height:2px;border-radius:2px}
+.st-stack b:last-child{border-radius:4px 4px 2px 2px}
+.st-legend{list-style:none;display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 4px;padding:0;font-size:14px}
+.st-legend li{display:inline-flex;align-items:center;gap:6px}
+.st-legend i,.st-keys i{flex:none;width:12px;height:12px;border-radius:3px}
+.st-unit{position:absolute;top:10px;right:14px;margin:0}
+.st-unit button{min-height:36px;padding:4px 14px}
+@media (max-width:520px){.st-unit{position:static;margin:4px 0 8px}}
+
+/* The calendar. --c is one square; on a wide screen the squares grow to fill the row,
+   on a phone they stay 12px and the calendar scrolls sideways. */
+.st-cal-scroll{overflow-x:auto;scrollbar-width:thin;container-type:inline-size;padding-bottom:6px}
+.st-cal{--c:13px;display:grid;grid-template-columns:30px max-content;gap:4px 4px;width:max-content}
+@supports (width:1cqw){.st-cal{--c:clamp(12px,calc((100cqw - 34px)/var(--weeks) - 3px),19px)}}
+.st-cal-months{grid-column:2;display:grid;grid-template-columns:repeat(var(--weeks),var(--c));gap:3px;font-size:12px;color:var(--muted);height:16px}
+.st-cal-months span{white-space:nowrap}
+.st-cal-days{grid-column:1;display:grid;grid-template-rows:repeat(7,var(--c));gap:3px;font-size:11px;line-height:var(--c);color:var(--muted)}
+.st-cal-days span:nth-child(1){grid-row:1}.st-cal-days span:nth-child(2){grid-row:3}.st-cal-days span:nth-child(3){grid-row:5}.st-cal-days span:nth-child(4){grid-row:7}
+.st-cal-grid{grid-column:2;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--c));grid-auto-columns:var(--c);gap:3px}
+.st-day{display:block;width:var(--c,12px);height:var(--c,12px);border-radius:3px;background:var(--raised)}
+.st-day.off{background:none}
+.st-day.soon{background:none;box-shadow:inset 0 0 0 1px #3d263288}
+.st-day.l1{background:color-mix(in oklab,var(--gold) 40%,var(--raised))}
+.st-day.l2{background:color-mix(in oklab,var(--gold) 62%,var(--raised))}
+.st-day.l3{background:color-mix(in oklab,var(--gold) 82%,var(--raised))}
+.st-day.l4{background:var(--gold)}
+.st-day[data-tip]:hover,.st-day[data-tip]:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.st-cal-foot{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;margin-top:6px}
+.st-cal-foot b{color:var(--ink)}
+.st-scale{display:inline-flex;align-items:center;gap:3px;margin:0;font-size:12px;color:var(--muted)}
+.st-scale .st-day{width:12px;height:12px}
+.st-scale span{padding:0 3px}
+
+/* Genre share: a ring and its key */
+.st-donut{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.st-donut svg{flex:none;width:min(190px,48vw);height:auto;margin:0 auto}
+.st-donut-n{font:800 26px/1 var(--disp);fill:var(--ink)}
+.st-donut-l{font-size:9px;fill:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.st-keys{flex:1 1 240px;list-style:none;margin:0;padding:0;display:grid;gap:0}
+.st-keys li{display:grid;grid-template-columns:12px minmax(0,1fr) 3.2em auto;gap:10px;align-items:center;font-size:14px;min-height:36px}
+.st-keys b{text-align:right;font-variant-numeric:tabular-nums}
+.st-keys .meta{white-space:nowrap;min-width:6.5em;text-align:right;font-size:13px}
+.st-keys.cols .meta{min-width:2.5em}
+.st-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+button.st-name,.st-fact-m{color:var(--ink);text-decoration:none;min-height:36px;padding:4px 0}
+button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold)}
+
+/* Ranked names and sideways bars */
+.st-rank,.st-hbars,.st-facts{list-style:none;margin:0;padding:0}
+.st-rank li{display:grid;grid-template-columns:1.4em minmax(0,11em) minmax(40px,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.st-pos{font:800 18px/1 var(--disp);color:var(--muted);text-align:center}
+.st-rank li:first-child .st-pos{color:var(--gold)}
+.st-track{display:block;height:10px;background:var(--raised);border-radius:5px;overflow:hidden}
+.st-track i{display:block;height:100%;border-radius:5px;background:var(--gold)}
+.st-v{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.st-v b{color:var(--ink)}
+.st-hbars{display:grid;gap:10px;margin-top:6px}
+.st-hbars li{display:grid;grid-template-columns:minmax(0,7.5em) minmax(40px,1fr) minmax(5.5em,auto);gap:10px;align-items:center;font-size:14px}
+.st-hbars .st-v{text-align:right}
+.st-hl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:480px){.st-rank li{grid-template-columns:1.2em minmax(0,1fr) auto;row-gap:0}.st-rank .st-track{grid-column:2/-1;grid-row:2;margin-bottom:8px}}
+.st-facts{margin-top:12px;border-top:1px solid var(--line)}
+.st-facts li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.st-facts li:last-child{border-bottom:0}
+.st-facts span{flex:0 0 6.5em;color:var(--muted)}
+.st-facts b,.st-fact-m{font-weight:700}
+.st-facts i{font-style:normal;color:var(--muted);margin-left:auto}
+.st-fact-m{min-width:0;text-align:left}
+
+/* Age ratings: one bar split into parts */
+.st-split{display:flex;gap:2px;height:26px;margin:10px 0 8px}
+.st-split i{display:block;min-width:4px;border-radius:4px}
+.st-split i:hover,.st-split i:focus-visible{filter:brightness(1.15)}
+
+/* "See the numbers": the chart as a table */
+.st-table{margin-top:10px}
+.st-table summary{display:inline-block;cursor:pointer;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.st-table-in{overflow-x:auto}
+.st-table table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.st-table th,.st-table td{padding:5px 14px 5px 0;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.st-table th:first-child{text-align:left}
+.st-table thead th{color:var(--muted);font-weight:500}
+
+/* The small label that follows the part of a chart you point at (ui/stats-events.js) */
+.st-tip{position:fixed;z-index:60;max-width:min(300px,calc(100vw - 16px));padding:7px 11px;border-radius:9px;background:#0d0508;border:1px solid #5a3a48;color:var(--ink);font-size:13px;line-height:1.35;box-shadow:0 6px 20px #000a;pointer-events:none}
+.st-tip[hidden]{display:none}
+@media (forced-colors:active){.st-colbar i,.st-track i,.st-day,.st-split i,.st-stack b{forced-color-adjust:none}}
 </style>
 </head>
 <body>
@@ -14168,9 +14317,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const decades = rankGroups(watched, (x) => [decadeOf(x.movie.year)], { ...opts, base: shares.decade });
     const directors = rankGroups(watched, (x) => [x.movie.director], opts).filter((d) => d.count >= 2 && d.name !== "Unknown");
     const actors = rankGroups(watched, (x) => (x.movie.cast || []).slice(0, 3), opts).filter((d) => d.count >= 2);
-    const minutes = watched.reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
+    const minutes = watched.reduce((sum2, x) => sum2 + (x.movie.runtime || 0), 0);
     const yearStart = new Date(new Date(now).getFullYear(), 0, 1).getTime();
-    const minutesThisYear = watched.filter((x) => x.at >= yearStart).reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
+    const minutesThisYear = watched.filter((x) => x.at >= yearStart).reduce((sum2, x) => sum2 + (x.movie.runtime || 0), 0);
     const hoursByGenre = [...genres].filter((g) => g.minutes).sort((a, b) => b.minutes - a.minutes).map((g) => ({ name: g.name, hours: Math.round(g.minutes / 6) / 10 }));
     const runtime = median(watched.map((x) => x.movie.runtime).filter(Boolean));
     const year = median(watched.map((x) => x.movie.year).filter(Boolean));
@@ -14258,8 +14407,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     return out;
   }
   function baseline(ratings) {
-    const sum = ratings.reduce((a, b) => a + b, 0);
-    return (sum + WEIGHTS.neutral * WEIGHTS.neutralFor) / (ratings.length + WEIGHTS.neutralFor);
+    const sum2 = ratings.reduce((a, b) => a + b, 0);
+    return (sum2 + WEIGHTS.neutral * WEIGHTS.neutralFor) / (ratings.length + WEIGHTS.neutralFor);
   }
   function wellKnown(place, total) {
     return total > 1 ? 1 - Math.sqrt(place / total) : 0;
@@ -14269,10 +14418,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var ageOf = (m) => m.rating && m.rating !== "NR" ? [m.rating] : [];
   function mixScorer(mixAff) {
     const rated2 = [...mixAff].map(([key, value]) => ({ genres: key.split("|"), value }));
-    const memo = /* @__PURE__ */ new Map();
+    const memo2 = /* @__PURE__ */ new Map();
     return (genres) => {
       const key = mixKey(genres);
-      if (memo.has(key)) return memo.get(key);
+      if (memo2.has(key)) return memo2.get(key);
       let best = 0;
       for (const r of rated2) {
         const shared = r.genres.filter((g) => genres.includes(g)).length;
@@ -14280,7 +14429,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         const v = (shared / (r.genres.length + genres.length - shared)) ** 2 * r.value;
         if (Math.abs(v) > Math.abs(best)) best = v;
       }
-      memo.set(key, best);
+      memo2.set(key, best);
       return best;
     };
   }
@@ -14340,17 +14489,17 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
       const fame6 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies2.length);
-      let num3 = 0;
+      let num4 = 0;
       let den = 0;
       let fan2 = null;
       for (const f of friendData) {
         const r = f.ratings.get(movie.id);
         if (r == null) continue;
-        num3 += f.weight * (r - f.avg);
+        num4 += f.weight * (r - f.avg);
         den += f.weight;
         if (r >= 4 && (!fan2 || f.weight * r > fan2.weight * fan2.rating)) fan2 = { who: f.id, rating: r, weight: f.weight };
       }
-      const social = den ? num3 / (den + 0.25) : 0;
+      const social = den ? num4 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
       const rank = myAvg + content + fame6 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
       return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan: fan2, starter }), index };
@@ -15252,7 +15401,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const friendsSeen = new Set(friends2.flatMap((f) => Object.entries(f.entries || {}).filter(([, e]) => e?.s === "watched").map(([id]) => id)));
     const profile = me?.profile || {};
     return {
-      hours: Math.floor(known.reduce((sum, x) => sum + (x.m.runtime || 0), 0) / 60),
+      hours: Math.floor(known.reduce((sum2, x) => sum2 + (x.m.runtime || 0), 0) / 60),
       watched: watched.length,
       marked: entries.filter(([, e]) => e?.s === "want").length + watched.filter((x) => x.e.l).length,
       fromList: watched.filter((x) => x.e.l).length,
@@ -17870,14 +18019,14 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         }
       }
       if (ev.key !== "Tab" || !ui3.sheet) return;
-      const panel2 = document.getElementById("movie-sheet");
-      if (!panel2) return;
-      const stops = [...panel2.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
+      const panel3 = document.getElementById("movie-sheet");
+      if (!panel3) return;
+      const stops = [...panel3.querySelectorAll(FOCUSABLE)].filter((el) => el.offsetParent !== null || el === document.activeElement);
       if (!stops.length) return;
       const first = stops[0];
       const last = stops[stops.length - 1];
       const at = document.activeElement;
-      if (!panel2.contains(at) || at === panel2) {
+      if (!panel3.contains(at) || at === panel3) {
         ev.preventDefault();
         (ev.shiftKey ? last : first).focus();
       } else if (ev.shiftKey && at === first) {
@@ -17895,12 +18044,12 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       if (id !== shown2) {
         ui3.removeAsk = null;
         closeOver();
-        const panel2 = document.getElementById("movie-sheet");
+        const panel3 = document.getElementById("movie-sheet");
         if (id && !shown2) {
           const from = document.activeElement?.closest?.("#view [data-open]");
           cameFrom = from ? { id: from.dataset.open, n: [...document.querySelectorAll(`#view [data-open="${CSS.escape(from.dataset.open)}"]`)].indexOf(from) } : null;
         }
-        if (id && panel2) panel2.focus({ preventScroll: true });
+        if (id && panel3) panel3.focus({ preventScroll: true });
         if (!id && shown2 && cameFrom && !slot.firstElementChild) {
           document.querySelectorAll(`#view [data-open="${CSS.escape(cameFrom.id)}"]`)[cameFrom.n]?.focus({ preventScroll: true });
           cameFrom = null;
@@ -19057,8 +19206,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     return data;
   }
   function bar2(seen, total, label = `${seen} of ${total} watched`) {
-    const pct = total ? Math.round(seen / total * 100) : 0;
-    return `<span class="sr-bar${seen >= total ? " full" : ""}" role="img" aria-label="${esc(label)}"><i style="width:${pct}%"></i></span>`;
+    const pct2 = total ? Math.round(seen / total * 100) : 0;
+    return `<span class="sr-bar${seen >= total ? " full" : ""}" role="img" aria-label="${esc(label)}"><i style="width:${pct2}%"></i></span>`;
   }
   var seriesHref = (id) => `#series/${encodeURIComponent(id)}`;
   function finishItems(ctx2, shown2 = /* @__PURE__ */ new Set()) {
@@ -19510,9 +19659,9 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     document.addEventListener("touchstart", (ev) => {
       drag = null;
       if (ev.touches.length !== 1 || !isPhone()) return;
-      const panel2 = ev.target.closest?.("#sheet .sheet");
-      if (!panel2 || panel2.scrollTop > 0 || ev.target.closest("textarea, input, select")) return;
-      drag = { panel: panel2, x: ev.touches[0].clientX, y: ev.touches[0].clientY, on: false, dy: 0 };
+      const panel3 = ev.target.closest?.("#sheet .sheet");
+      if (!panel3 || panel3.scrollTop > 0 || ev.target.closest("textarea, input, select")) return;
+      drag = { panel: panel3, x: ev.touches[0].clientX, y: ev.touches[0].clientY, on: false, dy: 0 };
     }, { passive: true });
     document.addEventListener("touchmove", (ev) => {
       if (!drag) return;
@@ -19581,8 +19730,8 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       document.querySelector("#sheet").classList.remove("out");
     };
     const close = () => {
-      const panel2 = document.querySelector("#sheet .sheet, #sheet .side");
-      if (!panel2 || motionOff()) {
+      const panel3 = document.querySelector("#sheet .sheet, #sheet .side");
+      if (!panel3 || motionOff()) {
         reallyClose();
         return;
       }
@@ -20114,11 +20263,11 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       ev.preventDefault();
       const form = ev.target;
       if (form.dataset.form === "add-manual") {
-        const num3 = (id) => $2(id).value === "" ? null : Number($2(id).value);
+        const num4 = (id) => $2(id).value === "" ? null : Number($2(id).value);
         const draft = {
           title: $2("#add-title").value,
-          year: num3("#add-year"),
-          runtime: num3("#add-runtime"),
+          year: num4("#add-year"),
+          runtime: num4("#add-runtime"),
           genres: ui3.add.genres,
           director: $2("#add-director").value,
           cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`).value.trim()).filter(Boolean)
@@ -20208,13 +20357,13 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       }
     });
     document.addEventListener("keydown", (ev) => {
-      const panel2 = ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit;
-      if (ev.key === "Escape" && (ui3.sheet || panel2)) {
+      const panel3 = ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit;
+      if (ev.key === "Escape" && (ui3.sheet || panel3)) {
         close();
         return;
       }
       const key = shortcutKey(ev);
-      if (key === "/" && !panel2 && !ui3.signIn) {
+      if (key === "/" && !panel3 && !ui3.signIn) {
         ev.preventDefault();
         if (ui3.sheet) {
           cancelClose();
@@ -21830,8 +21979,8 @@ Reply with JSON only: {"summary": "..."}`;
     const watched = Object.entries(entries || {}).filter(([, e]) => e?.s === "watched" && e.at >= start && e.at < end).map(([id, e]) => ({ id, rating: typeof e.r === "number" ? e.r : null, at: e.at, movie: moviesById.get(id) })).filter((x) => x.movie);
     const rated2 = watched.filter((x) => x.rating != null);
     const count3 = watched.length;
-    const minutes = watched.reduce((sum, x) => sum + (x.movie.runtime || 0), 0);
-    const avg = rated2.length ? rated2.reduce((sum, x) => sum + x.rating, 0) / rated2.length : null;
+    const minutes = watched.reduce((sum2, x) => sum2 + (x.movie.runtime || 0), 0);
+    const avg = rated2.length ? rated2.reduce((sum2, x) => sum2 + x.rating, 0) / rated2.length : null;
     return {
       year,
       count: count3,
@@ -21860,8 +22009,8 @@ Reply with JSON only: {"summary": "..."}`;
         groups.set(name, g);
       }
     }
-    const avgOf = (g) => g.rated ? g.sum / g.rated : 0;
-    const [top2] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf(b) - avgOf(a) || a.name.localeCompare(b.name));
+    const avgOf2 = (g) => g.rated ? g.sum / g.rated : 0;
+    const [top2] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf2(b) - avgOf2(a) || a.name.localeCompare(b.name));
     return top2 ? { name: top2.name, count: top2.count } : null;
   }
   function highest(rated2) {
@@ -22018,6 +22167,303 @@ Reply with JSON only: {"summary": "..."}`;
     return allGenres.filter((g) => !seen.has(g));
   };
 
+  // src/logic/stats.js
+  var STATS_MIN = 3;
+  var GENRE_SERIES = 6;
+  var DAY2 = 864e5;
+  var MONTHS3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var FIRST_REAL_DATE = new Date(2e3, 0, 1).getTime();
+  var RUNTIME_BUCKETS = [
+    { label: "Under 90m", max: 89 },
+    { label: "90\u2013104m", max: 104 },
+    { label: "105\u2013119m", max: 119 },
+    { label: "2h\u20132h 14m", max: 134 },
+    { label: "2h 15m\u20132h 29m", max: 149 },
+    { label: "2h 30m+", max: Infinity }
+  ];
+  var sum = (list2, f) => list2.reduce((n2, x) => n2 + f(x), 0);
+  var avgOf = (list2, f) => list2.length ? sum(list2, f) / list2.length : null;
+  var round12 = (n2) => Math.round(n2 * 10) / 10;
+  function median2(nums) {
+    if (!nums.length) return null;
+    const s2 = [...nums].sort((a, b) => a - b);
+    const mid = Math.floor(s2.length / 2);
+    return s2.length % 2 ? s2[mid] : (s2[mid - 1] + s2[mid]) / 2;
+  }
+  var dayNumber2 = (d) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY2);
+  var dayOf = (at) => dayNumber2(new Date(at));
+  var weekOf = (dayNum) => Math.floor((dayNum + 3) / 7);
+  var dateOfDay = (dayNum) => {
+    const u = new Date(dayNum * DAY2);
+    return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate());
+  };
+  var mondayIndex = (date) => (date.getDay() + 6) % 7;
+  function dayLabel2(date, withYear = true) {
+    return `${MONTHS3[date.getMonth()]} ${date.getDate()}${withYear ? `, ${date.getFullYear()}` : ""}`;
+  }
+  function watchedList(entries, moviesById) {
+    return Object.entries(entries || {}).filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, movie: moviesById.get(id), rating: typeof e.r === "number" ? e.r : null, at: e.at > 0 ? e.at : 0 })).filter((x) => x.movie);
+  }
+  function statsYears(entries) {
+    const years2 = /* @__PURE__ */ new Set();
+    for (const e of Object.values(entries || {})) {
+      if (e?.s === "watched" && e.at >= FIRST_REAL_DATE) years2.add(new Date(e.at).getFullYear());
+    }
+    return [...years2].sort((a, b) => b - a);
+  }
+  function groupBy(list2, keysOf) {
+    const groups = /* @__PURE__ */ new Map();
+    for (const x of list2) {
+      for (const key of new Set(keysOf(x))) {
+        if (!key) continue;
+        const g = groups.get(key) || { name: key, count: 0, minutes: 0, rated: 0, sum: 0 };
+        g.count += 1;
+        g.minutes += x.movie.runtime || 0;
+        if (x.rating != null) {
+          g.rated += 1;
+          g.sum += x.rating;
+        }
+        groups.set(key, g);
+      }
+    }
+    return [...groups.values()].map(({ sum: s2, ...g }) => ({ ...g, avg: g.rated ? s2 / g.rated : null }));
+  }
+  var byCount = (a, b) => b.count - a.count || (b.avg ?? 0) - (a.avg ?? 0) || a.name.localeCompare(b.name);
+  function monthBuckets(year, now) {
+    const today2 = new Date(now);
+    const first = year != null ? new Date(year, 0, 1) : new Date(today2.getFullYear(), today2.getMonth() - 11, 1);
+    return Array.from({ length: 12 }, (_, i) => {
+      const d = new Date(first.getFullYear(), first.getMonth() + i, 1);
+      return {
+        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
+        label: MONTHS3[d.getMonth()],
+        name: `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`,
+        year: d.getFullYear(),
+        month: d.getMonth(),
+        future: d.getTime() > now,
+        count: 0,
+        minutes: 0,
+        rated: 0,
+        ratingSum: 0
+      };
+    });
+  }
+  var monthKey = (at) => {
+    const d = new Date(at);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  };
+  function weekStreaks(dated, now) {
+    const weeks = [...new Set(dated.map((x) => weekOf(dayOf(x.at))))].sort((a, b) => a - b);
+    let best = 0;
+    let run = 0;
+    let prev = null;
+    for (const w of weeks) {
+      run = prev !== null && w === prev + 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      prev = w;
+    }
+    const thisWeek = weekOf(dayOf(now));
+    const current = prev !== null && thisWeek - prev <= 1 ? run : 0;
+    return { best, current };
+  }
+  function calendar(dated, year, now) {
+    const counts = /* @__PURE__ */ new Map();
+    for (const x of dated) {
+      const d = dayOf(x.at);
+      counts.set(d, (counts.get(d) || 0) + 1);
+    }
+    const today2 = dayOf(now);
+    let from;
+    let to;
+    if (year != null) {
+      from = dayNumber2(new Date(year, 0, 1));
+      to = dayNumber2(new Date(year, 11, 31));
+    } else {
+      to = today2 + (6 - mondayIndex(new Date(now)));
+      from = to - 53 * 7 + 1;
+    }
+    const start = from - mondayIndex(dateOfDay(from));
+    const weeks = [];
+    let max = 0;
+    let activeDays = 0;
+    for (let d = start; d <= to; d += 7) {
+      const col = [];
+      for (let i = 0; i < 7; i += 1) {
+        const n2 = d + i;
+        if (n2 < from || n2 > to) {
+          col.push(null);
+          continue;
+        }
+        const count3 = counts.get(n2) || 0;
+        if (count3) {
+          activeDays += 1;
+          max = Math.max(max, count3);
+        }
+        col.push({ date: dateOfDay(n2), count: count3, future: n2 > today2 });
+      }
+      weeks.push(col);
+    }
+    const monthMarks = [];
+    weeks.forEach((col, i) => {
+      const first = col.find((c) => c && c.date.getDate() === 1);
+      if (first) monthMarks.push({ week: i, label: MONTHS3[first.date.getMonth()] });
+    });
+    return { weeks, max, activeDays, monthMarks };
+  }
+  function genresOverTime(dated, buckets, genres) {
+    const keys = genres.slice(0, GENRE_SERIES).map((g) => g.name);
+    const own = new Set(keys);
+    const at = new Map(buckets.map((b, i) => [b.key, i]));
+    const periods = buckets.map((b) => ({ key: b.key, label: b.label, name: b.name, future: b.future, total: 0, parts: Object.fromEntries(keys.map((k) => [k, 0])), other: 0 }));
+    for (const x of dated) {
+      const i = at.get(monthKey(x.at));
+      const gs = x.movie.genres || [];
+      if (i === void 0 || !gs.length) continue;
+      periods[i].total += 1;
+      for (const g of gs) {
+        if (own.has(g)) periods[i].parts[g] += 1 / gs.length;
+        else periods[i].other += 1 / gs.length;
+      }
+    }
+    return { keys, hasOther: periods.some((p) => p.other > 1e-3), periods };
+  }
+  function computeStats(entries, moviesById, { now = Date.now(), year = null } = {}) {
+    const everything = watchedList(entries, moviesById);
+    const inRange = year == null ? () => true : /* @__PURE__ */ ((start, end) => (x) => x.at >= start && x.at < end)(new Date(year, 0, 1).getTime(), new Date(year + 1, 0, 1).getTime());
+    const watched = everything.filter(inRange);
+    const dated = watched.filter((x) => x.at >= FIRST_REAL_DATE);
+    const rated2 = watched.filter((x) => x.rating != null);
+    const timed = watched.filter((x) => x.movie.runtime > 0);
+    const minutes = sum(timed, (x) => x.movie.runtime);
+    const avg = avgOf(rated2, (x) => x.rating);
+    const months = monthBuckets(year, now);
+    const monthAt = new Map(months.map((m, i) => [m.key, i]));
+    for (const x of dated) {
+      const m = months[monthAt.get(monthKey(x.at))];
+      if (!m) continue;
+      m.count += 1;
+      m.minutes += x.movie.runtime || 0;
+      if (x.rating != null) {
+        m.rated += 1;
+        m.ratingSum += x.rating;
+      }
+    }
+    for (const m of months) {
+      m.avg = m.rated ? m.ratingSum / m.rated : null;
+      delete m.ratingSum;
+    }
+    const perYear = /* @__PURE__ */ new Map();
+    for (const x of everything.filter((e) => e.at >= FIRST_REAL_DATE)) {
+      const y = new Date(x.at).getFullYear();
+      const row = perYear.get(y) || { year: y, count: 0, minutes: 0 };
+      row.count += 1;
+      row.minutes += x.movie.runtime || 0;
+      perYear.set(y, row);
+    }
+    const years2 = [...perYear.values()].sort((a, b) => a.year - b.year);
+    const monthCounts = /* @__PURE__ */ new Map();
+    const dayCounts = /* @__PURE__ */ new Map();
+    for (const x of dated) {
+      const mk = monthKey(x.at);
+      monthCounts.set(mk, (monthCounts.get(mk) || 0) + 1);
+      const d = dayOf(x.at);
+      dayCounts.set(d, (dayCounts.get(d) || 0) + 1);
+    }
+    const top2 = (map) => [...map].reduce((best, [k, n2]) => !best || n2 > best[1] || n2 === best[1] && k > best[0] ? [k, n2] : best, null);
+    const bm = top2(monthCounts);
+    const bd = top2(dayCounts);
+    const busiestMonth2 = bm ? { name: `${MONTHS_LONG[Number(bm[0].slice(5)) - 1]} ${bm[0].slice(0, 4)}`, count: bm[1] } : null;
+    const busiestDay = bd && bd[1] >= 2 ? { date: dateOfDay(bd[0]), count: bd[1] } : null;
+    const weekdays = WEEKDAYS.map((name) => ({ name, count: 0 }));
+    for (const x of dated) weekdays[mondayIndex(new Date(x.at))].count += 1;
+    let pace = null;
+    if (dated.length) {
+      const first = new Date(Math.min(...dated.map((x) => x.at)));
+      const end = year != null && year < new Date(now).getFullYear() ? new Date(year, 11, 31) : new Date(now);
+      const span = Math.max(1, (end.getFullYear() - first.getFullYear()) * 12 + end.getMonth() - first.getMonth() + 1);
+      pace = round12(dated.length / span);
+    }
+    const genres = groupBy(watched, (x) => x.movie.genres || []).sort(byCount);
+    const weight = /* @__PURE__ */ new Map();
+    for (const x of watched) for (const g of x.movie.genres || []) weight.set(g, (weight.get(g) || 0) + 1 / x.movie.genres.length);
+    const weightTotal = sum([...weight.values()], (n2) => n2) || 1;
+    for (const g of genres) g.share = (weight.get(g.name) || 0) / weightTotal;
+    const directors = groupBy(watched, (x) => [x.movie.director]).filter((d) => d.name !== "Unknown").sort(byCount);
+    const actors = groupBy(watched, (x) => (x.movie.cast || []).slice(0, 4)).sort(byCount);
+    const decadeRows = groupBy(watched.filter((x) => x.movie.year > 0), (x) => [decadeOf(x.movie.year)]).sort((a, b) => a.name.localeCompare(b.name));
+    const ageCounts = /* @__PURE__ */ new Map();
+    for (const x of watched) {
+      const r = x.movie.rating || "NR";
+      ageCounts.set(r, (ageCounts.get(r) || 0) + 1);
+    }
+    const ages = [...RATING_ORDER, "NR"].filter((r) => ageCounts.has(r)).map((r) => ({ name: r, count: ageCounts.get(r) }));
+    const runtimeBuckets = RUNTIME_BUCKETS.map((b) => ({ label: b.label, count: 0 }));
+    for (const x of timed) runtimeBuckets[RUNTIME_BUCKETS.findIndex((b) => x.movie.runtime <= b.max)].count += 1;
+    const pick = (list2, score) => list2.reduce((best, x) => best === null || score(x) > score(best) ? x : best, null);
+    const longest = pick(timed, (x) => x.movie.runtime);
+    const shortest = timed.length > 1 ? pick(timed, (x) => -x.movie.runtime) : null;
+    const histogram2 = Array(10).fill(0);
+    for (const x of rated2) histogram2[Math.min(9, Math.max(0, Math.round(x.rating * 2) - 1))] += 1;
+    const judged = genres.filter((g) => g.rated >= 3).sort((a, b) => b.avg - a.avg || b.rated - a.rated);
+    const kindest = judged.length >= 2 ? judged[0] : null;
+    const toughest = judged.length >= 2 && judged.at(-1).avg < judged[0].avg ? judged.at(-1) : null;
+    const aged = dated.filter((x) => x.movie.year > 0);
+    const movieAge = aged.length ? Math.max(0, Math.round(median2(aged.map((x) => new Date(x.at).getFullYear() - x.movie.year)))) : null;
+    return {
+      year,
+      count: watched.length,
+      datedCount: dated.length,
+      ratedCount: rated2.length,
+      minutes,
+      hours: Math.round(minutes / 60),
+      days: round12(minutes / 1440),
+      avg,
+      pace,
+      months,
+      years: years2,
+      calendar: calendar(dated, year, now),
+      genreTime: genresOverTime(dated, months, genres),
+      weekdays,
+      busiestMonth: busiestMonth2,
+      busiestDay,
+      streak: weekStreaks(dated, now),
+      genres,
+      directors,
+      actors,
+      directorCount: directors.length,
+      decades: decadeRows,
+      ages,
+      runtimes: {
+        buckets: runtimeBuckets,
+        avg: timed.length ? Math.round(minutes / timed.length) : null,
+        median: median2(timed.map((x) => x.movie.runtime)),
+        longest: longest ? { id: longest.id, title: longest.movie.title, runtime: longest.movie.runtime } : null,
+        shortest: shortest ? { id: shortest.id, title: shortest.movie.title, runtime: shortest.movie.runtime } : null
+      },
+      ratings: { histogram: histogram2, avg, kindest, toughest },
+      movieAge
+    };
+  }
+  function statsHighlights(s2) {
+    const out = [];
+    const plural7 = (n2, word) => `${n2.toLocaleString("en-US")} ${word}${n2 === 1 ? "" : "s"}`;
+    if (s2.genres[0]) out.push({ key: "genre", label: "Most watched genre", value: s2.genres[0].name, note: `${plural7(s2.genres[0].count, "movie")}, ${Math.round(s2.genres[0].share * 100)}% of your watching` });
+    if (s2.busiestMonth && s2.busiestMonth.count >= 2) out.push({ key: "month", label: "Biggest month", value: s2.busiestMonth.name, note: `${plural7(s2.busiestMonth.count, "movie")} logged` });
+    const d = s2.directors[0];
+    if (d && d.count >= 2) out.push({ key: "director", label: "Most watched director", value: d.name, note: `${plural7(d.count, "movie")}${d.avg != null ? `, ${d.avg.toFixed(1)}\u2605 average` : ""}` });
+    const a = s2.actors[0];
+    if (a && a.count >= 2) out.push({ key: "actor", label: "Most watched actor", value: a.name, note: `${plural7(a.count, "movie")}${a.avg != null ? `, ${a.avg.toFixed(1)}\u2605 average` : ""}` });
+    const day = [...s2.weekdays].sort((x, y) => y.count - x.count)[0];
+    if (day && day.count >= 2 && s2.datedCount >= 5) out.push({ key: "weekday", label: "Movie day", value: `${day.name}s`, note: `${Math.round(day.count / s2.datedCount * 100)}% of your movies are logged on a ${day.name}` });
+    if (s2.streak.best >= 2) out.push({ key: "streak", label: "Longest streak", value: `${s2.streak.best} weeks`, note: s2.streak.current >= 2 ? `${s2.streak.current} weeks in a row right now` : "in a row with a movie logged" });
+    if (s2.busiestDay) out.push({ key: "day", label: "Biggest day", value: dayLabel2(s2.busiestDay.date), note: `${plural7(s2.busiestDay.count, "movie")} logged in one day` });
+    if (s2.ratings.kindest && s2.ratings.toughest) out.push({ key: "kind", label: "Kindest to", value: s2.ratings.kindest.name, note: `${s2.ratings.kindest.avg.toFixed(1)}\u2605 average. Toughest on ${s2.ratings.toughest.name} (${s2.ratings.toughest.avg.toFixed(1)}\u2605)` });
+    if (s2.movieAge != null && s2.datedCount >= 5) out.push({ key: "age", label: "Typical movie age", value: s2.movieAge === 0 ? "Brand new" : `${s2.movieAge} year${s2.movieAge === 1 ? "" : "s"} old`, note: "when you get around to it" });
+    return out;
+  }
+
   // src/ui/views/profile.js
   var ACCENT_COLOURS = {
     red: "#e0313f",
@@ -22096,15 +22542,15 @@ Reply with JSON only: {"summary": "..."}`;
     const hide = new Set(profile.hide || []);
     const show = (key) => !hide.has(key);
     const stat = (n2, l) => `<div class="stat"><b>${typeof n2 === "number" ? n2.toLocaleString("en-US") : n2}</b><span>${l}</span></div>`;
-    const panel2 = (key, body) => show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "";
+    const panel3 = (key, body) => show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "";
     const panels = [
-      panel2("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
-      panel2("ratings", (taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`) + (isMe && unrated > 0 && taste.ratedCount ? `<p class="meta rate-rest">You've rated ${taste.ratedCount} of ${taste.watchedCount} watched.
+      panel3("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
+      panel3("ratings", (taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`) + (isMe && unrated > 0 && taste.ratedCount ? `<p class="meta rate-rest">You've rated ${taste.ratedCount} of ${taste.watchedCount} watched.
         <button class="link" data-libgo data-filter="unrated">Rate the other ${unrated}</button></p>` : "")),
-      panel2("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
-      panel2("decades", bars(taste.decades, { max: 4 })),
-      panel2("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
-      panel2("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
+      panel3("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
+      panel3("decades", bars(taste.decades, { max: 4 })),
+      panel3("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
+      panel3("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
     ].join("") + extraPanels;
     return `
     ${header2(profile, taste)}
@@ -22174,13 +22620,15 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     ${recapBlock(ctx2)}
     <div class="sec-h"><h2>Your taste</h2>
-      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
+      <span class="taste-btns"><a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
+      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
     ${progressLine(taste, state.me.entries, now)}
     ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
+    ${taste.watchedCount >= STATS_MIN ? `<a class="st-promo" href="#stats"><b>See your stats</b><span>A calendar of your movie days, movies per month, genres over time, top directors and actors, and more.</span><i aria-hidden="true">\u203A</i></a>` : ""}
     ${tasteBlock(ctx2, taste, {
       summary: state.me.tasteSummary,
       summaryControl: control,
@@ -23157,8 +23605,8 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/panel-focus.js
   var FOCUSABLE2 = "a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
-  function tabStops(panel2) {
-    return [...panel2.querySelectorAll(FOCUSABLE2)].filter((el) => !el.closest("[hidden]"));
+  function tabStops(panel3) {
+    return [...panel3.querySelectorAll(FOCUSABLE2)].filter((el) => !el.closest("[hidden]"));
   }
   function nextStop(stops, at, back) {
     if (!stops.length) return null;
@@ -23183,9 +23631,9 @@ Reply with JSON only: {"summary": "..."}`;
     const panelEl = () => ui3.sheet ? null : slot.querySelector(".side, .sheet");
     document.addEventListener("keydown", (ev) => {
       if (ev.key !== "Tab") return;
-      const panel2 = panelEl();
-      if (!panel2) return;
-      const to = nextStop(tabStops(panel2), document.activeElement, ev.shiftKey);
+      const panel3 = panelEl();
+      if (!panel3) return;
+      const to = nextStop(tabStops(panel3), document.activeElement, ev.shiftKey);
       if (to) {
         ev.preventDefault();
         to.focus();
@@ -23199,11 +23647,11 @@ Reply with JSON only: {"summary": "..."}`;
       if (d) lastPressed = d;
     }, true);
     const afterDraw2 = () => {
-      const panel2 = panelEl();
-      const open = Boolean(panel2);
+      const panel3 = panelEl();
+      const open = Boolean(panel3);
       if (open && !wasOpen) {
         cameFrom = lastPressed;
-        if (!panel2.contains(document.activeElement)) (panel2.querySelector(".x") || tabStops(panel2)[0])?.focus({ preventScroll: true });
+        if (!panel3.contains(document.activeElement)) (panel3.querySelector(".x") || tabStops(panel3)[0])?.focus({ preventScroll: true });
       }
       if (!open && wasOpen && !ui3.sheet && !slot.firstElementChild) {
         const back = cameFrom && document.querySelector(cameFrom);
@@ -23219,7 +23667,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/chrome.js
-  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie" };
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", stats: "Stats" };
   function pageTitle(ui3, { waiting: waiting2 = 0, friend = "", person = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
     if (ui3.tab === "person") return `${waiting2 > 0 ? `(${waiting2}) ` : ""}${person ? `${person} \xB7 ` : ""}MovieMarkey`;
@@ -23372,12 +23820,12 @@ Reply with JSON only: {"summary": "..."}`;
   </div>`;
   }
   function wall(page) {
-    const tiles = page.films.slice(0, 10).map((f) => {
+    const tiles2 = page.films.slice(0, 10).map((f) => {
       const src = posterUrl2(f.movie.id, "w342");
       const g = f.movie.genres || [];
       return `<i style="--a:${genreColour(g[0])};--b:${genreColour(g[1] || g[0])}">${src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : ""}</i>`;
     });
-    return `<div class="pp-wall" aria-hidden="true"><div class="pp-wall-in">${tiles.join("")}</div></div>`;
+    return `<div class="pp-wall" aria-hidden="true"><div class="pp-wall-in">${tiles2.join("")}</div></div>`;
   }
   function top(ctx2, page, st) {
     const g = page.genres;
@@ -24877,7 +25325,7 @@ Reply with JSON only: {"summary": "..."}`;
     const { data, match } = lb;
     const found2 = match.matched.length;
     const total = data.counts.films;
-    const pct = total ? Math.round(found2 / total * 100) : 0;
+    const pct2 = total ? Math.round(found2 / total * 100) : 0;
     const mWatched = match.matched.filter((m) => m.film.watched);
     const mRated = mWatched.filter((m) => m.film.rating).length;
     const mWant = match.matched.filter((m) => m.film.watchlist && !m.film.watched).length;
@@ -24885,13 +25333,13 @@ Reply with JSON only: {"summary": "..."}`;
     const c = plan.counts;
     const close = match.matched.filter((m) => m.how === "close");
     const kinds = new Set(data.used.map((u) => u.kind));
-    const tile3 = (key, num3, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num3 ? " on" : ""}" for="lb-opt-${key}">
-      <span class="lb-num">${n(num3)}</span>
+    const tile3 = (key, num4, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num4 ? " on" : ""}" for="lb-opt-${key}">
+      <span class="lb-num">${n(num4)}</span>
       <span class="lb-tile-l">${label}</span>
       <span class="meta">${sub}</span>
-      <span class="lb-sw"><input type="checkbox" id="lb-opt-${key}" data-lb-opt="${key}" data-fk="opt-${key}" ${on2 ? "checked" : ""} ${num3 && !off ? "" : "disabled"}><span class="knob" aria-hidden="true"></span><span class="lb-sw-t">${!num3 ? "None found" : on2 ? "Bringing these" : "Skipping these"}</span></span>
+      <span class="lb-sw"><input type="checkbox" id="lb-opt-${key}" data-lb-opt="${key}" data-fk="opt-${key}" ${on2 ? "checked" : ""} ${num4 && !off ? "" : "disabled"}><span class="knob" aria-hidden="true"></span><span class="lb-sw-t">${!num4 ? "None found" : on2 ? "Bringing these" : "Skipping these"}</span></span>
     </label>`;
-    const line = (num3, icon, text2, cls = "") => num3 ? `<li class="${cls}"><span class="lb-li-n">${icon}${n(num3)}</span><span>${text2}</span></li>` : "";
+    const line = (num4, icon, text2, cls = "") => num4 ? `<li class="${cls}"><span class="lb-li-n">${icon}${n(num4)}</span><span>${text2}</span></li>` : "";
     const changes = [
       line(c.watched, "+", `${c.watched === 1 ? "movie" : "movies"} added to <b>Watched</b>`),
       line(c.marked, "+", `added to <b>Marked</b>, your want-to-watch list`),
@@ -24931,8 +25379,8 @@ Reply with JSON only: {"summary": "..."}`;
     <header class="lb-head">
       <p class="lb-kicker">Check it</p>
       <h2 id="lb-title">${found2 === total ? `All ${s(total, "movie")} found` : `Found ${n(found2)} of your ${s(total, "movie")}`}</h2>
-      <div class="lb-bar" role="img" aria-label="${pct}% matched"><i style="width:${pct}%"></i></div>
-      <p class="lb-lede">${pct}% matched to MovieMarkey's catalog${missing.length ? `. ${s(missing.length, "film")} ${missing.length === 1 ? "isn't" : "aren't"} here yet and will be skipped.` : "."}</p>
+      <div class="lb-bar" role="img" aria-label="${pct2}% matched"><i style="width:${pct2}%"></i></div>
+      <p class="lb-lede">${pct2}% matched to MovieMarkey's catalog${missing.length ? `. ${s(missing.length, "film")} ${missing.length === 1 ? "isn't" : "aren't"} here yet and will be skipped.` : "."}</p>
     </header>
     <div class="lb-tiles">
       ${tile3("watched", mWatched.length, "Watched", mRated ? `${n(mRated)} with your star rating` : "No ratings in this file", lb.opts.watched)}
@@ -25624,8 +26072,355 @@ Reply with JSON only: {"summary": "..."}`;
     return { close: () => close(true), isOpen: () => Boolean(showing) };
   }
 
+  // src/ui/views/stats.js
+  var OTHER = "#7c6470";
+  var AGE_COLOURS = { G: "#ffe9a3", PG: "#ffd23f", "PG-13": "#f08a2e", R: "#e8343e", "NC-17": "#9a1b30", NR: OTHER };
+  var AGE_WORDS = { NR: "Not rated" };
+  var num3 = (n2) => Number(n2).toLocaleString("en-US");
+  var plural6 = (n2, word) => `${num3(n2)} ${word}${n2 === 1 ? "" : "s"}`;
+  var pct = (share) => `${Math.round(share * 100)}%`;
+  var tip = (text2) => `data-tip="${esc(text2)}" tabindex="0"`;
+  var memo = null;
+  function statsFor(ctx2, year, now = Date.now()) {
+    const day = Math.floor(now / 864e5);
+    if (memo && memo.entries === ctx2.state.me.entries && memo.byId === ctx2.byId && memo.year === year && memo.day === day) return memo.stats;
+    const stats = computeStats(ctx2.state.me.entries, ctx2.byId, { now, year });
+    memo = { entries: ctx2.state.me.entries, byId: ctx2.byId, year, day, stats };
+    return stats;
+  }
+  var panel2 = (title, body, { wide = false, sub = "", id = "" } = {}) => `<div class="panel st-panel${wide ? " wide" : ""}"${id ? ` id="${id}"` : ""}>
+  <h3>${title}</h3>${sub ? `<p class="meta st-sub">${sub}</p>` : ""}${body}</div>`;
+  function table2(head, rows) {
+    return `<details class="st-table"><summary>See the numbers</summary><div class="st-table-in"><table>
+    <thead><tr>${head.map((h) => `<th scope="col">${esc(h)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody>
+  </table></div></details>`;
+  }
+  function tiles(s2) {
+    const tile3 = (value, label, note = "") => `<div class="st-tile"><b>${value}</b><span>${label}</span>${note ? `<i>${note}</i>` : ""}</div>`;
+    return `<div class="st-tiles">
+    ${tile3(num3(s2.count), s2.count === 1 ? "movie" : "movies", s2.ratedCount < s2.count ? `${num3(s2.ratedCount)} rated` : "all rated")}
+    ${tile3(num3(s2.hours), "hours", s2.days >= 1 ? `${s2.days} days back to back` : "")}
+    ${tile3(s2.avg != null ? s2.avg.toFixed(2) : "\u2013", "average \u2605", s2.avg != null ? esc(starText(Math.round(s2.avg * 2) / 2)) : "nothing rated yet")}
+    ${s2.pace != null ? tile3(s2.pace, "a month", "since your first log here") : ""}
+    ${tile3(num3(s2.directorCount), s2.directorCount === 1 ? "director" : "directors", s2.runtimes.avg ? `${lengthText(s2.runtimes.avg)} average length` : "")}
+  </div>`;
+  }
+  function headlines(s2) {
+    const list2 = statsHighlights(s2);
+    if (!list2.length) return "";
+    return `<h3 class="h3 st-h">The headlines</h3>
+    <ul class="st-heads">${list2.map((h) => `<li data-head="${h.key}"><span>${esc(h.label)}</span><b>${esc(h.value)}</b><i>${esc(h.note)}</i></li>`).join("")}</ul>`;
+  }
+  function calendarPanel(s2) {
+    const c = s2.calendar;
+    const level = (n2) => Math.min(4, n2);
+    const cells = c.weeks.map((col) => col.map((d) => {
+      if (!d) return `<i class="st-day off"></i>`;
+      if (d.future) return `<i class="st-day soon"></i>`;
+      return `<i class="st-day l${level(d.count)}" ${tip(`${dayLabel2(d.date)}: ${d.count ? plural6(d.count, "movie") : "no movies"}`)}></i>`;
+    }).join("")).join("");
+    const marks = c.monthMarks.map((m) => `<span style="grid-column:${m.week + 1}">${m.label}</span>`).join("");
+    return panel2(
+      s2.year != null ? `${s2.year}, day by day` : "The last 12 months, day by day",
+      `
+    <div class="st-cal-scroll" id="st-cal"><div class="st-cal" style="--weeks:${c.weeks.length}">
+      <div class="st-cal-months" aria-hidden="true">${marks}</div>
+      <div class="st-cal-days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
+      <div class="st-cal-grid" role="img" aria-label="A calendar with one square per day. ${plural6(c.activeDays, "day")} with a movie logged${c.max > 1 ? `, the most in one day is ${c.max}` : ""}.">${cells}</div>
+    </div></div>
+    <div class="st-cal-foot"><p class="meta"><b>${plural6(c.activeDays, "day")}</b> with a movie logged${s2.streak.best >= 2 ? ` \xB7 longest streak <b>${s2.streak.best} weeks</b> in a row` : ""}${s2.streak.current >= 2 ? ` \xB7 <b>${s2.streak.current} weeks</b> running right now` : ""}</p>
+      <p class="st-scale" aria-hidden="true"><span>0</span><i class="st-day l0"></i><i class="st-day l1"></i><i class="st-day l2"></i><i class="st-day l3"></i><i class="st-day l4"></i><span>4+</span></p></div>`,
+      { wide: true, sub: "One square per day. Brighter means more movies logged that day." }
+    );
+  }
+  function columns(cols, { label, colour = "var(--gold)", cls = "" }) {
+    const most = Math.max(1, ...cols.map((c) => c.value));
+    return `<div class="st-cols ${cls}" style="--n:${cols.length}" role="img" aria-label="${esc(label)}">${cols.map((c) => `
+    <div class="st-col${c.dim ? " dim" : ""}${c.value === most && c.value > 0 ? " peak" : ""}" ${c.tip ? tip(c.tip) : ""}>
+      <span class="st-colbar"><em>${c.value ? esc(c.text ?? num3(c.value)) : ""}</em><i style="--h:${c.value ? Math.max(0.02, c.value / most).toFixed(3) : 0};background:${c.colour || colour}"></i></span>
+      <span class="st-x">${esc(c.label)}</span>
+    </div>`).join("")}</div>`;
+  }
+  function monthsPanel(s2, unit) {
+    const hours = unit === "hours";
+    const val = (m) => hours ? Math.round(m.minutes / 60) : m.count;
+    const total = s2.months.reduce((n2, m) => n2 + m.count, 0);
+    const cols = s2.months.map((m) => ({
+      label: m.label,
+      value: val(m),
+      dim: m.future,
+      tip: m.future ? `${m.name}: not here yet` : `${m.name}: ${plural6(m.count, "movie")}, ${plural6(Math.round(m.minutes / 60), "hour")}${m.avg != null ? `, ${m.avg.toFixed(1)}\u2605 average` : ""}`
+    }));
+    const best = [...s2.months].sort((a, b) => b.count - a.count)[0];
+    return panel2(
+      hours ? "Hours per month" : "Movies per month",
+      `
+    <div class="seg small st-unit" role="group" aria-label="What the bars count">
+      <button data-st-unit="count" aria-selected="${!hours}" aria-pressed="${!hours}">Movies</button>
+      <button data-st-unit="hours" aria-selected="${hours}" aria-pressed="${hours}">Hours</button>
+    </div>
+    ${columns(cols, { label: `${hours ? "Hours" : "Movies"} logged in each month. ${best?.count ? `The biggest month is ${best.name} with ${plural6(best.count, "movie")}.` : ""}` })}
+    ${total ? "" : `<p class="sub">Nothing logged in these months.</p>`}
+    ${table2(["Month", "Movies", "Hours", "Average \u2605"], s2.months.filter((m) => !m.future).map((m) => [m.name, num3(m.count), num3(Math.round(m.minutes / 60)), m.avg != null ? m.avg.toFixed(1) : "\u2013"]))}`,
+      { wide: true, id: "st-months", sub: s2.year != null ? `Counted in the month you marked each movie Watched.` : `The last 12 months, counted in the month you marked each movie Watched.` }
+    );
+  }
+  function genreTimePanel(s2) {
+    const g = s2.genreTime;
+    if (!g.keys.length) return "";
+    const most = Math.max(1, ...g.periods.map((p) => p.total));
+    const series = [...g.keys.map((k) => ({ name: k, colour: genreColour(k), of: (p) => p.parts[k] })), ...g.hasOther ? [{ name: "Other", colour: OTHER, of: (p) => p.other }] : []];
+    const cols = g.periods.map((p) => {
+      const parts = series.map((sr) => ({ ...sr, v: sr.of(p) })).filter((x) => x.v > 1e-3);
+      const mix = parts.slice().sort((a, b) => b.v - a.v).map((x) => `${x.name} ${pct(x.v / p.total)}`).join(", ");
+      return `<div class="st-col${p.future ? " dim" : ""}" ${tip(p.total ? `${p.name}: ${plural6(p.total, "movie")}. ${mix}` : `${p.name}: ${p.future ? "not here yet" : "no movies"}`)}>
+      <span class="st-colbar"><em>${p.total ? num3(p.total) : ""}</em><i class="st-stack" style="--h:${p.total ? Math.max(0.03, p.total / most).toFixed(3) : 0}">${parts.map((x) => `<b style="flex:${x.v.toFixed(3)};background:${x.colour}"></b>`).join("")}</i></span>
+      <span class="st-x">${esc(p.label)}</span></div>`;
+    }).join("");
+    const legend2 = `<ul class="st-legend">${series.map((sr) => `<li><i style="background:${sr.colour}"></i>${esc(sr.name)}</li>`).join("")}</ul>`;
+    return panel2(
+      "Genres over time",
+      `${legend2}
+    <div class="st-cols" style="--n:${g.periods.length}" role="img" aria-label="Each month's movies split by genre: ${esc(g.keys.join(", "))}${g.hasOther ? " and other genres" : ""}.">${cols}</div>
+    ${table2(["Month", ...series.map((x) => x.name)], g.periods.filter((p) => !p.future).map((p) => [p.name, ...series.map((x) => p.total ? pct(x.of(p) / p.total) : "\u2013")]))}`,
+      { wide: true, id: "st-genretime", sub: `Your ${g.keys.length} most watched genres, month by month. A movie with two genres counts half toward each, so a bar is as tall as that month's movies.` }
+    );
+  }
+  function genrePanel(s2) {
+    if (!s2.genres.length) return "";
+    const top2 = s2.genres.slice().sort((a, b) => b.share - a.share).slice(0, 6);
+    const rest = 1 - top2.reduce((n2, g) => n2 + g.share, 0);
+    const slices = [
+      ...top2.map((g) => ({ name: g.name, share: g.share, colour: genreColour(g.name), note: `${plural6(g.count, "movie")}${g.avg != null ? `, ${g.avg.toFixed(1)}\u2605` : ""}`, genre: true })),
+      ...rest > 5e-3 ? [{ name: "Other", share: rest, colour: OTHER, note: `${plural6(s2.genres.length - top2.length, "more genre")}` }] : []
+    ];
+    const R = 42;
+    const C = 2 * Math.PI * R;
+    let at = 0;
+    const arcs = slices.map((x) => {
+      const len = Math.max(0, x.share * C - (slices.length > 1 ? 1.6 : 0));
+      const arc = `<circle r="${R}" cx="60" cy="60" fill="none" stroke="${x.colour}" stroke-width="16" stroke-dasharray="${len.toFixed(2)} ${(C - len).toFixed(2)}" stroke-dashoffset="${(-at * C).toFixed(2)}"><title>${esc(x.name)}: ${pct(x.share)}</title></circle>`;
+      at += x.share;
+      return arc;
+    }).join("");
+    return panel2("Genre share", `<div class="st-donut">
+    <svg viewBox="0 0 120 120" role="img" aria-label="Your watching split by genre. ${esc(slices.map((x) => `${x.name} ${pct(x.share)}`).join(", "))}."><g transform="rotate(-90 60 60)">${arcs}</g>
+      <text x="60" y="58" text-anchor="middle" class="st-donut-n">${s2.genres.length}</text><text x="60" y="74" text-anchor="middle" class="st-donut-l">genre${s2.genres.length === 1 ? "" : "s"}</text></svg>
+    <ul class="st-keys">${slices.map((x) => `<li><i style="background:${x.colour}"></i>
+      ${x.genre ? `<button class="link st-name" data-libgo data-genre="${esc(x.name)}" title="See these in your Library">${esc(x.name)}</button>` : `<span class="st-name">${esc(x.name)}</span>`}
+      <b>${pct(x.share)}</b><span class="meta">${esc(x.note)}</span></li>`).join("")}</ul>
+  </div>`, { id: "st-genres", sub: "How your watching splits up. A movie with two genres counts half toward each." });
+  }
+  function ratingsPanel(s2) {
+    const r = s2.ratings;
+    if (!s2.ratedCount) return panel2("How you rate", `<p class="sub">Nothing rated ${s2.year != null ? `in ${s2.year}` : "yet"}. Give a watched movie some stars and this fills in.</p>`, { id: "st-ratings" });
+    const cols = r.histogram.map((n2, i) => {
+      const stars = (i + 1) / 2;
+      return { label: i % 2 ? String(stars) : `${Math.floor(stars) || ""}\xBD`, value: n2, tip: `${starText(stars)}: ${plural6(n2, "movie")}` };
+    });
+    return panel2("How you rate", `
+    ${columns(cols, { cls: "tight", label: `How often you give each rating, from half a star to 5 stars. Your average is ${r.avg.toFixed(2)}.` })}
+    <p class="st-axis" aria-hidden="true">stars</p>
+    <ul class="st-facts">
+      <li><span>Average</span><b>${r.avg.toFixed(2)}\u2605</b><i>over ${plural6(s2.ratedCount, "rating")}</i></li>
+      ${r.kindest ? `<li><span>Kindest to</span><b>${esc(r.kindest.name)}</b><i>${r.kindest.avg.toFixed(1)}\u2605 over ${num3(r.kindest.rated)}</i></li>` : ""}
+      ${r.toughest ? `<li><span>Toughest on</span><b>${esc(r.toughest.name)}</b><i>${r.toughest.avg.toFixed(1)}\u2605 over ${num3(r.toughest.rated)}</i></li>` : ""}
+    </ul>`, { id: "st-ratings" });
+  }
+  function rankPanel(title, list2, { id, empty }) {
+    const top2 = list2.filter((x) => x.count >= 2).slice(0, 8);
+    if (!top2.length) return panel2(title, `<p class="sub">${empty}</p>`, { id });
+    const most = top2[0].count;
+    return panel2(title, `<ol class="st-rank">${top2.map((x, i) => `<li>
+    <span class="st-pos">${i + 1}</span>
+    <button class="link st-name" data-libgo data-q="${esc(x.name)}" title="See these in your Library">${esc(x.name)}</button>
+    <span class="st-track"><i style="width:${Math.max(4, x.count / most * 100)}%"></i></span>
+    <span class="st-v"><b>${num3(x.count)}</b>${x.avg != null ? ` \xB7 ${x.avg.toFixed(1)}\u2605` : ""}</span>
+  </li>`).join("")}</ol>
+  <p class="meta">Movies watched, then your average rating for them. ${list2.length > top2.length ? `${num3(list2.length)} in all.` : ""}</p>`, { id });
+  }
+  function hbars(rows, label) {
+    const most = Math.max(1, ...rows.map((r) => r.value));
+    return `<ul class="st-hbars" aria-label="${esc(label)}">${rows.map((r) => `<li>
+    <span class="st-hl">${esc(r.label)}</span>
+    <span class="st-track"><i style="width:${r.value ? Math.max(2, r.value / most * 100) : 0}%"></i></span>
+    <span class="st-v"><b>${num3(r.value)}</b>${r.note ? ` \xB7 ${esc(r.note)}` : ""}</span></li>`).join("")}</ul>`;
+  }
+  function runtimePanel(s2) {
+    const r = s2.runtimes;
+    if (!r.avg) return "";
+    const movie = (label, m) => m ? `<li><span>${label}</span><button class="link st-fact-m" data-open="${esc(m.id)}">${esc(m.title)}</button><i>${esc(lengthText(m.runtime))}</i></li>` : "";
+    return panel2("How long your movies run", `
+    ${hbars(r.buckets.map((b) => ({ label: b.label, value: b.count })), "How many of your movies fall in each length")}
+    <ul class="st-facts">
+      <li><span>Average</span><b>${esc(lengthText(r.avg))}</b><i>typical: ${esc(lengthText(Math.round(r.median)))}</i></li>
+      ${movie("Longest", r.longest)}${movie("Shortest", r.shortest)}
+    </ul>`, { id: "st-runtimes" });
+  }
+  function decadesPanel(s2) {
+    if (!s2.decades.length) return "";
+    return panel2(
+      "Decades",
+      hbars(s2.decades.map((d) => ({ label: d.name, value: d.count, note: d.avg != null ? `${d.avg.toFixed(1)}\u2605` : "" })), "How many of your movies come from each decade, with your average rating") + (s2.movieAge != null ? `<p class="meta">A movie is usually <b>${s2.movieAge === 0 ? "brand new" : `${s2.movieAge} year${s2.movieAge === 1 ? "" : "s"} old`}</b> when you log it.</p>` : ""),
+      { id: "st-decades", sub: "When your movies were made, oldest first." }
+    );
+  }
+  function weekdayPanel(s2) {
+    if (!s2.datedCount) return "";
+    const cols = s2.weekdays.map((d) => ({ label: d.name.slice(0, 3), value: d.count, tip: `${d.name}: ${plural6(d.count, "movie")} (${pct(d.count / s2.datedCount)})` }));
+    const weekend = s2.weekdays.slice(4).reduce((n2, d) => n2 + d.count, 0);
+    return panel2("Days of the week", `${columns(cols, { label: "How many movies you logged on each day of the week." })}
+    <p class="meta"><b>${pct(weekend / s2.datedCount)}</b> of your movies are logged Friday to Sunday.</p>`, { id: "st-weekdays" });
+  }
+  function agePanel(s2) {
+    if (!s2.ages.length) return "";
+    return panel2(
+      "Age ratings",
+      `
+    <div class="st-split" role="img" aria-label="${esc(s2.ages.map((a) => `${AGE_WORDS[a.name] || a.name}: ${pct(a.count / s2.count)}`).join(", "))}">${s2.ages.map((a) => `<i style="flex:${a.count};background:${AGE_COLOURS[a.name] || OTHER}" ${tip(`${AGE_WORDS[a.name] || a.name}: ${plural6(a.count, "movie")} (${pct(a.count / s2.count)})`)}></i>`).join("")}</div>
+    <ul class="st-keys cols">${s2.ages.map((a) => `<li><i style="background:${AGE_COLOURS[a.name] || OTHER}"></i><span class="st-name">${esc(AGE_WORDS[a.name] || a.name)}</span><b>${pct(a.count / s2.count)}</b><span class="meta">${num3(a.count)}</span></li>`).join("")}</ul>`,
+      { id: "st-ages" }
+    );
+  }
+  function yearsPanel(s2) {
+    if (s2.year != null || s2.years.length < 2) return "";
+    return panel2("Year by year", hbars(s2.years.slice().reverse().map((y) => ({ label: String(y.year), value: y.count, note: `${num3(Math.round(y.minutes / 60))} h` })), "Movies logged in each year, with the hours they add up to"), { id: "st-years" });
+  }
+  function statsView(ctx2) {
+    const { ui: ui3, state } = ctx2;
+    const now = Date.now();
+    const years2 = statsYears(state.me.entries);
+    const picked = ui3.stats?.year ?? null;
+    const year = years2.includes(picked) ? picked : null;
+    const unit = ui3.stats?.unit === "hours" ? "hours" : "count";
+    const all = statsFor(ctx2, null, now);
+    const head = `<a class="st-back" href="#taste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Taste</a>
+    <div class="sec-h"><h2>Your stats</h2></div>`;
+    if (all.count < STATS_MIN) {
+      const left = STATS_MIN - all.count;
+      return `<section class="sec stats-page">${head}
+      <div class="taste-empty">${markeySays(`Charts need something to chart. Mark <b>${left} more movie${left === 1 ? "" : "s"}</b> as Watched and this page comes alive.`, "think", 56)}
+      <a class="btn pri" href="#search">Find a movie</a></div></section>`;
+    }
+    const s2 = year == null ? all : statsFor(ctx2, year, now);
+    const chip = (value, text2) => `<button class="chip${(value === "all" ? year == null : year === value) ? " on" : ""}" data-st-year="${value}" aria-pressed="${value === "all" ? year == null : year === value}">${text2}</button>`;
+    const noDates = !s2.datedCount;
+    return `<section class="sec stats-page">${head}
+    <p class="sub">Every number is worked out from your Watched list, on your device. Nothing extra is saved, and only you see this page.</p>
+    ${years2.length ? `<div class="chips st-range" role="group" aria-label="Which time to show">${chip("all", "All time")}${years2.map((y) => chip(y, String(y))).join("")}</div>` : ""}
+    ${tiles(s2)}
+    ${headlines(s2)}
+    <div class="st-grid">
+      ${noDates ? "" : calendarPanel(s2)}
+      ${noDates ? "" : monthsPanel(s2, unit)}
+      ${noDates ? "" : genreTimePanel(s2)}
+      ${genrePanel(s2)}
+      ${ratingsPanel(s2)}
+      ${rankPanel("Top directors", s2.directors, { id: "st-directors", empty: "Shows up once you've watched 2 movies by the same director." })}
+      ${rankPanel("Top actors", s2.actors, { id: "st-actors", empty: "Shows up once you've watched 2 movies with the same actor." })}
+      ${runtimePanel(s2)}
+      ${decadesPanel(s2)}
+      ${weekdayPanel(s2)}
+      ${agePanel(s2)}
+      ${yearsPanel(s2)}
+    </div>
+    <p class="meta st-foot">Dates are the day you marked a movie Watched in MovieMarkey, so movies you logged later than you saw them count on the day you logged them.</p>
+  </section>`;
+  }
+
+  // src/ui/stats-events.js
+  var tipEl = null;
+  function tipBox() {
+    if (!tipEl) {
+      tipEl = document.createElement("div");
+      tipEl.id = "st-tip";
+      tipEl.className = "st-tip";
+      tipEl.setAttribute("role", "status");
+      tipEl.hidden = true;
+      document.body.appendChild(tipEl);
+    }
+    return tipEl;
+  }
+  function showTip(target) {
+    const box2 = tipBox();
+    box2.textContent = target.dataset.tip;
+    box2.hidden = false;
+    const r = target.getBoundingClientRect();
+    const w = box2.offsetWidth;
+    const h = box2.offsetHeight;
+    const left = Math.min(window.innerWidth - w - 8, Math.max(8, r.left + r.width / 2 - w / 2));
+    const top2 = r.top - h - 8 < 70 ? r.bottom + 8 : r.top - h - 8;
+    box2.style.left = `${Math.round(left)}px`;
+    box2.style.top = `${Math.round(top2)}px`;
+  }
+  function hideTip() {
+    if (tipEl) tipEl.hidden = true;
+  }
+  function bindStats({ ui: ui3, render: render2 }) {
+    const onStats = () => ui3.tab === "stats";
+    const state = () => ui3.stats || (ui3.stats = { year: null, unit: "count" });
+    let calAt = null;
+    const settleCalendar = () => {
+      const cal = document.getElementById("st-cal");
+      if (!cal) return;
+      const year = state().year;
+      cal.scrollLeft = calAt && calAt.year === year ? calAt.left : year == null ? cal.scrollWidth : 0;
+    };
+    document.addEventListener("scroll", (ev) => {
+      if (ev.target?.id === "st-cal") calAt = { year: state().year, left: ev.target.scrollLeft };
+    }, { capture: true, passive: true });
+    try {
+      const view = document.getElementById("view");
+      if (view) new MutationObserver(() => {
+        if (onStats()) settleCalendar();
+      }).observe(view, { childList: true });
+    } catch {
+    }
+    document.addEventListener("click", (ev) => {
+      if (!onStats()) return;
+      const t = ev.target.closest("[data-st-year],[data-st-unit],[data-tip]");
+      if (!t) {
+        hideTip();
+        return;
+      }
+      if (t.dataset.stYear !== void 0) {
+        state().year = t.dataset.stYear === "all" ? null : Number(t.dataset.stYear);
+        calAt = null;
+        hideTip();
+        render2();
+        return;
+      }
+      if (t.dataset.stUnit !== void 0) {
+        state().unit = t.dataset.stUnit === "hours" ? "hours" : "count";
+        render2();
+        return;
+      }
+      showTip(t);
+    });
+    document.addEventListener("mouseover", (ev) => {
+      if (!onStats()) return;
+      const t = ev.target.closest?.("[data-tip]");
+      if (t) showTip(t);
+      else hideTip();
+    });
+    document.addEventListener("focusin", (ev) => {
+      if (!onStats()) return;
+      const t = ev.target.closest?.("[data-tip]");
+      if (t) showTip(t);
+      else hideTip();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") hideTip();
+    });
+    window.addEventListener("scroll", hideTip, { passive: true });
+    window.addEventListener("hashchange", hideTip);
+  }
+
   // src/ui/app.js
   var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView };
+  VIEWS.stats = statsView;
+  var NAV_TAB = { stats: "taste", series: "library" };
   var store = createStore(chooseAdapter);
   var ui2 = {
     tab: "home",
@@ -25794,7 +26589,7 @@ Reply with JSON only: {"summary": "..."}`;
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
     $("#note-reload").hidden = !/reload/i.test(state.note);
-    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (ui2.tab === "series" ? "library" : ui2.tab) ? "page" : "false");
+    for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (NAV_TAB[ui2.tab] || ui2.tab) ? "page" : "false");
     const badge = $("#inbox-badge");
     badge.hidden = !ctx2.inbox.length;
     badge.textContent = String(ctx2.inbox.length);
@@ -25853,8 +26648,8 @@ Reply with JSON only: {"summary": "..."}`;
     replaceKeeping(slot, sheet);
     document.body.classList.toggle("no-scroll", Boolean(sheet));
     if (ui2.justOpened && sheet) {
-      const panel2 = slot.querySelector(".sheet, .side");
-      if (panel2 && ui2.sheetOrigin && ui2.sheet) panel2.style.transformOrigin = `${ui2.sheetOrigin.x}% ${ui2.sheetOrigin.y}%`;
+      const panel3 = slot.querySelector(".sheet, .side");
+      if (panel3 && ui2.sheetOrigin && ui2.sheet) panel3.style.transformOrigin = `${ui2.sheetOrigin.x}% ${ui2.sheetOrigin.y}%`;
       slot.classList.remove("in");
       void slot.offsetWidth;
       slot.classList.add("in");
@@ -25932,6 +26727,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindGame({ store, ui: ui2, render, toast, getCtx });
   bindLetterboxd({ store, ui: ui2, render, toast, getCtx });
   bindHoverPreview({ store, ui: ui2, getCtx });
+  bindStats({ ui: ui2, render });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
