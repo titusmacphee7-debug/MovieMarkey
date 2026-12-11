@@ -149,6 +149,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       const p = ui.profileEdit;
       if (p && p.favs.length < 4 && !p.favs.includes(d.id)) { p.favs = [...p.favs, d.id]; p.favQuery = ""; render(); }
     },
+    // Favourite four: move one a place earlier (the order is the order on your page).
+    "pe-fav-up": (d) => {
+      const p = ui.profileEdit;
+      const i = p ? p.favs.indexOf(d.id) : -1;
+      if (i > 0) { const favs = [...p.favs]; [favs[i - 1], favs[i]] = [favs[i], favs[i - 1]]; p.favs = favs; render(); }
+    },
     "pe-fav-remove": (d) => { if (ui.profileEdit) { ui.profileEdit.favs = ui.profileEdit.favs.filter((x) => x !== d.id); render(); } },
     "pe-section": (d) => {
       const p = ui.profileEdit;
@@ -221,10 +227,15 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       // Also ignored, so their old request doesn't pop straight back up.
       if (did(store.patchMe({ friends: me.friends.filter((x) => x !== d.id), ignored: [...new Set([...me.ignored, d.id])] }), "Removed")) {
         if (ui.friend === d.id) ui.friend = null;
+        ui.unfriend = null;
         render();
       }
     },
     "feed-more": () => { ui.feedAll = true; render(); },
+    "feed-less": () => { ui.feedAll = false; render(); },
+    // A friend's page: "Remove as a friend" asks once before it removes.
+    "unfriend-ask": (d) => { ui.unfriend = d.id; render(); },
+    "unfriend-cancel": () => { ui.unfriend = null; render(); },
     // Library: "Show more" adds another page of cards to the list you're looking at
     "lib-more": () => {
       const key = libKey(ui);
@@ -360,6 +371,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.friend !== undefined) {
       ui.friend = d.friend || null;
       ui.friendTab = "all";
+      ui.unfriend = null;
       render();
       window.scrollTo(0, 0);
       play("click");
@@ -441,7 +453,11 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (t.id === "people-q") { ui.peopleQ = t.value; render(); }
     if (t.dataset.draft) ui.drafts[t.dataset.draft] = t.value;
     // Customize: typing updates the draft without redrawing (so the cursor stays put).
-    if (ui.profileEdit && t.id === "pe-tagline") ui.profileEdit.tagline = t.value;
+    if (ui.profileEdit && t.id === "pe-tagline") {
+      ui.profileEdit.tagline = t.value;
+      const n = document.getElementById("pe-tagline-count");
+      if (n) n.textContent = String(t.value.length);
+    }
     if (ui.profileEdit && t.id === "pe-bio") {
       ui.profileEdit.bio = t.value;
       const n = document.getElementById("pe-bio-count");

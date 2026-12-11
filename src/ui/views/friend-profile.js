@@ -2,7 +2,7 @@
 // movies with reviews through the privacy gate.
 import { esc, avatar, poster, starText, timeAgo, ICONS } from "../dom.js";
 import { friendView } from "../../logic/privacy.js";
-import { watchTogether, youVsThem } from "../../logic/friends.js";
+import { watchTogether, youVsThem, matchWord, bothWatched, onTheirList } from "../../logic/friends.js";
 import { tasteBlock, ACCENT_COLOURS } from "./profile.js";
 
 export function friendProfile(ctx, f) {
@@ -14,6 +14,9 @@ export function friendProfile(ctx, f) {
   const together = watchTogether(ctx.state.me.entries, person.doc.entries).filter((m) => ctx.byId.has(m));
   const vs = youVsThem(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden });
   const name = p.name;
+  const seenBoth = bothWatched(ctx.state.me.entries, person.doc.entries);
+  const theirList = together.length ? [] : onTheirList(ctx.state.me.entries, person.doc.entries, { hidden: ctx.state.me.hidden }).filter((m) => ctx.byId.has(m));
+  const isFriend = ctx.friends.some((x) => x.id === id);
 
   const profile = person.doc.profile || {};
   return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
@@ -21,13 +24,16 @@ export function friendProfile(ctx, f) {
     <div class="fhead">
       ${avatar(p, true)}
       <div><h2>${esc(name)}</h2>
-        <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : "Rate 3 of the same movies to see your taste match"}</p></div>
+        <p class="meta">${f.match.score != null ? `<b class="match">${f.match.score}%</b> taste match from ${f.match.shared} movies you've both rated` : `Rate ${3 - f.match.shared} more of the same movie${3 - f.match.shared === 1 ? "" : "s"} to see your taste match`}</p>
+        <p class="meta fhead-more">${f.match.score != null ? `<b class="match-word">${matchWord(f.match.score)}</b> · ` : ""}${seenBoth ? `You've both watched ${seenBoth} movie${seenBoth === 1 ? "" : "s"}` : "No movies you've both watched yet"}</p></div>
     </div>
 
     <h3 class="h3">Watch together</h3>
     ${together.length ? `<p class="sub">You've both marked ${together.length === 1 ? "this" : `these ${together.length}`}. Movie night sorted.</p>
       <div class="row" id="row-together">${together.map((mid) => `<div class="card">${poster(ctx.byId.get(mid), { badge: "Both" })}</div>`).join("")}</div>`
-      : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
+      : theirList.length ? `<p class="sub">Nothing you've both marked yet. These are on ${esc(name)}'s list: mark one and it's a movie night.</p>
+      <div class="row" id="row-their-list">${theirList.map((mid) => `<div class="card">${poster(ctx.byId.get(mid), { badge: "Their list" })}</div>`).join("")}</div>`
+        : `<p class="sub">Nothing you've both marked yet. Mark a few of their favourites below.</p>`}
 
     <h3 class="h3">You vs ${esc(name)}</h3>
     <div class="panels">
@@ -47,15 +53,21 @@ export function friendProfile(ctx, f) {
     <ul class="reviews">${shown.slice(0, 60).map((r) => {
       const m = ctx.byId.get(r.movieId);
       if (!m) return "";
+      const mine = ctx.state.me.entries[r.movieId];
       return `<li>${poster(m, { size: "xs" })}
         <div class="rv"><strong>${esc(m.title)}</strong> <span class="gold">${esc(starText(r.rating))}</span>
+          ${mine?.s === "watched" && mine.r ? `<span class="meta you-gave">you: ${esc(starText(mine.r))}</span>` : ""}
           <span class="meta"> ${esc(timeAgo(r.at))}</span>
           ${r.locked ? `<p class="locked">${ICONS.lock}<span>Watch it to read this review</span></p>`
             : r.review ? `<p>${esc(r.review)}</p>` : ""}
         </div></li>`;
-    }).join("") || `<li class="empty">Nothing yet.</li>`}</ul>
+    }).join("") || `<li class="empty">${ctx.ui.friendTab === "reviews" ? `${esc(name)} hasn't written a review yet.` : `${esc(name)} hasn't marked a movie Watched yet.`}</li>`}</ul>
     ${shown.length > 60 ? `<p class="meta">Showing the 60 most recent of ${shown.length}.</p>` : ""}
-    ${ctx.friends.some((x) => x.id === id) ? `<button class="link" data-action="friend-remove" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>`
+    ${isFriend && ctx.ui.unfriend === id ? `<div class="unfriend" role="group" aria-label="Remove friend">
+        <p class="sub">Remove ${esc(name)}? You'll stop seeing each other's taste. You can add them again later.</p>
+        <span class="btns"><button class="btn sm danger-btn" data-action="friend-remove" data-id="${esc(id)}">Yes, remove</button>
+        <button class="btn sm" data-action="unfriend-cancel">Keep ${esc(name)}</button></span></div>`
+      : isFriend ? `<button class="link" data-action="unfriend-ask" data-id="${esc(id)}">Remove ${esc(name)} as a friend</button>`
       : `<button class="btn sm" data-action="friend-add" data-id="${esc(id)}">Add ${esc(name)} as a friend</button>`}
   </section>`;
 }
