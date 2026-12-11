@@ -15,6 +15,7 @@ import { esc, poster, reasonText, markeySays, starText, timeAgo, ICONS } from ".
 import { billboard, shelf, card, fit, runtimeText } from "../shelves.js";
 import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
+import { nameLinks } from "../person-link.js";
 import { lockedRows, shuffledPicks, SHUFFLE_PAGES } from "../../logic/home-extra.js";
 import { finishShelf, finishItems } from "../series.js";
 import { swipeEntry } from "./swipe.js";
@@ -114,9 +115,9 @@ export function homeView(ctx) {
   // Directors you love, Hidden gems, Under 100 minutes, your best decade (logic/rows.js).
   // The line under each poster says the thing the row is about.
   const under = {
-    directors: (r) => esc(r.movie.director),
+    directors: (r) => nameLinks(ctx.movies, r.movie.director),
     short: (r) => `${esc(r.movie.runtime)} min`,
-    actors: (r) => `With ${esc(r.actor)}`,
+    actors: (r) => `With ${nameLinks(ctx.movies, r.actor)}`,
     recent: (r) => `${fit(r.score)} <span>${esc(r.movie.year)}</span>`,
     epic: (r) => `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime))}</span>`,
     unrated: () => "Tap to rate it",
