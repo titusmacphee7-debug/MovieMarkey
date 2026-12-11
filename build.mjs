@@ -7,6 +7,7 @@
 import { build } from "esbuild";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { markey, ICONS } from "./src/ui/dom.js";
+import { shareTags } from "./src/share.js";
 
 const V2 = process.argv.includes("--v2");
 const SWAPS = { "../store/connect.js": "connect-v2.js", "../store/auth.js": "auth-v2.js" };
@@ -40,6 +41,8 @@ let html = await readFile("src/index.html", "utf8");
 html = html
   .replace("<!--CSS-->", () => `<style>\n${css}</style>`)
   .replace("<!--JS-->", () => `<script>\n${js}</script>`)
+  // Tab icon and link preview: the website only. See src/share.js.
+  .replace("<!--SHARE-->\n", () => (V2 ? `${shareTags()}\n` : ""))
   .replace("<!--MARKEY-->", () => markey("happy", 26))
   .replace(/<!--I:(\w+)-->/g, (_, name) => ICONS[name]);
 
