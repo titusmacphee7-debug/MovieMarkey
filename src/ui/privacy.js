@@ -29,6 +29,7 @@ export function privacyView(ui, web = false) {
     <ul class="plain">
       <li>Sound volume, mute and Reduce animations</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Which notifications in the bell you've already seen, and who you've sent a friend request to (so the bell can tell you when they accept). ${web ? "Signing out forgets it." : "It stays in this browser."}</li>
     </ul>
     <h3>Never saved</h3>
     <ul class="plain">

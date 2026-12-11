@@ -25,6 +25,10 @@
       <a href="#friends" data-tab="friends"><!--I:friends--><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><!--I:me--><span>Taste</span></a>
     </nav>
+    <div class="bell-wrap" id="bell-wrap" hidden>
+      <button class="bell" id="bell" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="bell-panel"><!--I:bell--><b id="bell-badge" class="bell-n" hidden></b></button>
+      <div id="bell-panel" class="bell-panel" role="dialog" aria-labelledby="bell-title" tabindex="-1" hidden></div>
+    </div>
     <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings (shortcut: ,)"><!--I:gear--></button>
   </div>
   <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>

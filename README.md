@@ -38,6 +38,7 @@ src/
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    inbox.js              the notification bell: one list of what friends did that involves you, and what counts as new
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
@@ -65,6 +66,7 @@ src/
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    bell.js               the notification bell in the header: the list, its buttons, and the "read" note kept on this device
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)

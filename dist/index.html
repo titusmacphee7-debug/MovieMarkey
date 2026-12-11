@@ -1094,6 +1094,85 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
+
+/* The notification bell (ui/bell.js): a round button in the header and the list that
+   drops down from it. Dark panel, a light bar along the top and a small pointer up at the
+   bell, the way streaming sites do their notifications.
+
+   If you do this: give .bell-panel a z-index below 31
+   Then this happens: on phones the bottom tab bar (z-index 30, same header) draws over
+   the end of the list. */
+.bell-wrap{position:relative;flex:none;margin-left:auto}
+.bell-wrap[hidden],body.signed-out .bell-wrap{display:none}
+.bell-wrap:not([hidden])+.gear{margin-left:0}
+.bell{position:relative;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#0002;color:#fff;cursor:pointer;transition:background .15s}
+.bell:hover,.bell[aria-expanded=true]{background:#0005}
+.bell svg{transform-origin:50% 10%}
+.bell.ring svg{animation:bell-ring .9s ease-in-out}
+@keyframes bell-ring{0%,100%{transform:rotate(0)}15%{transform:rotate(17deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-7deg)}78%{transform:rotate(3deg)}}
+/* Gold, not red: the header behind it is red. */
+.bell-n{position:absolute;top:1px;right:-2px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:var(--gold);color:#1b0b10;font:700 11px/19px "DM Sans",system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--red-d)}
+.bell-n[hidden]{display:none}
+
+.bell-panel{position:absolute;z-index:40;top:calc(100% + 15px);right:-56px;width:min(408px,calc(100vw - 16px));max-height:min(640px,calc(100svh - 104px));display:flex;flex-direction:column;background:#170b12f7;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-top:2px solid var(--ink);border-radius:3px 3px 14px 14px;box-shadow:0 26px 64px #000d;color:var(--ink);outline:none;transform-origin:calc(100% - 78px) 0;animation:bell-in .16s ease-out}
+.bell-panel[hidden]{display:none}
+.bell-panel::before{content:"";position:absolute;top:-10px;right:70px;border:8px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+@keyframes bell-in{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+.bell-h{flex:none;display:flex;align-items:center;gap:10px;padding:12px 8px 8px 18px}
+.bell-h h2{font:800 25px/1 var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.bell-count{padding:2px 9px;border-radius:999px;background:var(--gold);color:#1b0b10;font-size:12px;font-weight:700;white-space:nowrap}
+.bell-x{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.bell-x:hover{background:#ffffff14;color:#fff}
+.bell-x svg{width:18px;height:18px}
+.bell-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.bell-sec{margin:0;padding:10px 18px 7px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bell-list{list-style:none;margin:0;padding:0}
+
+/* One line: picture, words, a red dot when it's new, then any buttons underneath. */
+.bell-i{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 10px;column-gap:12px;align-items:start;padding:12px 14px 12px 18px;border-top:1px solid #ffffff12;transition:background .15s}
+.bell-i:hover,.bell-i:focus-within{background:#ffffff0d}
+.bell-i.new{background:linear-gradient(90deg,#e8343e2b,#e8343e0a 70%)}
+.bell-i.new:hover,.bell-i.new:focus-within{background:linear-gradient(90deg,#e8343e3d,#e8343e17 70%)}
+.bell-i.new::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--red)}
+.bell-th{position:relative;z-index:1;grid-row:1 / span 2;display:block}
+.bell-th .av{width:48px;height:48px}
+.bell-th .av.initial svg{width:22px;height:22px}
+.bell-th .poster.xs{display:block;width:48px;box-shadow:0 4px 12px #0008}
+.bell-main{grid-column:2;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:0;border:0;background:none;text-align:left;font-size:14.5px;line-height:1.35;color:#f1dfe6;cursor:pointer}
+/* The whole line is the button, not only its words. */
+.bell-main::after{content:"";position:absolute;inset:0}
+.bell-main:focus-visible{outline:none}
+.bell-main:focus-visible::after{outline:3px solid var(--gold);outline-offset:-3px}
+.bell-t b{font-weight:700;color:#fff}
+.bell-q{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;color:var(--muted)}
+.bell-stars{color:var(--gold);white-space:nowrap}
+.bell-q .bell-stars{margin-right:5px}
+.bell-when{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;font-size:12.5px;color:#bfa1ad}
+.bell-when .av{width:18px;height:18px}
+.bell-when .av.initial{font-size:10px}
+.bell-night{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--gold)}
+.bell-night svg{width:13px;height:13px}
+.bell-dot{grid-column:3;grid-row:1;width:9px;height:9px;margin-top:6px;border-radius:50%;background:var(--red);box-shadow:0 0 8px #e8343ecc}
+.bell-acts{position:relative;z-index:1;grid-column:2;display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.bell-acts .btn.xs{min-height:34px;padding:4px 14px}
+.bell-foot{flex:none;margin:0;padding:9px 18px 11px;border-top:1px solid #ffffff12;font-size:12px;text-align:center;color:#ac8d9a}
+.bell-empty{padding:30px 26px 24px;text-align:center}
+.bell-empty .markey{margin-bottom:6px}
+.bell-empty p{margin:2px 0}
+.bell-empty b{font-size:17px}
+
+/* Where a line took you: that spot on the page glows gold for a moment. */
+.bell-here{animation:bell-here 2.2s ease-out}
+@keyframes bell-here{0%,55%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 3px transparent}}
+
+/* Phones: the list is nearly as wide as the screen, stops above the tab bar, and the
+   header stays put while it's open (it normally slides away as you scroll). */
+@media (max-width:759px){
+  .bell-panel{right:calc(8px - 56px - var(--g));max-height:calc(100svh - 176px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));transform-origin:calc(100% - var(--g) - 70px) 0}
+  .bell-panel::before{right:calc(var(--g) + 62px)}
+  body.bell-open.top-away .top{top:0}
+}
+@media (forced-colors:active){.bell-panel{border:1px solid CanvasText}.bell-dot{background:Highlight}}
 </style>
 </head>
 <body>
@@ -1120,6 +1199,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
     </nav>
+    <div class="bell-wrap" id="bell-wrap" hidden>
+      <button class="bell" id="bell" aria-label="Notifications" title="Notifications" aria-haspopup="dialog" aria-expanded="false" aria-controls="bell-panel"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><b id="bell-badge" class="bell-n" hidden></b></button>
+      <div id="bell-panel" class="bell-panel" role="dialog" aria-labelledby="bell-title" tabindex="-1" hidden></div>
+    </div>
     <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings (shortcut: ,)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
   <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>
@@ -13635,6 +13718,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     left: P('<path d="M15 5l-7 7 7 7"/>'),
     right: P('<path d="M9 5l7 7-7 7"/>'),
     calendar: P('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    bell: P('<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),
     spark: P('<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>')
   };
 
@@ -15443,6 +15527,468 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
   }
 
+  // src/logic/inbox.js
+  var DAY2 = 864e5;
+  var INBOX_MAX = 40;
+  var KEEP_DAYS = 30;
+  var REVIEW_DAYS = 14;
+  var FIRST_RUN_DAYS = 3;
+  var SOON = DAY2;
+  var MEMORY_MAX = 600;
+  function cleanMemory(raw) {
+    const r = raw && typeof raw === "object" ? raw : {};
+    const times = (o) => {
+      const out = {};
+      if (!o || typeof o !== "object") return out;
+      for (const [k, v] of Object.entries(o).slice(0, MEMORY_MAX * 2)) {
+        if (typeof k === "string" && k.length <= 300 && Number.isFinite(v) && v > 0) out[k] = v;
+      }
+      return out;
+    };
+    return {
+      since: Number.isFinite(r.since) && r.since > 0 ? r.since : 0,
+      read: times(r.read),
+      first: times(r.first),
+      asked: (Array.isArray(r.asked) ? r.asked : []).filter((x) => typeof x === "string" && x.length <= 80).slice(0, 300)
+    };
+  }
+  function trim(map) {
+    const all = Object.entries(map);
+    if (all.length <= MEMORY_MAX) return map;
+    return Object.fromEntries(all.sort((a, b) => b[1] - a[1]).slice(0, MEMORY_MAX));
+  }
+  function buildInbox({ meId, me, rel, people, mySent = [], replies = /* @__PURE__ */ new Map(), nights = [], knows = () => true, memory, firstRun = false, now = Date.now() }) {
+    const mem = cleanMemory(memory);
+    const next = { since: mem.since || now, read: { ...mem.read }, first: { ...mem.first }, asked: mem.asked };
+    let changed = !mem.since;
+    const friendIds = new Set(rel.friends);
+    const entries = me.entries || {};
+    const items = [];
+    const noticed = (key, { quiet: quiet3 = true } = {}) => {
+      if (!next.first[key]) {
+        next.first[key] = now;
+        changed = true;
+        if (quiet3 && firstRun) next.read[key] = now;
+      }
+      return next.first[key];
+    };
+    const add = (item) => {
+      const old = item.at < next.since - FIRST_RUN_DAYS * DAY2 && !item.needsAnswer;
+      items.push({ ...item, unread: !item.done && !old && !next.read[item.key] });
+    };
+    for (const id of rel.incoming) {
+      const key = `request:${id}`;
+      add({ key, kind: "request", who: id, at: noticed(key, { quiet: false }), needsAnswer: true });
+    }
+    const asked = new Set(mem.asked);
+    for (const id of rel.friends) {
+      const key = `accepted:${id}`;
+      if (asked.has(id)) {
+        noticed(key, { quiet: false });
+        asked.delete(id);
+      }
+      const at = next.first[key];
+      if (at && now - at < KEEP_DAYS * DAY2) add({ key, kind: "accepted", who: id, at });
+    }
+    if (people.size) {
+      for (const id of [...asked]) if (!rel.outgoing.includes(id)) asked.delete(id);
+      for (const id of rel.outgoing) asked.add(id);
+    }
+    const askedList = [...asked].sort();
+    if (askedList.join() !== [...mem.asked].sort().join()) {
+      next.asked = askedList;
+      changed = true;
+    }
+    const recsToMe = rel.friends.flatMap((id) => people.get(id)?.sentToMe || []);
+    for (const r of recsToMe) {
+      if (!knows(r.movieId)) continue;
+      const done = Boolean(me.seen?.[r.id]) || entries[r.movieId]?.s === "watched";
+      if (done && now - r.at > KEEP_DAYS * DAY2) continue;
+      add({ key: `sent:${r.id}`, kind: "sent", who: r.from, movieId: r.movieId, at: r.at, text: r.note, recId: r.id, done, canMark: !done && !entries[r.movieId] });
+    }
+    for (const rec of [...mySent, ...recsToMe]) {
+      const other = rec.from === meId ? rec.to : rec.from;
+      if (!friendIds.has(other) || !knows(rec.movieId)) continue;
+      const list2 = replies.get(recOwnId(rec.id)) || [];
+      const theirs = list2.filter((x) => x.from !== meId);
+      const last = theirs[theirs.length - 1];
+      if (!last || now - last.at > KEEP_DAYS * DAY2) continue;
+      const done = list2[list2.length - 1].from === meId;
+      add({ key: `reply:${last.id}`, kind: "reply", who: other, movieId: rec.movieId, at: last.at, text: last.text, recId: rec.id, done, more: theirs.length - 1 });
+    }
+    for (const rec of mySent) {
+      if (!friendIds.has(rec.to) || !knows(rec.movieId)) continue;
+      const e = people.get(rec.to)?.doc?.entries?.[rec.movieId];
+      if (e?.s !== "watched" || !e.at || e.at < rec.at || now - e.at > KEEP_DAYS * DAY2) continue;
+      add({ key: `watched:${rec.id}`, kind: "watched", who: rec.to, movieId: rec.movieId, at: e.at, rating: typeof e.r === "number" ? e.r : null });
+    }
+    for (const n of upcomingNights(nights, meId, now)) {
+      if (!n.hosting && n.myReply === "invited") {
+        const key = `invite:${n.id}`;
+        add({ key, kind: "invite", who: n.host, movieId: n.movieId, nightId: n.id, nightAt: n.at, at: noticed(key, { quiet: false }), text: n.note, needsAnswer: true });
+      }
+      if (n.hosting) {
+        for (const i of n.invites) {
+          if (i.reply === "invited") continue;
+          const key = `rsvp:${n.id}:${i.person}:${i.reply}`;
+          add({ key, kind: "rsvp", who: i.person, movieId: n.movieId, nightId: n.id, nightAt: n.at, at: noticed(key), going: i.reply === "going" });
+        }
+      }
+      const theirs = n.comments.filter((c) => c.person !== meId);
+      const last = theirs[theirs.length - 1];
+      if (last) {
+        const done = n.comments[n.comments.length - 1].person === meId;
+        add({ key: `chat:${last.id}`, kind: "chat", who: last.person, movieId: n.movieId, nightId: n.id, nightAt: n.at, at: last.at, text: last.text, done, more: theirs.length - 1 });
+      }
+      const coming = n.hosting || n.myReply === "going";
+      if (coming && n.at - now < SOON) {
+        const key = `soon:${n.id}`;
+        add({ key, kind: "soon", who: n.hosting ? "" : n.host, movieId: n.movieId, nightId: n.id, nightAt: n.at, at: noticed(key, { quiet: false }), hosting: n.hosting, started: n.at <= now });
+      }
+    }
+    for (const id of rel.friends) {
+      const p = people.get(id);
+      if (!p) continue;
+      for (const row of friendView(p.doc?.entries, p.reviews, entries).rows) {
+        if (!row.review || row.locked || !knows(row.movieId)) continue;
+        const at = p.reviews?.[row.movieId]?.at || 0;
+        if (!at || now - at > REVIEW_DAYS * DAY2) continue;
+        add({ key: `review:${id}:${row.movieId}:${at}`, kind: "review", who: id, movieId: row.movieId, at, text: row.review, rating: row.rating });
+      }
+    }
+    items.sort((a, b) => b.at - a.at || (a.key < b.key ? -1 : 1));
+    const trimmedRead = trim(next.read);
+    const trimmedFirst = trim(next.first);
+    return { items: items.slice(0, INBOX_MAX), memory: { ...next, read: trimmedRead, first: trimmedFirst }, changed };
+  }
+  var unreadCount = (items) => items.filter((i) => i.unread).length;
+  function markRead(memory, keys, now = Date.now()) {
+    const mem = cleanMemory(memory);
+    const read2 = { ...mem.read };
+    for (const k of keys) read2[k] = now;
+    return { ...mem, read: trim(read2) };
+  }
+  function agoShort(at, now = Date.now()) {
+    const gone = Math.max(0, now - at);
+    const min = Math.floor(gone / 6e4);
+    if (min < 1) return "Just now";
+    if (min < 60) return `${min} min ago`;
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return `${hr} hr ago`;
+    const days = Math.floor(hr / 24);
+    if (days === 1) return "Yesterday";
+    if (days < 7) return `${days} days ago`;
+    return new Date(at).toLocaleDateString(void 0, { month: "short", day: "numeric", ...days > 300 ? { year: "numeric" } : {} });
+  }
+  function lineWords(item, name, title) {
+    const t = title || "a movie";
+    switch (item.kind) {
+      case "request":
+        return { who: name, did: "wants to be friends", title: "", tail: "" };
+      case "accepted":
+        return { who: name, did: "accepted your friend request", title: "", tail: "" };
+      case "sent":
+        return { who: name, did: "sent you", title: t, tail: "" };
+      case "reply":
+        return { who: name, did: "replied about", title: t, tail: "" };
+      case "watched":
+        return { who: name, did: "watched", title: t, tail: ", the movie you sent" };
+      case "invite":
+        return { who: name, did: "invited you to watch", title: t, tail: "" };
+      case "rsvp":
+        return { who: name, did: item.going ? "is going to your night for" : "can't make your night for", title: t, tail: "" };
+      case "chat":
+        return { who: name, did: "wrote in the night for", title: t, tail: "" };
+      case "soon":
+        return { who: "", did: item.started ? "Your movie night is on now:" : "Your movie night starts soon:", title: t, tail: "" };
+      case "review":
+        return { who: name, did: "reviewed", title: t, tail: ", which you've watched too" };
+      default:
+        return { who: name, did: "", title: "", tail: "" };
+    }
+  }
+
+  // src/logic/friend-lists.js
+  function lastActive(entries) {
+    let latest = 0;
+    for (const e of Object.values(entries || {})) if (e?.at > latest) latest = e.at;
+    return latest;
+  }
+  function sortFriends(friends, how, nameOf = (id) => id) {
+    const list2 = [...friends];
+    const byName = (a, b) => String(nameOf(a.id)).localeCompare(String(nameOf(b.id)), void 0, { sensitivity: "base" });
+    if (how === "name") return list2.sort(byName);
+    if (how === "active") return list2.sort((a, b) => lastActive(b.entries) - lastActive(a.entries) || byName(a, b));
+    return list2.sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.match?.shared || 0) - (a.match?.shared || 0) || byName(a, b));
+  }
+  function bestMatch(friends) {
+    const scored = friends.filter((f) => typeof f.match?.score === "number").sort((a, b) => b.match.score - a.match.score);
+    if (scored.length < 2 || scored[0].match.score === scored[1].match.score) return "";
+    return scored[0].id;
+  }
+  var FEED_KINDS = [["all", "All"], ["ratings", "Ratings"], ["reviews", "Reviews"], ["marked", "Marked"]];
+  function feedOfKind(events, kind) {
+    if (kind === "ratings") return events.filter((e) => e.kind === "rated" || e.kind === "watched");
+    if (kind === "reviews") return events.filter((e) => e.kind === "reviewed");
+    if (kind === "marked") return events.filter((e) => e.kind === "marked");
+    return events;
+  }
+  function sortTheirMovies(rows, how) {
+    if (how !== "top") return rows;
+    return [...rows].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.at || 0) - (a.at || 0));
+  }
+  function snippet(text2, max = 140) {
+    const t = String(text2 || "").replace(/\s+/g, " ").trim();
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    return `${cut.slice(0, cut.lastIndexOf(" ") > max * 0.6 ? cut.lastIndexOf(" ") : max).replace(/[.,;:!?\s]+$/, "")}\u2026`;
+  }
+
+  // src/ui/bell.js
+  var KEY4 = (meId) => `moviemarkey:bell:${meId}`;
+  var QUOTE_MAX = 110;
+  function forgetBell() {
+    try {
+      for (const k of Object.keys(localStorage)) if (k.startsWith("moviemarkey:bell:")) localStorage.removeItem(k);
+    } catch {
+    }
+  }
+  function lineView(ctx2, item, isNew) {
+    const m = item.movieId ? ctx2.byId.get(item.movieId) : null;
+    const name = item.who ? ctx2.nameOf(item.who) : "";
+    const w = lineWords(item, name, m?.title);
+    const key = esc(item.key);
+    const onHome = item.kind === "reply" && (ctx2.notes.some((t) => t.rec.id === item.recId) || ctx2.inbox.some((r) => r.id === item.recId));
+    const opensMovie = m && (["sent", "watched", "review"].includes(item.kind) || item.kind === "reply" && !onHome);
+    const stars = item.rating && (item.kind === "watched" || item.kind === "review") ? ` <span class="bell-stars" aria-label="${esc(item.rating)} stars">${starText(item.rating)}</span>` : "";
+    const words = `${w.who ? `<b>${esc(w.who)}</b> ` : ""}${esc(w.did)}${w.title ? ` <b>${esc(w.title)}</b>` : ""}${esc(w.tail)}${item.kind === "watched" && stars ? ` and gave it${stars}` : ""}`;
+    const quote = item.text ? `<span class="bell-q">${item.kind === "review" ? stars : ""}\u201C${esc(snippet(item.text, QUOTE_MAX))}\u201D</span>` : "";
+    const more = item.more > 0 ? ` \xB7 ${item.more} more before it` : "";
+    const night = item.nightAt ? `<span class="bell-night">${ICONS.calendar}${esc(whenText(item.nightAt))}</span>` : "";
+    const when = `<span class="bell-when">${item.who && m ? avatar(ctx2.profileOf(item.who)) : ""}<span>${esc(agoShort(item.at))}${esc(more)}</span>${night}</span>`;
+    const thumb = m ? poster(m, { size: "xs" }) : item.who ? avatar(ctx2.profileOf(item.who)) : `<span class="av initial" aria-hidden="true">${ICONS.calendar}</span>`;
+    const acts = item.kind === "request" ? `<button class="btn xs pri" data-action="friend-add" data-id="${esc(item.who)}">Accept</button><button class="btn xs" data-action="friend-ignore" data-id="${esc(item.who)}">Ignore</button>` : item.kind === "invite" ? `<button class="btn xs pri" data-night-act="reply" data-reply="going" data-night="${esc(item.nightId)}">Going</button><button class="btn xs" data-night-act="reply" data-reply="no" data-night="${esc(item.nightId)}">Can't make it</button>` : item.kind === "sent" && item.canMark ? `<button class="btn xs pri" data-action="inbox-add" data-rec="${esc(item.recId)}" data-id="${esc(item.movieId)}">Mark it</button>` : "";
+    return `<li class="bell-i${isNew ? " new" : ""}" data-kind="${esc(item.kind)}">
+    <span class="bell-th">${thumb}</span>
+    <button class="bell-main" id="bell-go-${key.replace(/[^a-z0-9-]/gi, "-")}" data-bell-go="${key}"${opensMovie ? ` data-open="${esc(m.id)}"` : ""}>
+      <span class="bell-t">${words}</span>${quote}${when}
+    </button>
+    ${isNew ? `<span class="bell-dot" aria-label="New"></span>` : ""}
+    ${acts ? `<span class="bell-acts">${acts}</span>` : ""}
+  </li>`;
+  }
+  function bellView(ctx2, items, fresh = /* @__PURE__ */ new Set()) {
+    const isNew = (i) => i.unread || fresh.has(i.key);
+    const newOnes = items.filter(isNew);
+    const earlier = items.filter((i) => !isNew(i));
+    const list2 = (title, rows) => rows.length ? `<h3 class="bell-sec">${title}</h3><ul class="bell-list">${rows.map((i) => lineView(ctx2, i, isNew(i))).join("")}</ul>` : "";
+    const body = items.length ? `${list2("New", newOnes)}${list2(newOnes.length ? "Earlier" : "Latest", earlier)}` : `<div class="bell-empty">${markey("sleepy", 56)}<p><b>All quiet</b></p>
+        <p class="sub">${ctx2.friends.length ? "When a friend sends you a movie, replies to a note or plans a movie night, it lands here." : `Friend requests, movies friends send you and movie night invites land here. <a href="#friends" data-bell-close>Add a friend</a> to get started.`}</p></div>`;
+    return `<div class="bell-h"><h2 id="bell-title">Notifications</h2>${newOnes.length ? `<span class="bell-count">${newOnes.length} new</span>` : ""}
+      <button class="bell-x" data-bell-close aria-label="Close notifications">${ICONS.close}</button></div>
+    <div class="bell-scroll" id="bell-scroll">${body}</div>
+    <p class="bell-foot">What you've read is remembered on this device only.</p>`;
+  }
+  function bindBell({ store: store2, ui: ui3, render: render2, getCtx: getCtx2 }) {
+    const $2 = (s) => document.querySelector(s);
+    const wrap = $2("#bell-wrap");
+    const btn = $2("#bell");
+    const panel2 = $2("#bell-panel");
+    const badge = $2("#bell-badge");
+    if (!wrap || !btn || !panel2 || !badge) return;
+    let open = false;
+    let fresh = /* @__PURE__ */ new Set();
+    let memory = null;
+    let memoryOf = null;
+    let firstRun = false;
+    let items = [];
+    let lastHtml = "";
+    let lastCount = null;
+    const born = Date.now();
+    const load = (meId) => {
+      memoryOf = meId;
+      let raw = null;
+      try {
+        raw = JSON.parse(localStorage.getItem(KEY4(meId)) || "null");
+      } catch {
+      }
+      firstRun = !raw;
+      memory = cleanMemory(raw);
+    };
+    const save2 = () => {
+      try {
+        localStorage.setItem(KEY4(memoryOf), JSON.stringify(memory));
+      } catch {
+      }
+    };
+    function refresh() {
+      const state = store2.state;
+      const on2 = !ui3.signIn && state.mode === "shared" && Boolean(state.meId);
+      wrap.hidden = !on2;
+      if (!on2) {
+        if (open) close(false);
+        return;
+      }
+      if (memoryOf !== state.meId) load(state.meId);
+      const ctx2 = getCtx2();
+      const built = buildInbox({
+        meId: state.meId,
+        me: state.me,
+        rel: ctx2.rel,
+        people: state.people,
+        mySent: state.mySent,
+        replies: state.replies,
+        nights: state.nights,
+        knows: (id) => ctx2.byId.has(id) && !ctx2.isExcluded(ctx2.byId.get(id)),
+        memory,
+        firstRun
+      });
+      items = built.items;
+      let dirty = built.changed;
+      memory = built.memory;
+      if (open) {
+        const unread = items.filter((i) => i.unread);
+        if (unread.length) {
+          unread.forEach((i) => {
+            fresh.add(i.key);
+            i.unread = false;
+          });
+          memory = markRead(memory, unread.map((i) => i.key));
+          dirty = true;
+        }
+      }
+      if (dirty) save2();
+      const n = unreadCount(items);
+      badge.hidden = !n;
+      badge.textContent = n > 9 ? "9+" : String(n);
+      btn.setAttribute("aria-label", n ? `Notifications, ${n} new` : "Notifications");
+      btn.title = n ? `${n} new notification${n === 1 ? "" : "s"}` : "Notifications";
+      if (lastCount !== null && n > lastCount && Date.now() - born > 5e3 && !motionOff()) {
+        btn.classList.remove("ring");
+        void btn.offsetWidth;
+        btn.classList.add("ring");
+      }
+      lastCount = n;
+      if (open) {
+        const html = bellView(ctx2, items, fresh);
+        if (html !== lastHtml) {
+          const focusId = panel2.contains(document.activeElement) ? document.activeElement.id : null;
+          const hadFocus = panel2.contains(document.activeElement) || document.activeElement === panel2;
+          const top = $2("#bell-scroll")?.scrollTop || 0;
+          panel2.innerHTML = html;
+          lastHtml = html;
+          const scroll = $2("#bell-scroll");
+          if (scroll) scroll.scrollTop = top;
+          if (hadFocus) (focusId && document.getElementById(focusId) || panel2).focus({ preventScroll: true });
+        }
+      }
+    }
+    function show() {
+      if (open) return;
+      open = true;
+      fresh = /* @__PURE__ */ new Set();
+      lastHtml = "";
+      panel2.hidden = false;
+      btn.setAttribute("aria-expanded", "true");
+      document.body.classList.add("bell-open");
+      refresh();
+      panel2.focus({ preventScroll: true });
+    }
+    function close(refocus = true) {
+      if (!open) return;
+      open = false;
+      fresh = /* @__PURE__ */ new Set();
+      panel2.hidden = true;
+      panel2.innerHTML = "";
+      lastHtml = "";
+      btn.setAttribute("aria-expanded", "false");
+      document.body.classList.remove("bell-open");
+      if (refocus) btn.focus({ preventScroll: true });
+    }
+    const pointAt = (find) => setTimeout(() => {
+      const el = find();
+      if (!el) return;
+      el.scrollIntoView?.({ block: "center", behavior: motionOff() ? "auto" : "smooth" });
+      el.classList.add("bell-here");
+      setTimeout(() => el.classList.remove("bell-here"), 2200);
+    }, 120);
+    const goTab = (tab) => {
+      if (window.location.hash === `#${tab}`) render2();
+      else window.location.hash = `#${tab}`;
+    };
+    function go(item) {
+      if (item.kind === "request") {
+        ui3.friend = null;
+        goTab("friends");
+      } else if (item.kind === "accepted") {
+        Object.assign(ui3, { friend: item.who, friendTab: "all", unfriend: null });
+        goTab("friends");
+      } else if (item.kind === "reply") {
+        goTab("home");
+        pointAt(() => document.getElementById(`reply-${String(item.recId).replace(/[^a-z0-9-]/gi, "-")}`)?.closest(".rec"));
+      } else if (item.nightId) {
+        ui3.friend = null;
+        goTab("friends");
+        pointAt(() => document.querySelector(`.nights [data-night="${CSS.escape(item.nightId)}"]`)?.closest(".night") || document.getElementById("nights"));
+      }
+    }
+    document.addEventListener("click", (ev) => {
+      const t = ev.target;
+      if (t.closest?.("#bell")) {
+        if (open) close();
+        else show();
+        return;
+      }
+      if (!open) return;
+      if (!t.closest?.("#bell-wrap")) {
+        close(false);
+        return;
+      }
+      if (t.closest("[data-bell-close]")) {
+        close(!t.closest("a"));
+        return;
+      }
+      const line = t.closest("[data-bell-go]");
+      if (t.closest(".bell-th [data-open]") || line?.dataset.open !== void 0) {
+        close(false);
+        return;
+      }
+      if (line) {
+        const item = items.find((i) => i.key === line.dataset.bellGo);
+        close(false);
+        if (item) go(item);
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !open) return;
+      ev.stopPropagation();
+      close();
+    }, true);
+    wrap.addEventListener("focusout", (ev) => {
+      if (open && ev.relatedTarget && !wrap.contains(ev.relatedTarget)) close(false);
+    });
+    window.addEventListener("hashchange", () => close(false));
+    let queued2 = false;
+    const later = () => {
+      if (queued2) return;
+      queued2 = true;
+      Promise.resolve().then(() => {
+        queued2 = false;
+        try {
+          refresh();
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    };
+    const view = $2("#view");
+    try {
+      if (view) new MutationObserver(later).observe(view, { childList: true });
+    } catch {
+    }
+    return { refresh, isOpen: () => open };
+  }
+
   // src/ui/settings-events.js
   function bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
@@ -15465,6 +16011,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       // the next person to sign in on this device shouldn't see what you searched.
       "sign-out": () => {
         clearRecent();
+        forgetBell();
         return auth.signOut();
       },
       "delete-account": async () => {
@@ -15472,6 +16019,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         try {
           await auth.deleteAccount();
           clearRecent();
+          forgetBell();
           location.reload();
         } catch {
           toast2("Your account wasn't deleted. Try again.");
@@ -15568,6 +16116,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         ui3.confirmDelete = false;
         if (await store2.deleteMine()) {
           clearRecent();
+          forgetBell();
           toast2("Your data is deleted");
           ui3.settings = false;
         } else did(false);
@@ -18000,42 +18549,6 @@ Reply with JSON only: {"summary": "..."}`;
     });
   }
 
-  // src/logic/friend-lists.js
-  function lastActive(entries) {
-    let latest = 0;
-    for (const e of Object.values(entries || {})) if (e?.at > latest) latest = e.at;
-    return latest;
-  }
-  function sortFriends(friends, how, nameOf = (id) => id) {
-    const list2 = [...friends];
-    const byName = (a, b) => String(nameOf(a.id)).localeCompare(String(nameOf(b.id)), void 0, { sensitivity: "base" });
-    if (how === "name") return list2.sort(byName);
-    if (how === "active") return list2.sort((a, b) => lastActive(b.entries) - lastActive(a.entries) || byName(a, b));
-    return list2.sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.match?.shared || 0) - (a.match?.shared || 0) || byName(a, b));
-  }
-  function bestMatch(friends) {
-    const scored = friends.filter((f) => typeof f.match?.score === "number").sort((a, b) => b.match.score - a.match.score);
-    if (scored.length < 2 || scored[0].match.score === scored[1].match.score) return "";
-    return scored[0].id;
-  }
-  var FEED_KINDS = [["all", "All"], ["ratings", "Ratings"], ["reviews", "Reviews"], ["marked", "Marked"]];
-  function feedOfKind(events, kind) {
-    if (kind === "ratings") return events.filter((e) => e.kind === "rated" || e.kind === "watched");
-    if (kind === "reviews") return events.filter((e) => e.kind === "reviewed");
-    if (kind === "marked") return events.filter((e) => e.kind === "marked");
-    return events;
-  }
-  function sortTheirMovies(rows, how) {
-    if (how !== "top") return rows;
-    return [...rows].sort((a, b) => (b.rating || 0) - (a.rating || 0) || (b.at || 0) - (a.at || 0));
-  }
-  function snippet(text2, max = 140) {
-    const t = String(text2 || "").replace(/\s+/g, " ").trim();
-    if (t.length <= max) return t;
-    const cut = t.slice(0, max);
-    return `${cut.slice(0, cut.lastIndexOf(" ") > max * 0.6 ? cut.lastIndexOf(" ") : max).replace(/[.,;:!?\s]+$/, "")}\u2026`;
-  }
-
   // src/logic/qr.js
   var MAX_VERSION = 9;
   var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22];
@@ -19279,6 +19792,7 @@ Reply with JSON only: {"summary": "..."}`;
     <ul class="plain">
       <li>Sound volume, mute and Reduce animations</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Which notifications in the bell you've already seen, and who you've sent a friend request to (so the bell can tell you when they accept). ${web ? "Signing out forgets it." : "It stays in this browser."}</li>
     </ul>
     <h3>Never saved</h3>
     <ul class="plain">
@@ -20149,6 +20663,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindBell({ store, ui: ui2, render, getCtx });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
