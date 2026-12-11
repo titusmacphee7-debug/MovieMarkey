@@ -6,6 +6,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
 - **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
+- **Guess the movie**: one mystery movie a day, the same for everyone. Six guesses, a new clue after every miss, a streak kept in your browser (no AI)
 - **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
 - **Ask Markey**: AI picks, heavily limited (see `src/logic/limits.js`)
@@ -21,6 +22,7 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
+    game.css              "Guess the movie", the daily game (every class starts with gm)
     letterboxd.css        the Import from Letterboxd screen only
   data/
     movies.js             the starter catalog (157 movies) + every wave
@@ -40,6 +42,7 @@ src/
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
     letterboxd.js         Import from Letterboxd: reads the export's .csv files, matches films to the catalog, plans what changes
     unzip.js              opens a .zip in the browser, only the files asked for (the Letterboxd import uses it)
@@ -69,12 +72,15 @@ src/
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    game-events.js        "Guess the movie": typing, picking, guessing, sharing, the midnight clock
+    game-save.js          "Guess the movie": your guesses and streak, kept in this browser only
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     letterboxd.js         Import from Letterboxd: the full-screen steps (drop the file, check the preview, import, undo)
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
+                          game.js: "Guess the movie" (#game, not a tab), and its card on Home
                           home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
@@ -84,6 +90,7 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
+  daily-game.test.js      "Guess the movie": the date math and rules, a whole game played in the real page, the privacy wording
   tonight.test.js         "Pick for tonight": the math, and the button in the real page
   letterboxd.test.js      Import from Letterboxd: the file reader, matching, the plan, the zip opener, and the real page
   rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
