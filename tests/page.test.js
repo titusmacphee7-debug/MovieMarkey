@@ -213,12 +213,21 @@ test("settings: excluding an actor removes their movies from For You", async () 
     assert.fail(`${sel} never showed up`);
   };
   const rate = async (id, r) => {
-    doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
-    // Wait for each button to really be there. A fixed 30ms was too short on a busy machine.
-    (await shown('[data-status="watched"]')).click();
+    const open = () => doc.querySelector(`[data-open="${id}"]`)?.click() ?? (() => { const b = doc.createElement("button"); b.dataset.open = id; doc.body.append(b); b.click(); b.remove(); })();
+    // Open the movie, and wait for its buttons to really be there. On a busy machine the
+    // page can still be closing the last movie when the click lands, so ask again if needed.
+    let watched = null;
+    for (let tries = 0; tries < 5 && !watched; tries++) {
+      open();
+      for (const end = Date.now() + 1500; Date.now() < end && !watched; await wait(10)) watched = doc.querySelector('[data-status="watched"]');
+    }
+    assert.ok(watched, `the page for ${id} never opened`);
+    watched.click();
     (await shown(`[data-rate="${r}"]`)).click();
     await wait(30);
     (await shown('[data-action="close"]')).click();
+    // Wait until the movie's page is really gone (it closes with a short animation).
+    for (const end = Date.now() + 3000; Date.now() < end && doc.querySelector('[data-action="close"]'); await wait(10));
     await wait(220);
   };
   doc.querySelector('[data-action="welcome-done"]').click();
