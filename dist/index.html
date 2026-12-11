@@ -13254,7 +13254,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
       return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
     };
-    const nameOf = (id) => profiles2.get(id)?.name || "A friend";
+    const friendIds = new Set(rel.friends);
+    const nameOf = (id) => profiles2.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
     return {
       store: store2,
       state,
@@ -13916,13 +13917,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
     </div>`;
     return `<div class="card">${poster(movie, { badge })}${qa}
-    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
+    ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
   }
+  var tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
 
   // src/ui/views/search.js
   var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
   var PAGE = 48;
   var ROW = 20;
+  var MIN_ROW = 4;
   var FIRST_ROWS = 6;
   var resultsKey = (ui2) => `${ui2.q.trim()}|${JSON.stringify(ui2.filters)}|${ui2.searchSort}`;
   function searchView(ctx2) {
@@ -13986,9 +13989,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const used = new Set(newest.map((m) => m.id));
     const genres = [...byGenre].map(([g, list]) => {
       const items = list.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
-      items.forEach((m) => used.add(m.id));
+      if (items.length >= MIN_ROW) items.forEach((m) => used.add(m.id));
       return { genre: g, total: list.length, items };
-    }).filter((r) => r.items.length >= 4);
+    }).filter((r) => r.items.length >= MIN_ROW);
     const out = { newest, genres };
     browseCache.set(ctx2, out);
     return out;
@@ -15310,6 +15313,7 @@ Reply with JSON only: {"summary": "..."}`;
     const { rel } = ctx2;
     const web = ctx2.state.platform === "web";
     const none = !ctx2.friends.length;
+    const waiting = rel.outgoing.filter(notOnCard(ctx2));
     return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx2.friends.length}</span>
@@ -15320,22 +15324,24 @@ Reply with JSON only: {"summary": "..."}`;
     ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
     ${none ? "" : `<h3 class="h3">Your friends</h3><ul class="people">${ctx2.friends.map((f) => friendRow(ctx2, f)).join("")}</ul>`}
-    ${rel.outgoing.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${rel.outgoing.map((id) => personRow(ctx2, id, `
+    ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx2, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx2)}
     ${none ? "" : invite(ctx2)}
   </section>`;
   }
   var shareWord = () => typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy";
+  var notOnCard = (ctx2) => (id) => id !== invitedBy() || ctx2.ui.inviteHidden;
   function invitedCard(ctx2) {
     const id = invitedBy();
     const { rel } = ctx2;
     if (!id || ctx2.ui.inviteHidden || id === ctx2.state.meId || rel.friends.includes(id)) return "";
     const p = ctx2.profileOf(id);
-    const name = esc(p.name === "A friend" ? "Someone" : p.name);
+    const name = esc(p.name);
     if (rel.outgoing.includes(id)) {
       return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>Request sent to ${name}</strong>
-      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span></div></div>`;
+      <span class="meta">You'll be friends as soon as they accept. They'll see it on their Friends tab.</span>
+      <span class="btns"><button class="link" data-action="friend-remove" data-id="${esc(id)}">Cancel request</button></span></div></div>`;
     }
     const accept = rel.incoming.includes(id);
     return `<div class="invited">${avatar(p, true)}<div class="hit-b"><strong>${name} invited you</strong>
@@ -15345,7 +15351,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function requests(ctx2) {
     const { incoming } = ctx2.rel;
-    const list = incoming.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
+    const list = incoming.filter(notOnCard(ctx2));
     if (!list.length) return "";
     return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
     ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
@@ -15354,7 +15360,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
   }
   function addFriends(ctx2) {
-    const others = ctx2.rel.others.filter((id) => id !== invitedBy() || ctx2.ui.inviteHidden);
+    const others = ctx2.rel.others.filter(notOnCard(ctx2));
     if (!others.length) return "";
     const q2 = ctx2.ui.peopleQ.trim().toLowerCase();
     const found = q2 ? others.filter((id) => ctx2.nameOf(id).toLowerCase().includes(q2)) : others;

@@ -78,5 +78,13 @@ export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
     </div>`;
   return `<div class="card">${poster(movie, { badge })}${qa}
-    ${capHtml ? `<p class="cap" title="${esc(capHtml.replace(/<[^>]*>/g, ""))}">${capHtml}</p>` : ""}</div>`;
+    ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
 }
+
+// The caption as a tooltip: the same words with the tags taken out.
+//
+// If you do this: run it through esc() here
+// Then this happens: it's escaped twice (capHtml already is), and pointing at a caption
+// shows "Joel &amp; Ethan Coen" instead of "Joel & Ethan Coen".
+// Only a loose " still gets swapped, so the tooltip can never end early.
+const tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
