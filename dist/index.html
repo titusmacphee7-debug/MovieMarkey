@@ -1095,6 +1095,218 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 
+/* Swipe mode (NOD-429): one poster at a time over the whole page. Drawn by ui/views/swipe.js.
+   It sits above the page and the tab bar (z 40) and below an open movie (z 50), so tapping
+   the poster opens the movie page on top of it.
+
+   If you do this: give .swipe a z-index above 50
+   Then this happens: tapping a poster opens the movie page BEHIND swipe mode, where nobody can see it. */
+/* The page behind is pinned in place while swipe mode is open (ui/swipe-events.js puts it
+   back where it was), so a drag on the card can never scroll it. */
+body.swiping{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+/* Pop-up messages move to the top, clear of the five buttons. */
+body.swiping #toast{bottom:auto;top:calc(72px + env(safe-area-inset-top,0px))}
+html:has(body.swiping){overscroll-behavior:none}
+.swipe{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);overflow:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);--card-h:min(calc(100svh - 268px),720px);--card-w:min(calc(var(--card-h) * 2 / 3),calc(100vw - 40px))}
+.swipe[hidden]{display:none}
+.swipe:focus{outline:none}
+.swipe.in{animation:sw-in .22s ease-out}
+@keyframes sw-in{from{opacity:0;transform:scale(1.03)}}
+
+/* The backdrop: the top card's poster, blurred right out, over its genre colours. */
+.sw-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(60% 70% at 50% 42%,color-mix(in oklab,var(--a,#6b4a57) 55%,transparent),transparent 72%),radial-gradient(50% 60% at 85% 100%,color-mix(in oklab,var(--b,#6b4a57) 40%,transparent),transparent 70%),var(--bg);transition:background .4s}
+.sw-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(48px) saturate(1.5) brightness(.5);transform:scale(1.3)}
+.sw-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 45%,transparent 30%,#0d0609cc 100%),linear-gradient(180deg,#0d0609b3 0,transparent 22%,transparent 70%,#0d0609d9 100%)}
+
+/* Top bar: close, the name, the decks, and "7 / 20". */
+.sw-top{display:grid;grid-template-columns:48px 1fr auto;grid-template-areas:"x h count" "decks decks decks";align-items:center;gap:6px 10px;padding:10px 14px 8px}
+.sw-x{grid-area:x;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1px solid #ffffff33;background:#0d060980;color:#fff;cursor:pointer;backdrop-filter:blur(8px)}
+.sw-x:hover{border-color:#fff;background:#ffffff1f}
+.sw-h{grid-area:h;margin:0;font:900 26px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:#fff7e6;text-shadow:0 0 14px #ffd23f55}
+.sw-count{grid-area:count;margin:0;font:700 15px/1 "DM Sans",system-ui,sans-serif;color:var(--muted);font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+.sw-count b{font:800 24px/1 var(--disp);color:var(--gold)}
+.sw-decks{grid-area:decks;display:flex;gap:8px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.sw-decks::-webkit-scrollbar{display:none}
+.sw-decks .chip{background:#0d060980;border-color:#ffffff2e;backdrop-filter:blur(8px);flex:none}
+.sw-decks .chip.on{background:var(--gold);border-color:var(--gold)}
+.sw-genre{flex:none;width:auto;max-width:180px;min-height:36px;padding:6px 30px 6px 14px;border-radius:999px;border:1px solid #ffffff2e;background:#0d060980 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23d6bcc6' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px center/10px;font-size:14px;font-weight:500;color:var(--ink);appearance:none;-webkit-appearance:none;cursor:pointer}
+.sw-genre option{background:#1f1119;color:#fbeee4}
+.sw-progress{height:3px;margin:0 14px;border-radius:2px;background:#ffffff1f;overflow:hidden;flex:none}
+.sw-progress i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .3s ease}
+
+/* The stage: the stack of cards in the middle. On a computer the key legend sits to its
+   left and the movie's details to its right. */
+.sw-stage{flex:1;min-height:0;display:grid;grid-template-columns:1fr;place-items:center;padding:12px 20px 4px}
+.sw-keys,.sw-side{display:none}
+.sw-stack{position:relative;width:var(--card-w);height:calc(var(--card-w) * 1.5);--p:0}
+.sw-card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#1b0b10;box-shadow:0 18px 50px #000c,0 0 0 1px #ffffff1a;transform-origin:50% 100%;will-change:transform;user-select:none;-webkit-user-select:none}
+.sw-card.d1{transform:translateY(calc(14px - 14px * var(--p))) scale(calc(.95 + .05 * var(--p)));filter:brightness(calc(.62 + .38 * var(--p)))}
+.sw-card.d2{transform:translateY(calc(28px - 14px * var(--p))) scale(calc(.9 + .05 * var(--p)));filter:brightness(calc(.4 + .22 * var(--p)))}
+.sw-stack.advance .d1{transform:none;filter:none;transition:transform .24s ease,filter .24s ease}
+.sw-stack.advance .d2{transform:translateY(14px) scale(.95);filter:brightness(.62);transition:transform .24s ease,filter .24s ease}
+.sw-card.top{cursor:grab;touch-action:none}
+.sw-card.top.drag{cursor:grabbing;transition:none}
+.sw-card.top.spring{transition:transform .32s cubic-bezier(.2,1.4,.4,1)}
+.sw-card.top.fly{transition:transform .26s cubic-bezier(.4,0,.8,.6);pointer-events:none}
+.sw-card.top.back{animation:sw-back .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes sw-back{from{transform:translateY(-40px) scale(1.06);opacity:.4}}
+.sw-art{position:absolute;inset:0}
+.sw-art .poster{height:100%;aspect-ratio:auto;border-radius:0;cursor:inherit;padding:9% 8% 46%;justify-content:flex-start}
+.sw-art .poster:hover,.sw-art .poster:active{transform:none}
+.sw-art .poster .po{display:none}
+.sw-art .poster img{pointer-events:none;-webkit-user-drag:none}
+.sw-art .poster:focus-visible{outline-offset:-5px}
+/* The words on the poster: a dark fade so they read over any picture. */
+.sw-cap{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:26% 18px 16px;background:linear-gradient(180deg,transparent 0,#0d0609e0 34%,#0d0609fa 62%);pointer-events:none}
+.sw-kindline{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.sw-kind{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sw-kind.known{color:#1b0b10;background:var(--ink);padding:3px 9px;border-radius:999px;letter-spacing:.06em}
+.sw-kindline .fit{font-size:14px;padding:1px 9px;border-radius:999px;background:#ffd23f1f;border:1px solid #ffd23f55}
+.sw-t{margin:0;font:900 clamp(26px,8.4cqw,40px)/.98 var(--disp);letter-spacing:.005em;text-transform:uppercase;color:#fff;text-shadow:0 2px 12px #000a;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sw-card{container-type:inline-size}
+.sw-meta{margin:6px 0 0;font-size:14.5px;font-weight:500;color:#f3dfe6}
+.sw-genres{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.sw-genres span{font-size:12.5px;font-weight:500;padding:2px 9px;border-radius:999px;background:#ffffff24;color:#fff}
+.sw-why{margin:9px 0 0;font-size:14px;color:var(--gold);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-card:not(.top) .sw-cap{visibility:hidden}
+
+/* The stamps that fade in as you drag: MARK IT, NOPE, SEEN IT, SKIP. */
+.sw-stamp{position:absolute;z-index:4;opacity:0;pointer-events:none;font:900 clamp(30px,11cqw,46px)/1 var(--disp);letter-spacing:.05em;text-transform:uppercase;padding:6px 14px 4px;border:4px solid currentColor;border-radius:12px;background:#0d0609a6;text-shadow:0 2px 10px #000a;white-space:nowrap}
+.sw-stamp.right{top:8%;left:7%;color:var(--gold);transform:rotate(-14deg)}
+.sw-stamp.left{top:8%;right:7%;color:#ff5560;transform:rotate(14deg)}
+.sw-stamp.up{bottom:44%;left:50%;color:#fff;transform:translateX(-50%) rotate(-4deg)}
+.sw-stamp.down{top:10%;left:50%;color:var(--muted);transform:translateX(-50%)}
+
+/* "How many stars?": slides up over the card after Seen it. */
+.sw-rate{position:absolute;z-index:5;inset:auto 0 0 0;padding:22px 16px 18px;text-align:center;background:linear-gradient(180deg,#1f1119,#140a10);border-top:1px solid #ffd23f66;box-shadow:0 -16px 40px #000c;animation:sw-rate-in .22s cubic-bezier(.2,1,.3,1)}
+@keyframes sw-rate-in{from{transform:translateY(100%)}}
+.sw-rate:focus{outline:none}
+.sw-card.rating .sw-art{filter:brightness(.55)}
+.sw-card.rating .sw-cap{display:none}
+.sw-card.rating{cursor:default}
+.sw-rate-h{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sw-rate-q{margin:2px 0 6px;font:900 30px/1 var(--disp);text-transform:uppercase}
+.sw-stars{justify-content:center;flex-wrap:nowrap}
+.sw-stars .star{width:clamp(44px,15cqw,56px);height:56px;font-size:clamp(38px,13cqw,48px);transition:transform .1s}
+.sw-stars .star:hover{transform:scale(1.12)}
+.sw-stars .star button:focus-visible{outline-offset:-2px;border-radius:8px}
+.sw-rate-word{margin:2px 0 12px;min-height:21px;font-size:14px;color:var(--muted)}
+.sw-rate-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+
+/* The five round buttons under the card. */
+.sw-actions{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,3.2vw,22px);padding:14px 10px 4px;flex:none}
+.sw-act{display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;padding:0;border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer}
+.sw-act i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;border:2px solid currentColor;background:#0d0609a6;backdrop-filter:blur(8px);transition:transform .12s,background .15s,color .15s}
+.sw-act:hover i{transform:scale(1.08)}
+.sw-act:active i{transform:scale(.92)}
+.sw-act.left,.sw-act.right{width:76px}
+.sw-act.left i,.sw-act.right i{width:66px;height:66px}
+.sw-act.left i svg,.sw-act.right i svg{width:30px;height:30px}
+.sw-act.left{color:#ff6b75}
+.sw-act.left:hover i{background:#e8343e;color:#fff;border-color:#e8343e}
+.sw-act.right{color:var(--gold)}
+.sw-act.right:hover i{background:var(--gold);color:#1b0b10;border-color:var(--gold)}
+.sw-act.up{color:#fff}
+.sw-act.up:hover i{background:#fff;color:#1b0b10}
+.sw-act.undo:hover i,.sw-act.down:hover i{background:#ffffff26;color:#fff}
+.sw-act[disabled]{opacity:.35;cursor:not-allowed}
+.sw-act[disabled] i{transform:none}
+.sw-act:focus-visible{outline:none}
+.sw-act:focus-visible i{outline:3px solid var(--gold);outline-offset:3px}
+.sw-tip{margin:2px 0 10px;text-align:center;font-size:13px;color:var(--muted)}
+.sw-tally{position:absolute;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;gap:12px;margin:0;font-size:13.5px;font-weight:700;color:var(--muted)}
+.sw-tally .m{color:var(--gold)}
+.sw-tally .w{color:#fff}
+
+/* Round done, the empty deck, and loading. */
+.sw-end{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:20px 20px 28px;text-align:center}
+.sw-end .says{text-align:left}
+.sw-end .eyebrow{justify-content:center;margin-bottom:8px}
+.sw-end-h{margin:0;font:900 clamp(44px,9vw,84px)/.95 var(--disp);text-transform:uppercase;letter-spacing:.01em;color:#fff7e6;text-shadow:0 0 30px #ffd23f40}
+.sw-end-h:focus{outline:none}
+.sw-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(560px,100%);margin:22px 0 6px}
+.sw-tile{display:flex;flex-direction:column;gap:2px;padding:14px 6px 12px;border-radius:14px;background:#0d0609a6;border:1px solid #ffffff1f;backdrop-filter:blur(8px)}
+.sw-tile b{font:900 40px/1 var(--disp);font-variant-numeric:tabular-nums}
+.sw-tile span{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.sw-tile.m b{color:var(--gold)}
+.sw-end-line{margin:12px 0 0;font-size:16px;color:#f3dfe6;max-width:520px}
+.sw-end-sub{margin:22px 0 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.sw-marked{display:flex;gap:10px;max-width:100%;overflow-x:auto;padding:4px 4px 8px;scrollbar-width:none}
+.sw-marked::-webkit-scrollbar{display:none}
+.sw-end-undo{margin-top:16px;color:var(--muted)}
+.sw-loading{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-weight:700}
+.sw-loading .markey{animation:sw-bob 1.1s ease-in-out infinite alternate}
+@keyframes sw-bob{to{transform:translateY(-8px) rotate(4deg)}}
+
+/* The way in, on Home: a wide banner with three fanned cards. */
+.sw-entry-sec{margin-top:18px}
+.sw-entry{position:relative;display:flex;align-items:center;gap:clamp(14px,2.4vw,28px);padding:16px clamp(16px,2.4vw,28px);border-radius:16px;border:1px solid var(--line);background:radial-gradient(120% 160% at 0% 50%,#e8343e33,transparent 55%),linear-gradient(100deg,#2a1822,#1f1119);text-decoration:none;overflow:hidden;transition:border-color .15s,transform .15s}
+.sw-entry:hover{border-color:#ffd23f80;transform:translateY(-2px)}
+.sw-entry-art{position:relative;flex:none;width:74px;height:84px}
+.sw-entry-art i{position:absolute;left:14px;top:6px;width:48px;height:72px;border-radius:7px;display:grid;place-items:center;box-shadow:0 6px 14px #0009;transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+.sw-entry-art i:nth-child(1){background:linear-gradient(160deg,#2164d4,#12305f);transform:rotate(-16deg) translateX(-12px)}
+.sw-entry-art i:nth-child(2){background:linear-gradient(160deg,#f2b705,#8a5a00);transform:rotate(12deg) translateX(12px)}
+.sw-entry-art i:nth-child(3){background:linear-gradient(160deg,#3a1420,#1b0b10);border:1px solid #ffffff26}
+.sw-entry-art .markey{width:26px;height:33px}
+.sw-entry:hover .sw-entry-art i:nth-child(1){transform:rotate(-24deg) translateX(-20px)}
+.sw-entry:hover .sw-entry-art i:nth-child(2){transform:rotate(20deg) translateX(20px)}
+.sw-entry-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.sw-entry-txt b{font:900 clamp(26px,3vw,34px)/1 var(--disp);text-transform:uppercase;letter-spacing:.02em;color:#fff7e6}
+.sw-entry-txt span{font-size:15px;color:var(--muted);max-width:560px}
+.sw-entry-go{flex:none}
+.sw-entry-go svg{width:20px;height:20px}
+@media (max-width:759px){
+  .sw-entry{flex-wrap:wrap;padding:14px}
+  .sw-entry-art{width:62px;height:72px}
+  .sw-entry-art i{width:40px;height:60px;left:11px}
+  .sw-entry-txt{flex:1 1 0}
+  .sw-entry-txt span{font-size:14px}
+  .sw-entry-go{flex:1 1 100%}
+}
+
+/* Phones show the title in the fade at the bottom, so a drawn poster's own title is hidden. */
+@media (max-width:979px){.sw-art .poster .pt,.sw-art .poster .pm{display:none}}
+
+/* Short phones: tighter, so the card and all five buttons fit with nothing cut off. */
+@media (max-height:700px){
+  .swipe{--card-h:min(calc(100svh - 232px),720px)}
+  .sw-tip{display:none}
+  .sw-actions{padding-top:10px}
+  .sw-act i{width:46px;height:46px}
+  .sw-act.left i,.sw-act.right i{width:58px;height:58px}
+}
+
+/* Computers: legend on the left, the card, the movie's details on the right. */
+@media (min-width:980px){
+  .swipe{--card-h:min(calc(100svh - 250px),760px)}
+  .sw-top{grid-template-columns:48px auto 1fr auto;grid-template-areas:"x h decks count";padding:14px 28px 10px;gap:16px}
+  .sw-h{font-size:30px}
+  .sw-decks{justify-content:safe center}
+  .sw-progress{margin:0 28px}
+  .sw-stage{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:clamp(24px,4vw,64px);padding:18px 28px 4px}
+  .sw-keys{display:block;justify-self:end;width:min(230px,100%)}
+  .sw-keys p{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .sw-keys ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .sw-keys li{display:flex;align-items:center;gap:12px;font-size:14.5px;color:#f3dfe6}
+  .sw-keys kbd{flex:none;min-width:34px;height:30px;padding:0 8px;display:grid;place-items:center;border-radius:7px;border:1px solid #ffffff40;border-bottom-width:3px;background:#0d0609a6;font:700 13px/1 "DM Sans",system-ui,sans-serif;color:#fff}
+  .sw-side{display:block;justify-self:start;width:min(400px,100%)}
+  .sw-side-t{margin:0;font:900 clamp(40px,4.4vw,68px)/.94 var(--disp);text-transform:uppercase;letter-spacing:.005em;color:#fff;text-shadow:0 2px 20px #0008;overflow-wrap:anywhere}
+  .sw-side .sw-meta{font-size:16px;margin-top:12px}
+  .sw-side .sw-genres span{font-size:13.5px;padding:3px 11px}
+  .sw-side .sw-why{font-size:15.5px;white-space:normal;margin-top:14px}
+  .sw-over{margin:14px 0 0;font-size:15.5px;line-height:1.5;color:#f3dfe6;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+  .sw-people{margin:16px 0 0;display:grid;gap:8px}
+  .sw-people div{display:grid;grid-template-columns:78px 1fr;gap:10px;font-size:14.5px}
+  .sw-people dt{color:var(--muted)}
+  .sw-people dd{margin:0;color:#fff}
+  /* The details are beside the card here, so the poster shows clean. */
+  .sw-card .sw-cap{display:none}
+  .sw-art .poster{padding-bottom:9%;justify-content:flex-end}
+  .sw-stamp.up{bottom:auto;top:42%}
+  .sw-tally{display:flex}
+  .sw-tip{margin-bottom:14px}
+}
+
 /* "Guess the movie", the daily game (ui/views/game.js). Every class starts with "gm" so
    nothing here can collide with another style. Colours and fonts come from base.css.
    Laptop: the mystery poster on the left, clues and guesses on the right.
@@ -18509,6 +18721,259 @@ Reply with JSON only: {"summary": "..."}`;
     };
   }
 
+  // src/logic/swipe.js
+  var ROUND = 20;
+  var KNOWN_TOP = 700;
+  var KNOWN_EVERY = 3;
+  var ACTIONS = { right: "want", left: "hide", up: "watched", down: "skip" };
+  var DECKS = {
+    mix: { label: "For you", about: "Markey's best guesses, with famous ones mixed in to rate." },
+    famous: { label: "Well known", about: "The famous ones. Great for telling Markey what you've seen." },
+    gems: { label: "Hidden gems", about: "Less famous movies Markey thinks you'd rate high." }
+  };
+  function buildDeck({ ranked = [], place = () => 0, deck = "mix", genre = "", skipped = /* @__PURE__ */ new Set(), personal = true, size = ROUND } = {}) {
+    let pool2 = genre ? ranked.filter((r) => r.movie.genres.includes(genre)) : ranked;
+    const fresh2 = pool2.filter((r) => !skipped.has(r.movie.id));
+    if (fresh2.length) pool2 = fresh2;
+    if (!pool2.length) return [];
+    const byFame = (list2) => [...list2].sort((a, b) => place(a.movie.id) - place(b.movie.id)).map((r, i) => ({ ...r, fameRank: -i * 0.05 }));
+    const spread = (list2, n2) => diversify(list2.map((r) => ({ ...r, real: r.rank, rank: r.fameRank })), n2).map(({ real, fameRank, ...r }) => ({ ...r, rank: real }));
+    const tag = (list2, kind) => list2.map((r) => ({ movie: r.movie, score: r.score, rank: r.rank, reasons: r.reasons || [], kind }));
+    if (deck === "famous" || !personal) {
+      const known2 = byFame(pool2.filter((r) => place(r.movie.id) < KNOWN_TOP));
+      const rest = known2.length >= size ? [] : byFame(pool2.filter((r) => place(r.movie.id) >= KNOWN_TOP));
+      return tag(spread([...known2, ...rest.map((r) => ({ ...r, fameRank: r.fameRank - known2.length * 0.05 }))], size), "known");
+    }
+    if (deck === "gems") {
+      const gems = pool2.filter((r) => place(r.movie.id) >= GEM_FROM && place(r.movie.id) < GEM_TO);
+      return tag(diversify(gems, size), "gem");
+    }
+    const knownCount = Math.floor(size / KNOWN_EVERY);
+    const picks = diversify(pool2, size);
+    const taken = new Set(picks.slice(0, size - knownCount).map((r) => r.movie.id));
+    const known = spread(byFame(pool2.filter((r) => place(r.movie.id) < KNOWN_TOP && !taken.has(r.movie.id))), knownCount);
+    const out = [];
+    const p = tag(picks, "pick");
+    const k = tag(known, "known");
+    const used = /* @__PURE__ */ new Set();
+    while (out.length < size && (p.length || k.length)) {
+      const wantKnown = (out.length + 1) % KNOWN_EVERY === 0;
+      const next = (wantKnown && k.length ? k : p.length ? p : k).shift();
+      if (used.has(next.movie.id)) continue;
+      used.add(next.movie.id);
+      out.push(next);
+    }
+    return out;
+  }
+  function swipeDirection({ dx = 0, dy = 0, vx = 0, vy = 0, w = 320, h = 480 } = {}) {
+    const sideways = Math.abs(dx) >= Math.abs(dy);
+    const far = sideways ? Math.abs(dx) > Math.max(70, w * 0.26) : Math.abs(dy) > Math.max(70, h * 0.18);
+    const flick = sideways ? Math.abs(vx) > 0.45 && Math.abs(dx) > 24 && Math.sign(vx) === Math.sign(dx) : Math.abs(vy) > 0.45 && Math.abs(dy) > 24 && Math.sign(vy) === Math.sign(dy);
+    if (!far && !flick) return "";
+    if (sideways) return dx > 0 ? "right" : "left";
+    return dy < 0 ? "up" : "down";
+  }
+  function stampStrength({ dx = 0, dy = 0, w = 320, h = 480 } = {}) {
+    const out = { right: 0, left: 0, up: 0, down: 0 };
+    const sideways = Math.abs(dx) >= Math.abs(dy);
+    const amount = sideways ? Math.abs(dx) / Math.max(70, w * 0.26) : Math.abs(dy) / Math.max(70, h * 0.18);
+    const dir = sideways ? dx > 0 ? "right" : "left" : dy < 0 ? "up" : "down";
+    if (dx || dy) out[dir] = Math.max(0, Math.min(1, amount));
+    return out;
+  }
+  function tally(history2 = []) {
+    const t = { want: 0, watched: 0, rated: 0, hide: 0, skip: 0, total: history2.length };
+    for (const h of history2) {
+      if (h.action in t) t[h.action] += 1;
+      if (h.action === "watched" && h.rating) t.rated += 1;
+    }
+    return t;
+  }
+  function tallyText(t) {
+    const parts = [];
+    if (t.want) parts.push(`${t.want} Marked`);
+    if (t.watched) parts.push(`${t.watched} watched`);
+    if (t.hide) parts.push(`${t.hide} passed`);
+    return parts.join(", ");
+  }
+  function decidedElsewhere(id, entries = {}, hidden = {}) {
+    const e = entries[id];
+    if (e?.s === "watched") return { id, action: "watched", rating: e.r ?? null };
+    if (e?.s === "want") return { id, action: "want", rating: null };
+    if (hidden[id]) return { id, action: "hide", rating: null };
+    return null;
+  }
+
+  // src/ui/views/swipe.js
+  var I = (d, fill2 = false) => `<svg viewBox="0 0 24 24" width="26" height="26" fill="${fill2 ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  var ART = {
+    nope: I('<path d="M6 6l12 12M18 6L6 18"/>'),
+    undo: I('<path d="M9 13L4 8l5-5"/><path d="M4 8h10.5a5.5 5.5 0 0 1 0 11H10"/>'),
+    seen: I('<path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+    skip: I('<path d="M5 6l7 6-7 6zM13 6l7 6-7 6z"/>'),
+    mark: I('<path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/>', true),
+    cards: I('<rect x="7" y="3.5" width="12" height="17" rx="2.2" transform="rotate(8 13 12)"/><rect x="5" y="3.5" width="12" height="17" rx="2.2" transform="rotate(-6 11 12)" fill="var(--bg)"/>')
+  };
+  function swipeEntry() {
+    return `<section class="sec sw-entry-sec"><a class="sw-entry" href="#swipe" id="sw-entry">
+    <span class="sw-entry-art" aria-hidden="true"><i></i><i></i><i>${markey("happy", 30)}</i></span>
+    <span class="sw-entry-txt"><b>Swipe mode</b><span>Can't decide? Go through movies one poster at a time. Right to Mark it, left to pass, up if you've seen it.</span></span>
+    <span class="btn pri sw-entry-go">${ART.cards}<span>Start swiping</span></span>
+  </a></section>`;
+  }
+  var kindLine = (card2, guess) => {
+    if (card2.kind === "known") return `<span class="sw-kind known">Seen it? Swipe up</span>`;
+    const label = card2.kind === "gem" ? "Hidden gem" : "Markey's pick";
+    return `<span class="sw-kind">${label}</span>${guess != null ? fit(guess) : ""}`;
+  };
+  function whyText(ctx2, card2) {
+    const b = bestReason(card2.reasons);
+    const title = (id) => ctx2.byId.get(id)?.title || "a favourite";
+    return b ? reasonText(b, title, ctx2.nameOf) : "";
+  }
+  function cardView(ctx2, s2, card2, depth) {
+    const m = card2.movie;
+    const top = depth === 0;
+    const guess = ctx2.guessFor(m.id);
+    const meta = [m.year, runtimeText3(m.runtime), m.rating && m.rating !== "NR" ? m.rating : ""].filter(Boolean).map(esc).join(" \xB7 ");
+    const why = whyText(ctx2, card2);
+    const rating = top && s2.rating === m.id;
+    return `<article class="sw-card d${depth}${top ? " top" : ""}${rating ? " rating" : ""}" ${top ? `data-sw-card="${esc(m.id)}"` : `aria-hidden="true"`}
+    style="--a:${genreColour(m.genres[0])};--b:${genreColour(m.genres[1] || m.genres[0])}">
+    <div class="sw-art"${top ? "" : " inert"}>${poster(m, { size: "feat", first: top })}</div>
+    ${top ? `<span class="sw-stamp right" aria-hidden="true">Mark it</span>
+    <span class="sw-stamp left" aria-hidden="true">Nope</span>
+    <span class="sw-stamp up" aria-hidden="true">Seen it</span>
+    <span class="sw-stamp down" aria-hidden="true">Skip</span>` : ""}
+    <div class="sw-cap">
+      <p class="sw-kindline">${kindLine(card2, guess)}</p>
+      <h2 class="sw-t"${top ? ` id="sw-title"` : ""}>${esc(m.title)}</h2>
+      <p class="sw-meta">${meta}</p>
+      <p class="sw-genres">${m.genres.map((g) => `<span>${esc(g)}</span>`).join("")}</p>
+      ${why ? `<p class="sw-why">${esc(why)}</p>` : ""}
+    </div>
+    ${rating ? ratingPanel(m) : ""}
+  </article>`;
+  }
+  function ratingPanel(m) {
+    let stars = "";
+    for (let i = 1; i <= 5; i++) {
+      stars += `<span class="star" style="--i:${i}">\u2605
+      <button data-sw="rate" data-r="${i - 0.5}" aria-label="${i - 0.5} stars" title="${i - 0.5} \xB7 ${esc(RATING_WORDS[i - 0.5])}"></button>
+      <button data-sw="rate" data-r="${i}" aria-label="${i} ${i === 1 ? "star" : "stars"}" title="${i} \xB7 ${esc(RATING_WORDS[i])}"></button>
+    </span>`;
+    }
+    return `<div class="sw-rate" id="sw-rate" tabindex="-1" role="group" aria-label="Rate ${esc(m.title)}">
+    <p class="sw-rate-h">You've seen it!</p>
+    <p class="sw-rate-q">How many stars?</p>
+    <div class="stars sw-stars" id="sw-stars">${stars}</div>
+    <p class="sw-rate-word" id="sw-rate-word" aria-hidden="true">Tap a star, or press 1 to 5</p>
+    <div class="sw-rate-btns">
+      <button class="btn sm" data-sw="rate-none">No stars, just watched</button>
+      <button class="btn sm ghost" data-sw="rate-cancel">Haven't seen it</button>
+    </div>
+  </div>`;
+  }
+  function sidePanel(ctx2, card2) {
+    const m = card2.movie;
+    const guess = ctx2.guessFor(m.id);
+    const why = whyText(ctx2, card2);
+    const d = ctx2.state.details?.get?.(m.id);
+    const cast = (d?.cast?.length ? d.cast.map((c) => c.name) : m.cast || []).filter(Boolean).slice(0, 3);
+    const meta = [m.year, runtimeText3(m.runtime), m.rating && m.rating !== "NR" ? m.rating : ""].filter(Boolean).map(esc).join(" \xB7 ");
+    return `<aside class="sw-side" aria-hidden="true">
+    <p class="sw-kindline">${kindLine(card2, guess)}</p>
+    <p class="sw-side-t">${esc(m.title)}</p>
+    <p class="sw-meta">${meta}</p>
+    <p class="sw-genres">${m.genres.map((g) => `<span>${esc(g)}</span>`).join("")}</p>
+    ${why ? `<p class="sw-why">${esc(why)}</p>` : ""}
+    ${d?.overview ? `<p class="sw-over">${esc(d.overview)}</p>` : ""}
+    <dl class="sw-people">
+      ${m.director ? `<div><dt>Director</dt><dd>${esc(m.director)}</dd></div>` : ""}
+      ${cast.length ? `<div><dt>Starring</dt><dd>${cast.map(esc).join(", ")}</dd></div>` : ""}
+    </dl>
+  </aside>`;
+  }
+  var KEYS = [["\u2192", "Mark it"], ["\u2190", "Not interested"], ["\u2191", "Seen it, then stars"], ["\u2193", "Skip for now"], ["Z", "Undo"], ["Enter", "Movie page"], ["Esc", "Close"]];
+  var legend = () => `<aside class="sw-keys" aria-hidden="true"><p>Keys</p><ul>${KEYS.map(([k, t]) => `<li><kbd>${k}</kbd><span>${t}</span></li>`).join("")}</ul></aside>`;
+  function header(s2, count3) {
+    const chips2 = Object.entries(DECKS).map(([k, v]) => `<button class="chip${k === s2.kind ? " on" : ""}" data-sw="deck" data-deck="${k}" aria-pressed="${k === s2.kind}" title="${esc(v.about)}">${esc(v.label)}</button>`).join("");
+    const genres = `<select class="sw-genre" id="sw-genre" aria-label="Only this genre">
+    <option value="">All genres</option>${GENRES.map((g) => `<option${g === s2.genre ? " selected" : ""}>${esc(g)}</option>`).join("")}</select>`;
+    return `<header class="sw-top">
+    <button class="sw-x" data-sw="close" aria-label="Close swipe mode" title="Close (Esc)">${ICONS.close}</button>
+    <h1 class="sw-h">Swipe mode</h1>
+    <div class="sw-decks">${chips2}${genres}</div>
+    <p class="sw-count" aria-hidden="true">${count3}</p>
+  </header>`;
+  }
+  var actBtn = (what, label, art, { off = false, keys = "" } = {}) => `<button class="sw-act ${what}" data-sw="${what}" aria-label="${esc(label)}"${keys ? ` aria-keyshortcuts="${keys}"` : ""}${off ? " disabled" : ""}><i>${art}</i><span>${esc(label)}</span></button>`;
+  function swipeView(ctx2, s2) {
+    const loading2 = ctx2.state.mode === "loading" || !s2.deck;
+    const left = s2.deck ? s2.deck.length - s2.at : 0;
+    const card2 = s2.deck?.[s2.at];
+    const t = tally(s2.history);
+    const bgMovie = card2?.movie;
+    const bgImg = bgMovie ? posterUrl2(bgMovie.id, "w92") : "";
+    const bg = `<div class="sw-bg" style="--a:${genreColour(bgMovie?.genres[0])};--b:${genreColour(bgMovie?.genres[1] || bgMovie?.genres[0])}" aria-hidden="true">${bgImg ? `<img src="${bgImg}" alt="">` : ""}</div>`;
+    let body;
+    let count3 = "";
+    if (loading2) {
+      body = `<div class="sw-end"><div class="sw-loading" aria-busy="true">${markey("think", 72)}<p>Shuffling the deck\u2026</p></div></div>`;
+    } else if (!s2.deck.length) {
+      body = `<div class="sw-end">${markeySays(s2.genre ? `No ${esc(s2.genre)} movies left for this deck. Try all genres, or another deck.` : "This deck has run dry. Try another deck.", "sleepy", 64)}
+      <div class="btns center">${s2.genre ? `<button class="btn pri" data-sw="genre-clear">All genres</button>` : ""}
+      ${s2.kind !== "mix" ? `<button class="btn${s2.genre ? "" : " pri"}" data-sw="deck" data-deck="mix">For you deck</button>` : ""}
+      <button class="btn" data-sw="close">Close</button></div></div>`;
+    } else if (!card2) {
+      body = roundUp(ctx2, s2, t);
+    } else {
+      count3 = `<b>${s2.at + 1}</b> / ${s2.deck.length}`;
+      const stack = s2.deck.slice(s2.at, s2.at + 3);
+      body = `<div class="sw-stage">
+      ${legend()}
+      <div class="sw-stack" id="sw-stack">${stack.map((c, i) => cardView(ctx2, s2, c, i)).reverse().join("")}</div>
+      ${sidePanel(ctx2, card2)}
+    </div>
+    <div class="sw-actions" role="group" aria-label="Decide">
+      ${actBtn("left", "Nope", ART.nope, { keys: "ArrowLeft" })}
+      ${actBtn("undo", "Undo", ART.undo, { off: !s2.history.length, keys: "Z" })}
+      ${actBtn("up", "Seen it", ART.seen, { keys: "ArrowUp" })}
+      ${actBtn("down", "Skip", ART.skip, { keys: "ArrowDown" })}
+      ${actBtn("right", "Mark it", ART.mark, { keys: "ArrowRight" })}
+    </div>
+    <p class="sw-tip">Drag the poster, or tap it for the full movie page.</p>`;
+    }
+    const done = s2.deck?.length ? Math.min(1, s2.at / s2.deck.length) : 0;
+    return `${bg}
+    ${header(s2, count3)}
+    <div class="sw-progress" role="progressbar" aria-label="This round" aria-valuemin="0" aria-valuemax="${s2.deck?.length || 0}" aria-valuenow="${Math.min(s2.at, s2.deck?.length || 0)}"><i style="width:${Math.round(done * 100)}%"></i></div>
+    ${body}
+    <p class="sr" id="sw-live" role="status" aria-live="polite"></p>
+    ${left > 0 && t.total ? `<p class="sw-tally" aria-hidden="true">${t.want ? `<span class="m">${t.want} Marked</span>` : ""}${t.watched ? `<span class="w">${t.watched} watched</span>` : ""}${t.hide ? `<span>${t.hide} passed</span>` : ""}</p>` : ""}`;
+  }
+  function roundUp(ctx2, s2, t) {
+    const marked2 = s2.history.filter((h) => h.action === "want").map((h) => ctx2.byId.get(h.id)).filter(Boolean).slice(-12).reverse();
+    const tile2 = (n2, label, cls = "") => `<div class="sw-tile ${cls}"><b>${n2}</b><span>${label}</span></div>`;
+    const taught = t.rated + t.hide + t.want;
+    const line = !t.total ? "You skipped the lot. That's allowed." : t.rated >= 3 ? `You rated ${t.rated} movies, so my next guesses are sharper already.` : taught ? "Every swipe tells me a little more about your taste." : "Nothing saved this round. Skips don't count for or against a movie.";
+    return `<div class="sw-end sw-roundup">
+    <p class="eyebrow">${markey("wow", 22)}<span>Round ${s2.round + 1} done</span></p>
+    <h2 class="sw-end-h" id="sw-title" tabindex="-1">${t.want ? `${t.want} on your list` : "That's a round"}</h2>
+    <div class="sw-tiles">
+      ${tile2(t.want, "Marked", "m")}${tile2(t.watched, "Watched", "w")}${tile2(t.hide, "Passed")}${tile2(t.skip, "Skipped")}
+    </div>
+    <p class="sw-end-line">${esc(line)}</p>
+    ${marked2.length ? `<p class="sw-end-sub">Marked this visit</p><div class="sw-marked">${marked2.map((m) => poster(m, { size: "sm" })).join("")}</div>` : ""}
+    <div class="btns center">
+      <button class="btn pri big" data-sw="again" id="sw-again">Keep swiping</button>
+      ${t.want ? `<a class="btn big" href="#library" data-lib="want">See my Marked list</a>` : ""}
+      <button class="btn big ghost" data-sw="close">Done</button>
+    </div>
+    ${s2.history.length ? `<button class="link sw-end-undo" data-sw="undo">Undo the last one</button>` : ""}
+  </div>`;
+  }
+
   // src/logic/daily-game.js
   var MAX_GUESSES = 6;
   var POOL_SIZE = 400;
@@ -18956,6 +19421,7 @@ Reply with JSON only: {"summary": "..."}`;
     if (ready && !ctx2.recs.length) {
       parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
     }
+    if (ready && ctx2.recs.length) parts.push(swipeEntry());
     const undo = justHidden(ctx2);
     if (undo) {
       parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
@@ -19870,7 +20336,7 @@ Reply with JSON only: {"summary": "..."}`;
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>
   ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
   }
-  function header(profile, taste) {
+  function header2(profile, taste) {
     const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     if (!profile.tagline && !paras.length && !taste.tags.length) return "";
     return `<div class="about">
@@ -19906,7 +20372,7 @@ Reply with JSON only: {"summary": "..."}`;
       panel2("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
     ].join("") + extraPanels;
     return `
-    ${header(profile, taste)}
+    ${header2(profile, taste)}
     ${favouriteFour(ctx2, profile, isMe)}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
@@ -20452,7 +20918,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
     return byMovie.get(m.id);
   }
-  var whyText = (why) => why.type === "director" ? "Same director" : why.type === "actor" ? `With ${why.actor}` : why.genres.join(" \xB7 ");
+  var whyText2 = (why) => why.type === "director" ? "Same director" : why.type === "actor" ? `With ${why.actor}` : why.genres.join(" \xB7 ");
   function moreBlock(ctx2, m) {
     const items = similarTo(ctx2, m);
     if (!items.length) return "";
@@ -20460,7 +20926,7 @@ Reply with JSON only: {"summary": "..."}`;
       id: "row-more",
       title: "More like this",
       level: 3,
-      cards: items.map((x) => card(ctx2, x.movie, esc(whyText(x.why)), { quick: "mark", badge: ctx2.badge(x.movie.id) }))
+      cards: items.map((x) => card(ctx2, x.movie, esc(whyText2(x.why)), { quick: "mark", badge: ctx2.badge(x.movie.id) }))
     });
   }
   function directorBlock(ctx2, m) {
@@ -21205,6 +21671,487 @@ Reply with JSON only: {"summary": "..."}`;
       ui3.unfriend = null;
       render2();
     });
+  }
+
+  // src/ui/swipe-events.js
+  var HASH = "#swipe";
+  var FLY_MS = 240;
+  var SAID = { want: "Marked", hide: "Not interested in", skip: "Skipped", watched: "Watched" };
+  function bindSwipe({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    const root = document.createElement("div");
+    root.id = "swipe";
+    root.className = "swipe";
+    root.hidden = true;
+    root.tabIndex = -1;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-label", "Swipe mode");
+    document.body.append(root);
+    const skipped = /* @__PURE__ */ new Set();
+    const askedDetails = /* @__PURE__ */ new Set();
+    let cameFromApp = false;
+    let busy = false;
+    let writing = false;
+    let drag = null;
+    let swallowClick = false;
+    let lastSig = "";
+    let scrollWas = 0;
+    const s2 = () => ui3.swipe;
+    const current = () => s2()?.deck?.[s2().at] || null;
+    const topEl = () => root.querySelector(".sw-card.top");
+    const overMe = () => panelOpen(ui3) || Boolean(document.querySelector(".sheet-over"));
+    function build() {
+      const ctx2 = getCtx2();
+      const places = new Map(ctx2.allMovies.map((m, i) => [m.id, i]));
+      return buildDeck({
+        ranked: ctx2.tonight.picks,
+        place: (id) => places.get(id) ?? places.size,
+        deck: s2().kind,
+        genre: s2().genre,
+        skipped,
+        personal: ctx2.taste.ratedCount >= 3 || Boolean(ctx2.starter?.love?.length)
+      });
+    }
+    function ensureDeck() {
+      if (s2() && !s2().deck && store2.state.mode !== "loading") {
+        s2().deck = build();
+        s2().at = 0;
+      }
+    }
+    function signature(ctx2) {
+      const st = s2();
+      const top = (st.deck || []).slice(st.at, st.at + 3).map((c) => `${c.movie.id}:${posterUrl2(c.movie.id, "w92")}`).join(",");
+      const cur = current();
+      return [
+        ctx2.state.mode,
+        st.kind,
+        st.genre,
+        st.at,
+        st.rating,
+        st.history.length,
+        st.round,
+        st.deck?.length,
+        top,
+        cur ? Boolean(ctx2.state.details?.get?.(cur.movie.id)) : ""
+      ].join("|");
+    }
+    function draw2({ force = false, focus = "" } = {}) {
+      if (!s2()) return;
+      const ctx2 = getCtx2();
+      const sig = signature(ctx2);
+      if (!force && sig === lastSig) return;
+      lastSig = sig;
+      const active = document.activeElement;
+      const keep = focus || (root.contains(active) ? active.id ? `#${active.id}` : active.dataset.sw ? `[data-sw="${active.dataset.sw}"]${active.dataset.deck ? `[data-deck="${active.dataset.deck}"]` : ""}` : "" : "");
+      const hadFocus = root.contains(active) || active === document.body || active === root;
+      root.innerHTML = swipeView(ctx2, s2());
+      if (hadFocus && !overMe()) {
+        const el = keep && root.querySelector(`${keep}:not([disabled])`);
+        (el || root).focus({ preventScroll: true });
+      }
+      const asks = (s2().deck || []).slice(s2().at, s2().at + 3).map((c) => posterAsk(c.movie.id)).filter(Boolean);
+      if (asks.length) store2.askPosters?.(asks);
+      const cur = current();
+      if (cur && store2.state.platform === "web" && !askedDetails.has(cur.movie.id)) {
+        askedDetails.add(cur.movie.id);
+        store2.getDetails?.(cur.movie.id).then((d) => {
+          if (d && !drag && !busy) draw2();
+        }).catch(() => {
+        });
+      }
+    }
+    function say(text2) {
+      setTimeout(() => {
+        const live = root.querySelector("#sw-live");
+        if (live) live.textContent = text2;
+      }, 30);
+    }
+    const behind = () => [document.querySelector("header.top"), document.getElementById("view"), document.getElementById("totop")].filter(Boolean);
+    function openNow() {
+      if (ui3.swipe || ui3.signIn) return;
+      ui3.swipe = { deck: null, at: 0, kind: "mix", genre: "", history: [], rating: null, round: 0 };
+      ensureDeck();
+      root.hidden = false;
+      scrollWas = window.scrollY || 0;
+      document.body.style.top = `-${scrollWas}px`;
+      document.body.classList.add("swiping");
+      for (const el of behind()) el.setAttribute("inert", "");
+      lastSig = "";
+      draw2({ force: true });
+      root.focus({ preventScroll: true });
+      if (!motionOff()) {
+        root.classList.remove("in");
+        void root.offsetWidth;
+        root.classList.add("in");
+      }
+      play("whoosh");
+    }
+    function closeNow() {
+      const st = s2();
+      if (!st) return;
+      ui3.swipe = null;
+      drag = null;
+      busy = false;
+      root.hidden = true;
+      root.innerHTML = "";
+      document.body.classList.remove("swiping");
+      document.body.style.top = "";
+      try {
+        window.scrollTo(0, scrollWas);
+      } catch {
+      }
+      for (const el of behind()) el.removeAttribute("inert");
+      const text2 = tallyText(tally(st.history));
+      if (text2) toast2(`Swipe mode: ${text2}`);
+      render2();
+      setTimeout(() => {
+        if (!ui3.swipe && !overMe()) document.getElementById("sw-entry")?.focus({ preventScroll: true });
+      }, 60);
+    }
+    function leave() {
+      closeNow();
+      if (location.hash !== HASH) return;
+      if (cameFromApp) window.history.back();
+      else {
+        try {
+          window.history.replaceState(null, "", "#home");
+        } catch {
+          location.hash = "#home";
+        }
+      }
+    }
+    const sync = (fromApp) => {
+      if (location.hash === HASH) {
+        if (fromApp) cameFromApp = true;
+        openNow();
+      } else closeNow();
+    };
+    window.addEventListener("hashchange", () => sync(true));
+    function apply(action, rating = null) {
+      const st = s2();
+      const card2 = current();
+      if (!st || !card2) return;
+      const id = card2.movie.id;
+      const entry = { id, action, rating, card: card2 };
+      st.history.push(entry);
+      st.at += 1;
+      st.rating = null;
+      if (action === "skip") skipped.add(id);
+      if (action === "want") play("mark");
+      else if (action === "watched" && rating === 5) {
+        play("chime");
+        popcorn();
+      } else if (action === "watched") play("star");
+      else play("click");
+      draw2({ force: true, focus: st.at >= st.deck.length ? "#sw-again" : "" });
+      say(`${SAID[action]} ${card2.movie.title}${rating ? `, ${rating} stars` : ""}. ${current() ? `Next: ${current().movie.title}` : "Round done."}`);
+      if (action === "skip") return;
+      setTimeout(() => {
+        writing = true;
+        let ok;
+        try {
+          ok = action === "want" ? store2.setStatus(id, "want") : action === "hide" ? store2.patchMe({ hidden: { ...store2.state.me.hidden, [id]: Date.now() } }) : rating ? store2.setRating(id, rating) : store2.setStatus(id, "watched");
+        } finally {
+          writing = false;
+        }
+        if (ok !== false || !ui3.swipe) return;
+        const i = st.history.indexOf(entry);
+        if (i >= 0) st.history.splice(i, 1);
+        putBack(entry);
+        toast2(store2.state.mode === "loading" ? "Still loading, try again in a second" : "This page is read-only for you");
+        draw2({ force: true });
+      }, 0);
+    }
+    function putBack(entry) {
+      const st = s2();
+      if (st.deck[st.at - 1]?.movie.id === entry.id) st.at -= 1;
+      else {
+        st.at = Math.min(st.at, st.deck.length);
+        st.deck.splice(st.at, 0, entry.card);
+      }
+    }
+    function undo() {
+      const st = s2();
+      if (!st || busy) return;
+      if (st.rating) {
+        st.rating = null;
+        draw2({ force: true, focus: '[data-sw="up"]' });
+        return;
+      }
+      const entry = st.history.pop();
+      if (!entry) return;
+      writing = true;
+      let ok = true;
+      try {
+        if (entry.action === "skip") skipped.delete(entry.id);
+        else if (entry.action === "hide") {
+          const hidden = { ...store2.state.me.hidden };
+          delete hidden[entry.id];
+          ok = store2.patchMe({ hidden });
+        } else ok = store2.setStatus(entry.id, null);
+      } finally {
+        writing = false;
+      }
+      if (ok === false) {
+        st.history.push(entry);
+        toast2("That couldn't be undone. Try again in a second.");
+        return;
+      }
+      putBack(entry);
+      play("whoosh");
+      draw2({ force: true, focus: '[data-sw="undo"]' });
+      say(`Undone. ${entry.card.movie.title} is back.`);
+      const el = topEl();
+      if (el && !motionOff()) el.classList.add("back");
+    }
+    function fly(dir, then, from = { dx: 0, dy: 0 }) {
+      const card2 = topEl();
+      if (!card2 || motionOff()) {
+        then();
+        return;
+      }
+      busy = true;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const to = { right: [W * 0.75 + 200, from.dy + 60, 22], left: [-(W * 0.75 + 200), from.dy + 60, -22], up: [from.dx, -H, 0], down: [from.dx, H, 0] }[dir];
+      card2.classList.remove("drag", "spring");
+      card2.classList.add("fly");
+      showStamps({ [dir]: 1 });
+      root.querySelector("#sw-stack")?.classList.add("advance");
+      void card2.offsetWidth;
+      card2.style.transform = `translate(${to[0]}px, ${to[1]}px) rotate(${to[2]}deg)`;
+      setTimeout(() => {
+        busy = false;
+        if (ui3.swipe) then();
+      }, FLY_MS);
+    }
+    function showStamps(strength) {
+      const card2 = topEl();
+      if (!card2) return;
+      for (const dir of ["right", "left", "up", "down"]) {
+        const el = card2.querySelector(`.sw-stamp.${dir}`);
+        if (el) el.style.opacity = String(strength[dir] || 0);
+      }
+    }
+    function decide(dir, from) {
+      const st = s2();
+      if (!st || busy || !current() || !ACTIONS[dir]) return;
+      if (st.rating) return;
+      if (dir === "up") {
+        st.rating = current().movie.id;
+        play("click");
+        draw2({ force: true, focus: "#sw-rate" });
+        say(`You've seen ${current().movie.title}. How many stars? Press 1 to 5.`);
+        return;
+      }
+      fly(dir, () => apply(ACTIONS[dir]), from);
+    }
+    function rate(r) {
+      const st = s2();
+      if (!st?.rating || busy) return;
+      fly("up", () => apply("watched", r));
+    }
+    function newDeck() {
+      const st = s2();
+      st.deck = build();
+      st.at = 0;
+      st.rating = null;
+      draw2({ force: true });
+    }
+    root.addEventListener("click", (ev) => {
+      if (swallowClick) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      const t = ev.target.closest("[data-sw]");
+      const st = s2();
+      if (!t || !st) return;
+      const what = t.dataset.sw;
+      if (what === "close") leave();
+      else if (what === "undo") undo();
+      else if (ACTIONS[what]) decide(what);
+      else if (what === "rate") rate(Number(t.dataset.r));
+      else if (what === "rate-none") rate(null);
+      else if (what === "rate-cancel") {
+        st.rating = null;
+        play("click");
+        draw2({ force: true, focus: '[data-sw="up"]' });
+      } else if (what === "deck") {
+        st.kind = t.dataset.deck;
+        play("click");
+        newDeck();
+      } else if (what === "genre-clear") {
+        st.genre = "";
+        newDeck();
+      } else if (what === "again") {
+        st.round += 1;
+        play("whoosh");
+        newDeck();
+      }
+    }, true);
+    root.addEventListener("change", (ev) => {
+      if (ev.target.id === "sw-genre" && s2()) {
+        s2().genre = ev.target.value;
+        newDeck();
+      }
+    });
+    root.addEventListener("dragstart", (ev) => ev.preventDefault());
+    const preview2 = (r) => {
+      const box = root.querySelector("#sw-stars");
+      if (!box) return;
+      box.querySelectorAll(".star").forEach((el, i) => {
+        el.classList.toggle("full", r >= i + 1);
+        el.classList.toggle("half", r === i + 0.5);
+      });
+      const word = root.querySelector("#sw-rate-word");
+      if (word) word.textContent = r ? `${r} / 5 \xB7 ${RATING_WORDS[r]}` : "Tap a star, or press 1 to 5";
+    };
+    for (const type of ["pointerover", "focusin"]) {
+      root.addEventListener(type, (ev) => {
+        const b = ev.target.closest?.('[data-sw="rate"]');
+        if (b) preview2(Number(b.dataset.r));
+      });
+    }
+    root.addEventListener("pointerout", (ev) => {
+      if (ev.target.closest?.("#sw-stars") && !ev.relatedTarget?.closest?.("#sw-stars")) preview2(0);
+    });
+    root.addEventListener("pointerdown", (ev) => {
+      const card2 = ev.target.closest?.(".sw-card.top");
+      if (!card2 || busy || s2()?.rating || ev.pointerType === "mouse" && ev.button !== 0) return;
+      const r = card2.getBoundingClientRect();
+      drag = { card: card2, id: ev.pointerId, x: ev.clientX, y: ev.clientY, w: r.width || 320, h: r.height || 480, on: false, dx: 0, dy: 0, trail: [{ t: ev.timeStamp, x: ev.clientX, y: ev.clientY }] };
+    });
+    root.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      drag.dx = ev.clientX - drag.x;
+      drag.dy = ev.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.hypot(drag.dx, drag.dy) < 6) return;
+        drag.on = true;
+        drag.card.classList.remove("spring", "back");
+        drag.card.classList.add("drag");
+        try {
+          drag.card.setPointerCapture(drag.id);
+        } catch {
+        }
+      }
+      drag.trail.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
+      if (drag.trail.length > 5) drag.trail.shift();
+      const turn = Math.max(-14, Math.min(14, drag.dx / 18));
+      drag.card.style.transform = `translate(${drag.dx}px, ${drag.dy}px) rotate(${turn}deg)`;
+      const strength = stampStrength(drag);
+      showStamps(strength);
+      root.querySelector("#sw-stack")?.style.setProperty("--p", String(Math.max(strength.right, strength.left, strength.up, strength.down)));
+    });
+    const endDrag = (ev, cancelled) => {
+      if (!drag || ev && ev.pointerId !== drag.id) return;
+      const d = drag;
+      drag = null;
+      if (!d.on) return;
+      swallowClick = true;
+      setTimeout(() => {
+        swallowClick = false;
+      }, 60);
+      const a = d.trail[0];
+      const b = d.trail[d.trail.length - 1];
+      const dt = Math.max(1, b.t - a.t);
+      const dir = cancelled ? "" : swipeDirection({ dx: d.dx, dy: d.dy, vx: (b.x - a.x) / dt, vy: (b.y - a.y) / dt, w: d.w, h: d.h });
+      root.querySelector("#sw-stack")?.style.removeProperty("--p");
+      if (dir && dir !== "up") {
+        decide(dir, { dx: d.dx, dy: d.dy });
+        return;
+      }
+      d.card.classList.remove("drag");
+      d.card.classList.add("spring");
+      d.card.style.transform = "";
+      showStamps({});
+      if (dir === "up") decide("up");
+    };
+    root.addEventListener("pointerup", (ev) => endDrag(ev, false));
+    root.addEventListener("pointercancel", (ev) => endDrag(ev, true));
+    const ARROWS = { ArrowRight: "right", ArrowLeft: "left", ArrowUp: "up", ArrowDown: "down" };
+    document.addEventListener("keydown", (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+      const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+      const st = s2();
+      if (!st) {
+        if (key === "s" && !ev.repeat && !isTyping(ev.target) && !ui3.signIn && !overMe()) {
+          ev.preventDefault();
+          location.hash = HASH;
+        }
+        return;
+      }
+      if (overMe()) return;
+      const done = () => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      if (key === "Tab") {
+        const to = nextStop(tabStops(root), document.activeElement, ev.shiftKey);
+        if (to) {
+          done();
+          to.focus();
+        }
+        return;
+      }
+      if (key === "Escape") {
+        done();
+        if (st.rating) {
+          st.rating = null;
+          draw2({ force: true, focus: '[data-sw="up"]' });
+        } else leave();
+        return;
+      }
+      if (isTyping(ev.target)) return;
+      if (/^[0-9]$/.test(key)) {
+        done();
+        if (st.rating && !ev.repeat && key >= "1" && key <= "5") rate(Number(key));
+        return;
+      }
+      if (ev.repeat) {
+        if (ARROWS[key]) done();
+        return;
+      }
+      if (ARROWS[key]) {
+        done();
+        decide(ARROWS[key]);
+      } else if (key === "z" || key === "u" || key === "Backspace") {
+        done();
+        undo();
+      } else if (key === "i" || key === "Enter" && !ev.target.closest?.("button, a, select")) {
+        const p = topEl()?.querySelector(".poster");
+        if (p && !st.rating) {
+          done();
+          p.click();
+        }
+      }
+    }, true);
+    store2.subscribe(() => {
+      const st = s2();
+      if (!st || writing) return;
+      if (!st.deck) {
+        ensureDeck();
+        draw2();
+        return;
+      }
+      const me = store2.state.me;
+      let moved = false;
+      for (let card2 = current(); card2; card2 = current()) {
+        const d = decidedElsewhere(card2.movie.id, me.entries, me.hidden);
+        if (!d) break;
+        st.history.push({ ...d, card: card2 });
+        st.at += 1;
+        st.rating = null;
+        moved = true;
+      }
+      const at = st.at;
+      st.deck = st.deck.filter((c, i) => i < at || !decidedElsewhere(c.movie.id, me.entries, me.hidden));
+      if (drag?.on || busy) return;
+      draw2({ force: moved });
+    });
+    if (location.hash === HASH) openNow();
+    return { open: openNow, close: leave };
   }
 
   // src/ui/game-events.js
@@ -22398,10 +23345,10 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     function place(el, poster2) {
-      const header2 = document.querySelector("header.top")?.getBoundingClientRect().bottom || 0;
+      const header3 = document.querySelector("header.top")?.getBoundingClientRect().bottom || 0;
       const spot = placePreview({
         poster: poster2,
-        minTop: header2 + 8,
+        minTop: header3 + 8,
         card: { width: el.offsetWidth, height: el.offsetHeight },
         view: { width: document.documentElement.clientWidth || window.innerWidth, height: window.innerHeight }
       });
@@ -22834,6 +23781,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindSwipe({ store, ui: ui2, render, toast, getCtx });
   bindGame({ store, ui: ui2, render, toast, getCtx });
   bindLetterboxd({ store, ui: ui2, render, toast, getCtx });
   bindHoverPreview({ store, ui: ui2, getCtx });

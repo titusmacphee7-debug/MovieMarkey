@@ -6,6 +6,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
 - **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
+- **Swipe mode**: one poster at a time. Right to Mark it, left for Not interested, up if you've seen it (then the stars), down to skip. Arrow keys on a computer.
 - **Guess the movie**: one mystery movie a day, the same for everyone. Six guesses, a new clue after every miss, a streak kept in your browser (no AI)
 - **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
@@ -22,6 +23,7 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
+    swipe.css             swipe mode only (the card stack, stamps, round-up) and its banner on Home
     game.css              "Guess the movie", the daily game (every class starts with gm)
     letterboxd.css        the Import from Letterboxd screen only
     settings.css          the Settings panel only: section list, section cards, phone chips
@@ -45,6 +47,7 @@ src/
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
     daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
     letterboxd.js         Import from Letterboxd: reads the export's .csv files, matches films to the catalog, plans what changes
@@ -75,6 +78,7 @@ src/
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    swipe-events.js       swipe mode (#swipe): opening it, drags, arrow keys, saving, Undo. It draws itself, outside app.js
     game-events.js        "Guess the movie": typing, picking, guessing, sharing, the midnight clock
     game-save.js          "Guess the movie": your guesses and streak, kept in this browser only
     starter.js            the optional taste starter
@@ -83,6 +87,7 @@ src/
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
+                          swipe.js: swipe mode's screen (not a tab: it covers the page), and its banner on Home
                           game.js: "Guess the movie" (#game, not a tab), and its card on Home
                           home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
@@ -93,6 +98,7 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
+  swipe.test.js           swipe mode: the deck, the drag math, and the real page driven by the keyboard
   daily-game.test.js      "Guess the movie": the date math and rules, a whole game played in the real page, the privacy wording
   tonight.test.js         "Pick for tonight": the math, and the button in the real page
   letterboxd.test.js      Import from Letterboxd: the file reader, matching, the plan, the zip opener, and the real page
