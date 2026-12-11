@@ -86,5 +86,5 @@ export function groupReason(reason, nameOf) {
     return `${reason.count} of you marked this`;
   }
   if (reason.type === "theirs") return reason.mine ? "On your Marked list" : `On ${nameOf(reason.who)}'s Marked list`;
-  return reason.stars >= 0.5 ? `Everyone's guess is ${reason.stars} stars or more` : "The fairest pick left";
+  return reason.stars >= 0.5 ? `Nobody's guess is under ${reason.stars}★` : "The fairest pick left";
 }

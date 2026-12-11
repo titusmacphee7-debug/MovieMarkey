@@ -55,7 +55,7 @@ test("group pick: the reasons read well for two people, a whole group, and your 
   assert.equal(groupReason({ type: "marked", count: 2, of: 2 }, String), "You both marked this");
   assert.equal(groupReason({ type: "marked", count: 4, of: 4 }, String), "All 4 of you marked this");
   assert.equal(groupReason({ type: "theirs", who: "me", mine: true }, String), "On your Marked list");
-  assert.equal(groupReason({ type: "floor", stars: 3.5 }, String), "Everyone's guess is 3.5 stars or more");
+  assert.equal(groupReason({ type: "floor", stars: 3.5 }, String), "Nobody's guess is under 3.5★");
 });
 
 test("group pick: no friends picked or nothing left means nothing to show, and Not interested is never picked", () => {

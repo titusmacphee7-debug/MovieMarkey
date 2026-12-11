@@ -1009,6 +1009,18 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   .night .btns .btn{flex:1 1 auto}
 }
 
+/* "Pick for the group" on the Friends tab (ui/group-pick.js) */
+.gp{margin-top:8px}
+.gp-who{margin:10px 0 4px}
+.gp-chip{gap:8px;padding-left:6px}
+.gp-chip .av{width:24px;height:24px;font-size:12px}
+.gp-chip:disabled{opacity:.45;cursor:not-allowed}
+.gp-me{padding-left:14px;cursor:default}
+.gp-h{margin:16px 0 0;font-size:15px;color:var(--muted);font-weight:600}
+.gp-card{width:150px}
+.gp-why{margin:8px 0 2px;font-size:13px;font-weight:600;color:var(--ink);line-height:1.3}
+.gp-each{margin:0;font-size:12px;line-height:1.35}
+
 /* The movie page (the sheet that opens over any tab). Only rules for things inside .sheet
    live here, so nothing in this file can change another screen. */
 .sheet:focus{outline:0}
@@ -14086,10 +14098,10 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var ageOf = (m) => m.rating && m.rating !== "NR" ? [m.rating] : [];
   function mixScorer(mixAff) {
     const rated2 = [...mixAff].map(([key, value]) => ({ genres: key.split("|"), value }));
-    const memo = /* @__PURE__ */ new Map();
+    const memo2 = /* @__PURE__ */ new Map();
     return (genres) => {
       const key = mixKey(genres);
-      if (memo.has(key)) return memo.get(key);
+      if (memo2.has(key)) return memo2.get(key);
       let best = 0;
       for (const r of rated2) {
         const shared = r.genres.filter((g) => genres.includes(g)).length;
@@ -14097,7 +14109,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         const v = (shared / (r.genres.length + genres.length - shared)) ** 2 * r.value;
         if (Math.abs(v) > Math.abs(best)) best = v;
       }
-      memo.set(key, best);
+      memo2.set(key, best);
       return best;
     };
   }
@@ -14116,7 +14128,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const shared = match.shared ?? 0;
     return (match.score / 100) ** 2 * (shared / (shared + WEIGHTS.trustAfter));
   }
-  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
+  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {}, pool: pool2 = null }) {
     const byId = new Map(movies.map((m) => [m.id, m]));
     const mine2 = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
     const myAvg = baseline(mine2.map((x) => x.rating));
@@ -14144,6 +14156,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
     const sentBy = /* @__PURE__ */ new Map();
     for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
     const candidates = movies.filter((m) => {
+      if (pool2) return pool2.has(m.id);
       const s2 = myEntries?.[m.id]?.s;
       if (from === "want") return s2 === "want";
       return s2 !== "watched" && s2 !== "want" && !hidden?.[m.id];
@@ -16992,11 +17005,11 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
       fresh: all.filter((p) => !p.started).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name))
     };
   }
-  function seriesTotals({ all = [], going = [], done = [] }) {
+  function seriesTotals({ all = [], going = [], done: done2 = [] }) {
     return {
       series: all.length,
       going: going.length,
-      done: done.length,
+      done: done2.length,
       seen: all.reduce((s2, p) => s2 + p.seen, 0),
       movies: all.reduce((s2, p) => s2 + p.total, 0)
     };
@@ -17220,7 +17233,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
   var looks = /* @__PURE__ */ new Map();
   var loading = /* @__PURE__ */ new Set();
   var lookOf = (id) => looks.get(id) || null;
-  function loadLook(id, posterPath, done) {
+  function loadLook(id, posterPath, done2) {
     if (looks.has(id) || loading.has(id) || typeof posterPath !== "string" || !/^\/[A-Za-z0-9_-]+\.(jpg|jpeg|png|webp)$/.test(posterPath)) return;
     loading.add(id);
     const img = new Image();
@@ -17237,7 +17250,7 @@ body.lb-on #toast{bottom:auto;top:calc(14px + env(safe-area-inset-top,0px))}
         looks.set(id, null);
       }
       loading.delete(id);
-      done?.();
+      done2?.();
     };
     img.onerror = () => {
       looks.set(id, null);
@@ -20326,10 +20339,10 @@ Reply with JSON only: {"summary": "..."}`;
     </div>
     <p class="sw-tip">Drag the poster, or tap it for the full movie page.</p>`;
     }
-    const done = s2.deck?.length ? Math.min(1, s2.at / s2.deck.length) : 0;
+    const done2 = s2.deck?.length ? Math.min(1, s2.at / s2.deck.length) : 0;
     return `${bg}
     ${header(s2, count3)}
-    <div class="sw-progress" role="progressbar" aria-label="This round" aria-valuemin="0" aria-valuemax="${s2.deck?.length || 0}" aria-valuenow="${Math.min(s2.at, s2.deck?.length || 0)}"><i style="width:${Math.round(done * 100)}%"></i></div>
+    <div class="sw-progress" role="progressbar" aria-label="This round" aria-valuemin="0" aria-valuemax="${s2.deck?.length || 0}" aria-valuenow="${Math.min(s2.at, s2.deck?.length || 0)}"><i style="width:${Math.round(done2 * 100)}%"></i></div>
     ${body}
     <p class="sr" id="sw-live" role="status" aria-live="polite"></p>
     ${left > 0 && t.total ? `<p class="sw-tally" aria-hidden="true">${t.want ? `<span class="m">${t.want} Marked</span>` : ""}${t.watched ? `<span class="w">${t.watched} watched</span>` : ""}${t.hide ? `<span>${t.hide} passed</span>` : ""}</p>` : ""}`;
@@ -21419,15 +21432,15 @@ Reply with JSON only: {"summary": "..."}`;
   // src/ui/views/achievements.js
   var FILTERS2 = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
   function tile(a, { isMe, pinned, earnedAt }) {
-    const done = earnedAt != null || a.done;
-    return `<li class="ach ${a.tier} ${done ? "done" : "locked"}">
+    const done2 = earnedAt != null || a.done;
+    return `<li class="ach ${a.tier} ${done2 ? "done" : "locked"}">
     <span class="ach-medal" aria-hidden="true"></span>
     <span class="ach-b"><strong>${esc(a.name)}</strong>
       <span class="meta">${esc(a.desc)}</span>
-      ${done ? `<span class="meta">${earnedAt ? `Earned ${esc(timeAgo(earnedAt))}` : "Earned"}</span>` : a.value != null ? `<span class="ach-bar" aria-label="${a.value} of ${a.goal}"><span style="width:${Math.round(a.progress * 100)}%"></span></span>
+      ${done2 ? `<span class="meta">${earnedAt ? `Earned ${esc(timeAgo(earnedAt))}` : "Earned"}</span>` : a.value != null ? `<span class="ach-bar" aria-label="${a.value} of ${a.goal}"><span style="width:${Math.round(a.progress * 100)}%"></span></span>
           <span class="meta">${a.value.toLocaleString("en-US")} / ${a.goal.toLocaleString("en-US")}</span>` : ""}
     </span>
-    ${isMe && done ? `<button class="btn xs${pinned ? " on" : ""}" data-action="badge-pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? "Pinned" : "Pin"}</button>` : ""}
+    ${isMe && done2 ? `<button class="btn xs${pinned ? " on" : ""}" data-action="badge-pin" data-id="${esc(a.id)}" aria-pressed="${pinned}">${pinned ? "Pinned" : "Pin"}</button>` : ""}
   </li>`;
   }
   function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
@@ -21928,6 +21941,112 @@ Reply with JSON only: {"summary": "..."}`;
         <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   }
 
+  // src/logic/group-pick.js
+  var GROUP = {
+    worst: 0.6,
+    // how much the lowest guess counts (the rest is the average)
+    oneMarked: 0.25,
+    // a little lift for a movie one of you has already Marked
+    maxFriends: 6
+    // friends you can pick at once (plus you)
+  };
+  function groupPick({ people, movies, hidden = {}, limit = 12 }) {
+    const empty = { marked: [], fresh: [] };
+    if (!people || people.length < 2) return empty;
+    const pool2 = /* @__PURE__ */ new Set();
+    const markedBy = /* @__PURE__ */ new Map();
+    for (const m of movies) {
+      if (hidden?.[m.id]) continue;
+      if (people.some((p) => p.entries?.[m.id]?.s === "watched")) continue;
+      pool2.add(m.id);
+      const who = people.filter((p) => p.entries?.[m.id]?.s === "want").map((p) => p.id);
+      if (who.length) markedBy.set(m.id, who);
+    }
+    if (!pool2.size) return empty;
+    const guesses = people.map((p) => new Map(
+      recommend({ myEntries: p.entries || {}, movies, limit: pool2.size, starter: p.starter || null, hidden: p.hidden || {}, pool: pool2 }).map((r) => [r.movie.id, r.score])
+    ));
+    const scored = [];
+    for (const [i, m] of movies.entries()) {
+      if (!pool2.has(m.id)) continue;
+      const each = people.map((p, k) => ({ id: p.id, score: guesses[k].get(m.id) ?? 0 }));
+      const low = each.reduce((a, b) => b.score < a.score ? b : a);
+      const avg = each.reduce((a, b) => a + b.score, 0) / each.length;
+      const fair = GROUP.worst * low.score + (1 - GROUP.worst) * avg;
+      const marks = markedBy.get(m.id) || [];
+      scored.push({ movie: m, guesses: each, low, fair, markedBy: marks, index: i });
+    }
+    const n2 = people.length;
+    const marked2 = scored.filter((r) => r.markedBy.length >= 2).sort((a, b) => b.markedBy.length - a.markedBy.length || b.fair - a.fair || a.index - b.index).slice(0, limit).map((r) => done(r, { type: "marked", count: r.markedBy.length, of: n2, who: r.markedBy }));
+    const ranked = scored.filter((r) => r.markedBy.length < 2).map((r) => ({ ...r, rank: r.fair + (r.markedBy.length ? GROUP.oneMarked : 0) })).sort((a, b) => b.rank - a.rank || a.index - b.index);
+    const fresh2 = diversify(ranked, limit).map((r) => done(r, r.markedBy.length ? { type: "theirs", who: r.markedBy[0], mine: r.markedBy[0] === people[0].id } : { type: "floor", stars: Math.floor(r.low.score * 2) / 2 }));
+    return { marked: marked2, fresh: fresh2 };
+  }
+  var done = (r, reason) => ({ movie: r.movie, guesses: r.guesses, low: r.low, fair: r.fair, markedBy: r.markedBy, reason });
+  function groupReason(reason, nameOf) {
+    if (reason.type === "marked") {
+      if (reason.count === reason.of) return reason.of === 2 ? "You both marked this" : `All ${reason.of} of you marked this`;
+      return `${reason.count} of you marked this`;
+    }
+    if (reason.type === "theirs") return reason.mine ? "On your Marked list" : `On ${nameOf(reason.who)}'s Marked list`;
+    return reason.stars >= 0.5 ? `Nobody's guess is under ${reason.stars}\u2605` : "The fairest pick left";
+  }
+
+  // src/ui/group-pick.js
+  var SHOWN = 12;
+  var memo = null;
+  function picksFor(ctx2, ids) {
+    const people = [
+      { id: ctx2.state.meId, entries: ctx2.state.me.entries, starter: ctx2.state.me.starter, hidden: ctx2.state.me.hidden },
+      ...ids.map((id) => ctx2.friends.find((f) => f.id === id)).filter(Boolean).map((f) => ({ id: f.id, entries: f.entries }))
+    ];
+    const movies = ctx2.allMovies.filter((m) => !ctx2.isExcluded(m));
+    const refs = [movies.length, ...people.map((p) => p.entries)];
+    if (memo && memo.refs.length === refs.length && memo.refs.every((r, i) => r === refs[i])) return memo.picks;
+    const picks = groupPick({ people, movies, hidden: ctx2.state.me.hidden, limit: SHOWN });
+    memo = { refs, picks };
+    return picks;
+  }
+  function groupSection(ctx2) {
+    if (!ctx2.friends.length) return "";
+    const picked = (ctx2.ui.groupWho || []).filter((id) => ctx2.friends.some((f) => f.id === id));
+    const full = picked.length >= GROUP.maxFriends;
+    const chips2 = ctx2.friends.map((f) => {
+      const on2 = picked.includes(f.id);
+      return `<button class="chip gp-chip${on2 ? " on" : ""}" data-group-who="${esc(f.id)}" aria-pressed="${on2}"${!on2 && full ? " disabled" : ""}>${avatar(ctx2.profileOf(f.id))}<span>${esc(ctx2.nameOf(f.id))}</span></button>`;
+    }).join("");
+    const head = `<div class="sec-h sub-h"><h3 class="h3" id="group-pick">Pick for the group</h3>
+    ${picked.length ? `<button class="link" data-group-who="">Start over</button>` : ""}</div>
+    <p class="sub">Tap who's watching. Markey finds movies none of you have seen that suit everyone, so nobody gets stuck with one they'd hate.</p>
+    <div class="fchips gp-who" role="group" aria-label="Who's watching"><span class="chip on gp-chip gp-me">You</span>${chips2}</div>`;
+    if (!picked.length) return `<div class="gp">${head}</div>`;
+    const { marked: marked2, fresh: fresh2 } = picksFor(ctx2, picked);
+    const name = (id) => id === ctx2.state.meId ? "You" : ctx2.nameOf(id);
+    const card2 = (r) => {
+      const night = nightQuick(ctx2, r.movie);
+      return `<div class="card gp-card">${poster(r.movie)}${night ? `<span class="qa">${night}</span>` : ""}
+    <p class="gp-why">${esc(groupReason(r.reason, name))}</p>
+    <p class="meta gp-each">${r.guesses.map((g) => `${esc(name(g.id))} ${g.score.toFixed(1)}\u2605`).join(" \xB7 ")}</p></div>`;
+    };
+    return `<div class="gp">${head}
+    ${marked2.length ? `<h4 class="gp-h">Marked by more than one of you</h4><div class="row gp-row">${marked2.map(card2).join("")}</div>` : ""}
+    ${fresh2.length ? `<h4 class="gp-h">None of you have seen these</h4><div class="row gp-row">${fresh2.map(card2).join("")}</div>` : `<p class="sub">Between you, you've seen everything Markey knows. Impressive.</p>`}
+    <p class="meta">Stars are Markey's guess for each of you, worked out from your own ratings. The lowest guess counts most.</p>
+  </div>`;
+  }
+  function bindGroupPick({ ui: ui3, render: render2 }) {
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest?.("[data-group-who]");
+      if (!t) return;
+      const id = t.dataset.groupWho;
+      const now = ui3.groupWho || [];
+      if (!id) ui3.groupWho = [];
+      else if (now.includes(id)) ui3.groupWho = now.filter((x) => x !== id);
+      else if (now.length < GROUP.maxFriends) ui3.groupWho = [...now, id];
+      render2();
+    });
+  }
+
   // src/ui/views/friends.js
   var FEED_FIRST = 6;
   var FIRST_PEOPLE = 6;
@@ -21951,6 +22070,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${invitedCard(ctx2)}
     ${requests(ctx2)}
     ${nightsSection(ctx2)}
+    ${groupSection(ctx2)}
     ${none ? invite(ctx2) : ""}
     ${activity(ctx2)}
     ${none ? "" : yourFriends(ctx2)}
@@ -23052,11 +23172,11 @@ Reply with JSON only: {"summary": "..."}`;
     const filter = FILTERS3[ui3.seriesFilter] ? ui3.seriesFilter : "all";
     const pick = (key) => filter === "all" || filter === key ? findSeries(data[key], q2) : [];
     const going = pick("going");
-    const done = pick("done");
+    const done2 = pick("done");
     const freshAll = pick("fresh");
     const shown2 = q2 ? freshAll.length : Math.max(FRESH_PAGE, ui3.seriesShown || 0);
     const fresh2 = freshAll.slice(0, shown2);
-    const none = !going.length && !done.length && !freshAll.length;
+    const none = !going.length && !done2.length && !freshAll.length;
     const counts = { all: t.series, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
     const lead = t.going || t.done ? `You've watched <b>${t.seen}</b> of the ${t.movies.toLocaleString("en-US")} movies in them${t.done ? `, and finished <b>${t.done}</b> of the series` : ""}.` : `Watch a movie from any of these and its series shows up under \u201CKeep going\u201D, with a bar that fills as you go.`;
     return `<section class="sr-head">
@@ -23072,10 +23192,10 @@ Reply with JSON only: {"summary": "..."}`;
   ${none ? `<section class="sec sr-none">${markeySays(q2 ? `No series matches \u201C${esc(q2)}\u201D. I only know series that have two or more movies here.` : "Nothing in this list yet.", "think", 56)}
     ${q2 || filter !== "all" ? `<div class="btns"><button class="btn" data-series="clear">Show every series</button></div>` : ""}</section>` : ""}
   ${group("sr-going", "Keep going", "Series you've started. The one you watched from last comes first.", going)}
-  ${group("sr-done", "Finished", "Every movie watched. Nice work.", done)}
+  ${group("sr-done", "Finished", "Every movie watched. Nice work.", done2)}
   ${group(
       "sr-fresh",
-      going.length || done.length ? "Start a series" : "Every series",
+      going.length || done2.length ? "Start a series" : "Every series",
       "The best-known ones come first.",
       fresh2,
       freshAll.length > fresh2.length ? `<div class="btns sr-more"><button class="btn" id="sr-more" data-series="more">Show ${Math.min(FRESH_PAGE, freshAll.length - fresh2.length)} more</button><span class="meta">Showing ${fresh2.length} of ${freshAll.length}</span></div>` : ""
@@ -23643,20 +23763,20 @@ Reply with JSON only: {"summary": "..."}`;
         return;
       }
       if (overMe()) return;
-      const done = () => {
+      const done2 = () => {
         ev.preventDefault();
         ev.stopPropagation();
       };
       if (key === "Tab") {
         const to = nextStop(tabStops(root), document.activeElement, ev.shiftKey);
         if (to) {
-          done();
+          done2();
           to.focus();
         }
         return;
       }
       if (key === "Escape") {
-        done();
+        done2();
         if (st.rating) {
           st.rating = null;
           draw2({ force: true, focus: '[data-sw="up"]' });
@@ -23665,24 +23785,24 @@ Reply with JSON only: {"summary": "..."}`;
       }
       if (isTyping(ev.target)) return;
       if (/^[0-9]$/.test(key)) {
-        done();
+        done2();
         if (st.rating && !ev.repeat && key >= "1" && key <= "5") rate(Number(key));
         return;
       }
       if (ev.repeat) {
-        if (ARROWS[key]) done();
+        if (ARROWS[key]) done2();
         return;
       }
       if (ARROWS[key]) {
-        done();
+        done2();
         decide(ARROWS[key]);
       } else if (key === "z" || key === "u" || key === "Backspace") {
-        done();
+        done2();
         undo();
       } else if (key === "i" || key === "Enter" && !ev.target.closest?.("button, a, select")) {
         const p = topEl()?.querySelector(".poster");
         if (p && !st.rating) {
-          done();
+          done2();
           p.click();
         }
       }
@@ -24161,8 +24281,8 @@ Reply with JSON only: {"summary": "..."}`;
     const parts = [];
     let size = 0;
     for (; ; ) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      const { done: done2, value } = await reader.read();
+      if (done2) break;
       size += value.length;
       if (size > limit) {
         reader.cancel().catch(() => {
@@ -24361,13 +24481,13 @@ Reply with JSON only: {"summary": "..."}`;
     ${lb.error ? `<p class="lb-err" role="alert">${ICONS.alert}<span>${esc(lb.error)}</span></p>` : ""}`, foot);
   }
   function savingView(lb) {
-    const { done, total } = lb.progress;
+    const { done: done2, total } = lb.progress;
     return shell(lb, `
     <div class="lb-center" role="status">
       ${markey("think", 88)}
       <h2 id="lb-title">${lb.undoing ? "Putting things back\u2026" : "Saving your movies\u2026"}</h2>
-      <p class="sub" id="lb-prog-t">${total ? `Review ${n(Math.min(done + 1, total))} of ${n(total)}` : "One moment."}</p>
-      <div class="lb-bar big"><i id="lb-prog" style="width:${total ? Math.round(done / total * 100) : 100}%"></i></div>
+      <p class="sub" id="lb-prog-t">${total ? `Review ${n(Math.min(done2 + 1, total))} of ${n(total)}` : "One moment."}</p>
+      <div class="lb-bar big"><i id="lb-prog" style="width:${total ? Math.round(done2 / total * 100) : 100}%"></i></div>
       <p class="meta">Keep this page open until it finishes.</p>
     </div>`);
   }
@@ -24583,11 +24703,11 @@ Reply with JSON only: {"summary": "..."}`;
       draw2();
       let saved = [];
       if (plan.addReviews.length) {
-        const out = await store2.importReviews(plan.addReviews, (done, total) => {
+        const out = await store2.importReviews(plan.addReviews, (done2, total) => {
           const bar3 = root?.querySelector("#lb-prog");
           const label = root?.querySelector("#lb-prog-t");
-          if (bar3) bar3.style.width = `${Math.round(done / total * 100)}%`;
-          if (label) label.textContent = `Review ${n(Math.min(done + 1, total))} of ${n(total)}`;
+          if (bar3) bar3.style.width = `${Math.round(done2 / total * 100)}%`;
+          if (label) label.textContent = `Review ${n(Math.min(done2 + 1, total))} of ${n(total)}`;
         });
         saved = out.saved;
       }
@@ -25058,6 +25178,8 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: the movie night whose "Cancel it?" question is showing
     nightDrafts: {},
     // Friends: half-typed chat lines, by night
+    groupWho: [],
+    // Friends: who's picked in "Pick for the group" (ui/group-pick.js)
     inviteHidden: false,
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
@@ -25329,6 +25451,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindHome({ store, ui: ui2, render, toast });
   bindRecentSearches({ ui: ui2, render });
   bindNights({ store, ui: ui2, render, toast, getCtx });
+  bindGroupPick({ ui: ui2, render });
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });

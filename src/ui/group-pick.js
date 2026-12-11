@@ -47,7 +47,7 @@ export function groupSection(ctx) {
     const night = nightQuick(ctx, r.movie);
     return `<div class="card gp-card">${poster(r.movie)}${night ? `<span class="qa">${night}</span>` : ""}
     <p class="gp-why">${esc(groupReason(r.reason, name))}</p>
-    <p class="meta gp-each">${r.guesses.map((g) => `${esc(name(g.id))} ${(Math.round(g.score * 2) / 2).toFixed(1)}★`).join(" · ")}</p></div>`;
+    <p class="meta gp-each">${r.guesses.map((g) => `${esc(name(g.id))} ${g.score.toFixed(1)}★`).join(" · ")}</p></div>`;
   };
   return `<div class="gp">${head}
     ${marked.length ? `<h4 class="gp-h">Marked by more than one of you</h4><div class="row gp-row">${marked.map(card).join("")}</div>` : ""}
