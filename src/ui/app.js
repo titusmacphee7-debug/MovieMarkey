@@ -38,8 +38,12 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { statsView } from "./views/stats.js";
+import { bindStats } from "./stats-events.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
+const NAV_TAB = { stats: "taste" };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -172,7 +176,7 @@ function draw() {
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
   $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
-  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
+  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (NAV_TAB[ui.tab] || ui.tab) ? "page" : "false");
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
@@ -308,6 +312,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindStats({ ui, render });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

@@ -9,6 +9,7 @@ import { recapBlock } from "./recap.js";
 import { GENRES } from "../../data/genres.js";
 import { lengthText, dateText } from "../../logic/library.js";
 import { nextMilestone, yearCompare, records, blindSpots } from "../../logic/taste-extras.js";
+import { STATS_MIN } from "../../logic/stats.js";
 
 export const ACCENT_COLOURS = {
   red: "#e0313f", gold: "#f5b83d", orange: "#ff8a3d", green: "#3ecf7a",
@@ -181,13 +182,15 @@ export function meView(ctx) {
   return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     ${recapBlock(ctx)}
     <div class="sec-h"><h2>Your taste</h2>
-      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
+      <span class="taste-btns"><a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
+      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
     ${progressLine(taste, state.me.entries, now)}
     ${!taste.watchedCount ? `<div class="taste-empty">${markeySays("Your taste page is blank for now. Mark a movie <b>Watched</b>, give it some stars, and this page fills itself in.", "think", 56)}<a class="btn pri" href="#search">Find a movie</a></div>` : ""}
     ${!profile.bio && !profile.tagline && !profile.favs.length ? `<button class="hint-card" data-action="profile-edit">
       <b>Make it yours</b><span>Write a bit about your taste, pick your favourite four and choose what friends see.</span></button>` : ""}
+    ${taste.watchedCount >= STATS_MIN ? `<a class="st-promo" href="#stats"><b>See your stats</b><span>A calendar of your movie days, movies per month, genres over time, top directors and actors, and more.</span><i aria-hidden="true">›</i></a>` : ""}
     ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, evaluated: ctx.achievements, isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
     <div class="panel starter">
