@@ -321,6 +321,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .av.lg{width:64px;height:64px}
 .mcol{display:flex;flex-direction:column;align-items:flex-end;text-align:right;max-width:40%}
 .match{font:800 26px/1 var(--disp);color:var(--gold)}
+.qr-card{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:16px;border-radius:14px;background:var(--surface)}
+.invite .qr-card{padding:4px 0 6px;background:none}
+.qr-card .qr{width:min(220px,100%);height:auto;border-radius:10px;flex:none}
+.qr-card .sub{flex:1 1 180px;margin:0}
 .invite{margin-top:22px;background:var(--surface);border-radius:14px;padding:4px 16px 12px}
 .back{background:none;border:0;color:var(--gold);font-weight:700;padding:8px 0;min-height:44px;cursor:pointer}
 .fhead{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
@@ -15002,6 +15006,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           render2();
         }
       },
+      // Friends: show or hide your friend link as a QR code, under the button you pressed.
+      "friend-qr": (d) => {
+        const at = d.at || "top";
+        const link = friendLinkFor(store2.state.meId, location.href);
+        ui3.friendQr = !link || ui3.friendQr?.at === at ? null : { link, at };
+        render2();
+      },
       "filters-toggle": () => {
         ui3.filtersOpen = !ui3.filtersOpen;
         render2();
@@ -15680,6 +15691,237 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
 
+  // src/logic/qr.js
+  var MAX_VERSION = 9;
+  var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22];
+  var BLOCKS = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5];
+  function rawModules(ver) {
+    let n = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      const a = Math.floor(ver / 7) + 2;
+      n -= (25 * a - 10) * a - 55;
+      if (ver >= 7) n -= 36;
+    }
+    return n;
+  }
+  var dataBytes = (ver) => Math.floor(rawModules(ver) / 8) - ECC_PER_BLOCK[ver] * BLOCKS[ver];
+  function mul(x, y) {
+    let z = 0;
+    for (let i = 7; i >= 0; i--) {
+      z = z << 1 ^ (z >>> 7) * 285;
+      z ^= (y >>> i & 1) * x;
+    }
+    return z;
+  }
+  function divisor(degree) {
+    const out = new Array(degree).fill(0);
+    out[degree - 1] = 1;
+    let root = 1;
+    for (let i = 0; i < degree; i++) {
+      for (let j = 0; j < degree; j++) {
+        out[j] = mul(out[j], root);
+        if (j + 1 < degree) out[j] ^= out[j + 1];
+      }
+      root = mul(root, 2);
+    }
+    return out;
+  }
+  function remainder(data, div) {
+    const out = new Array(div.length).fill(0);
+    for (const b of data) {
+      const factor = b ^ out.shift();
+      out.push(0);
+      div.forEach((c, i) => {
+        out[i] ^= mul(c, factor);
+      });
+    }
+    return out;
+  }
+  function codewords(bytes, ver) {
+    const cap = dataBytes(ver);
+    const bits = [];
+    const push = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push(val >>> i & 1);
+    };
+    push(4, 4);
+    push(bytes.length, 8);
+    for (const b of bytes) push(b, 8);
+    push(0, Math.min(4, cap * 8 - bits.length));
+    while (bits.length % 8) bits.push(0);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8) data.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+    for (let pad = 236; data.length < cap; pad ^= 236 ^ 17) data.push(pad);
+    const nBlocks = BLOCKS[ver], eccLen = ECC_PER_BLOCK[ver];
+    const total = Math.floor(rawModules(ver) / 8);
+    const nShort = nBlocks - total % nBlocks;
+    const shortLen = Math.floor(total / nBlocks);
+    const div = divisor(eccLen);
+    const blocks = [];
+    for (let i = 0, k = 0; i < nBlocks; i++) {
+      const dat = data.slice(k, k + shortLen - eccLen + (i < nShort ? 0 : 1));
+      k += dat.length;
+      const ecc = remainder(dat, div);
+      if (i < nShort) dat.push(0);
+      blocks.push(dat.concat(ecc));
+    }
+    const out = [];
+    for (let i = 0; i < blocks[0].length; i++) {
+      blocks.forEach((block, j) => {
+        if (i !== shortLen - eccLen || j >= nShort) out.push(block[i]);
+      });
+    }
+    return out;
+  }
+  var MASKS = [
+    (x, y) => (x + y) % 2 === 0,
+    (x, y) => y % 2 === 0,
+    (x, y) => x % 3 === 0,
+    (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+    (x, y) => x * y % 2 + x * y % 3 === 0,
+    (x, y) => (x * y % 2 + x * y % 3) % 2 === 0,
+    (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0
+  ];
+  function penalty(m) {
+    const n = m.length;
+    let score = 0;
+    const lines = [];
+    for (let i = 0; i < n; i++) {
+      lines.push(m[i]);
+      lines.push(m.map((row) => row[i]));
+    }
+    for (const line of lines) {
+      let run = 1;
+      for (let i = 1; i <= n; i++) {
+        if (i < n && line[i] === line[i - 1]) run++;
+        else {
+          if (run >= 5) score += run - 2;
+          run = 1;
+        }
+      }
+      const s = line.map((v) => v ? 1 : 0).join("");
+      for (let i = 0; i + 11 <= n; i++) {
+        const part = s.slice(i, i + 11);
+        if (part === "10111010000" || part === "00001011101") score += 40;
+      }
+    }
+    for (let y = 0; y < n - 1; y++) {
+      for (let x = 0; x < n - 1; x++) {
+        const c = m[y][x];
+        if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) score += 3;
+      }
+    }
+    let dark = 0;
+    for (const row of m) for (const v of row) if (v) dark++;
+    score += Math.floor(Math.abs(dark * 20 - n * n * 10) / (n * n)) * 10;
+    return score;
+  }
+  function qrMatrix(text2) {
+    const bytes = [...new TextEncoder().encode(String(text2))];
+    let ver = 1;
+    while (ver <= MAX_VERSION && dataBytes(ver) * 8 < 12 + bytes.length * 8) ver++;
+    if (ver > MAX_VERSION) return null;
+    const n = ver * 4 + 17;
+    const grid = Array.from({ length: n }, () => new Array(n).fill(false));
+    const fixed = Array.from({ length: n }, () => new Array(n).fill(false));
+    const set = (x, y, dark) => {
+      grid[y][x] = !!dark;
+      fixed[y][x] = true;
+    };
+    for (let i2 = 0; i2 < n; i2++) {
+      set(6, i2, i2 % 2 === 0);
+      set(i2, 6, i2 % 2 === 0);
+    }
+    for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) {
+      for (let dy = -4; dy <= 4; dy++) {
+        for (let dx = -4; dx <= 4; dx++) {
+          const x = cx + dx, y = cy + dy, d = Math.max(Math.abs(dx), Math.abs(dy));
+          if (x >= 0 && x < n && y >= 0 && y < n) set(x, y, d !== 2 && d !== 4);
+        }
+      }
+    }
+    if (ver >= 2) {
+      const count2 = Math.floor(ver / 7) + 2;
+      const step2 = Math.floor((ver * 8 + count2 * 3 + 5) / (count2 * 4 - 4)) * 2;
+      const at = [6];
+      for (let p = n - 7; at.length < count2; p -= step2) at.splice(1, 0, p);
+      at.forEach((cx, i2) => at.forEach((cy, j) => {
+        if (i2 === 0 && j === 0 || i2 === 0 && j === count2 - 1 || i2 === count2 - 1 && j === 0) return;
+        for (let dy = -2; dy <= 2; dy++) {
+          for (let dx = -2; dx <= 2; dx++) set(cx + dx, cy + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+        }
+      }));
+    }
+    const format = (mask) => {
+      const data = mask;
+      let rem = data;
+      for (let i2 = 0; i2 < 10; i2++) rem = rem << 1 ^ (rem >>> 9) * 1335;
+      const bits = (data << 10 | rem) ^ 21522;
+      const bit = (i2) => (bits >>> i2 & 1) === 1;
+      for (let i2 = 0; i2 <= 5; i2++) set(8, i2, bit(i2));
+      set(8, 7, bit(6));
+      set(8, 8, bit(7));
+      set(7, 8, bit(8));
+      for (let i2 = 9; i2 < 15; i2++) set(14 - i2, 8, bit(i2));
+      for (let i2 = 0; i2 < 8; i2++) set(n - 1 - i2, 8, bit(i2));
+      for (let i2 = 8; i2 < 15; i2++) set(8, n - 15 + i2, bit(i2));
+      set(8, n - 8, true);
+    };
+    format(0);
+    if (ver >= 7) {
+      let rem = ver;
+      for (let i2 = 0; i2 < 12; i2++) rem = rem << 1 ^ (rem >>> 11) * 7973;
+      const bits = ver << 12 | rem;
+      for (let i2 = 0; i2 < 18; i2++) {
+        const dark = (bits >>> i2 & 1) === 1, a = n - 11 + i2 % 3, b = Math.floor(i2 / 3);
+        set(a, b, dark);
+        set(b, a, dark);
+      }
+    }
+    const words = codewords(bytes, ver);
+    let i = 0;
+    for (let right = n - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < n; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const y = (right + 1 & 2) === 0 ? n - 1 - vert : vert;
+          if (!fixed[y][x] && i < words.length * 8) {
+            grid[y][x] = (words[i >>> 3] >>> 7 - (i & 7) & 1) === 1;
+            i++;
+          }
+        }
+      }
+    }
+    const flip = (mask) => {
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fixed[y][x] && MASKS[mask](x, y)) grid[y][x] = !grid[y][x];
+    };
+    let best = 0, bestScore = Infinity;
+    for (let mask = 0; mask < 8; mask++) {
+      flip(mask);
+      format(mask);
+      const score = penalty(grid);
+      if (score < bestScore) {
+        best = mask;
+        bestScore = score;
+      }
+      flip(mask);
+    }
+    flip(best);
+    format(best);
+    return grid;
+  }
+  function qrSvg(text2, { label = "QR code" } = {}) {
+    const grid = qrMatrix(text2);
+    if (!grid) return "";
+    const quiet3 = 4, size = grid.length + quiet3 * 2;
+    let d = "";
+    grid.forEach((row, y) => row.forEach((dark, x) => {
+      if (dark) d += `M${x + quiet3} ${y + quiet3}h1v1h-1z`;
+    }));
+    return `<svg class="qr" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="${label}" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+
   // src/ui/views/achievements.js
   var FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
   function tile(a, { isMe, pinned, earnedAt }) {
@@ -16077,7 +16319,8 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sec">
     <div class="sec-h"><h2>Friends</h2>
       <span class="sec-tools"><span class="count">${ctx2.friends.length}</span>
-      ${web ? `<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+      ${web ? `${qrButton(ctx2, "top", "btn sm")}<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+    ${qrCard(ctx2, "top")}
     ${ctx2.ui.friendLink ? `<input class="field" readonly value="${esc(ctx2.ui.friendLink)}" aria-label="Your friend link">` : ""}
     ${invitedCard(ctx2)}
     ${requests(ctx2)}
@@ -16138,7 +16381,9 @@ Reply with JSON only: {"summary": "..."}`;
       return `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Send someone your friend link (Messages, Snapchat, anywhere). When they open it and sign in, your name is waiting at the top of their Friends tab with one <b>Add</b> button. Accept their request and you're friends.</p>
-      <button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+      <span class="btns"><button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
+      ${qrButton(ctx2, "invite", "btn")}</span>
+      ${qrCard(ctx2, "invite")}
     </div>`;
     }
     return `<div class="invite">
@@ -16146,6 +16391,17 @@ Reply with JSON only: {"summary": "..."}`;
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, they show up under <b>Add friends</b>.</p>
       <p class="sub">Editors can also change the page itself, so only invite people you trust.</p>
     </div>`;
+  }
+  var qrOpen = (ctx2, at) => ctx2.ui.friendQr?.at === at;
+  function qrButton(ctx2, at, cls) {
+    return `<button class="${cls}" data-action="friend-qr" data-at="${at}" aria-expanded="${qrOpen(ctx2, at)}">${qrOpen(ctx2, at) ? "Hide QR code" : "Show QR code"}</button>`;
+  }
+  function qrCard(ctx2, at) {
+    if (!qrOpen(ctx2, at)) return "";
+    const svg = qrSvg(ctx2.ui.friendQr.link, { label: "QR code of your friend link" });
+    if (!svg) return "";
+    return `<div class="qr-card">${svg}
+    <p class="sub"><b>Scan to add me.</b> Your friend points their phone camera at this and taps the link that pops up. It opens your friend link.</p></div>`;
   }
   function personRow(ctx2, id, buttons, note) {
     const p = ctx2.profileOf(id);
@@ -16654,6 +16910,8 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: the find-people box
     peopleAll: false,
     // Friends: show everyone, not just the first few
+    friendQr: null,
+    // Friends: your friend link as a QR code, { link, at } while it's open
     inviteHidden: false,
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",

@@ -244,6 +244,13 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       try { await navigator.clipboard.writeText(link); toast("Friend link copied"); }
       catch { ui.friendLink = link; render(); }
     },
+    // Friends: show or hide your friend link as a QR code, under the button you pressed.
+    "friend-qr": (d) => {
+      const at = d.at || "top";
+      const link = friendLinkFor(store.state.meId, location.href);
+      ui.friendQr = !link || ui.friendQr?.at === at ? null : { link, at };
+      render();
+    },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
     // Search: the "All" genre chip, "More genres" and "Show more"
