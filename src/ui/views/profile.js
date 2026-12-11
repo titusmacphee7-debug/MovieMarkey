@@ -11,6 +11,9 @@ import { lengthText, dateText } from "../../logic/library.js";
 import { nextMilestone, yearCompare, records, blindSpots } from "../../logic/taste-extras.js";
 import { STATS_MIN } from "../../logic/stats.js";
 
+// The Share card button's icon (the page is views/share-card.js).
+const SHARE_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>`;
+
 export const ACCENT_COLOURS = {
   red: "#e0313f", gold: "#f5b83d", orange: "#ff8a3d", green: "#3ecf7a",
   teal: "#2bc4c4", blue: "#4f8cff", purple: "#9b6bff", pink: "#ff5fa2",
@@ -183,6 +186,7 @@ export function meView(ctx) {
     ${recapBlock(ctx)}
     <div class="sec-h"><h2>Your taste</h2>
       <span class="taste-btns"><a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
+      ${taste.watchedCount >= STATS_MIN ? `<a class="btn sm" href="#share" title="A picture of your taste to save or send">${SHARE_ICON}<span>Share card</span></a>` : ""}
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}

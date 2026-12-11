@@ -253,7 +253,7 @@ export function statsView(ctx) {
   const unit = ui.stats?.unit === "hours" ? "hours" : "count";
   const all = statsFor(ctx, null, now);
   const head = `<a class="st-back" href="#taste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Taste</a>
-    <div class="sec-h"><h2>Your stats</h2></div>`;
+    <div class="sec-h"><h2>Your stats</h2>${all.count >= STATS_MIN ? `<a class="btn sm" href="#share" title="A picture of your taste to save or send">Share card</a>` : ""}</div>`;
 
   if (all.count < STATS_MIN) {
     const left = STATS_MIN - all.count;

@@ -40,10 +40,14 @@ import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
+import { shareCardView } from "./views/share-card.js";
+import { bindShareCard } from "./share-card-events.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
 const NAV_TAB = { stats: "taste" };
+VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
+NAV_TAB.share = "taste";
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -313,6 +317,7 @@ bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
 bindStats({ ui, render });
+bindShareCard({ ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

@@ -21,6 +21,7 @@ src/
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
     stats.css             the Stats page only (charts, the calendar)
+    share-card.css        the Share card page only (the preview, the switches)
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -38,6 +39,7 @@ src/
     recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
     stats.js              the Stats page's numbers: months, the calendar, genres over time, streaks, headlines (math only, saves nothing)
+    share-card.js         what goes on the share card: the switches, and only the parts that are on (math only, saves nothing)
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
@@ -71,6 +73,8 @@ src/
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
                           stats.js: the Stats page (#stats, opened from Taste): your watching as charts; its taps are ui/stats-events.js
+                          share-card.js: the Share card page (#share, opened from Taste and Stats): a picture of your taste to save or send;
+                          painted by ui/share-card-draw.js, taps and saving in ui/share-card-events.js
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
                           home.js: the big pick at the top (the hero), then rows of posters
@@ -96,6 +100,7 @@ tests/
   billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
   stats.test.js           the Stats page: the math, and every chart on the real page
+  share-card.test.js      the share card: a switched-off part is nowhere in the picture, every shape fits, the real page
   recap.test.js           Your year at the movies: the math, and the card on the real page
   taste-extras.test.js    the Taste extras, and the shortcuts from Taste into the Library
   library.test.js         the Library tab: Home-style cards, 48 at a time, sorting

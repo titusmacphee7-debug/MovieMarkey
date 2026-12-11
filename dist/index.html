@@ -1243,6 +1243,71 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
 .st-tip{position:fixed;z-index:60;max-width:min(300px,calc(100vw - 16px));padding:7px 11px;border-radius:9px;background:#0d0508;border:1px solid #5a3a48;color:var(--ink);font-size:13px;line-height:1.35;box-shadow:0 6px 20px #000a;pointer-events:none}
 .st-tip[hidden]{display:none}
 @media (forced-colors:active){.st-colbar i,.st-track i,.st-day,.st-split i,.st-stack b{forced-color-adjust:none}}
+
+/* The Share card page (#share): ui/views/share-card.js draws it, ui/share-card-draw.js
+   paints the picture. Everything here starts with .sc- so it can't change another tab.
+
+   The picture is a canvas with its real size in pixels (1080 x 1920 for a story). CSS only
+   shrinks how big it LOOKS on the page; the saved file keeps every pixel.
+
+   If you do this: set the canvas's width and height here to make it fit the page
+   Then this happens: nothing changes in the saved file, but if you set them as HTML
+   attributes instead the picture is wiped and saved blurry at the small size. */
+#view[data-tab=share]{max-width:1240px}
+.sc-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:14px;align-items:start}
+.sc-stage{display:flex;justify-content:center;align-items:center;padding:clamp(12px,3vw,28px);border-radius:18px;border:1px solid var(--line);
+  background:repeating-linear-gradient(-28deg,#ffffff06 0 8px,transparent 8px 22px),radial-gradient(120% 90% at 50% 0,#3a1220,var(--surface) 70%)}
+.sc-canvas{display:block;width:auto;height:auto;max-width:100%;border-radius:clamp(8px,1.6vw,16px);box-shadow:0 18px 50px #000a,0 0 0 1px #ffffff1a;background:#140a10}
+.sc-story .sc-canvas{max-height:min(74vh,760px)}
+.sc-square .sc-canvas{max-height:min(70vh,620px)}
+.sc-wide .sc-canvas{max-height:min(60vh,520px)}
+.sc-none{max-width:440px;padding:24px 0}
+
+.sc-side{display:grid;gap:18px}
+.sc-group h3{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.sc-group .meta{margin:6px 0 0}
+.sc-group .seg{margin-top:0}
+.sc-years{padding:0;flex-wrap:wrap}
+.sc-years .chip{flex:none}
+.sc-name{width:100%;min-height:46px;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);font-size:16px}
+.sc-name:focus-visible{border-color:var(--gold)}
+
+/* The switches: one row each, the whole row is the tap target. */
+.sc-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.sc-part{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s}
+.sc-part:hover{border-color:#6b4254}
+.sc-part input{position:absolute;opacity:0;width:1px;height:1px}
+.sc-box{flex:none;width:44px;height:26px;border-radius:13px;background:#4a2f3c;position:relative;transition:background .15s}
+.sc-box::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fbeee4;transition:transform .15s}
+.sc-part input:checked+.sc-box{background:var(--red)}
+.sc-part input:checked+.sc-box::after{transform:translateX(18px)}
+.sc-part input:focus-visible+.sc-box{outline:3px solid var(--gold);outline-offset:2px}
+.sc-part:has(input:checked){border-color:#7a3344;background:linear-gradient(135deg,#34131f,var(--surface))}
+.sc-part-t{display:grid;line-height:1.25}
+.sc-part-t b{font-weight:700}
+.sc-part-t i{font-style:normal;font-size:13px;color:var(--muted)}
+
+.sc-dots{display:flex;flex-wrap:wrap;gap:10px}
+.sc-dot{width:40px;height:40px;border-radius:50%;border:3px solid var(--bg);background:var(--c);box-shadow:0 0 0 1px var(--line);cursor:pointer;transition:transform .12s}
+.sc-dot:hover{transform:scale(1.08)}
+.sc-dot.on{box-shadow:0 0 0 3px var(--gold)}
+
+.sc-actions{display:flex;flex-wrap:wrap;gap:10px;padding-top:4px}
+.sc-actions .btn{flex:1 1 150px;justify-content:center;min-height:50px}
+.sc-actions .btn[disabled]{opacity:.5;cursor:not-allowed}
+
+/* Laptops: the picture stays in view on the left while you flip switches on the right. */
+@media (min-width:900px){
+  .sc-wrap{grid-template-columns:minmax(0,1.1fr) minmax(340px,.9fr);gap:32px}
+  .sc-stage{position:sticky;top:96px}
+  .sc-parts{grid-template-columns:1fr 1fr}
+}
+/* Phones: Save and Share stay within thumb reach, above the tab bar. */
+@media (max-width:759px){
+  .sc-actions{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:5;margin:0 -8px;padding:10px 8px;border-radius:14px;background:#1a0d14f2;backdrop-filter:blur(8px);border:1px solid var(--line)}
+  .sc-story .sc-canvas{max-height:62vh}
+}
+@media (forced-colors:active){.sc-box,.sc-dot{border:1px solid ButtonText}}
 </style>
 </head>
 <body>
@@ -13518,17 +13583,17 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
       const fame4 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
-      let num4 = 0;
+      let num5 = 0;
       let den = 0;
       let fan = null;
       for (const f of friendData) {
         const r = f.ratings.get(movie.id);
         if (r == null) continue;
-        num4 += f.weight * (r - f.avg);
+        num5 += f.weight * (r - f.avg);
         den += f.weight;
         if (r >= 4 && (!fan || f.weight * r > fan.weight * fan.rating)) fan = { who: f.id, rating: r, weight: f.weight };
       }
-      const social = den ? num4 / (den + 0.25) : 0;
+      const social = den ? num5 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
       const rank = myAvg + content + fame4 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
       return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
@@ -17443,11 +17508,11 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       ev.preventDefault();
       const form = ev.target;
       if (form.dataset.form === "add-manual") {
-        const num4 = (id) => $2(id).value === "" ? null : Number($2(id).value);
+        const num5 = (id) => $2(id).value === "" ? null : Number($2(id).value);
         const draft = {
           title: $2("#add-title").value,
-          year: num4("#add-year"),
-          runtime: num4("#add-runtime"),
+          year: num5("#add-year"),
+          runtime: num5("#add-runtime"),
           genres: ui3.add.genres,
           director: $2("#add-director").value,
           cast: [0, 1, 2].map((i) => $2(`#add-cast-${i}`).value.trim()).filter(Boolean)
@@ -18950,23 +19015,24 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function statsHighlights(s) {
     const out = [];
-    const plural5 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
-    if (s.genres[0]) out.push({ key: "genre", label: "Most watched genre", value: s.genres[0].name, note: `${plural5(s.genres[0].count, "movie")}, ${Math.round(s.genres[0].share * 100)}% of your watching` });
-    if (s.busiestMonth && s.busiestMonth.count >= 2) out.push({ key: "month", label: "Biggest month", value: s.busiestMonth.name, note: `${plural5(s.busiestMonth.count, "movie")} logged` });
+    const plural6 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+    if (s.genres[0]) out.push({ key: "genre", label: "Most watched genre", value: s.genres[0].name, note: `${plural6(s.genres[0].count, "movie")}, ${Math.round(s.genres[0].share * 100)}% of your watching` });
+    if (s.busiestMonth && s.busiestMonth.count >= 2) out.push({ key: "month", label: "Biggest month", value: s.busiestMonth.name, note: `${plural6(s.busiestMonth.count, "movie")} logged` });
     const d = s.directors[0];
-    if (d && d.count >= 2) out.push({ key: "director", label: "Most watched director", value: d.name, note: `${plural5(d.count, "movie")}${d.avg != null ? `, ${d.avg.toFixed(1)}\u2605 average` : ""}` });
+    if (d && d.count >= 2) out.push({ key: "director", label: "Most watched director", value: d.name, note: `${plural6(d.count, "movie")}${d.avg != null ? `, ${d.avg.toFixed(1)}\u2605 average` : ""}` });
     const a = s.actors[0];
-    if (a && a.count >= 2) out.push({ key: "actor", label: "Most watched actor", value: a.name, note: `${plural5(a.count, "movie")}${a.avg != null ? `, ${a.avg.toFixed(1)}\u2605 average` : ""}` });
+    if (a && a.count >= 2) out.push({ key: "actor", label: "Most watched actor", value: a.name, note: `${plural6(a.count, "movie")}${a.avg != null ? `, ${a.avg.toFixed(1)}\u2605 average` : ""}` });
     const day = [...s.weekdays].sort((x, y) => y.count - x.count)[0];
     if (day && day.count >= 2 && s.datedCount >= 5) out.push({ key: "weekday", label: "Movie day", value: `${day.name}s`, note: `${Math.round(day.count / s.datedCount * 100)}% of your movies are logged on a ${day.name}` });
     if (s.streak.best >= 2) out.push({ key: "streak", label: "Longest streak", value: `${s.streak.best} weeks`, note: s.streak.current >= 2 ? `${s.streak.current} weeks in a row right now` : "in a row with a movie logged" });
-    if (s.busiestDay) out.push({ key: "day", label: "Biggest day", value: dayLabel(s.busiestDay.date), note: `${plural5(s.busiestDay.count, "movie")} logged in one day` });
+    if (s.busiestDay) out.push({ key: "day", label: "Biggest day", value: dayLabel(s.busiestDay.date), note: `${plural6(s.busiestDay.count, "movie")} logged in one day` });
     if (s.ratings.kindest && s.ratings.toughest) out.push({ key: "kind", label: "Kindest to", value: s.ratings.kindest.name, note: `${s.ratings.kindest.avg.toFixed(1)}\u2605 average. Toughest on ${s.ratings.toughest.name} (${s.ratings.toughest.avg.toFixed(1)}\u2605)` });
     if (s.movieAge != null && s.datedCount >= 5) out.push({ key: "age", label: "Typical movie age", value: s.movieAge === 0 ? "Brand new" : `${s.movieAge} year${s.movieAge === 1 ? "" : "s"} old`, note: "when you get around to it" });
     return out;
   }
 
   // src/ui/views/profile.js
+  var SHARE_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>`;
   var ACCENT_COLOURS = {
     red: "#e0313f",
     gold: "#f5b83d",
@@ -19122,6 +19188,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${recapBlock(ctx2)}
     <div class="sec-h"><h2>Your taste</h2>
       <span class="taste-btns"><a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
+      ${taste.watchedCount >= STATS_MIN ? `<a class="btn sm" href="#share" title="A picture of your taste to save or send">${SHARE_ICON}<span>Share card</span></a>` : ""}
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
@@ -20171,7 +20238,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/chrome.js
-  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", stats: "Stats" };
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", stats: "Stats", share: "Share card" };
   function pageTitle(ui3, { waiting: waiting2 = 0, friend = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
     const base = TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
@@ -20522,7 +20589,7 @@ Reply with JSON only: {"summary": "..."}`;
     const unit = ui3.stats?.unit === "hours" ? "hours" : "count";
     const all = statsFor(ctx2, null, now);
     const head = `<a class="st-back" href="#taste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Taste</a>
-    <div class="sec-h"><h2>Your stats</h2></div>`;
+    <div class="sec-h"><h2>Your stats</h2>${all.count >= STATS_MIN ? `<a class="btn sm" href="#share" title="A picture of your taste to save or send">Share card</a>` : ""}</div>`;
     if (all.count < STATS_MIN) {
       const left = STATS_MIN - all.count;
       return `<section class="sec stats-page">${head}
@@ -20643,10 +20710,955 @@ Reply with JSON only: {"summary": "..."}`;
     window.addEventListener("hashchange", hideTip);
   }
 
+  // src/logic/share-card.js
+  var CARD_SHAPES = {
+    story: { key: "story", label: "Story", note: "Tall, for stories", w: 1080, h: 1920 },
+    square: { key: "square", label: "Square", note: "For posts and chats", w: 1080, h: 1080 },
+    wide: { key: "wide", label: "Wide", note: "For X and Discord", w: 1200, h: 630 }
+  };
+  var CARD_PARTS = [
+    { key: "numbers", label: "Big numbers", note: "Movies and hours watched", hide: "stats" },
+    { key: "ratings", label: "My ratings", note: "Average, stars under posters, critic style", hide: "ratings" },
+    { key: "posters", label: "Four posters", note: "Your favourite four, or the top of a year", hide: "favourites" },
+    { key: "genres", label: "Top genres", note: "Your most watched genres", hide: "genres" },
+    { key: "director", label: "Top director", note: "The director you watch most", hide: "directors" },
+    { key: "actor", label: "Top actor", note: "The actor you watch most", hide: "actors" },
+    { key: "habits", label: "Habits", note: "Biggest month, longest streak, movie day", quiet: true }
+  ];
+  function defaultParts(hidden = []) {
+    const off = new Set(hidden);
+    return Object.fromEntries(CARD_PARTS.map((p) => [p.key, !p.quiet && !off.has(p.hide)]));
+  }
+  var NAME_MAX = 20;
+  function cleanName(text2) {
+    return String(text2 ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, NAME_MAX).trim();
+  }
+  function ownerWord(name) {
+    const n = cleanName(name);
+    return n ? `${n}'s`.toUpperCase() : "MY";
+  }
+  var num4 = (n) => Number(n).toLocaleString("en-US");
+  var plural5 = (n, word) => `${num4(n)} ${word}${n === 1 ? "" : "s"}`;
+  function pickPosters(entries, byId, { profile, year, ratings }) {
+    const inYear = (at) => year == null || at >= new Date(year, 0, 1).getTime() && at < new Date(year + 1, 0, 1).getTime();
+    const item = (id) => {
+      const m = byId.get(id);
+      const e = entries?.[id];
+      if (!m) return null;
+      return { id, title: m.title, year: m.year || null, genres: (m.genres || []).slice(0, 2), stars: ratings && e?.s === "watched" && typeof e.r === "number" ? e.r : null };
+    };
+    if (year == null) {
+      const favs = (profile?.favs || []).map(item).filter(Boolean).slice(0, 4);
+      if (favs.length) return { label: favs.length === 4 ? "Favourite four" : "Favourites", items: favs };
+    }
+    const watched = Object.entries(entries || {}).filter(([id, e]) => e?.s === "watched" && byId.has(id) && inYear(e.at > 0 ? e.at : 0)).map(([id, e]) => ({ id, r: typeof e.r === "number" ? e.r : null, at: e.at > 0 ? e.at : 0 }));
+    if (ratings) {
+      const rated2 = watched.filter((x) => x.r != null).sort((a, b) => b.r - a.r || b.at - a.at || a.id.localeCompare(b.id)).slice(0, 4);
+      if (rated2.length) return { label: year != null ? `Top of ${year}` : "Highest rated", items: rated2.map((x) => item(x.id)) };
+    }
+    const latest = watched.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id)).slice(0, 4);
+    return latest.length ? { label: "Lately watched", items: latest.map((x) => item(x.id)) } : null;
+  }
+  function buildShareCard({ entries, byId, profile = {}, name = "", year = null, parts = defaultParts(), styleLabel = "", now = Date.now() } = {}) {
+    const s = computeStats(entries, byId, { now, year });
+    const on2 = (key) => Boolean(parts?.[key]);
+    const card2 = {
+      enough: s.count >= STATS_MIN,
+      count: s.count,
+      year,
+      owner: ownerWord(name),
+      title: year != null ? `${year} at the movies` : "Taste in movies",
+      style: "",
+      numbers: [],
+      posters: null,
+      genres: [],
+      tiles: [],
+      site: "moviemarkey.com"
+    };
+    if (!card2.enough) return card2;
+    const ratings = on2("ratings");
+    if (on2("numbers")) {
+      card2.numbers.push({ value: num4(s.count), label: s.count === 1 ? "movie" : "movies" });
+      card2.numbers.push({ value: num4(s.hours), label: s.hours === 1 ? "hour" : "hours" });
+    }
+    if (ratings && s.avg != null) card2.numbers.push({ value: s.avg.toFixed(1), label: "average", star: true });
+    if (ratings && year == null && styleLabel && styleLabel !== "Just getting started") card2.style = styleLabel;
+    if (on2("posters")) card2.posters = pickPosters(entries, byId, { profile, year, ratings });
+    if (on2("genres")) {
+      card2.genres = s.genres.slice().sort((a, b) => b.share - a.share || b.count - a.count || a.name.localeCompare(b.name)).slice(0, 5).map((g) => ({ name: g.name, share: g.share, percent: `${Math.round(g.share * 100)}%` }));
+    }
+    const heads = new Map(statsHighlights(s).map((h) => [h.key, h]));
+    const SHORT = { director: "Top director", actor: "Top actor" };
+    const tile2 = (key, note) => {
+      const h = heads.get(key);
+      if (h) card2.tiles.push({ key, label: SHORT[key] || h.label, value: h.value, note: note ?? h.note });
+    };
+    const who = (p) => `${plural5(p.count, "movie")}${ratings && p.avg != null ? ` \xB7 ${p.avg.toFixed(1)}\u2605` : ""}`;
+    if (on2("director") && heads.has("director")) tile2("director", who(s.directors[0]));
+    if (on2("actor") && heads.has("actor")) tile2("actor", who(s.actors[0]));
+    if (on2("habits")) {
+      tile2("month");
+      tile2("streak", "in a row with a movie");
+      tile2("weekday", "when most movies get logged");
+    }
+    if (ratings && s.ratings.kindest) tile2("kind", `${s.ratings.kindest.avg.toFixed(1)}\u2605 average`);
+    return card2;
+  }
+  function cardWords(card2) {
+    if (!card2?.enough) return [];
+    return [
+      card2.owner,
+      card2.title,
+      card2.style,
+      ...card2.numbers.flatMap((n) => [n.value, n.label]),
+      ...card2.posters ? [card2.posters.label, ...card2.posters.items.map((p) => p.title)] : [],
+      ...card2.genres.flatMap((g) => [g.name, g.percent]),
+      ...card2.tiles.flatMap((t) => [t.label, t.value, t.note]),
+      card2.site
+    ].filter(Boolean);
+  }
+  function cardFileName(card2, shape) {
+    return `moviemarkey-${card2?.year ?? "taste"}-${CARD_SHAPES[shape] ? shape : "story"}.png`;
+  }
+
+  // src/ui/views/share-card.js
+  function cardState(ui3, profile = {}) {
+    ui3.shareCard || (ui3.shareCard = { shape: "story", year: null, name: "", parts: null, accent: null });
+    const st = ui3.shareCard;
+    st.parts || (st.parts = defaultParts(profile.hide || []));
+    if (!CARD_SHAPES[st.shape]) st.shape = "story";
+    if (!ACCENT_COLOURS[st.accent]) st.accent = ACCENT_COLOURS[profile.accent] ? profile.accent : "red";
+    return st;
+  }
+  function cardFor(ctx2, now = Date.now()) {
+    const st = cardState(ctx2.ui, ctx2.state.me.profile);
+    const years = statsYears(ctx2.state.me.entries);
+    const year = years.includes(st.year) ? st.year : null;
+    const card2 = buildShareCard({
+      entries: ctx2.state.me.entries,
+      byId: ctx2.byId,
+      profile: ctx2.state.me.profile,
+      name: st.name,
+      year,
+      parts: st.parts,
+      styleLabel: ctx2.taste?.style?.label || "",
+      now
+    });
+    return { st, years, year, card: card2, shape: CARD_SHAPES[st.shape], accent: ACCENT_COLOURS[st.accent] };
+  }
+  var canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
+  var canCopy = () => typeof navigator !== "undefined" && Boolean(navigator.clipboard?.write) && typeof ClipboardItem === "function";
+  var ICON = {
+    save: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>`,
+    share: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>`,
+    copy: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>`
+  };
+  function shareCardView(ctx2) {
+    const all = buildShareCard({ entries: ctx2.state.me.entries, byId: ctx2.byId, parts: {} });
+    const head = `<a class="st-back" href="#taste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Taste</a>
+    <div class="sec-h"><h2>Share card</h2><a class="btn sm" href="#stats">${ICONS.me}<span>Stats</span></a></div>`;
+    if (!all.enough) {
+      const left = STATS_MIN - all.count;
+      return `<section class="sec share-page">${head}
+      <div class="taste-empty">${markeySays(`A card needs something to show off. Mark <b>${left} more movie${left === 1 ? "" : "s"}</b> as Watched and I'll make you one.`, "think", 56)}
+      <a class="btn pri" href="#search">Find a movie</a></div></section>`;
+    }
+    const { st, years, year, card: card2, shape } = cardFor(ctx2);
+    const seg = Object.values(CARD_SHAPES).map((s) => `<button data-sc-shape="${s.key}" aria-selected="${st.shape === s.key}" aria-pressed="${st.shape === s.key}" title="${esc(s.note)}">${s.label}</button>`).join("");
+    const chip = (value, text2) => {
+      const on2 = value === "all" ? year == null : year === value;
+      return `<button class="chip${on2 ? " on" : ""}" data-sc-year="${value}" aria-pressed="${on2}">${text2}</button>`;
+    };
+    const switches = CARD_PARTS.map((p) => `<label class="sc-part"><input type="checkbox" data-sc-part="${p.key}"${st.parts[p.key] ? " checked" : ""}>
+      <span class="sc-box" aria-hidden="true"></span><span class="sc-part-t"><b>${p.label}</b><i>${p.note}</i></span></label>`).join("");
+    const swatches = Object.entries(ACCENT_COLOURS).map(([key, colour]) => `<button class="sc-dot${st.accent === key ? " on" : ""}" data-sc-accent="${key}" style="--c:${colour}" aria-pressed="${st.accent === key}" aria-label="${key} glow" title="${key}"></button>`).join("");
+    const words = cardWords(card2);
+    const stage = card2.enough ? `<canvas id="sc-canvas" class="sc-canvas" width="${shape.w}" height="${shape.h}" role="img" aria-label="${esc(`Your share card. It says: ${words.join(", ")}.`)}"></canvas>` : `<div class="sc-none">${markeySays(`Only <b>${card2.count}</b> movie${card2.count === 1 ? "" : "s"} logged in ${esc(card2.year)}. A card needs ${STATS_MIN}, so pick another time.`, "think", 52)}</div>`;
+    return `<section class="sec share-page">${head}
+    <p class="sub">A picture of your taste, ready for a story, a post or a group chat. It's made right here on your device: nothing is uploaded or saved, and it only goes anywhere when you save or send it yourself.</p>
+    <div class="sc-wrap">
+      <div class="sc-stage sc-${st.shape}" id="sc-stage">${stage}</div>
+      <div class="sc-side">
+        <div class="sc-group"><h3>Shape</h3>
+          <div class="seg small" role="group" aria-label="The picture's shape">${seg}</div>
+          <p class="meta">${esc(shape.note)} \xB7 ${shape.w} \xD7 ${shape.h}</p></div>
+        ${years.length ? `<div class="sc-group"><h3>Time</h3>
+          <div class="chips sc-years" role="group" aria-label="Which time the card covers">${chip("all", "All time")}${years.map((y) => chip(y, String(y))).join("")}</div></div>` : ""}
+        <div class="sc-group"><h3><label for="sc-name">Name on the card</label></h3>
+          <input id="sc-name" class="sc-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" placeholder="Leave empty for &quot;My&quot;" value="${esc(st.name)}">
+          <p class="meta">Only what you type here is printed. Your account name and photo are never on the card.</p></div>
+        <div class="sc-group"><h3>What's on it</h3>
+          <div class="sc-parts">${switches}</div>
+          <p class="meta">Off means it's not in the picture at all. Sections you hid on your Taste page start off.</p></div>
+        <div class="sc-group"><h3>Glow</h3><div class="sc-dots" role="group" aria-label="The card's glow colour">${swatches}</div></div>
+        <div class="sc-actions">
+          ${canShare() ? `<button class="btn pri" data-sc-do="share"${card2.enough ? "" : " disabled"}>${ICON.share}<span>Share</span></button>` : ""}
+          <button class="btn${canShare() ? "" : " pri"}" data-sc-do="save"${card2.enough ? "" : " disabled"}>${ICON.save}<span>Save picture</span></button>
+          ${canCopy() ? `<button class="btn" data-sc-do="copy"${card2.enough ? "" : " disabled"}>${ICON.copy}<span>Copy</span></button>` : ""}
+        </div>
+      </div>
+    </div>
+  </section>`;
+  }
+
+  // src/ui/share-card-draw.js
+  var DISP = '"Big Shoulders Display", Impact, "Arial Narrow", sans-serif';
+  var BODY = '"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
+  var INK = "#fbeee4";
+  var MUTED = "#d6bcc6";
+  var GOLD = "#ffd23f";
+  var RED = "#e8343e";
+  var RED_D = "#b01e35";
+  var CARD_FONTS = [`900 80px ${DISP}`, `800 80px ${DISP}`, `700 30px ${BODY}`, `500 30px ${BODY}`];
+  var SPEC = {
+    story: { head: 250, foot: 190, pad: 72, vpad: 44, brand: 58, brandY: 176, genres: 5, tiles: 4, tileCols: 2 },
+    square: { head: 118, foot: 78, pad: 64, vpad: 34, brand: 50, brandY: 56, genres: 3, tiles: 2, tileCols: 2 },
+    wide: { head: 74, foot: 50, pad: 48, vpad: 26, brand: 34, brandY: 34, genres: 3, tiles: 2, tileCols: 2 }
+  };
+  var setFont = (g, weight, size, family) => {
+    g.font = `${weight} ${Math.max(1, Math.round(size * 10) / 10)}px ${family}`;
+  };
+  var widthOf = (g, text2) => g.measureText(text2).width;
+  function hexToRgb(hex) {
+    const h = /^#?([0-9a-f]{6})$/i.exec(hex || "")?.[1] || "e0313f";
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  }
+  var alpha = (hex, a) => {
+    const [r, gr, b] = hexToRgb(hex);
+    return `rgba(${r},${gr},${b},${a})`;
+  };
+  var darken = (hex, by) => {
+    const [r, gr, b] = hexToRgb(hex).map((c) => Math.round(c * (1 - by)));
+    return `rgb(${r},${gr},${b})`;
+  };
+  function roundRect(g, x, y, w, h, r) {
+    const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+    g.beginPath();
+    g.moveTo(x + rad, y);
+    g.arcTo(x + w, y, x + w, y + h, rad);
+    g.arcTo(x + w, y + h, x, y + h, rad);
+    g.arcTo(x, y + h, x, y, rad);
+    g.arcTo(x, y, x + w, y, rad);
+    g.closePath();
+  }
+  function fitSize(g, text2, weight, family, maxW, max, min) {
+    setFont(g, weight, max, family);
+    const w = widthOf(g, text2);
+    return w <= maxW ? max : Math.max(min, Math.floor(max * maxW / w));
+  }
+  function clip(g, text2, maxW) {
+    if (widthOf(g, text2) <= maxW) return text2;
+    let t = text2;
+    while (t.length > 1 && widthOf(g, `${t}\u2026`) > maxW) t = t.slice(0, -1);
+    return `${t.trimEnd()}\u2026`;
+  }
+  function wrap(g, text2, maxW, maxLines) {
+    const lines = [];
+    let line = "";
+    for (const word of String(text2).split(/\s+/).filter(Boolean)) {
+      const next = line ? `${line} ${word}` : word;
+      if (!line || widthOf(g, next) <= maxW) line = next;
+      else {
+        lines.push(line);
+        line = word;
+      }
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) {
+      lines[maxLines - 1] = `${lines[maxLines - 1]} ${lines.slice(maxLines).join(" ")}`;
+      lines.length = maxLines;
+    }
+    return lines.map((l) => clip(g, l, maxW));
+  }
+  function spacedWidth(g, text2, gap) {
+    return [...text2].reduce((n, ch) => n + widthOf(g, ch) + gap, -gap);
+  }
+  function spaced(g, text2, x, y, gap, align = "left") {
+    const total = spacedWidth(g, text2, gap);
+    let at = align === "right" ? x - total : align === "center" ? x - total / 2 : x;
+    g.textAlign = "left";
+    for (const ch of text2) {
+      g.fillText(ch, at, y);
+      at += widthOf(g, ch) + gap;
+    }
+    return total;
+  }
+  function hash2(s) {
+    let h = 2166136261;
+    for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    return h >>> 0;
+  }
+  function paintMarkey(g, x, y, height) {
+    if (typeof Path2D !== "function") return;
+    const k = height / 100;
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.lineCap = "round";
+    g.strokeStyle = RED_D;
+    g.lineWidth = 5;
+    g.stroke(new Path2D("M10 66q-8 2-8-6"));
+    g.stroke(new Path2D("M70 66q8 2 8-8"));
+    g.fillStyle = RED;
+    g.fill(new Path2D("M18 4h44a8 8 0 0 1 8 8v80L40 74 10 92V12a8 8 0 0 1 8-8z"));
+    g.fillStyle = RED_D;
+    g.fill(new Path2D("M52 4h10a8 8 0 0 1 8 8v80L52 81z"));
+    g.fillStyle = GOLD;
+    roundRect(g, 22, 4, 36, 9, 2);
+    g.fill();
+    g.fillStyle = "rgba(255,122,136,.7)";
+    for (const cx of [25, 55]) {
+      g.beginPath();
+      g.arc(cx, 47, 4, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#1b0b10";
+    for (const cx of [31, 49]) {
+      g.beginPath();
+      g.arc(cx, 38, 4.2, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "#fff";
+    for (const cx of [32.5, 50.5]) {
+      g.beginPath();
+      g.arc(cx, 36.5, 1.4, 0, Math.PI * 2);
+      g.fill();
+    }
+    const mouth = new Path2D("M33 48q7 7 14 0");
+    g.fillStyle = "#7a1020";
+    g.fill(mouth);
+    g.strokeStyle = "#1b0b10";
+    g.lineWidth = 2.6;
+    g.stroke(mouth);
+    g.restore();
+  }
+  function paintPoster(g, p, x, y, w, h, image) {
+    const r = w * 0.06;
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.55)";
+    g.shadowBlur = w * 0.12;
+    g.shadowOffsetY = w * 0.04;
+    g.fillStyle = "#1f1119";
+    roundRect(g, x, y, w, h, r);
+    g.fill();
+    g.restore();
+    g.save();
+    roundRect(g, x, y, w, h, r);
+    g.clip();
+    if (image) {
+      const iw = image.naturalWidth || image.width || 2;
+      const ih = image.naturalHeight || image.height || 3;
+      const scale = Math.max(w / iw, h / ih);
+      const sw = w / scale;
+      const sh = h / scale;
+      g.drawImage(image, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, h);
+    } else {
+      const a = genreColour(p.genres?.[0]);
+      const b = genreColour(p.genres?.[1] || p.genres?.[0]);
+      const hsh = hash2(p.id);
+      const px = x + w * (0.2 + hsh % 60 / 100);
+      const py = y + h * (0.15 + (hsh >> 5) % 50 / 100);
+      let fill2 = g.createLinearGradient(x, y, x + w * 0.4, y + h);
+      fill2.addColorStop(0.1, a);
+      fill2.addColorStop(1, darken(b, 0.45));
+      g.fillStyle = fill2;
+      g.fillRect(x, y, w, h);
+      if (hsh % 3 === 0) {
+        g.strokeStyle = "rgba(255,255,255,.18)";
+        g.lineWidth = w * 0.06;
+        g.beginPath();
+        g.arc(px, py, w * 0.32, 0, Math.PI * 2);
+        g.stroke();
+      } else if (hsh % 3 === 1) {
+        g.strokeStyle = "rgba(255,255,255,.07)";
+        g.lineWidth = w * 0.045;
+        for (let i = -h; i < w + h; i += w * 0.13) {
+          g.beginPath();
+          g.moveTo(x + i, y + h);
+          g.lineTo(x + i + h * 0.53, y);
+          g.stroke();
+        }
+      } else {
+        fill2 = g.createRadialGradient(px, py, 0, px, py, w * 0.6);
+        fill2.addColorStop(0, "rgba(255,243,200,.66)");
+        fill2.addColorStop(0.5, "rgba(255,243,200,.13)");
+        fill2.addColorStop(1, "rgba(255,243,200,0)");
+        g.fillStyle = fill2;
+        g.fillRect(x, y, w, h);
+      }
+      fill2 = g.createLinearGradient(0, y + h * 0.35, 0, y + h);
+      fill2.addColorStop(0, "rgba(0,0,0,0)");
+      fill2.addColorStop(1, "rgba(0,0,0,.6)");
+      g.fillStyle = fill2;
+      g.fillRect(x, y, w, h);
+      const title = String(p.title || "").toUpperCase();
+      const size = w * (title.length > 34 ? 0.1 : title.length > 16 ? 0.125 : 0.155);
+      const pad2 = w * 0.08;
+      setFont(g, 800, size, DISP);
+      const lines = wrap(g, title, w - pad2 * 2, 5);
+      const yearSize = w * 0.085;
+      let ty = y + h - pad2 - (p.year ? yearSize * 1.35 : 0) - (lines.length - 1) * size * 0.96;
+      g.fillStyle = "#fff";
+      g.textAlign = "left";
+      g.textBaseline = "alphabetic";
+      for (const line of lines) {
+        g.fillText(line, x + pad2, ty);
+        ty += size * 0.96;
+      }
+      if (p.year) {
+        setFont(g, 500, yearSize, BODY);
+        g.fillStyle = "rgba(255,255,255,.85)";
+        g.fillText(String(p.year), x + pad2, y + h - pad2);
+      }
+    }
+    g.restore();
+    g.strokeStyle = "rgba(255,255,255,.14)";
+    g.lineWidth = Math.max(1, w * 8e-3);
+    roundRect(g, x, y, w, h, r);
+    g.stroke();
+  }
+  var starText2 = (r) => "\u2605".repeat(Math.floor(r)) + (r % 1 ? "\xBD" : "");
+  function headingH(s) {
+    return 28 * s + 20 * s;
+  }
+  function paintHeading(g, text2, x, y, s, accent) {
+    const size = 26 * s;
+    g.fillStyle = accent;
+    roundRect(g, x, y + size * 0.08, 7 * s, size * 0.86, 3 * s);
+    g.fill();
+    setFont(g, 700, size, BODY);
+    g.fillStyle = MUTED;
+    g.textBaseline = "alphabetic";
+    spaced(g, text2.toUpperCase(), x + 20 * s, y + size * 0.84, 3.2 * s);
+  }
+  function titleBlock(g, card2, w, s, accent) {
+    const eyebrow = 34 * s;
+    const title = card2.title.toUpperCase();
+    const max = 150 * s;
+    const min = 92 * s;
+    setFont(g, 900, max, DISP);
+    let lines = [title];
+    let size = fitSize(g, title, 900, DISP, w, max, 1);
+    if (size < min) {
+      const words = title.split(" ");
+      let best = null;
+      for (let i = 1; i < words.length; i += 1) {
+        const pair = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+        const longest = Math.max(...pair.map((l) => l.length));
+        if (!best || longest < best.longest) best = { pair, longest };
+      }
+      if (best) {
+        lines = best.pair;
+        size = Math.min(...lines.map((l) => fitSize(g, l, 900, DISP, w, max, 1)));
+      }
+    }
+    const lineH = size * 0.9;
+    const pill = card2.style ? 30 * s : 0;
+    const pillH = pill ? pill * 1.9 + 22 * s : 0;
+    const top = eyebrow * 1.42;
+    const h = top + lines.length * lineH + size * 0.04 + pillH;
+    return {
+      h,
+      draw(x, y) {
+        setFont(g, 700, eyebrow, BODY);
+        g.fillStyle = accent;
+        g.textBaseline = "alphabetic";
+        spaced(g, card2.owner, x, y + eyebrow * 0.82, 5 * s);
+        g.fillStyle = INK;
+        g.textAlign = "left";
+        setFont(g, 900, size, DISP);
+        let ty = y + top + size * 0.78;
+        for (const line of lines) {
+          g.fillText(line, x, ty);
+          ty += lineH;
+        }
+        if (pill) {
+          const py = y + h - pill * 1.9;
+          setFont(g, 700, pill * 0.8, BODY);
+          const text2 = card2.style.toUpperCase();
+          const tw = spacedWidth(g, text2, 2.4 * s);
+          roundRect(g, x, py, tw + pill * 1.6, pill * 1.9, pill);
+          g.fillStyle = alpha(accent, 0.16);
+          g.fill();
+          g.strokeStyle = alpha(accent, 0.9);
+          g.lineWidth = 2 * s;
+          g.stroke();
+          g.fillStyle = INK;
+          spaced(g, text2, x + pill * 0.8, py + pill * 1.24, 2.4 * s);
+        }
+      }
+    };
+  }
+  function numbersBlock(g, card2, w, s) {
+    const n = card2.numbers.length;
+    if (!n) return null;
+    const gap = 36 * s;
+    const colW = (w - gap * (n - 1)) / n;
+    const big = Math.min(132 * s, ...card2.numbers.map((c) => fitSize(g, `${c.value}${c.star ? "\u2605" : ""}`, 900, DISP, colW * (c.star ? 0.86 : 0.98), 132 * s, 1)));
+    const label = 27 * s;
+    const h = big * 0.8 + 16 * s + label;
+    return {
+      h,
+      draw(x, y) {
+        card2.numbers.forEach((c, i) => {
+          const cx = x + i * (colW + gap);
+          if (i) {
+            g.fillStyle = "rgba(255,255,255,.14)";
+            g.fillRect(cx - gap / 2 - s, y + 6 * s, 2 * s, h - 12 * s);
+          }
+          setFont(g, 900, big, DISP);
+          g.fillStyle = GOLD;
+          g.textAlign = "left";
+          g.textBaseline = "alphabetic";
+          g.fillText(c.value, cx, y + big * 0.78);
+          if (c.star) {
+            const vw = widthOf(g, c.value);
+            setFont(g, 700, big * 0.46, BODY);
+            g.fillText("\u2605", cx + vw + big * 0.06, y + big * 0.74);
+          }
+          setFont(g, 700, label, BODY);
+          g.fillStyle = MUTED;
+          spaced(g, c.label.toUpperCase(), cx, y + h - label * 0.12, 3 * s);
+        });
+      }
+    };
+  }
+  function postersBlock(g, card2, w, s, accent, images) {
+    const items = card2.posters?.items || [];
+    if (!items.length) return null;
+    const gap = 24 * s;
+    const pw = Math.min((w - gap * 3) / 4, 232 * s);
+    const ph = pw * 1.5;
+    const stars = items.some((p) => p.stars != null);
+    const starSize = Math.min(30 * s, pw * 0.15);
+    const h = headingH(s) + ph + (stars ? starSize * 1.55 : 0);
+    return {
+      h,
+      draw(x, y) {
+        paintHeading(g, card2.posters.label, x, y, s, accent);
+        const step2 = items.length === 4 ? (w - pw) / 3 : pw + gap;
+        items.forEach((p, i) => {
+          const px = x + i * step2;
+          const py = y + headingH(s);
+          paintPoster(g, p, px, py, pw, ph, images.get(p.id) || null);
+          if (p.stars != null) {
+            setFont(g, 700, starSize, BODY);
+            g.fillStyle = GOLD;
+            g.textAlign = "center";
+            g.textBaseline = "alphabetic";
+            g.fillText(starText2(p.stars), px + pw / 2, py + ph + starSize * 1.25);
+          }
+        });
+        g.textAlign = "left";
+      }
+    };
+  }
+  function genresBlock(g, card2, w, s, accent, maxRows) {
+    const rows = card2.genres.slice(0, maxRows);
+    if (!rows.length) return null;
+    const rowH = 58 * s;
+    const size = 32 * s;
+    const h = headingH(s) + rows.length * rowH - (rowH - size * 1.1);
+    return {
+      h,
+      draw(x, y) {
+        paintHeading(g, rows.length === 1 ? "Top genre" : "Top genres", x, y, s, accent);
+        setFont(g, 700, size, BODY);
+        const nameW = Math.min(w * 0.36, Math.max(...rows.map((r) => widthOf(g, r.name)))) + 24 * s;
+        const pctW = widthOf(g, "100%") + 8 * s;
+        const trackX = x + nameW;
+        const trackW = Math.max(10, w - nameW - pctW);
+        const most = Math.max(...rows.map((r) => r.share), 1e-4);
+        rows.forEach((r, i) => {
+          const base = y + headingH(s) + i * rowH + size * 0.84;
+          setFont(g, 700, size, BODY);
+          g.fillStyle = INK;
+          g.textAlign = "left";
+          g.textBaseline = "alphabetic";
+          g.fillText(clip(g, r.name, nameW - 16 * s), x, base);
+          const barH = 20 * s;
+          const by = base - size * 0.36 - barH / 2;
+          g.fillStyle = "rgba(255,255,255,.08)";
+          roundRect(g, trackX, by, trackW, barH, barH / 2);
+          g.fill();
+          g.fillStyle = genreColour(r.name);
+          roundRect(g, trackX, by, Math.max(barH, trackW * (r.share / most)), barH, barH / 2);
+          g.fill();
+          g.fillStyle = MUTED;
+          g.textAlign = "right";
+          setFont(g, 700, size * 0.9, BODY);
+          g.fillText(r.percent, x + w, base);
+        });
+        g.textAlign = "left";
+      }
+    };
+  }
+  function tilesBlock(g, card2, w, s, cols, max) {
+    const tiles2 = card2.tiles.slice(0, max);
+    if (!tiles2.length) return null;
+    const perRow = Math.min(cols, tiles2.length);
+    const gap = 20 * s;
+    const colW = (w - gap * (perRow - 1)) / perRow;
+    const th = 150 * s;
+    const rows = Math.ceil(tiles2.length / perRow);
+    return {
+      h: rows * th + (rows - 1) * gap,
+      draw(x, y) {
+        tiles2.forEach((t, i) => {
+          const alone = perRow > 1 && i === tiles2.length - 1 && i % perRow === 0;
+          const tw = alone ? w : colW;
+          const tx = x + i % perRow * (tw + gap);
+          const ty = y + Math.floor(i / perRow) * (th + gap);
+          const pad2 = 24 * s;
+          roundRect(g, tx, ty, tw, th, 20 * s);
+          g.fillStyle = "rgba(255,255,255,.055)";
+          g.fill();
+          g.strokeStyle = "rgba(255,255,255,.13)";
+          g.lineWidth = 2 * s;
+          g.stroke();
+          g.textAlign = "left";
+          g.textBaseline = "alphabetic";
+          setFont(g, 700, 21 * s, BODY);
+          g.fillStyle = MUTED;
+          spaced(g, clip(g, t.label.toUpperCase(), (tw - pad2 * 2) * 0.8), tx + pad2, ty + pad2 + 18 * s, 2.4 * s);
+          const size = fitSize(g, t.value.toUpperCase(), 800, DISP, tw - pad2 * 2, 56 * s, 34 * s);
+          setFont(g, 800, size, DISP);
+          g.fillStyle = INK;
+          g.fillText(clip(g, t.value.toUpperCase(), tw - pad2 * 2), tx + pad2, ty + pad2 + 18 * s + 16 * s + 56 * s * 0.76);
+          setFont(g, 500, 23 * s, BODY);
+          g.fillStyle = MUTED;
+          g.fillText(clip(g, t.note || "", tw - pad2 * 2), tx + pad2, ty + th - pad2 + 2 * s);
+        });
+      }
+    };
+  }
+  function stack(blocks, s, { minGap = 30, maxGap = 84 } = {}) {
+    const list2 = blocks.filter(Boolean);
+    if (!list2.length) return null;
+    const inner = list2.reduce((n, b) => n + b.h, 0);
+    const h = inner + (list2.length - 1) * minGap * s;
+    return {
+      h,
+      draw(x, y, H = h) {
+        const gap = list2.length > 1 ? Math.min(maxGap * s, Math.max(minGap * s, (H - inner) / (list2.length - 1))) : 0;
+        let at = y + Math.max(0, (H - inner - gap * (list2.length - 1)) / 2);
+        for (const b of list2) {
+          b.draw(x, at, b.h);
+          at += b.h + gap;
+        }
+      }
+    };
+  }
+  function columns2(w, s, makers, gapPx = 44) {
+    const live = makers.filter(([make]) => make(100));
+    if (!live.length) return null;
+    const gap = gapPx * s;
+    const total = live.reduce((n, [, share]) => n + share, 0);
+    const room = w - gap * (live.length - 1);
+    const cols = live.map(([make, share]) => {
+      const cw = room * (share / total);
+      return { cw, block: make(cw) };
+    });
+    const h = Math.max(...cols.map((c) => c.block.h));
+    return {
+      h,
+      draw(x, y, H = h) {
+        let at = x;
+        for (const c of cols) {
+          c.block.draw(at, y, H);
+          at += c.cw + gap;
+        }
+      }
+    };
+  }
+  function layout(g, card2, shape, w, s, accent, images) {
+    const spec = SPEC[shape];
+    const title = (cw) => titleBlock(g, card2, cw, s, accent);
+    const numbers = (cw) => numbersBlock(g, card2, cw, s);
+    const posters = (cw) => postersBlock(g, card2, cw, s, accent, images);
+    const genres = (cw) => genresBlock(g, card2, cw, s, accent, spec.genres);
+    const tiles2 = (cw, cols = spec.tileCols) => tilesBlock(g, card2, cw, s, cols, spec.tiles);
+    if (shape === "wide") {
+      return columns2(w, s, [
+        [(cw) => stack([title(cw), numbers(cw), genres(cw)], s, { maxGap: 60 }), 1],
+        [(cw) => stack([posters(cw), tiles2(cw)], s, { maxGap: 60 }), 1.12]
+      ], 56);
+    }
+    if (shape === "square") {
+      return stack([title(w), numbers(w), columns2(w, s, [[posters, 1.45], [genres, 1]]), tiles2(w)], s);
+    }
+    return stack([title(w), numbers(w), posters(w), genres(w), tiles2(w)], s);
+  }
+  function paintFrame(g, card2, shape, W, H, accent) {
+    const spec = SPEC[shape];
+    let fill2 = g.createLinearGradient(0, 0, 0, H);
+    fill2.addColorStop(0, "#1d0d16");
+    fill2.addColorStop(1, "#0c0508");
+    g.fillStyle = fill2;
+    g.fillRect(0, 0, W, H);
+    const big = Math.max(W, H);
+    fill2 = g.createRadialGradient(W * 0.92, spec.head + H * 0.1, 0, W * 0.92, spec.head + H * 0.1, big * 0.62);
+    fill2.addColorStop(0, alpha(accent, 0.4));
+    fill2.addColorStop(0.55, alpha(accent, 0.09));
+    fill2.addColorStop(1, alpha(accent, 0));
+    g.fillStyle = fill2;
+    g.fillRect(0, 0, W, H);
+    fill2 = g.createRadialGradient(W * 0.02, H * 0.96, 0, W * 0.02, H * 0.96, big * 0.55);
+    fill2.addColorStop(0, "rgba(176,30,53,.42)");
+    fill2.addColorStop(1, "rgba(176,30,53,0)");
+    g.fillStyle = fill2;
+    g.fillRect(0, 0, W, H);
+    const bulbs = Math.round(spec.brand * 0.36);
+    fill2 = g.createLinearGradient(0, 0, 0, spec.head - bulbs);
+    fill2.addColorStop(0, RED);
+    fill2.addColorStop(1, RED_D);
+    g.fillStyle = fill2;
+    g.fillRect(0, 0, W, spec.head - bulbs);
+    g.fillStyle = "#7d1224";
+    g.fillRect(0, spec.head - bulbs, W, bulbs);
+    const step2 = bulbs * 1.8;
+    const count2 = Math.floor(W / step2);
+    const start = (W - (count2 - 1) * step2) / 2;
+    for (let i = 0; i < count2; i += 1) {
+      const bx = start + i * step2;
+      const by = spec.head - bulbs / 2;
+      g.fillStyle = "rgba(255,210,63,.33)";
+      g.beginPath();
+      g.arc(bx, by, bulbs * 0.4, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = "#ffe7a3";
+      g.beginPath();
+      g.arc(bx, by, bulbs * 0.26, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = "rgba(0,0,0,.4)";
+    g.fillRect(0, spec.head, W, Math.max(2, bulbs * 0.14));
+    const mh = spec.brand * 1.5;
+    paintMarkey(g, spec.pad, spec.brandY - mh * 0.52, mh);
+    setFont(g, 900, spec.brand * 1.16, DISP);
+    g.save();
+    g.shadowColor = "rgba(255,210,63,.4)";
+    g.shadowBlur = spec.brand * 0.4;
+    g.fillStyle = "#fff7e6";
+    g.textAlign = "left";
+    g.textBaseline = "alphabetic";
+    g.fillText("MovieMarkey", spec.pad + mh * 0.8 + spec.brand * 0.26, spec.brandY + spec.brand * 0.4);
+    g.restore();
+    setFont(g, 700, spec.brand * 0.44, BODY);
+    g.fillStyle = "#ffe3e6";
+    g.textBaseline = "alphabetic";
+    spaced(g, card2.year != null ? String(card2.year) : "ALL TIME", W - spec.pad, spec.brandY + spec.brand * 0.17, spec.brand * 0.07, "right");
+    const fy = H - spec.foot;
+    g.fillStyle = "rgba(255,255,255,.12)";
+    g.fillRect(spec.pad, fy, W - spec.pad * 2, 2);
+    const site = Math.min(40, spec.foot * 0.34);
+    setFont(g, 700, site, BODY);
+    g.fillStyle = GOLD;
+    g.textBaseline = "alphabetic";
+    const sy = fy + Math.min(spec.foot * 0.5, site * 1.9) + site * 0.36;
+    spaced(g, card2.site.toUpperCase(), spec.pad, sy, site * 0.14);
+    setFont(g, 500, site * 0.74, BODY);
+    g.fillStyle = MUTED;
+    g.textAlign = "right";
+    g.fillText("Track it. Rate it. Swap picks.", W - spec.pad, sy);
+    g.textAlign = "left";
+  }
+  function drawShareCard(g, card2, { shape = "story", accent = "#e0313f", images = /* @__PURE__ */ new Map() } = {}) {
+    const key = CARD_SHAPES[shape] ? shape : "story";
+    const { w: W, h: H } = CARD_SHAPES[key];
+    const spec = SPEC[key];
+    g.save();
+    paintFrame(g, card2, key, W, H, accent);
+    const cw = W - spec.pad * 2;
+    const room = H - spec.head - spec.foot - spec.vpad * 2;
+    let s = 1.4;
+    let root = layout(g, card2, key, cw, s, accent, images);
+    while (root && root.h > room && s > 0.4) {
+      s = Math.round((s - 0.025) * 1e3) / 1e3;
+      root = layout(g, card2, key, cw, s, accent, images);
+    }
+    if (root) root.draw(spec.pad, spec.head + spec.vpad, room);
+    g.restore();
+    return s;
+  }
+
+  // src/ui/share-card-events.js
+  var pictures = /* @__PURE__ */ new Map();
+  function pictureFor(id, repaint) {
+    const url = posterUrl2(id, "w780");
+    if (!url || typeof Image !== "function") return null;
+    let p = pictures.get(url);
+    if (!p) {
+      const img = new Image();
+      p = { img, ok: false };
+      pictures.set(url, p);
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.onload = () => {
+        p.ok = true;
+        repaint();
+      };
+      img.onerror = () => {
+        p.ok = false;
+      };
+      img.src = url;
+    }
+    return p.ok ? p.img : null;
+  }
+  function bindShareCard({ ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    const onPage = () => ui3.tab === "share";
+    let queued2 = false;
+    function paint() {
+      queued2 = false;
+      if (!onPage()) return;
+      const canvas = document.getElementById("sc-canvas");
+      if (!canvas) return;
+      let g = null;
+      try {
+        g = canvas.getContext("2d");
+      } catch {
+      }
+      if (!g) return;
+      const { card: card2, st, accent } = cardFor(getCtx2());
+      if (!card2.enough) return;
+      const images = /* @__PURE__ */ new Map();
+      for (const p of card2.posters?.items || []) {
+        const img = pictureFor(p.id, schedule);
+        if (img) images.set(p.id, img);
+      }
+      try {
+        drawShareCard(g, card2, { shape: st.shape, accent, images });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    function schedule() {
+      if (queued2) return;
+      queued2 = true;
+      (window.requestAnimationFrame || setTimeout)(paint);
+    }
+    let fontsAsked = false;
+    function askFonts() {
+      if (fontsAsked) return;
+      fontsAsked = true;
+      try {
+        Promise.all(CARD_FONTS.map((f) => document.fonts.load(f))).then(schedule, () => {
+        });
+      } catch {
+      }
+    }
+    try {
+      const view = document.getElementById("view");
+      if (view) new MutationObserver(() => {
+        if (onPage()) {
+          askFonts();
+          schedule();
+        }
+      }).observe(view, { childList: true });
+    } catch {
+    }
+    const pngOf = () => new Promise((resolve, reject) => {
+      const canvas = document.getElementById("sc-canvas");
+      if (!canvas?.toBlob) {
+        reject(new Error("no canvas"));
+        return;
+      }
+      paint();
+      try {
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("empty picture")), "image/png");
+      } catch (e) {
+        reject(e);
+      }
+    });
+    function download(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4e3);
+    }
+    async function act(what) {
+      const { card: card2, st } = cardFor(getCtx2());
+      if (!card2.enough) return;
+      const name = cardFileName(card2, st.shape);
+      let blob;
+      try {
+        blob = await pngOf();
+      } catch {
+        toast2("Couldn't make the picture. Try again.");
+        return;
+      }
+      if (what === "share") {
+        try {
+          const file = new File([blob], name, { type: "image/png" });
+          if (navigator.canShare?.({ files: [file] })) {
+            await navigator.share({ files: [file], title: "My MovieMarkey card" });
+            return;
+          }
+        } catch (e) {
+          if (e?.name === "AbortError") return;
+        }
+        download(blob, name);
+        toast2("Saved the picture, ready to send");
+        return;
+      }
+      if (what === "copy") {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+          toast2("Picture copied");
+        } catch {
+          toast2("Couldn't copy. Use Save picture instead.");
+        }
+        return;
+      }
+      download(blob, name);
+      toast2("Picture saved");
+    }
+    document.addEventListener("click", (ev) => {
+      if (!onPage()) return;
+      const t = ev.target.closest("[data-sc-shape],[data-sc-year],[data-sc-accent],[data-sc-do]");
+      if (!t) return;
+      const st = cardState(ui3, getCtx2().state.me.profile);
+      if (t.dataset.scShape) {
+        st.shape = t.dataset.scShape;
+        render2();
+        return;
+      }
+      if (t.dataset.scYear) {
+        st.year = t.dataset.scYear === "all" ? null : Number(t.dataset.scYear);
+        render2();
+        return;
+      }
+      if (t.dataset.scAccent) {
+        st.accent = t.dataset.scAccent;
+        render2();
+        return;
+      }
+      if (t.dataset.scDo && !t.disabled) act(t.dataset.scDo);
+    });
+    document.addEventListener("change", (ev) => {
+      if (!onPage()) return;
+      const key = ev.target?.dataset?.scPart;
+      if (!key || !CARD_PARTS.some((p) => p.key === key)) return;
+      cardState(ui3, getCtx2().state.me.profile).parts[key] = Boolean(ev.target.checked);
+      render2();
+    });
+    document.addEventListener("input", (ev) => {
+      if (!onPage() || ev.target?.id !== "sc-name") return;
+      cardState(ui3, getCtx2().state.me.profile).name = cleanName(ev.target.value).slice(0, NAME_MAX);
+      schedule();
+    });
+  }
+
   // src/ui/app.js
   var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
   VIEWS.stats = statsView;
   var NAV_TAB = { stats: "taste" };
+  VIEWS.share = shareCardView;
+  NAV_TAB.share = "taste";
   var store = createStore(chooseAdapter);
   var ui2 = {
     tab: "home",
@@ -20945,6 +21957,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
   bindStats({ ui: ui2, render });
+  bindShareCard({ ui: ui2, render, toast, getCtx });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
