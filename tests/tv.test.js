@@ -83,3 +83,20 @@ test("the TV's other tabs: Library, Search, Taste, Friends", async () => {
   assert.equal(fr.name, "Ian");
   assert.deepEqual(fr.favourites.map((m) => [m.id, m.theirs]), [["heat-1995", 5]], "only their 4-star-and-up movies, with their rating");
 });
+
+test("TV search finds titles in other alphabets and with letters like ø (NOD-415)", async () => {
+  const { tvSearch, fold } = await import("../src/tv/tv-home.js");
+  const catalog = [
+    { id: "spirited-away-2001", title: "千と千尋の神隠し", year: 2001, genres: [] },
+    { id: "brother-1997", title: "Брат", year: 1997, genres: [] },
+    { id: "jorgen-2020", title: "Jørgen & Æsa: Straße", year: 2020, genres: [] },
+    { id: "amelie-2001", title: "Amélie", year: 2001, genres: [] },
+  ];
+  const ids = (q) => tvSearch({ catalog, me: { entries: {} }, q }).items.map((m) => m.id);
+  assert.deepEqual(ids("千と千尋"), ["spirited-away-2001"]);
+  assert.deepEqual(ids("брат"), ["brother-1997"]);
+  assert.deepEqual(ids("jorgen"), ["jorgen-2020"], "ø is found by typing o");
+  assert.deepEqual(ids("aesa strasse"), ["jorgen-2020"], "æ and ß are found by ae and ss");
+  assert.deepEqual(ids("amelie"), ["amelie-2001"], "accents still fold away");
+  assert.equal(fold("  WALL·E!! "), "wall e");
+});

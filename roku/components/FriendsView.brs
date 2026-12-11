@@ -88,7 +88,13 @@ sub onFriend()
     if f.match <> invalid
         m.match.text = NumText(f.match) + "% taste match"
     else
-        m.match.text = "Rate " + NumText(3 - f.shared) + " more movies you've both seen for a match"
+        ' A match needs 3 movies you've both rated. Never ask for fewer than 1 more,
+        ' so the hint can't read "Rate -1 more movies".
+        need = 3 - f.shared
+        if need < 1 then need = 1
+        word = " more movies"
+        if need = 1 then word = " more movie"
+        m.match.text = "Rate " + NumText(need) + word + " you've both seen for a match"
     end if
     FitChip(m.pillBg, m.match, 20, 20)
     line = NumText(f.watched) + " watched"
