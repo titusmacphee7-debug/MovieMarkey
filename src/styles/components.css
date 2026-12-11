@@ -418,6 +418,68 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hint-card b{color:var(--accent)}
 .fav4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
 .taste-page .stats .stat b{color:var(--accent)}
+/* Your year at the movies: the recap card at the top of your Taste tab (ui/views/recap.js).
+   A marquee sign: a row of bulbs top and bottom, one huge gold number, four cards.
+   Built to fit one phone screen so a single screenshot catches all of it.
+   Every class starts with "recap": nothing else uses that name, so nothing collides.
+
+   If you do this: make the posters or the big number taller on phones
+   Then this happens: the card grows past one screen and a screenshot cuts the bottom off. */
+.recap{position:relative;margin:4px 0 8px;border-radius:20px;overflow:hidden;border:1px solid #7d1224;background:radial-gradient(90% 70% at 0% 0%,#6a1028 0%,transparent 60%),radial-gradient(70% 80% at 100% 100%,#40101f 0%,transparent 65%),#12070c;box-shadow:0 16px 44px #0009}
+.recap::before,.recap::after{content:"";display:block;height:14px;background:radial-gradient(circle,#ffe7a3 0 2.8px,#ffd23f55 3.8px,transparent 5px) 0 50%/20px 14px repeat-x,#7d1224}
+.recap-h{padding:14px clamp(14px,3vw,36px) 0}
+.recap-eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.recap-t{margin:0;font:900 clamp(38px,6.2vw,84px)/.88 var(--disp);text-transform:uppercase;letter-spacing:.005em;text-shadow:0 4px 24px #0008}
+.recap-t b{color:var(--gold);text-shadow:0 0 26px #ffd23f73}
+.recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px clamp(12px,3vw,36px) 2px}
+.recap-card{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#1f1119d9;border:1px solid #ffffff1f;border-radius:16px;padding:12px 14px;container-type:inline-size}
+.recap-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1}
+.recap-k{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.recap-s{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.recap-big{font:900 clamp(64px,13vw,150px)/.8 var(--disp);color:var(--gold);text-shadow:0 0 36px #ffd23f4d;margin-bottom:6px}
+.recap-count .recap-col{flex:none}
+.recap-genre{background:linear-gradient(155deg,color-mix(in oklab,var(--gc) 88%,#000),color-mix(in oklab,var(--gc) 32%,#12070c));border-color:#ffffff33}
+.recap-genre .recap-k,.recap-genre .recap-s{color:#ffffffd9}
+/* The genre name always fits on one line: --n is how many letters it has. */
+.recap-word{font:900 min(88px,calc(100cqw / (var(--n,8) * .54)))/.95 var(--disp);text-transform:uppercase;white-space:nowrap;text-shadow:0 3px 14px #0007}
+.recap-best,.recap-vs{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+.recap-poster{flex:none;width:64px}
+.recap-poster .poster{width:100%;border-radius:8px}
+.recap-title{font:800 clamp(21px,2.6vw,34px)/1.02 var(--disp);text-transform:uppercase;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.recap-stars{font-size:22px;line-height:1.1;color:var(--gold);letter-spacing:.04em}
+.recap-duel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;margin:2px 0 4px}
+.recap-duel dt{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.recap-duel dd{margin:0;font-size:18px;line-height:1.25;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.recap-gap{padding:2px 10px;border-radius:999px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700}
+.recap-f{display:flex;align-items:center;gap:7px;margin:0;padding:8px clamp(14px,3vw,36px) 10px;font-size:12.5px;color:var(--muted)}
+.recap-f .markey{flex:none;width:16px;height:20px}
+.recap-f b{font:900 19px/1 var(--disp);letter-spacing:.01em;color:#fff7e6}
+.recap-f span{margin-left:auto;text-align:right}
+.recap-tip{margin:0 0 14px}
+.recap-wait{margin-bottom:18px}
+.recap-wait .recap-t{font-size:clamp(28px,4vw,44px)}
+.recap-nudge{display:flex;align-items:center;gap:14px;padding:12px clamp(14px,3vw,36px) 18px}
+.recap-nudge .markey{flex:none}
+.recap-say{margin:0 0 8px;font-size:16px}
+.recap-say b{color:var(--gold)}
+.recap-meter{display:block;width:100%;max-width:420px;height:10px;border-radius:99px;background:#ffffff1f;overflow:hidden}
+.recap-meter span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold))}
+@media (min-width:900px){
+  .recap-grid{gap:14px;padding-top:20px}
+  .recap-best,.recap-vs{grid-column:auto}
+  .recap-card{padding:20px 22px}
+  .recap-count{flex-direction:row;justify-content:flex-start;align-items:center;gap:22px}
+  .recap-big{margin:0}
+  .recap-count .recap-s{font-size:16px}
+  .recap-k{font-size:13px}
+  .recap-s{font-size:15px}
+  .recap-poster{width:108px}
+  .recap-poster .poster{border-radius:10px}
+  .recap-stars{font-size:28px}
+  .recap-duel dd{font-size:22px}
+  .recap-duel dt{font-size:12.5px}
+  .recap-f{padding-top:12px;padding-bottom:14px;font-size:13.5px}
+}
 /* Customize sheet */
 .pe h3,.pe .h3{display:block;margin:18px 0 6px}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}

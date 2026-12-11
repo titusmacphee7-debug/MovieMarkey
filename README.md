@@ -32,6 +32,7 @@ src/
     rows.js               Home's extra rows: "Because you loved X", "Your top Thriller picks"
     filter.js             the Search tab's filters
     friends.js            friend requests, Watch together, You vs them, activity feed
+    recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
@@ -56,6 +57,7 @@ src/
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
+                          recap.js: the "Your year at the movies" card at the top of Taste
                           home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
 supabase/                 v2 only: the database (migrations/) and server functions (functions/)
@@ -73,6 +75,7 @@ tests/
   sql.test.js             v2 database rules in a real Postgres, as three different people
   filter.test.js          the Search filters
   friends.test.js         friend requests, Watch together, You vs them, activity feed
+  recap.test.js           Your year at the movies: the math, and the card on the real page
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
