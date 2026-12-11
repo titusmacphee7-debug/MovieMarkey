@@ -12608,7 +12608,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
-      const fame = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
+      const fame2 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
       let num2 = 0;
       let den = 0;
       let fan = null;
@@ -12621,7 +12621,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       }
       const social = den ? num2 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
-      const rank = myAvg + content + fame + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
+      const rank = myAvg + content + fame2 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
       return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
     });
     results3.sort((a, b) => b.rank - a.rank || a.index - b.index);
@@ -13429,6 +13429,43 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     }
     return out;
   }
+  var GEM_FROM = 3e3;
+  var GEM_TO = 6500;
+  var SHORT_UNDER = 100;
+  var DIRECTOR_LOVED = 4;
+  var PER_DIRECTOR = 6;
+  function takeRow(key, title, picks, used, per, min) {
+    const items = picks.slice(0, per);
+    if (items.length < min) return null;
+    items.forEach((r) => used.add(r.movie.id));
+    return { key, title, items };
+  }
+  function directorRow({ directors = [], ranked, used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
+    const loved = new Set(directors.filter((d) => d.avg != null && d.avg >= DIRECTOR_LOVED && d.name !== "Unknown").map((d) => d.name));
+    if (!loved.size) return null;
+    const count2 = /* @__PURE__ */ new Map();
+    const picks = ranked.filter((r) => {
+      const d = r.movie.director;
+      if (used.has(r.movie.id) || !loved.has(d)) return false;
+      count2.set(d, (count2.get(d) || 0) + 1);
+      return count2.get(d) <= PER_DIRECTOR;
+    });
+    return takeRow("directors", "From directors you love", picks, used, per, min);
+  }
+  function moreRows({ ranked, decades = [], fame: fame2 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
+    const pool = ranked.slice(0, LOOK_AT);
+    const free = (r) => !used.has(r.movie.id);
+    const out = [];
+    const add = (key, title, test) => {
+      const row = takeRow(key, title, pool.filter((r) => free(r) && test(r.movie)), used, per, min);
+      if (row) out.push(row);
+    };
+    add("gems", "Hidden gems for you", (m) => fame2.get(m.id) >= GEM_FROM && fame2.get(m.id) < GEM_TO);
+    add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
+    const decade = decades.find((d) => d.name !== "Unknown" && d.count >= 3 && d.score > 0);
+    if (decade) add("decade", `Your best decade: the ${decade.name}`, (m) => decadeOf(m.year) === decade.name);
+    return out;
+  }
   var PRIORITY = ["sent", "friend", "director", "actor", "similar", "genre", "starter"];
   function bestReason(reasons = []) {
     return [...reasons].sort((a, b) => PRIORITY.indexOf(a.type) - PRIORITY.indexOf(b.type))[0] || null;
@@ -13570,6 +13607,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
+  var fame = new Map(CATALOG.map((m, i) => [m.id, i]));
   var isCatalogMovie = (id) => catalogIds.has(id);
   var cached = null;
   function buildCtx({ store: store2, ui: ui3, profiles: profiles2 }) {
@@ -13611,14 +13649,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     let rowsMemo = null;
     const homeRows = () => rowsMemo ?? (rowsMemo = buildHomeRows());
     const buildHomeRows = () => {
-      if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
+      if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [] };
       const used = new Set(recs.map((r) => r.movie.id));
       const loved = Object.entries(state.me.entries).filter(([, e]) => e.s === "watched" && e.r).map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at })).filter((x) => x.movie);
+      const directors = directorRow({ directors: taste.directors, ranked: unwatched, used });
       const because = becauseRows({ loved, ranked: unwatched, used });
       const friendsLoved = unwatched.filter((r) => !used.has(r.movie.id) && r.reasons.some((x) => x.type === "friend")).slice(0, 14);
       friendsLoved.forEach((r) => used.add(r.movie.id));
       const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
-      return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
+      const more = [directors, ...moreRows({ ranked: unwatched, decades: taste.decades, fame, used })].filter(Boolean);
+      return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres, more };
     };
     const friendIds = new Set(rel.friends);
     const nameOf = (id) => profiles2.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
@@ -15537,6 +15577,15 @@ Reply with JSON only: {"summary": "..."}`;
       id: `row-genre-${i}`,
       title: `Your top ${esc(row.genre)} picks`,
       cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
+    })));
+    const under = {
+      directors: (r) => esc(r.movie.director),
+      short: (r) => `${esc(r.movie.runtime)} min`
+    };
+    rows.more.forEach((row) => parts.push(shelf({
+      id: `row-${row.key}`,
+      title: esc(row.title),
+      cards: row.items.map((r) => card(ctx2, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick: true }))
     })));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");

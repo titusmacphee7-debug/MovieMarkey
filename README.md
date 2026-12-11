@@ -29,7 +29,7 @@ src/
     taste.js              taste profile math and taste match %
     privacy.js            the review privacy gate
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
-    rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks") and a movie's "More like this"
+    rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks", directors you love, Hidden gems, Under 100 minutes, your best decade) and a movie's "More like this"
     filter.js             the Search tab's filters
     recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
