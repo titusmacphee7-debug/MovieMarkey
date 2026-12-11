@@ -18,6 +18,7 @@ src/
   styles/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
+    sheet.css             the movie page only (where to watch, links, review box)
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies

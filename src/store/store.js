@@ -5,6 +5,7 @@
 //
 // Every piece of data that comes back from an adapter goes through logic/validate.js.
 import { validateTriggers } from "../v2/triggers.js";
+import { cleanWatch } from "../v2/tmdb.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateDetails, isSafeId, validRating } from "../logic/validate.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
@@ -25,6 +26,7 @@ export function createStore(chooseAdapter) {
     added: new Map(),   // movieId -> movie someone added
     details: new Map(), // movieId -> { overview, cast, tags }
     triggers: new Map(), // movieId -> { found, dtddId, topics } (v2, read when asked for)
+    watch: new Map(), // movieId -> { link, stream, free, buy } or null: where to watch, this visit only (v2)
     posters: new Map(), // movieId -> TMDB poster path, or null when TMDB has none (v2 only)
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
   };
@@ -271,6 +273,16 @@ export function createStore(chooseAdapter) {
       try { found = validateDetails(await adapter.getDetails(movieId)); } catch { /* treat as missing */ }
       if (found && (found.overview || found.cast.length)) state.details.set(movieId, found);
       return state.details.get(movieId) || null;
+    },
+    // v2: where to watch, asked once per movie per visit and kept only in this tab's memory.
+    // Resolves to the list, or null when there's nothing to show (or it couldn't be had).
+    async getWatch(movieId) {
+      if (state.watch.has(movieId)) return state.watch.get(movieId);
+      if (!adapter?.getWatch) return null;
+      let found = null;
+      try { found = cleanWatch(await adapter.getWatch(movieId)); } catch { return null; } // not remembered: the next open tries again
+      state.watch.set(movieId, found);
+      return found;
     },
     // v2: trigger warnings, looked up only when someone asks (each lookup counts against
     // DoesTheDogDie's monthly limit). Throws { code, message } when they can't be had.
