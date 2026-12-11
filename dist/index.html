@@ -35,8 +35,16 @@ h2{font:800 34px/1.05 var(--disp);letter-spacing:-.01em}
 h3,.h3{font-size:17px;font-weight:700;margin:20px 0 8px;display:block}
 p{margin:6px 0}
 img{max-width:100%}
+/* The page's own colours for dragging over text, and for scrollbars (instead of the browser's grey ones). */
+::selection{background:var(--red);color:#fff}
+html{scrollbar-color:#6b4254 var(--bg);-webkit-tap-highlight-color:transparent}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#view:focus{outline:none}
+/* "Skip to content": the first thing Tab lands on. Hidden until then; Enter jumps past the header. */
+.skip{position:fixed;z-index:90;top:8px;left:8px;padding:10px 16px;border-radius:10px;background:var(--gold);color:#1b0b10;font-weight:700;text-decoration:none;transform:translateY(-200%)}
+.skip:focus{transform:none}
+.noscript{margin:24px var(--g);padding:14px 16px;border-radius:12px;background:#3b1a22;border:1px solid #6b2a36}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* Header: a red marquee band with a row of bulbs along the bottom */
@@ -52,7 +60,11 @@ img{max-width:100%}
 /* Tabs: a bar at the bottom on phones, in the header on wider screens */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#1a0d14f2;backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:52px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:500;border-radius:10px}
+.tabs a{transition:color .15s,background .15s,transform .1s}
+.tabs a:active{transform:scale(.94)}
 .tabs a[aria-current=page]{color:var(--gold)}
+/* Phones: a small lit strip on the top edge of the bar, above the tab you're on. */
+@media (max-width:759px){.tabs a[aria-current=page]::before{content:"";position:absolute;top:-5px;left:50%;width:28px;height:3px;margin-left:-14px;border-radius:0 0 3px 3px;background:var(--gold);box-shadow:0 0 10px #ffd23f99}}
 .tabs a[aria-current=page] svg{stroke:var(--gold)}
 .nbadge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 5px}
 @media (min-width:760px){
@@ -60,10 +72,14 @@ img{max-width:100%}
   .tabs{position:static;display:flex;gap:2px;background:none;border:0;backdrop-filter:none;padding:0;margin-left:12px}
   .tabs a{flex-direction:row;gap:6px;min-height:40px;padding:8px 12px;font-size:15px;color:#ffe3e6}
   .tabs a svg{width:18px;height:18px}
+  .tabs a:hover{background:#0000001f;color:#fff}
   .tabs a[aria-current=page]{background:#0003;color:#fff}
   .nbadge{position:static}
 }
 @media (max-width:420px){.mode{display:none}}
+/* Phones: the header slides away while you scroll down and comes back the moment you scroll
+   up (ui/chrome.js adds "top-away"), so posters get the room. The tab bar always stays. */
+@media (max-width:759px){.top{transition:transform .22s ease}body.top-away .top{transform:translateY(-105%)}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
 /* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
@@ -82,6 +98,21 @@ img{max-width:100%}
 
 .note{max-width:1240px;width:calc(100% - 2*var(--g));margin:10px auto 0;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#3b1a22;border:1px solid #6b2a36;border-radius:12px;padding:10px 14px;font-size:15px}
 .note[hidden]{display:none}
+.note-btns{display:flex;gap:14px;flex:none}
+.note-btns [hidden]{display:none}
+/* No internet: a slim strip inside the header until the connection is back. */
+.offline{padding:6px var(--g);background:#1b0b10;color:var(--gold);font-size:14px;font-weight:700;text-align:center}
+.offline[hidden]{display:none}
+/* The first second: grey shapes where the billboard and rows will be, instead of a line of text. */
+.skel{padding-top:8px}
+.skel-hero,.skel-h,.skel-row i{background:linear-gradient(100deg,#21131b 40%,#33202b 50%,#21131b 60%) 100% 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:8px}
+.skel-hero{height:min(52vh,460px);margin:0 calc(-1 * var(--g));border-radius:0}
+.skel-h{width:min(240px,50%);height:24px;margin:28px 0 14px}
+.skel-row{display:flex;gap:clamp(8px,1vw,14px);overflow:hidden}
+.skel-row i{flex:none;width:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);aspect-ratio:2/3}
+/* A tab that failed to draw */
+.oops{display:grid;justify-items:center;text-align:center;gap:6px;padding:48px 0}
+.oops .btns{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;background:var(--gold);color:#1b0b10;font-weight:700;padding:10px 18px;border-radius:999px;box-shadow:0 6px 20px #0008}
 #toast[hidden]{display:none}
 @media (min-width:760px){#toast{bottom:28px}}
@@ -141,6 +172,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .signin{display:grid;place-items:center;min-height:70vh}
 .signin-card{max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
 .signin-card h1{font:900 40px/1 var(--disp);text-transform:uppercase;margin:0}
+.signin-points{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:8px;text-align:left;font-size:15px}
+.signin-points li{display:flex;gap:10px;align-items:flex-start}
+.signin-points svg{flex:none;width:20px;height:20px;margin-top:2px;stroke:var(--gold)}
 .btn.big{padding:12px 20px;font-size:16px}
 .btn.google{display:inline-flex;align-items:center;gap:10px;background:#fff;border-color:#fff;color:#1f1f1f}
 .btn.google:hover{background:#f1f1f1}
@@ -563,6 +597,11 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .gear:hover{background:#0004}
 .side{position:fixed;z-index:51;top:0;right:0;bottom:0;width:min(420px,100%);overflow-y:auto;overscroll-behavior:contain;background:var(--surface);padding:20px max(18px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) 18px;box-shadow:-10px 0 30px #000a}
 .side h3{margin-top:22px}
+/* Settings: the keyboard shortcuts, only where there's a keyboard to press them on. */
+.keys{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.keys li{display:flex;align-items:center;gap:12px}
+kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border-radius:7px;border:1px solid var(--line);border-bottom-width:3px;background:var(--raised);font:700 14px/1 "DM Sans",system-ui,sans-serif;color:var(--gold)}
+@media (hover:none){.keys-help{display:none}}
 .side h3 .meta{font-weight:400;margin-left:6px}
 .tgl{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;cursor:pointer}
 .tgl > span:first-child{display:flex;flex-direction:column}
@@ -741,6 +780,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 </style>
 </head>
 <body>
+<a class="skip" href="#view" data-skip>Skip to content</a>
+<noscript><p class="noscript">MovieMarkey needs JavaScript to run. Turn it on in your browser's settings, then reload.</p></noscript>
 <header class="top">
   <div class="in">
     <a class="brand" href="#home"><svg class="markey" viewBox="0 0 80 100" width="26" height="32.5" role="img" aria-label="Markey">
@@ -762,11 +803,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <a href="#friends" data-tab="friends"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.4 0 4 1.5 4.5 4"/></svg><span>Friends</span><b id="friends-badge" class="nbadge" hidden></b></a>
       <a href="#taste" data-tab="taste"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V6M9 18V10M14 18V4M19 18v-6"/></svg><span>Taste</span></a>
     </nav>
-    <button class="gear" data-action="settings-open" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    <button class="gear" data-action="settings-open" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
+  <div id="offline" class="offline" role="status" hidden>You're offline. Changes may not save until you're back online.</div>
 </header>
-<div id="note" class="note" hidden><span id="note-text"></span><button class="link" data-action="dismiss-note">Dismiss</button></div>
-<main id="view" class="wrap"><section class="sec"><p class="sub">Loading your movies…</p></section></main>
+<div id="note" class="note" role="alert" hidden><span id="note-text"></span><span class="note-btns"><button class="link" id="note-reload" data-reload hidden>Reload</button><button class="link" data-action="dismiss-note">Dismiss</button></span></div>
+<main id="view" class="wrap" tabindex="-1"><div class="skel" aria-busy="true"><p class="sr">Loading your movies…</p><div class="skel-hero"></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="skel-h"></div><div class="skel-row"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></main>
 <div id="sheet"></div>
 <div id="toast" role="status" hidden></div>
 <script>
@@ -17164,6 +17206,14 @@ Reply with JSON only: {"summary": "..."}`;
     ${web ? importBlock(ui3) : ""}
     ${web ? webDelete(ui3) : ui3.confirmDelete ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>` : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+    <div class="keys-help">
+      <h3>Keyboard shortcuts</h3>
+      <ul class="keys">
+        <li><kbd>/</kbd><span>Jump to Search</span></li>
+        <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
+        <li><kbd>Esc</kbd><span>Close what's open</span></li>
+      </ul>
+    </div>
     ${web ? `<h3>Account</h3>
     <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
     <h3>About</h3>
@@ -17202,6 +17252,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/signin.js
+  var POINTS = ["Rate with half stars and write reviews", "Picks worked out from your own ratings", "A friend's review unlocks once you've watched it too"];
   var GOOGLE_G = `<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.9 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 7l7.4 5.7c4.3-4 6.9-9.9 6.9-17.2z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>`;
   function signInView(ui3) {
     return `<section class="sec signin">
@@ -17209,13 +17260,70 @@ Reply with JSON only: {"summary": "..."}`;
       ${markey("happy", 96)}
       <h1>MovieMarkey</h1>
       <p class="sub">Track what you've watched, mark what you want to see, and swap picks with friends.</p>
+      <ul class="signin-points">${POINTS.map((p) => `<li>${ICONS.check}<span>${p}</span></li>`).join("")}</ul>
       <button class="btn pri big google" data-action="sign-in" data-provider="google"${ui3.signingIn ? " disabled" : ""}>
         ${GOOGLE_G}<span>${ui3.signingIn ? "Opening Google\u2026" : "Continue with Google"}</span></button>
-      ${ui3.signInError ? `<p class="err">${esc(ui3.signInError)}</p>` : ""}
-      <p class="meta">We keep your name, photo and your movies. No ads, no tracking.<br>
+      ${ui3.signInError ? `<p class="err" role="alert">${esc(ui3.signInError)}</p>` : ""}
+      <p class="meta">Free. We keep your name, photo and your movies. No ads, no tracking.<br>
         By continuing you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     </div>
   </section>`;
+  }
+
+  // src/ui/chrome.js
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
+  function pageTitle(ui3) {
+    if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
+    return TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
+  }
+  function toTop(smooth = false) {
+    const el = document.documentElement;
+    if (smooth && !motionOff() && typeof el.scrollTo === "function") el.scrollTo({ top: 0, behavior: "smooth" });
+    else {
+      el.scrollTop = 0;
+      if (document.body) document.body.scrollTop = 0;
+    }
+  }
+  var NUDGE = 8;
+  function bindChrome({ ui: ui3, toast: toast2 }) {
+    const $2 = (s) => document.querySelector(s);
+    const showOffline = () => {
+      const strip = $2("#offline");
+      if (!strip) return;
+      strip.hidden = navigator.onLine !== false;
+      if (!strip.hidden) document.body.classList.remove("top-away");
+    };
+    window.addEventListener("offline", showOffline);
+    window.addEventListener("online", () => {
+      showOffline();
+      toast2("Back online");
+    });
+    showOffline();
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest?.("[data-reload]")) {
+        window.location.reload();
+        return;
+      }
+      if (ev.target.closest?.("[data-skip]")) {
+        ev.preventDefault();
+        $2("#view")?.focus();
+        return;
+      }
+      const link = ev.target.closest?.("nav.tabs [data-tab], .brand");
+      if (link && !ui3.signIn && (link.dataset.tab || "home") === ui3.tab) toTop(true);
+    });
+    let lastY = 0;
+    window.addEventListener("scroll", () => {
+      const y = Math.max(0, window.scrollY || 0);
+      const body = document.body;
+      if (body.classList.contains("no-scroll")) {
+        lastY = y;
+        return;
+      }
+      if (y < 80 || y < lastY - NUDGE || navigator.onLine === false) body.classList.remove("top-away");
+      else if (y > lastY + NUDGE) body.classList.add("top-away");
+      if (Math.abs(y - lastY) > NUDGE || y < 80) lastY = y;
+    }, { passive: true });
   }
 
   // src/ui/app.js
@@ -17348,6 +17456,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function draw() {
+    if (document.title !== pageTitle(ui2)) document.title = pageTitle(ui2);
     if (ui2.signIn) {
       document.body.classList.add("signed-out");
       replaceKeeping($("#view"), signInView(ui2));
@@ -17364,19 +17473,24 @@ Reply with JSON only: {"summary": "..."}`;
     $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading\u2026" : "";
     $("#note").hidden = !state.note;
     $("#note-text").textContent = state.note;
+    $("#note-reload").hidden = !/reload/i.test(state.note);
     for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui2.tab ? "page" : "false");
     const badge = $("#inbox-badge");
     badge.hidden = !ctx2.inbox.length;
     badge.textContent = String(ctx2.inbox.length);
+    badge.setAttribute("aria-label", `${ctx2.inbox.length} new in your inbox`);
     const fbadge = $("#friends-badge");
     fbadge.hidden = !ctx2.rel.incoming.length;
     fbadge.textContent = String(ctx2.rel.incoming.length);
+    fbadge.setAttribute("aria-label", `${ctx2.rel.incoming.length} friend request${ctx2.rel.incoming.length === 1 ? "" : "s"}`);
     let main;
     try {
       main = VIEWS[ui2.tab](ctx2);
     } catch (e) {
       console.error(e);
-      main = `<section class="sec"><p class="empty">Something went wrong drawing this tab. Try another tab or reload.</p></section>`;
+      main = `<section class="sec oops">${markey("sleepy", 88)}<h2>This tab tripped over something</h2>
+      <p class="sub">Your movies are safe. Reloading usually fixes it.</p>
+      <div class="btns"><button class="btn pri" data-reload>Reload</button>${ui2.tab === "home" ? "" : `<a class="btn" href="#home">Go to Home</a>`}</div></section>`;
     }
     const view = $("#view");
     view.dataset.tab = ui2.tab;
@@ -17453,7 +17567,12 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function route() {
     const h = location.hash.slice(1);
+    const before = ui2.tab;
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+    if (ui2.tab !== before) {
+      toTop();
+      document.body.classList.remove("top-away");
+    }
     if (ui2.tab !== "search") ui2.focusSearch = false;
     render();
   }
@@ -17473,6 +17592,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindRails();
   bindBillboard(ui2);
   bindRecentSearches({ ui: ui2, render });
+  bindChrome({ ui: ui2, toast });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
