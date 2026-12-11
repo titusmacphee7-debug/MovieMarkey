@@ -100,6 +100,10 @@ export function starText(r) {
   return "★".repeat(Math.floor(r)) + (r % 1 ? "½" : "");
 }
 
+// A word for each rating, shown beside the stars. 2, 4 and 5 match the quick start's
+// "Not for me", "Liked it" and "Loved it".
+export const RATING_WORDS = { 0.5: "Awful", 1: "Bad", 1.5: "Weak", 2: "Not for me", 2.5: "So-so", 3: "It's okay", 3.5: "Good", 4: "Liked it", 4.5: "Great", 5: "Loved it" };
+
 // Tap the left half of a star for a half star, the right half for a full one.
 // popTo: stars up to this value bounce in (right after a rating).
 export function starInput(current, movieId, popTo = 0) {
@@ -108,11 +112,11 @@ export function starInput(current, movieId, popTo = 0) {
     const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
     const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
     html += `<span class="star ${fill}${pop}" style="--i:${i}">★
-      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
-      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
+      <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars" aria-pressed="${current === i - 0.5}"></button>
+      <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} ${i === 1 ? "star" : "stars"}" aria-pressed="${current === i}"></button>
     </span>`;
   }
-  return html + `<span class="star-n">${current ? `${current} / 5` : "Tap to rate"}</span></div>`;
+  return html + `<span class="star-n">${current ? `${current} / 5${RATING_WORDS[current] ? ` · ${RATING_WORDS[current]}` : ""}` : "Tap to rate"}</span></div>`;
 }
 
 // Turns a recommendation reason into words.
@@ -128,6 +132,9 @@ export function reasonText(reason, movieTitle, nameOf) {
     default: return "";
   }
 }
+
+// "148 min" reads slower than "2h 28m".
+export const runtimeText = (min) => (min >= 60 ? `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}` : `${min}m`);
 
 export function timeAgo(ms) {
   const d = Math.round((Date.now() - ms) / 86400000);
