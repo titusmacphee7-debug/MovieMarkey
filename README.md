@@ -29,7 +29,7 @@ src/
     taste.js              taste profile math and taste match %
     privacy.js            the review privacy gate
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
-    rows.js               Home's extra rows: "Because you loved X", "Your top Thriller picks"
+    rows.js               Home's extra rows ("Because you loved X", "Your top Thriller picks") and a movie's "More like this"
     filter.js             the Search tab's filters
     recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
@@ -53,7 +53,7 @@ src/
     shortcuts.js          keyboard shortcuts: / for search, M to Mark, and when they stay quiet
     markey-actions.js     every Markey (AI) button, with limits checked first
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
-    sheet.js              the movie sheet (opens when you tap a poster)
+    sheet.js              the movie sheet (opens when you tap a poster), with its "More like this" row
     rails.js              the sideways rows on Home: arrows, no scrollbar
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
@@ -71,7 +71,8 @@ scripts/
 waves/                    wave files waiting to be checked and added (TEMPLATE.json shows the format)
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
-  rows.test.js            Home's "Because you loved" and genre rows
+  rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
+  more-like-this.test.js  the "More like this" row in the real page
   validate.test.js        the checkpoint, fed junk and attack text
   store.test.js           saving and loading, with a pretend database
   page.test.js            the real page, with a "friend" whose data is attack text

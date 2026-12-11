@@ -1,6 +1,7 @@
 // The movie sheet: opens over any tab when you tap a poster.
 // Status (Watched / Mark it), rating, review, details, where to watch,
-// recommending to a friend, and friends' reviews (through the privacy gate).
+// friends' reviews (through the privacy gate), More like this, and
+// recommending to a friend.
 import { esc, avatar, poster, posterUrl, starInput, starText, genreColour, timeAgo, ICONS } from "./dom.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
@@ -9,6 +10,8 @@ import TMDB_LOGO from "../assets/tmdb-logo.svg";
 import { titleStyle } from "../logic/look.js";
 import { lookOf } from "./look.js";
 import { triggersView } from "./triggers.js";
+import { shelf, card } from "./shelves.js";
+import { moreLikeThis } from "../logic/rows.js";
 
 export function sheetView(ctx, id) {
   const m = ctx.byId.get(id);
@@ -70,7 +73,41 @@ function movieView(ctx, m) {
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${triggersBlock(ctx, id)}
     ${friendsBlock(ctx, id, status)}
+    ${moreBlock(ctx, m)}
     ${sendBlock(ctx, id)}`;
+}
+
+// More like this: up to 12 movies close to this one, in the same row and cards as Home
+// and Search (ui/shelves.js). The picking is logic/rows.js: counting, no AI.
+// Movies you marked Not interested, or that your exclude lists cover, never show here.
+//
+// Going through ~10,000 movies takes a moment, so each movie's row is worked out once
+// and reused until your saved data changes (that's when ctx is rebuilt).
+const moreCache = new WeakMap();
+function similarTo(ctx, m) {
+  let byMovie = moreCache.get(ctx);
+  if (!byMovie) moreCache.set(ctx, (byMovie = new Map()));
+  if (!byMovie.has(m.id)) {
+    const me = ctx.state.me;
+    byMovie.set(m.id, moreLikeThis(m, ctx.allMovies, {
+      skip: (x) => Boolean(me.hidden?.[x.id]) || ctx.isExcluded(x),
+      // Ties go to the movie you'd like more: Markey's guess, or your own rating if you've seen it.
+      liking: (id) => ctx.guessFor(id) ?? me.entries[id]?.r ?? 0,
+    }));
+  }
+  return byMovie.get(m.id);
+}
+
+// The line under each poster: why it's here.
+const whyText = (why) => (why.type === "director" ? "Same director"
+  : why.type === "actor" ? `With ${why.actor}`
+  : why.genres.join(" · "));
+
+function moreBlock(ctx, m) {
+  const items = similarTo(ctx, m);
+  if (!items.length) return "";
+  return shelf({ id: "row-more", title: "More like this", level: 3,
+    cards: items.map((x) => card(ctx, x.movie, esc(whyText(x.why)), { quick: "mark", badge: ctx.badge(x.movie.id) })) });
 }
 
 // v2: the way into the Triggers view. The warning comes first, inside it.
