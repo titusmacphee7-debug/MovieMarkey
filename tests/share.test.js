@@ -47,7 +47,9 @@ test("every page has the tab icon, and the publish step copies the pictures", as
     assert.ok((await read(`site/${page}.html`, "utf8")).includes('<link rel="icon" href="favicon.svg"'), page);
   }
   const publish = await read(".github/workflows/pages.yml", "utf8");
+  // Only real copy commands count: a mention in a comment publishes nothing.
+  const copies = publish.split("\n").map((l) => l.split("#")[0].trim()).filter((l) => l.startsWith("cp ") && l.endsWith(" public/")).join("\n");
   for (const f of ["favicon.svg", "favicon.png", "apple-touch-icon.png", "og.png"]) {
-    assert.ok(publish.includes(`site/${f}`), `${f} is published`);
+    assert.ok(copies.includes(`site/${f} `), `${f} is published`);
   }
 });

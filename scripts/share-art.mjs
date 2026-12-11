@@ -10,6 +10,7 @@
 //   site/og.png                1200x630, the picture a pasted link shows
 import { writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { markey } from "../src/ui/dom.js";
 import { SHARE } from "../src/share.js";
 
@@ -59,13 +60,16 @@ const shot = async (html, w, h, file) => {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   await page.setContent(html, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: site(file).pathname, omitBackground: true });
+  await page.screenshot({ path: fileURLToPath(site(file)), omitBackground: true });
   await page.close();
 };
 const iconPage = (px, square) => `<body style="margin:0;background:${square ? "#140a10" : "transparent"}">
   <div style="width:${px}px;height:${px}px">${(square ? icon.replace('rx="22"', 'rx="0"') : icon).replace("<svg ", '<svg width="100%" height="100%" ')}</div></body>`;
-await shot(iconPage(48, false), 48, 48, "favicon.png");
-await shot(iconPage(180, true), 180, 180, "apple-touch-icon.png"); // iPhone rounds the corners itself
-await shot(card, 1200, 630, "og.png");
-await browser.close();
+try {
+  await shot(iconPage(48, false), 48, 48, "favicon.png");
+  await shot(iconPage(180, true), 180, 180, "apple-touch-icon.png"); // iPhone rounds the corners itself
+  await shot(card, 1200, 630, "og.png");
+} finally {
+  await browser.close();
+}
 console.log("Wrote site/favicon.svg, favicon.png, apple-touch-icon.png, og.png");

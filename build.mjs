@@ -38,11 +38,12 @@ const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 const css = (await Promise.all(["src/styles/base.css", "src/styles/components.css"].map((f) => readFile(f, "utf8")))).join("\n");
 
 let html = await readFile("src/index.html", "utf8");
+if (!html.includes("<!--SHARE-->")) throw new Error("src/index.html lost its <!--SHARE--> line (tab icon and link preview)");
 html = html
   .replace("<!--CSS-->", () => `<style>\n${css}</style>`)
   .replace("<!--JS-->", () => `<script>\n${js}</script>`)
   // Tab icon and link preview: the website only. See src/share.js.
-  .replace("<!--SHARE-->\n", () => (V2 ? `${shareTags()}\n` : ""))
+  .replace(/<!--SHARE-->\r?\n?/, () => (V2 ? `${shareTags()}\n` : ""))
   .replace("<!--MARKEY-->", () => markey("happy", 26))
   .replace(/<!--I:(\w+)-->/g, (_, name) => ICONS[name]);
 
