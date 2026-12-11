@@ -38,6 +38,11 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { seriesView } from "./views/series.js";
+import { bindSeries } from "./series-events.js";
+
+// series isn't in the tab bar: it opens from Library, Home's "Finish the series" row and a movie's page.
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, tiers: tiersView };
 import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
@@ -46,7 +51,6 @@ import { bindHoverPreview } from "./hover-preview.js";
 import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
 import { bindTiers } from "./tiers-events.js";
 
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView, tiers: tiersView };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -179,7 +183,7 @@ function draw() {
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
   $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
-  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === ui.tab ? "page" : "false");
+  for (const a of document.querySelectorAll("nav [data-tab]")) a.setAttribute("aria-current", a.dataset.tab === (ui.tab === "series" ? "library" : ui.tab) ? "page" : "false"); // Series lives under Library
   const badge = $("#inbox-badge");
   badge.hidden = !ctx.inbox.length;
   badge.textContent = String(ctx.inbox.length);
@@ -212,7 +216,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "series" ? ui.series || "" : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -279,7 +283,7 @@ function watchPosters() {
 
 // ---- routing ------------------------------------------------------------
 function route() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split("/")[0]; // "#series/the-matrix" is the series tab (ui/series-events.js reads the rest)
   const before = ui.tab;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
   // A new tab starts at its top.
@@ -315,6 +319,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)

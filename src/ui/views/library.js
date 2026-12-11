@@ -14,6 +14,7 @@ import { esc, markeySays, poster, starInput, ICONS } from "../dom.js";
 import { card, fit } from "../shelves.js";
 import { PAGE } from "./search.js"; // one page size, so Library and Search feel the same
 import { tiersLink } from "./tiers.js"; // "Tier list": rank your watched movies S to D (#tiers)
+import { seriesButton } from "../series.js"; // the way into the Series page (ui/views/series.js)
 import { tonightButton, tonightView } from "../tonight.js"; // "Pick for tonight" (ui/tonight.js)
 import { SORTS, filtersFor, sortFor, sortList, filterCounts, applyFilter, findIn, hoursOf, checkIns, agoText,
   genreCounts, byGenre, surprise, needStars, dateText, lengthText } from "../../logic/library.js";
@@ -136,6 +137,7 @@ export function libraryView(ctx) {
         .map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
     ${tab === "watched" && all.length >= 3 ? tiersLink("btn") : ""}
+    ${seriesButton(ctx)}
     ${tonightButton(ui)}
   </section>
   ${tonightView(ctx)}
