@@ -38,8 +38,10 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
+import { bindTiers } from "./tiers-events.js";
 
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, tiers: tiersView };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -308,6 +310,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindTiers({ ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

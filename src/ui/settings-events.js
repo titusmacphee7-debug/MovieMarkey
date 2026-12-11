@@ -6,6 +6,7 @@ import { play } from "./sound.js";
 import { auth } from "../store/auth.js";
 import { parseV1Export } from "../v2/import-v1.js";
 import { clearRecent } from "./recent-searches.js";
+import { forgetTiers } from "./tiers-state.js"; // tier lists live in this browser too
 
 export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
@@ -29,10 +30,10 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     // ---- v2 only ----
     // Recent searches live in this browser, not your account, so leaving forgets them:
     // the next person to sign in on this device shouldn't see what you searched.
-    "sign-out": () => { clearRecent(); return auth.signOut(); },
+    "sign-out": () => { clearRecent(); forgetTiers(); return auth.signOut(); },
     "delete-account": async () => {
       ui.confirmDelete = false;
-      try { await auth.deleteAccount(); clearRecent(); location.reload(); }
+      try { await auth.deleteAccount(); clearRecent(); forgetTiers(); location.reload(); }
       catch { toast("Your account wasn't deleted. Try again."); render(); }
     },
     "import-check": () => {
@@ -106,7 +107,7 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     "delete-cancel": () => { ui.confirmDelete = false; render(); },
     "delete-mine": async () => {
       ui.confirmDelete = false;
-      if (await store.deleteMine()) { clearRecent(); toast("Your data is deleted"); ui.settings = false; }
+      if (await store.deleteMine()) { clearRecent(); forgetTiers(); toast("Your data is deleted"); ui.settings = false; }
       else did(false);
       render();
     },

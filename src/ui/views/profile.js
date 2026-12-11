@@ -3,6 +3,7 @@
 // colour), your favourite four, then the numbers, each section of which you can hide,
 // and your achievements (views/achievements.js). Your own page starts with the year's
 // recap card (views/recap.js); a friend's page never shows it.
+import { tiersLink } from "./tiers.js"; // "Tier list": rank your watched movies S to D (#tiers)
 import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
 import { recapBlock } from "./recap.js";
@@ -181,7 +182,7 @@ export function meView(ctx) {
   return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     ${recapBlock(ctx)}
     <div class="sec-h"><h2>Your taste</h2>
-      <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></div>
+      <span class="btns tight">${taste.watchedCount >= 3 ? tiersLink() : ""}<button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
     ${profile.hide.length ? `<p class="meta hidden-note">Hidden on your page right now: ${profile.hide.map((k) => esc(sectionLabel(k))).join(", ")}. <button class="link" data-action="profile-edit">Change</button></p>` : ""}
     ${progressLine(taste, state.me.entries, now)}

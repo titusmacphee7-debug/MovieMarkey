@@ -64,6 +64,9 @@ src/
     rails.js              the sideways rows on Home: arrows, no scrollbar
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
+    views/tiers.js        tier list maker (#tiers): rank watched movies S to D. With tiers-events.js (taps, keys,
+                          drags), tiers-state.js (kept in this browser only), tiers-picture.js (save as picture),
+                          logic/tiers.js (the rules) and styles/tiers.css
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
@@ -90,6 +93,7 @@ tests/
   nights.test.js          movie nights: the checks, saving, and the planner and list on the page
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording
+  tiers.test.js           tier list maker: the rules, the real page, and the privacy wording
   billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
   recap.test.js           Your year at the movies: the math, and the card on the real page
