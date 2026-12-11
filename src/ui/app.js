@@ -38,8 +38,10 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { personView } from "./views/person.js";
+import { bindPerson, openPerson } from "./person-events.js";
 
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, person: personView };
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -205,7 +207,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -272,15 +274,19 @@ function watchPosters() {
 
 // ---- routing ------------------------------------------------------------
 function route() {
-  const h = location.hash.slice(1);
+  // "#person/christopher-nolan": the part after the slash says whose page (ui/person-events.js).
+  const [h, who = ""] = location.hash.slice(1).split("/");
   const before = ui.tab;
+  const personBefore = ui.person?.slug;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
+  ui.routed = (ui.routed || 0) + 1; // how many pages deep you are: the person page's Back uses it
+  if (ui.tab === "person") openPerson(ui, who);
   // A new tab starts at its top.
   //
   // If you do this: leave this out
   // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
   // down too, because the page never moved.
-  if (ui.tab !== before) { toTop(); document.body.classList.remove("top-away"); }
+  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore)) { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -308,6 +314,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindPerson({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

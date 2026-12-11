@@ -1094,6 +1094,136 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
+
+/* An actor's or director's page (ui/views/person.js). Everything here starts with .pp,
+   so it can't change any other tab.
+   The top is Home's billboard idea with a different picture: there are no photos of
+   people in MovieMarkey, so the right side is a tilted wall of their posters, fading
+   into the page, and the name sits over it in marquee lettering. */
+
+/* Names that open a person's page, wherever they sit (billboard, under posters). They look
+   like the text around them until you point at them, so rows don't fill with underlines. */
+.pname{color:inherit;text-decoration:none}
+.pname:hover,.pname:focus-visible{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.hero-by .pname{text-decoration:underline;text-decoration-color:#ffffff40;text-underline-offset:3px}
+a.bl-go{display:block}
+
+.pp-hero{position:relative;isolation:isolate;margin:-4px calc(-1 * var(--g)) 0;padding:18px var(--g) 34px;min-height:min(60vh,540px);display:flex;align-items:flex-end;overflow:hidden;
+  background:radial-gradient(70% 90% at 80% 30%,color-mix(in oklab,var(--a) 55%,transparent),transparent 70%),radial-gradient(60% 80% at 100% 100%,color-mix(in oklab,var(--b) 45%,transparent),transparent 70%),var(--bg)}
+.pp-in{position:relative;width:100%;max-width:880px}
+
+/* The poster wall: two rows, tilted, on the right. The ::after fades it into the page on
+   the left and at the bottom so the name stays readable over any poster. */
+.pp-wall{position:absolute;inset:0;z-index:-1;overflow:hidden}
+.pp-wall-in{position:absolute;top:-12%;right:-6%;width:min(72%,980px);display:grid;grid-template-columns:repeat(5,1fr);gap:14px;transform:rotate(-8deg) skewX(-4deg);transform-origin:top right;opacity:.62}
+.pp-wall i{display:block;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:linear-gradient(155deg,var(--a),var(--b));box-shadow:0 10px 30px #0009}
+.pp-wall i:nth-child(n+6){transform:translateX(-18%)}
+.pp-wall img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-wall::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in oklab,var(--bg) 88%,transparent) 34%,color-mix(in oklab,var(--bg) 35%,transparent) 68%,color-mix(in oklab,var(--bg) 10%,transparent) 100%),linear-gradient(0deg,var(--bg) 0%,transparent 42%)}
+
+.pp-back{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:0 0 22px -8px;padding:6px 14px 6px 8px;border:0;border-radius:999px;background:#0000004d;color:#fff;font-weight:700;font-size:15px;cursor:pointer;backdrop-filter:blur(8px)}
+.pp-back:hover{background:#00000080}
+.pp-back svg{width:18px;height:18px}
+
+.pp-id{display:flex;align-items:center;gap:clamp(14px,2vw,26px)}
+.pp-id .eyebrow{margin-bottom:8px}
+.pp-name{max-width:14ch}
+.pp-name.m,.pp-name.s{max-width:18ch}
+.pp-id .hero-meta{margin-top:14px}
+/* Their initials on a ticket-red disc with a bulb-gold rim: stands in for a photo. */
+.pp-mono{flex:none;display:grid;place-items:center;width:clamp(84px,9vw,132px);aspect-ratio:1;border-radius:50%;font:900 clamp(34px,3.8vw,56px)/1 var(--disp);letter-spacing:.02em;color:#fff;
+  background:radial-gradient(120% 120% at 28% 20%,var(--red),var(--red-d) 62%,#5e0f20);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold),0 14px 40px #000a}
+.pp-mono.sm{width:46px;font-size:19px;box-shadow:0 0 0 2px var(--surface),0 0 0 3px #ffd23f99}
+
+/* The ring and the three facts beside it. */
+.pp-score{display:flex;align-items:center;gap:clamp(16px,2.4vw,30px);margin-top:26px}
+.pp-ring{position:relative;flex:none;width:clamp(104px,10vw,132px);aspect-ratio:1}
+.pp-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.pp-ring circle{fill:none;stroke:#ffffff24;stroke-width:9}
+.pp-ring circle.on{stroke:var(--gold);stroke-linecap:round;transition:stroke-dasharray .5s ease}
+.pp-ring.done circle.on{stroke:#5fd38d}
+.pp-ring-in{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.pp-ring-in b{font:900 clamp(30px,3vw,40px)/1 var(--disp);color:#fff}
+.pp-ring-in i{font-style:normal;font-size:.55em;color:var(--muted);margin-left:1px}
+.pp-ring-in span{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.pp-facts{flex:1}
+.pp-line{margin:0 0 10px;font-size:18px;font-weight:700;color:#fff}
+.pp-facts dl{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.pp-facts dl div{min-width:138px;padding:10px 14px;border-radius:12px;background:#00000059;border:1px solid #ffffff1a;backdrop-filter:blur(8px)}
+.pp-facts dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pp-facts dd{margin:4px 0 0}
+.pp-facts dd b{display:block;font:800 28px/1 var(--disp);color:var(--gold)}
+.pp-facts dd b.none{color:var(--muted)}
+.pp-facts dd span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.pp-btns{margin-top:24px}
+
+/* Watch next / Your favourite: two wide cards under the top. */
+.pp-spot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+.pp-spot.one{grid-template-columns:minmax(0,640px)}
+.pp-feat{display:flex;gap:18px;align-items:center;padding:16px;border-radius:16px;border:1px solid var(--line);
+  background:linear-gradient(120deg,color-mix(in oklab,var(--a) 26%,var(--surface)),var(--surface) 62%)}
+.pp-feat .poster.md{width:clamp(96px,10vw,132px)}
+.pp-feat-txt{flex:1}
+.pp-feat .eyebrow{margin-bottom:6px;font-size:12.5px}
+.pp-feat h3{margin:0;font:800 clamp(24px,2.2vw,32px)/1.02 var(--disp);letter-spacing:.005em}
+.pp-feat-line{margin:8px 0 0;font-size:15px;color:#f1dfe6;max-width:46ch}
+.pp-feat .btns{margin-top:12px}
+
+/* The movies: tools on one line, then a timeline by decade. */
+.pp .h-n{font:700 14px/1 "DM Sans",system-ui,sans-serif;letter-spacing:0;color:var(--muted);background:var(--raised);border-radius:999px;padding:4px 10px;margin-left:8px;vertical-align:middle}
+.pp-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
+.pp-tools .seg{margin-top:0}
+.pp-chips{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pp-sort{margin-left:auto}
+.pp-decade{margin-top:26px}
+.pp-decade h3{display:flex;align-items:center;gap:12px;margin:0;font:900 clamp(30px,3vw,44px)/1 var(--disp);color:var(--gold);letter-spacing:.01em}
+.pp-decade h3 i{font:700 13px/1 "DM Sans",system-ui,sans-serif;font-style:normal;color:var(--muted);background:var(--raised);border-radius:999px;padding:4px 10px}
+.pp-decade h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.pp-job{margin-left:6px;font-size:12px;opacity:.85}
+.pp .cap .fit + span{margin-left:6px}
+
+/* Often works with: a card per person. */
+.pp-people{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.pp-person{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-decoration:none;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+.pp-person:hover,.pp-person:focus-visible{background:var(--raised);border-color:#6b4254;transform:translateY(-2px)}
+.pp-person b{display:block;line-height:1.2}
+.pp-person .meta{display:block;font-size:13px}
+
+/* Your friends: a bar for how much of this person's work each one has seen. */
+.pp-flist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px;max-width:760px}
+.pp-flist li{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:14px;background:var(--surface)}
+.pp-fname{flex:1}
+.pp-fname b,.pp-fname .meta{display:block;line-height:1.3}
+.pp-fbar{flex:none;width:min(34%,220px);height:8px;border-radius:999px;background:var(--raised);overflow:hidden}
+.pp-fbar i{display:block;height:100%;border-radius:999px;background:var(--gold)}
+
+/* Phones: everything in one column, centred like Home's billboard. */
+@media (max-width:759px){
+  .pp-hero{min-height:0;padding:12px var(--g) 22px;align-items:stretch}
+  .pp-wall-in{top:-4%;right:-22%;width:128%;opacity:.4;gap:10px}
+  .pp-wall::after{background:linear-gradient(0deg,var(--bg) 0%,color-mix(in oklab,var(--bg) 80%,transparent) 46%,color-mix(in oklab,var(--bg) 30%,transparent) 100%)}
+  .pp-back{margin-bottom:14px}
+  .pp-id{flex-direction:column;text-align:center;gap:12px}
+  .pp-name{max-width:none;font-size:clamp(40px,12vw,58px)}
+  .pp-name.s{font-size:clamp(32px,9.4vw,46px)}
+  .pp-id .hero-meta{font-size:14px;margin-top:10px}
+  .pp-score{flex-direction:column;margin-top:18px}
+  .pp-line{text-align:center}
+  .pp-facts{width:100%}
+  .pp-facts dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .pp-facts dl div{min-width:0;padding:10px 8px;text-align:center}
+  .pp-facts dt{font-size:10.5px;letter-spacing:.06em}
+  .pp-facts dd b{font-size:24px}
+  .pp-facts dd span{font-size:12px}
+  .pp-btns .btn{flex:1}
+  .pp-spot{grid-template-columns:minmax(0,1fr)}
+  .pp-feat{padding:12px;gap:14px}
+  .pp-sort{margin-left:0}
+  .pp-tools .seg{width:100%}
+  .pp-tools .seg button{flex:1}
+  .pp-fbar{width:26%}
+}
+@media (prefers-reduced-motion:reduce){.pp-person:hover{transform:none}}
 </style>
 </head>
 <body>
@@ -1432,17 +1562,17 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return t;
   }
-  function prepareSearch(movies) {
-    for (const m of movies) textOf(m);
+  function prepareSearch(movies2) {
+    for (const m of movies2) textOf(m);
   }
-  function searchMovies(movies, query, limit = 40) {
+  function searchMovies(movies2, query, limit = 40) {
     const q2 = norm(query).trim();
     if (!q2) return [];
     const qAnd = q2.replace(/\s*&\s*/g, " and ").trim();
     const words = (qAnd || q2).split(/\s+/);
     const qs = squish(q2);
     const scored = [];
-    for (const m of movies) {
+    for (const m of movies2) {
       const t = textOf(m);
       const { title, director, cast, hay } = t;
       const plain2 = words.every((w) => hay.includes(w));
@@ -1473,12 +1603,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return la < lb ? a.slice(i) === b.slice(i + 1) : a.slice(i + 1) === b.slice(i);
   }
   var SLIP_MIN = 4;
-  function didYouMean(movies, query, limit = 6) {
+  function didYouMean(movies2, query, limit = 6) {
     const typed = norm(query).split(/[^a-z0-9]+/).filter(Boolean);
     if (!typed.length || !typed.some((w) => w.length >= SLIP_MIN)) return [];
     const squished = typed.join("");
     const out = [];
-    for (const m of movies) {
+    for (const m of movies2) {
       const t = textOf(m);
       let slips = 0;
       const ok = typed.every((w, i) => {
@@ -1564,14 +1694,14 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function waitingOnMe(nights, meId, now = Date.now()) {
     return upcomingNights(nights, meId, now).filter((n) => n.myReply === "invited").length;
   }
-  function checkNight({ at, invite: invite2, friends }, now = Date.now()) {
+  function checkNight({ at, invite: invite2, friends: friends2 }, now = Date.now()) {
     if (!Number.isFinite(at)) return "Pick a day and a time.";
     if (at < now - 5 * 60 * 1e3) return "That time has already passed. Pick a later one.";
     if (at > now + YEAR) return "That's more than a year away. Pick a closer day.";
     const list2 = [...new Set(invite2 || [])];
     if (!list2.length) return "Pick at least one friend to invite.";
     if (list2.length > MAX_GUESTS) return `You can invite up to ${MAX_GUESTS} friends.`;
-    const mine2 = new Set(friends || []);
+    const mine2 = new Set(friends2 || []);
     if (!list2.every((id) => mine2.has(id))) return "You can only invite friends.";
     return "";
   }
@@ -1938,9 +2068,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       async planNight({ movieId, at, note, invite: invite2 }) {
         if (!canChange() || !state.nightsOn) return "Movie nights can't be saved right now.";
         if (!isSafeId(movieId)) return "That movie can't be planned.";
-        const friends = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
+        const friends2 = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
         const list2 = [...new Set(invite2 || [])];
-        const wrong = checkNight({ at, invite: list2, friends });
+        const wrong = checkNight({ at, invite: list2, friends: friends2 });
         if (wrong) return wrong;
         const night = { id: crypto.randomUUID(), movieId, at, note: text(String(note || ""), 280).trim(), invite: list2 };
         try {
@@ -13328,8 +13458,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const shared = match.shared ?? 0;
     return (match.score / 100) ** 2 * (shared / (shared + WEIGHTS.trustAfter));
   }
-  function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
-    const byId = new Map(movies.map((m) => [m.id, m]));
+  function recommend({ myEntries, friends: friends2 = [], movies: movies2, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
+    const byId = new Map(movies2.map((m) => [m.id, m]));
     const mine2 = rated(myEntries).map((x) => ({ ...x, movie: byId.get(x.movieId) })).filter((x) => x.movie);
     const myAvg = baseline(mine2.map((x) => x.rating));
     const dislikes = Object.keys(hidden || {}).map((id) => byId.get(id)).filter(Boolean).map((movie) => ({ movie, rating: myAvg + WEIGHTS.notInterested, w: WEIGHTS.notInterestedWeight }));
@@ -13342,9 +13472,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const actorAff = affinity(signals, actorsOf, myAvg, {}, P2.actor);
     const decadeAff = affinity(mine2, (m) => [decadeOf(m.year)], myAvg, seeds.decades, P2.decade);
     const ageAff = affinity(signals, ageOf, myAvg, {}, P2.ageRating);
-    const place = new Map(movies.map((m, i) => [m.id, i]));
+    const place = new Map(movies2.map((m, i) => [m.id, i]));
     const loved = mine2.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
-    const friendData = friends.map((f) => {
+    const friendData = friends2.map((f) => {
       const fr = rated(f.entries);
       return {
         id: f.id,
@@ -13355,7 +13485,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
     const sentBy = /* @__PURE__ */ new Map();
     for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
-    const candidates = movies.filter((m) => {
+    const candidates = movies2.filter((m) => {
       const s = myEntries?.[m.id]?.s;
       if (from === "want") return s === "want";
       return s !== "watched" && s !== "want" && !hidden?.[m.id];
@@ -13368,7 +13498,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
-      const fame4 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
+      const fame4 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies2.length);
       let num3 = 0;
       let den = 0;
       let fan = null;
@@ -13436,8 +13566,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (said && loved.length < 3) reasons.push({ type: "starter", genre: said });
     }
     if (!reasons.length) {
-      const top = [...movie.genres].sort((a, b) => (genreAff.get(b) || 0) - (genreAff.get(a) || 0))[0];
-      if ((genreAff.get(top) || 0) > 0.1) reasons.push({ type: "genre", genre: top });
+      const top2 = [...movie.genres].sort((a, b) => (genreAff.get(b) || 0) - (genreAff.get(a) || 0))[0];
+      if ((genreAff.get(top2) || 0) > 0.1) reasons.push({ type: "genre", genre: top2 });
     }
     return reasons.slice(0, 2);
   }
@@ -13705,10 +13835,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     theirFaves.sort((a, b) => b.theirs - a.theirs);
     return { bothLoved, disagreements, theirFaves };
   }
-  function activityFeed(friends, myEntries, { now = Date.now(), days = 30, limit = 20 } = {}) {
+  function activityFeed(friends2, myEntries, { now = Date.now(), days = 30, limit = 20 } = {}) {
     const since = now - days * 864e5;
     const events = [];
-    for (const f of friends) {
+    for (const f of friends2) {
       for (const [movieId, e] of Object.entries(f.entries || {})) {
         if (!e?.at || e.at < since) continue;
         if (e.s === "watched") events.push({ who: f.id, movieId, kind: e.r ? "rated" : "watched", rating: e.r ?? null, at: e.at });
@@ -13769,11 +13899,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   var ALIKE_ENOUGH = 1.25;
   var SAME_DIRECTOR_MAX = 4;
-  function moreLikeThis(movie, movies, { skip = () => false, liking = () => 0, limit = 12 } = {}) {
+  function moreLikeThis(movie, movies2, { skip = () => false, liking = () => 0, limit = 12 } = {}) {
     if (!movie) return [];
     const mine2 = new Set(movie.genres || []);
     const close = [];
-    for (const m of movies) {
+    for (const m of movies2) {
       if (!m || m.id === movie.id) continue;
       if (!(m.genres || []).some((g) => mine2.has(g))) continue;
       const sim = similarity(movie, m);
@@ -13911,9 +14041,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (q2.length < 3) return null;
     return people.find((p) => lower(p.name) === q2) || people.find((p) => lower(p.name).startsWith(q2)) || people.find((p) => lower(p.name).includes(q2)) || null;
   }
-  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame4 } = {}) {
+  function filterMovies(movies2, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame4 } = {}) {
     const text2 = q2.trim();
-    let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
+    let list2 = text2 ? searchMovies(movies2, text2, 500) : movies2.slice();
     list2 = list2.filter((m) => matches(m, filters, entries, fame4));
     if (text2 && sort === "relevance") return list2;
     const by = {
@@ -13927,17 +14057,17 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     };
     return Object.hasOwn(by, sort) ? list2.sort(by[sort]) : list2;
   }
-  function peopleIndex(movies) {
+  function peopleIndex(movies2) {
     const count2 = /* @__PURE__ */ new Map();
-    for (const m of movies) {
+    for (const m of movies2) {
       for (const name of /* @__PURE__ */ new Set([...m.cast || [], m.director])) {
         if (name && name !== "Unknown") count2.set(name, (count2.get(name) || 0) + 1);
       }
     }
     return [...count2.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
   }
-  function decadesIn(movies) {
-    return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
+  function decadesIn(movies2) {
+    return [...new Set(movies2.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
   }
   var squash = (s) => lower(s).replace(/[^a-z0-9]+/g, "");
   function typedFilter(q2, genres, decades) {
@@ -13953,7 +14083,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return null;
   }
-  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame4 } = {}, max = 3) {
+  function waysOut(movies2, { q: q2 = "", filters, entries = {}, fame: fame4 } = {}, max = 3) {
     const f = filters;
     const tries = [
       ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
@@ -13963,7 +14093,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       ...f.status !== "all" ? [["status", f.status, "your status filter", { ...f, status: "all" }]] : []
     ];
     if (tries.length < 2) return [];
-    const base = q2.trim() ? searchMovies(movies, q2.trim(), 500) : movies;
+    const base = q2.trim() ? searchMovies(movies2, q2.trim(), 500) : movies2;
     return tries.map(([kind, value, label, without]) => ({
       kind,
       value,
@@ -14245,7 +14375,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const d = new Date(at);
     return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
   };
-  function achievementStats(me, moviesById, { reviews = 0, friends = [], now = Date.now() } = {}) {
+  function achievementStats(me, moviesById, { reviews = 0, friends: friends2 = [], now = Date.now() } = {}) {
     const entries = Object.entries(me?.entries || {});
     const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
     const known = watched.filter((x) => x.m);
@@ -14278,7 +14408,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       const wd = new Date(y, mo - 1, d).getDay();
       return wd === 0 || wd === 6;
     }).length;
-    const friendsSeen = new Set(friends.flatMap((f) => Object.entries(f.entries || {}).filter(([, e]) => e?.s === "watched").map(([id]) => id)));
+    const friendsSeen = new Set(friends2.flatMap((f) => Object.entries(f.entries || {}).filter(([, e]) => e?.s === "watched").map(([id]) => id)));
     const profile = me?.profile || {};
     return {
       hours: Math.floor(known.reduce((sum, x) => sum + (x.m.runtime || 0), 0) / 60),
@@ -14300,12 +14430,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       fresh: known.filter((x) => x.m.year && x.m.year >= thisYear - 1).length,
       epics: known.filter((x) => (x.m.runtime || 0) >= 180).length,
       shorts: known.filter((x) => x.m.runtime && x.m.runtime < 90).length,
-      lovedUnknown: friends.length ? watched.filter((x) => typeof x.e.r === "number" && x.e.r >= 4.5 && !friendsSeen.has(x.id)).length : 0,
+      lovedUnknown: friends2.length ? watched.filter((x) => typeof x.e.r === "number" && x.e.r >= 4.5 && !friendsSeen.has(x.id)).length : 0,
       bestDay: most(Object.fromEntries(days)),
       streak,
       weekendDays,
-      friends: friends.length,
-      bestMatch: Math.max(0, ...friends.map((f) => f.match?.score ?? 0)),
+      friends: friends2.length,
+      bestMatch: Math.max(0, ...friends2.map((f) => f.match?.score ?? 0)),
       bio: profile.bio ? 1 : 0,
       favs: (profile.favs || []).length,
       showcase: (profile.showcase || []).length
@@ -14543,8 +14673,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if ((counts.get(genre) || 0) > 1 || skip.includes(genre)) continue;
       const picks = pool.filter((r) => r.movie.genres.includes(genre));
       if (picks.length < min) continue;
-      const top = picks.slice(0, min);
-      const avg = top.reduce((s, r) => s + r.score, 0) / top.length;
+      const top2 = picks.slice(0, min);
+      const avg = top2.reduce((s, r) => s + r.score, 0) / top2.length;
       if (!best || avg > best.avg) best = { genre, picks, avg };
     }
     return best && { genre: best.genre, picks: best.picks };
@@ -14636,12 +14766,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function work({ store: store2, ui: ui3, profiles: profiles2 }) {
     const state = store2.state;
     const added = [...state.added.values()].filter((m) => !catalogIds.has(m.id));
-    const movies = [...CATALOG, ...added];
-    const byId = new Map(movies.map((m) => [m.id, m]));
+    const movies2 = [...CATALOG, ...added];
+    const byId = new Map(movies2.map((m) => [m.id, m]));
     for (const p of state.me.picks?.items || []) if (!byId.has(p.movie.id)) byId.set(p.movie.id, p.movie);
     const taste = computeTaste(state.me.entries, byId);
     const rel = relationships(state.meId, state.me, state.people);
-    const friends = rel.friends.map((id) => [id, state.people.get(id)]).map(([id, p]) => ({
+    const friends2 = rel.friends.map((id) => [id, state.people.get(id)]).map(([id, p]) => ({
       id,
       entries: p.doc.entries,
       match: tasteMatch(state.me.entries, p.doc.entries),
@@ -14652,12 +14782,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       return { id, entries, match: tasteMatch(state.me.entries, entries), taste: computeTaste(entries, byId) };
     });
     const settings = state.me.settings;
-    const allowed = movies.filter((m) => !isExcluded(m, settings));
-    const inbox = friends.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings)).sort((a, b) => b.at - a.at);
+    const allowed = movies2.filter((m) => !isExcluded(m, settings));
+    const inbox = friends2.flatMap((f) => state.people.get(f.id)?.sentToMe || []).filter((r) => !state.me.seen[r.id] && byId.has(r.movieId) && state.me.entries[r.movieId]?.s !== "watched" && !isExcluded(byId.get(r.movieId), settings)).sort((a, b) => b.at - a.at);
     const replies = state.replies || /* @__PURE__ */ new Map();
     const repliesFor = (recKey) => replies.get(recOwnId(recKey)) || [];
     const notes = state.canReply ? noteThreads({
-      recs: [...state.mySent || [], ...friends.flatMap((f) => state.people.get(f.id)?.sentToMe || [])],
+      recs: [...state.mySent || [], ...friends2.flatMap((f) => state.people.get(f.id)?.sentToMe || [])],
       replies,
       meId: state.meId,
       friendIds: new Set(rel.friends),
@@ -14665,11 +14795,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       knows: (id) => byId.has(id)
     }) : [];
     const starter = state.me.starter;
-    const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
+    const base = { myEntries: state.me.entries, friends: friends2, movies: allowed, inbox, starter, hidden: state.me.hidden };
     const unwatched = recommend({ ...base, limit: 1e6 });
     const upNext2 = recommend({ ...base, from: "want", limit: 1e6 });
     const guesses = new Map([...unwatched, ...upNext2].map((r) => [r.movie.id, r.score]));
-    const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
+    const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends: friends2 }));
     const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
     let rowsMemo = null;
     const homeRows = () => rowsMemo ?? (rowsMemo = buildHomeRows());
@@ -14695,7 +14825,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       ui: ui3,
       byId,
       taste,
-      friends,
+      friends: friends2,
       inbox,
       notes,
       repliesFor,
@@ -14704,8 +14834,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       publicPeople,
       settings,
       achievements,
-      movies: settings.excludeInSearch ? allowed : movies,
-      allMovies: movies,
+      movies: settings.excludeInSearch ? allowed : movies2,
+      allMovies: movies2,
       isExcluded: (m) => isExcluded(m, settings),
       recs,
       // The first n picks, mixed: Home's Shuffle button asks for the batches after the first.
@@ -14928,6 +15058,155 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return key === "/" || key === "m" ? key : "";
   }
 
+  // src/logic/person.js
+  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  function personSlug(name) {
+    return norm2(name).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80);
+  }
+  var personHash = (name) => `#person/${personSlug(name)}`;
+  var directorsOf = (m) => String(m.director || "").split(/\s*(?:&|,| and )\s*/).map((d) => d.trim()).filter((d) => d && d !== "Unknown");
+  var castOf = (m) => (m.cast || []).filter((c) => c && c !== "Unknown");
+  var cache = /* @__PURE__ */ new WeakMap();
+  function peopleDirectory(movies2) {
+    if (cache.has(movies2)) return cache.get(movies2);
+    const bySlug = /* @__PURE__ */ new Map();
+    const person = (name) => {
+      const slug = personSlug(name);
+      if (!slug) return null;
+      if (!bySlug.has(slug)) bySlug.set(slug, { name, slug, directed: [], acted: [] });
+      return bySlug.get(slug);
+    };
+    for (const m of movies2) {
+      for (const d of new Set(directorsOf(m))) person(d)?.directed.push(m);
+      for (const c of new Set(castOf(m))) person(c)?.acted.push(m);
+    }
+    cache.set(movies2, bySlug);
+    return bySlug;
+  }
+  var findPerson = (movies2, slug) => peopleDirectory(movies2).get(String(slug || "")) || null;
+  var MIN_FOR_PAGE = 2;
+  function hasPage(movies2, name) {
+    const p = peopleDirectory(movies2).get(personSlug(name));
+    return Boolean(p) && (/* @__PURE__ */ new Set([...p.directed, ...p.acted])).size >= MIN_FOR_PAGE;
+  }
+  var newestFirst = (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title);
+  var round1 = (n) => Math.round(n * 10) / 10;
+  function roleOf(person) {
+    const d = person.directed.length;
+    const a = person.acted.length;
+    if (d && a) return Math.min(d, a) >= 2 || d === a ? "Director and actor" : d > a ? "Director" : "Actor";
+    return d ? "Director" : "Actor";
+  }
+  function personPage(person, { entries = {}, guessFor = () => null, friends: friends2 = [], movies: movies2 = null } = {}) {
+    const directed = new Set(person.directed.map((m) => m.id));
+    const acted = new Set(person.acted.map((m) => m.id));
+    const all = [...new Map([...person.directed, ...person.acted].map((m) => [m.id, m])).values()].sort(newestFirst);
+    const films = all.map((m) => {
+      const e = entries[m.id];
+      return {
+        movie: m,
+        directed: directed.has(m.id),
+        acted: acted.has(m.id),
+        status: e?.s || "",
+        rating: e?.s === "watched" && typeof e.r === "number" ? e.r : null,
+        guess: e?.s === "watched" ? null : guessFor(m.id)
+      };
+    });
+    const seen = films.filter((f) => f.status === "watched");
+    const rated2 = seen.filter((f) => f.rating != null);
+    const unseen = films.filter((f) => f.status !== "watched");
+    const years = all.map((m) => m.year).filter(Boolean);
+    const genreCount = /* @__PURE__ */ new Map();
+    for (const m of all) for (const g of m.genres || []) genreCount.set(g, (genreCount.get(g) || 0) + 1);
+    const genres = [...genreCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+    const best = rated2.slice().sort((a, b) => b.rating - a.rating || (entries[b.movie.id].at || 0) - (entries[a.movie.id].at || 0))[0] || null;
+    const next = unseen.slice().sort((a, b) => (b.status === "want") - (a.status === "want") || (b.guess ?? -1) - (a.guess ?? -1) || newestFirst(a.movie, b.movie))[0] || null;
+    return {
+      name: person.name,
+      slug: person.slug,
+      role: roleOf(person),
+      films,
+      total: films.length,
+      directedCount: directed.size,
+      actedCount: acted.size,
+      seenCount: seen.length,
+      markedCount: films.filter((f) => f.status === "want").length,
+      leftCount: unseen.length,
+      done: films.length > 0 && unseen.length === 0,
+      percent: films.length ? Math.round(seen.length / films.length * 100) : 0,
+      ratedCount: rated2.length,
+      avg: rated2.length ? round1(rated2.reduce((s, f) => s + f.rating, 0) / rated2.length) : null,
+      minutes: seen.reduce((s, f) => s + (f.movie.runtime || 0), 0),
+      firstYear: years.length ? Math.min(...years) : null,
+      lastYear: years.length ? Math.max(...years) : null,
+      genres,
+      best,
+      next,
+      collaborators: movies2 ? collaborators(person, all) : [],
+      friends: friendsOn(all, friends2)
+    };
+  }
+  function collaborators(person, theirMovies, max = 10) {
+    const count2 = /* @__PURE__ */ new Map();
+    for (const m of theirMovies) {
+      const here = new Map([...directorsOf(m), ...castOf(m)].map((name) => [personSlug(name), name]));
+      for (const [slug, name] of here) {
+        if (!slug || slug === person.slug) continue;
+        if (!count2.has(slug)) count2.set(slug, { name, slug, n: 0 });
+        count2.get(slug).n += 1;
+      }
+    }
+    return [...count2.values()].filter((c) => c.n >= 2).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, max);
+  }
+  function friendsOn(theirMovies, friends2) {
+    return friends2.map((f) => {
+      const rs = theirMovies.map((m) => f.entries?.[m.id]).filter((e) => e?.s === "watched");
+      const rated2 = rs.filter((e) => typeof e.r === "number");
+      return { id: f.id, seen: rs.length, avg: rated2.length ? round1(rated2.reduce((s, e) => s + e.r, 0) / rated2.length) : null };
+    }).filter((f) => f.seen > 0).sort((a, b) => b.seen - a.seen || (b.avg ?? 0) - (a.avg ?? 0));
+  }
+  var ROLES = ["all", "directed", "acted"];
+  var SHOWS = ["all", "seen", "unseen", "marked"];
+  var SORTS2 = ["newest", "oldest", "rating", "match"];
+  function filmography(page, { role = "all", show = "all", sort = "newest" } = {}) {
+    let list2 = page.films.filter((f) => role === "directed" ? f.directed : role === "acted" ? f.acted : true);
+    list2 = list2.filter((f) => show === "seen" ? f.status === "watched" : show === "unseen" ? f.status !== "watched" : show === "marked" ? f.status === "want" : true);
+    const by = {
+      newest: (a, b) => newestFirst(a.movie, b.movie),
+      oldest: (a, b) => (a.movie.year || 9999) - (b.movie.year || 9999) || a.movie.title.localeCompare(b.movie.title),
+      // Movies you haven't rated go after the ones you have.
+      rating: (a, b) => (b.rating ?? -1) - (a.rating ?? -1) || newestFirst(a.movie, b.movie),
+      // Markey's guess for what you haven't seen; what you have seen goes last.
+      match: (a, b) => (b.guess ?? -1) - (a.guess ?? -1) || newestFirst(a.movie, b.movie)
+    };
+    return list2.slice().sort(by[sort] || by.newest);
+  }
+  function byDecade(films) {
+    const groups = [];
+    for (const f of films) {
+      const decade = f.movie.year ? `${Math.floor(f.movie.year / 10) * 10}s` : "Year unknown";
+      const last = groups[groups.length - 1];
+      if (last && last.decade === decade) last.films.push(f);
+      else groups.push({ decade, films: [f] });
+    }
+    return groups;
+  }
+  function progressText(page) {
+    if (!page.total) return "";
+    if (page.done) return page.total === 1 ? "You've seen their one movie here." : `You've seen all ${page.total}. The whole set.`;
+    if (!page.seenCount) return page.total === 1 ? "You haven't seen it yet." : `You haven't seen any of the ${page.total} yet.`;
+    const left = page.leftCount;
+    if (left === 1) return "One more and you've seen them all.";
+    if (page.percent >= 50) return `Over halfway. ${left} to go.`;
+    return `${left} to go.`;
+  }
+  function versusUsual(avg, usual) {
+    if (avg == null || usual == null) return "";
+    const gap = round1(avg - usual);
+    if (Math.abs(gap) < 0.25) return "Right at your usual";
+    return `${Math.abs(gap).toFixed(1)} ${gap > 0 ? "above" : "below"} your usual`;
+  }
+
   // src/ui/sheet-events.js
   var YOUTUBE_ID2 = /^[A-Za-z0-9_-]{6,20}$/;
   var OPEN_KEY = "moviemarkey:open-movie";
@@ -15069,7 +15348,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         }
         return;
       }
-      const one = { person: "people", genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
+      if (d.sheet === "person") {
+        closeNow();
+        window.location.hash = personHash(d.v);
+        return;
+      }
+      const one = { genre: "genres", decade: "decades", extra: "extras" }[d.sheet];
       if (one) {
         ui3.q = "";
         ui3.filters = { ...EMPTY_FILTERS, [one]: [d.v] };
@@ -15452,10 +15736,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (!t) return null;
       const genre = GENRES.find((g) => g.toLowerCase() === t);
       if (genre) return { kind: "genres", value: genre };
-      const movies = getCtx2().allMovies;
-      const person = peopleIndex(movies).find((p) => p.name.toLowerCase() === t);
+      const movies2 = getCtx2().allMovies;
+      const person = peopleIndex(movies2).find((p) => p.name.toLowerCase() === t);
       if (person) return { kind: "people", value: person.name };
-      const movie = movies.find((m) => `${m.title} (${m.year || "?"})`.toLowerCase() === t) || movies.find((m) => m.title.toLowerCase() === t);
+      const movie = movies2.find((m) => `${m.title} (${m.year || "?"})`.toLowerCase() === t) || movies2.find((m) => m.title.toLowerCase() === t);
       if (movie) return { kind: "movies", value: movie.id };
       return null;
     }
@@ -15861,6 +16145,15 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
   }
 
+  // src/ui/person-link.js
+  function nameLink(movies2, name) {
+    return hasPage(movies2, name) ? `<a class="pname" href="${personHash(name)}">${esc(name)}</a>` : esc(name);
+  }
+  function nameLinks(movies2, names) {
+    const list2 = directorsOf({ director: names });
+    return list2.length ? list2.map((n) => nameLink(movies2, n)).join(" & ") : esc(names || "");
+  }
+
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
   function runtimeText3(mins2) {
@@ -15891,7 +16184,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
         <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText3(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
-        <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
+        <p class="hero-by">Directed by ${nameLinks(ctx2.movies, m.director)}${cast.length ? ` \xB7 With ${cast.map((c) => nameLinks(ctx2.movies, c)).join(", ")}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
           ${status}
@@ -15954,28 +16247,28 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
 
   // src/logic/people-search.js
-  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  var norm3 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   var MIN_LETTERS = 3;
   var MAX_PEOPLE2 = 2;
   var SECOND_ROW_MOVIES = 5;
   var HALF_NAME_LETTERS = 4;
   var NOT_NAMES = /* @__PURE__ */ new Set(["the", "and"]);
-  var directorsOf = (m) => String(m.director || "").split(/\s*(?:&|,| and )\s*/).filter((d) => d && d !== "Unknown");
-  var cache = /* @__PURE__ */ new WeakMap();
-  function everyone(movies) {
-    if (cache.has(movies)) return cache.get(movies);
+  var directorsOf2 = (m) => String(m.director || "").split(/\s*(?:&|,| and )\s*/).filter((d) => d && d !== "Unknown");
+  var cache2 = /* @__PURE__ */ new WeakMap();
+  function everyone(movies2) {
+    if (cache2.has(movies2)) return cache2.get(movies2);
     const byName = /* @__PURE__ */ new Map();
     const person = (name) => {
-      const key = norm2(name);
+      const key = norm3(name);
       if (!byName.has(key)) byName.set(key, { name, key, words: key.split(/[\s.\-]+/).filter(Boolean), directed: [], acted: [] });
       return byName.get(key);
     };
-    for (const m of movies) {
-      for (const d of new Set(directorsOf(m))) person(d).directed.push(m);
+    for (const m of movies2) {
+      for (const d of new Set(directorsOf2(m))) person(d).directed.push(m);
       for (const c of new Set(m.cast || [])) if (c && c !== "Unknown") person(c).acted.push(m);
     }
     const list2 = [...byName.values()];
-    cache.set(movies, list2);
+    cache2.set(movies2, list2);
     return list2;
   }
   function fit2(p, q2, tokens) {
@@ -15983,13 +16276,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (!tokens.every((t) => p.words.some((w) => w.startsWith(t)))) return 0;
     return tokens.every((t) => p.words.includes(t)) ? 2 : 1;
   }
-  function findPeople(movies, query, max = MAX_PEOPLE2) {
-    const q2 = norm2(query);
+  function findPeople(movies2, query, max = MAX_PEOPLE2) {
+    const q2 = norm3(query);
     if (q2.length < MIN_LETTERS) return [];
     const tokens = q2.split(/[\s.\-]+/).filter(Boolean);
     if (tokens.every((t) => NOT_NAMES.has(t))) return [];
     let hits = [];
-    for (const p of everyone(movies)) {
+    for (const p of everyone(movies2)) {
       const score = fit2(p, q2, tokens);
       if (!score) continue;
       const all = [.../* @__PURE__ */ new Set([...p.directed, ...p.acted])];
@@ -16137,7 +16430,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return parts.join("");
   }
-  var norm3 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var norm4 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
   var PEOPLE_ROW = 20;
   function peopleRows(ctx2, q2) {
     const f = ctx2.ui.filters;
@@ -16147,8 +16440,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (!mine2.length) return "";
       return shelf({
         id: `srow-p${i}`,
-        title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
-        more: mine2.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num2(mine2.length)}</button>` : "",
+        title: `Movies ${p.role === "director" ? "by" : "with"} ${hasPage(ctx2.movies, p.name) ? `<a class="seed" href="${personHash(p.name)}" title="See ${esc(p.name)}'s page"><em>${esc(p.name)}</em></a>` : `<em>${esc(p.name)}</em>`}`,
+        more: mine2.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num2(mine2.length)}</button>` : hasPage(ctx2.movies, p.name) ? `<a class="more link" href="${personHash(p.name)}">Their page</a>` : "",
         cards: mine2.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx2, m))
       });
     }).join("");
@@ -16166,8 +16459,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function results(ctx2, q2, n, list2) {
     const { ui: ui3 } = ctx2;
-    const top = !isPhone() && q2.length >= 2 && list2[0] && norm3(list2[0].title).includes(norm3(q2)) ? list2[0] : null;
-    const rest = top ? list2.slice(1) : list2;
+    const top2 = !isPhone() && q2.length >= 2 && list2[0] && norm4(list2[0].title).includes(norm4(q2)) ? list2[0] : null;
+    const rest = top2 ? list2.slice(1) : list2;
     const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     const tf = q2 ? typedFilter(q2, genresShown(ctx2), decadesIn(ctx2.movies)) : null;
@@ -16175,10 +16468,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const entries = ctx2.state.me.entries;
     const seen = ui3.filters.status === "all" ? list2.reduce((k, m) => k + (entries[m.id]?.s === "watched" ? 1 : 0), 0) : 0;
     const lucky = list2.length >= 5 ? list2[Math.floor(Math.random() * list2.length)] : null;
-    return `${offer}${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+    return `${offer}${top2 ? hero(ctx2, { movie: top2, score: ctx2.guessFor(top2.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   ${q2 ? peopleRows(ctx2, q2) : ""}
   <section class="sec results">
-    ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
+    ${top2 && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top2 ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
       <span class="count" role="status">${movieCount(list2.length)}</span>
       ${seen ? `<span class="meta seen-n">${seen === list2.length ? "you've watched them all" : `you've watched ${num2(seen)}`}</span>` : ""}
       ${lucky ? `<button class="link lucky" data-open="${esc(lucky.id)}" title="Open one of these at random">Surprise me</button>` : ""}</div>`}
@@ -16188,11 +16481,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   </section>`;
   }
   var optionsCache = /* @__PURE__ */ new WeakMap();
-  function peopleOptions(movies) {
-    if (!optionsCache.has(movies)) {
-      optionsCache.set(movies, peopleIndex(movies).map((p) => `<option value="${esc(p.name)}">${movieCount(p.n)}</option>`).join(""));
+  function peopleOptions(movies2) {
+    if (!optionsCache.has(movies2)) {
+      optionsCache.set(movies2, peopleIndex(movies2).map((p) => `<option value="${esc(p.name)}">${movieCount(p.n)}</option>`).join(""));
     }
-    return optionsCache.get(movies);
+    return optionsCache.get(movies2);
   }
   var hn = (k) => k ? ` <b class="fcount" aria-label="${k} picked">${k}</b>` : "";
   function panel(ctx2, total) {
@@ -16311,7 +16604,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
 
   // src/logic/library.js
-  var SORTS2 = {
+  var SORTS3 = {
     watched: {
       recent: "Recently watched",
       oldest: "First watched",
@@ -16334,7 +16627,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       long: "Longest first"
     }
   };
-  var sortFor = (tab, chosen) => Object.hasOwn(SORTS2[tab] || {}, chosen) ? chosen : "recent";
+  var sortFor = (tab, chosen) => Object.hasOwn(SORTS3[tab] || {}, chosen) ? chosen : "recent";
   var titleKey2 = (title) => String(title || "").replace(/^(the|an|a)\s+(?=\S)/i, "").toLowerCase();
   var byTitle = (a, b) => titleKey2(a.movie.title).localeCompare(titleKey2(b.movie.title)) || a.movie.title.localeCompare(b.movie.title);
   var newest = (a, b) => (b.e.at || 0) - (a.e.at || 0);
@@ -16542,7 +16835,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     ${all.length ? `<div class="ftools">
       ${meta ? `<span class="meta">${meta}</span>` : ""}
       <label class="sr" for="lib-sort">Sort your ${name} list</label>
-      <select id="lib-sort">${Object.entries(SORTS2[tab]).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <select id="lib-sort">${Object.entries(SORTS3[tab]).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
     ${tonightButton(ui3)}
   </section>
@@ -17647,12 +17940,12 @@ Reply with JSON only: {"summary": "..."}`;
     };
     if (!me.welcomed) parts.push(welcome());
     if (rating) parts.push(quickStart(ctx2, !me.welcomed));
-    const top = ready ? ctx2.recs.slice(0, BILLBOARD_PICKS) : [];
-    if (top.length) {
+    const top2 = ready ? ctx2.recs.slice(0, BILLBOARD_PICKS) : [];
+    if (top2.length) {
       parts.push(billboard(
         ctx2,
-        top.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
-        billboardSpot(ctx2.ui.billboard, top.map((r) => r.movie.id))
+        top2.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
+        billboardSpot(ctx2.ui.billboard, top2.map((r) => r.movie.id))
       ));
     } else if (!ready && ctx2.recs.length && !enough) {
       parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
@@ -17674,8 +17967,8 @@ Reply with JSON only: {"summary": "..."}`;
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
     const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
-    const fresh = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
-    const picks = fresh.length >= 6 ? fresh : ctx2.recs.slice(top.length);
+    const fresh = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top2.length, taken }) : [];
+    const picks = fresh.length >= 6 ? fresh : ctx2.recs.slice(top2.length);
     const shuffled = picks === fresh;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
@@ -17724,9 +18017,9 @@ Reply with JSON only: {"summary": "..."}`;
       cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     const under = {
-      directors: (r) => esc(r.movie.director),
+      directors: (r) => nameLinks(ctx2.movies, r.movie.director),
       short: (r) => `${esc(r.movie.runtime)} min`,
-      actors: (r) => `With ${esc(r.actor)}`,
+      actors: (r) => `With ${nameLinks(ctx2.movies, r.actor)}`,
       recent: (r) => `${fit(r.score)} <span>${esc(r.movie.year)}</span>`,
       epic: (r) => `${fit(r.score)} <span>${esc(runtimeText3(r.movie.runtime))}</span>`,
       unrated: () => "Tap to rate it",
@@ -17806,7 +18099,7 @@ Reply with JSON only: {"summary": "..."}`;
   function quickStart(ctx2, quiet3) {
     const n = ctx2.taste.ratedCount;
     const all = QUICK_START_IDS.map((id) => ctx2.byId.get(id)).filter((m) => m && !ctx2.isExcluded(m));
-    const movies = all.slice(0, ctx2.ui.quickShown);
+    const movies2 = all.slice(0, ctx2.ui.quickShown);
     const line = n === 0 ? "Hi, I'm Markey! Tell me about 3 movies you've seen and I'll start finding movies for you." : n === 1 ? "Nice one! Two more and I can get to work." : n === 2 ? "One more! Then I'll have picks ready." : "Your first picks are below. Keep going: every movie you rate makes them sharper.";
     return `<section class="sec quick">
     ${quiet3 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
@@ -17814,10 +18107,10 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n, QUICK_START_GOAL)}" aria-valuetext="${n} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx2.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
-    <div class="grid rate">${movies.map((m) => rateCard(ctx2, m)).join("")}</div>
+    <div class="grid rate">${movies2.map((m) => rateCard(ctx2, m)).join("")}</div>
     <div class="btns">
       ${n >= 3 ? `<button class="btn pri" data-action="quick-done">Show my picks</button>` : ""}
-      ${all.length > movies.length ? `<button class="btn" data-action="quick-more">Show more movies</button>` : ""}
+      ${all.length > movies2.length ? `<button class="btn" data-action="quick-more">Show more movies</button>` : ""}
     </div>
   </section>`;
   }
@@ -18006,15 +18299,15 @@ Reply with JSON only: {"summary": "..."}`;
     for (const e of Object.values(entries || {})) if (e?.at > latest) latest = e.at;
     return latest;
   }
-  function sortFriends(friends, how, nameOf = (id) => id) {
-    const list2 = [...friends];
+  function sortFriends(friends2, how, nameOf = (id) => id) {
+    const list2 = [...friends2];
     const byName = (a, b) => String(nameOf(a.id)).localeCompare(String(nameOf(b.id)), void 0, { sensitivity: "base" });
     if (how === "name") return list2.sort(byName);
     if (how === "active") return list2.sort((a, b) => lastActive(b.entries) - lastActive(a.entries) || byName(a, b));
     return list2.sort((a, b) => (b.match?.score ?? -1) - (a.match?.score ?? -1) || (b.match?.shared || 0) - (a.match?.shared || 0) || byName(a, b));
   }
-  function bestMatch(friends) {
-    const scored = friends.filter((f) => typeof f.match?.score === "number").sort((a, b) => b.match.score - a.match.score);
+  function bestMatch(friends2) {
+    const scored = friends2.filter((f) => typeof f.match?.score === "number").sort((a, b) => b.match.score - a.match.score);
     if (scored.length < 2 || scored[0].match.score === scored[1].match.score) return "";
     return scored[0].id;
   }
@@ -18326,7 +18619,7 @@ Reply with JSON only: {"summary": "..."}`;
     const month = new Date(now).getMonth();
     return month === 11 || month === 0;
   }
-  function yearRecap({ entries, moviesById, friends = [], year, min = RECAP_MIN }) {
+  function yearRecap({ entries, moviesById, friends: friends2 = [], year, min = RECAP_MIN }) {
     const start = new Date(year, 0, 1).getTime();
     const end = new Date(year + 1, 0, 1).getTime();
     const watched = Object.entries(entries || {}).filter(([, e]) => e?.s === "watched" && e.at >= start && e.at < end).map(([id, e]) => ({ id, rating: typeof e.r === "number" ? e.r : null, at: e.at, movie: moviesById.get(id) })).filter((x) => x.movie);
@@ -18346,7 +18639,7 @@ Reply with JSON only: {"summary": "..."}`;
       topGenre: topGenre(watched),
       highest: highest(rated2),
       busiest: busiestMonth(watched),
-      ...disagreement(rated2, friends)
+      ...disagreement(rated2, friends2)
     };
   }
   function topGenre(watched) {
@@ -18363,18 +18656,18 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     const avgOf = (g) => g.rated ? g.sum / g.rated : 0;
-    const [top] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf(b) - avgOf(a) || a.name.localeCompare(b.name));
-    return top ? { name: top.name, count: top.count } : null;
+    const [top2] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf(b) - avgOf(a) || a.name.localeCompare(b.name));
+    return top2 ? { name: top2.name, count: top2.count } : null;
   }
   function highest(rated2) {
     if (!rated2.length) return null;
-    const [top] = [...rated2].sort((a, b) => b.rating - a.rating || b.at - a.at || a.id.localeCompare(b.id));
-    return { id: top.id, rating: top.rating, tied: rated2.filter((x) => x.rating === top.rating).length };
+    const [top2] = [...rated2].sort((a, b) => b.rating - a.rating || b.at - a.at || a.id.localeCompare(b.id));
+    return { id: top2.id, rating: top2.rating, tied: rated2.filter((x) => x.rating === top2.rating).length };
   }
-  function disagreement(rated2, friends) {
+  function disagreement(rated2, friends2) {
     let best = null;
     let compared = 0;
-    for (const f of friends) {
+    for (const f of friends2) {
       for (const x of rated2) {
         const t = f.entries?.[x.id];
         if (t?.s !== "watched" || typeof t.r !== "number") continue;
@@ -18500,7 +18793,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function records(entries, moviesById) {
     const watched = Object.entries(entries || {}).filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ movie: moviesById.get(id), e })).filter((x) => x.movie);
-    const best = (list2, score) => list2.reduce((top, x) => top === null || score(x) > score(top) ? x : top, null);
+    const best = (list2, score) => list2.reduce((top2, x) => top2 === null || score(x) > score(top2) ? x : top2, null);
     const timed = watched.filter((x) => x.movie.runtime > 0);
     const dated = watched.filter((x) => x.movie.year > 0);
     const logged = watched.filter((x) => x.e.at > 0);
@@ -18544,12 +18837,12 @@ Reply with JSON only: {"summary": "..."}`;
     achievements: "Achievements"
   };
   var sectionLabel = (key) => SECTION_LABELS[key] || key;
-  function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null } = {}) {
+  function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null, page = null } = {}) {
     if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
-    const top = groups.slice(0, max);
-    const most = Math.max(...top.map(value), 1);
-    return `<ul class="bars">${top.map((g) => `<li>
-    ${link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
+    const top2 = groups.slice(0, max);
+    const most = Math.max(...top2.map(value), 1);
+    return `<ul class="bars">${top2.map((g) => `<li>
+    ${page && page(g) ? `<a class="bl bl-go" href="${page(g)}" title="See ${esc(g.name)}'s page">${esc(g.name)}</a>` : link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
     <span class="bt"><span style="width:${Math.max(6, value(g) / most * 100)}%;background:${colourOf(g.name)}"></span></span>
     <span class="bv">${esc(label(g))}</span>
   </li>`).join("")}</ul>`;
@@ -18558,19 +18851,19 @@ Reply with JSON only: {"summary": "..."}`;
     return g.avg != null ? `${g.count} \xB7 ${g.avg.toFixed(1)}\u2605` : `${g.count} watched`;
   }
   function mostGiven(h) {
-    let top = -1;
+    let top2 = -1;
     h.forEach((n, i) => {
-      if (n && (top < 0 || n >= h[top])) top = i;
+      if (n && (top2 < 0 || n >= h[top2])) top2 = i;
     });
-    return top < 0 ? null : { rating: (top + 1) / 2, count: h[top] };
+    return top2 < 0 ? null : { rating: (top2 + 1) / 2, count: h[top2] };
   }
   function histogram(h) {
     const most = Math.max(1, ...h);
-    const top = mostGiven(h);
-    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
-    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
+    const top2 = mostGiven(h);
+    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top2 ? ` Most given: ${top2.rating} stars, ${top2.count} time${top2.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
+    <span class="hcol${top2 && (i + 1) / 2 === top2.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>
-  ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
+  ${top2 ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top2.rating))}</b> (${top2.count} time${top2.count === 1 ? "" : "s"})</p>` : ""}`;
   }
   function header(profile, taste) {
     const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -18582,17 +18875,18 @@ Reply with JSON only: {"summary": "..."}`;
   </div>`;
   }
   function favouriteFour(ctx2, profile, isMe) {
-    const movies = (profile.favs || []).map((id) => ctx2.byId.get(id)).filter(Boolean).slice(0, 4);
+    const movies2 = (profile.favs || []).map((id) => ctx2.byId.get(id)).filter(Boolean).slice(0, 4);
     const canPick = isMe && ctx2.taste.watchedCount > 0;
-    if (!movies.length && !canPick) return "";
-    const slots = canPick ? Array.from({ length: 4 - movies.length }, (_, i) => `<button class="fav-slot" data-action="profile-edit"
-      aria-label="Pick favourite number ${movies.length + i + 1}"><span aria-hidden="true">+</span></button>`).join("") : "";
+    if (!movies2.length && !canPick) return "";
+    const slots = canPick ? Array.from({ length: 4 - movies2.length }, (_, i) => `<button class="fav-slot" data-action="profile-edit"
+      aria-label="Pick favourite number ${movies2.length + i + 1}"><span aria-hidden="true">+</span></button>`).join("") : "";
     return `<h3 class="h3">Favourite four</h3>
-    <div class="fav4">${movies.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
+    <div class="fav4">${movies2.map((m) => `<div class="card">${poster(m)}</div>`).join("")}${slots}</div>`;
   }
   function tasteBlock(ctx2, taste, { summary = "", summaryControl = "", profile = {}, earned = {}, evaluated = null, isMe = false, extraPanels = "" } = {}) {
     const goGenre = isMe ? (g) => `data-genre="${esc(g.name)}"` : null;
     const goName = isMe ? (g) => `data-q="${esc(g.name)}"` : null;
+    const goPage = (g) => hasPage(ctx2.movies, g.name) ? personHash(g.name) : "";
     const unrated = taste.watchedCount - taste.ratedCount;
     const hide = new Set(profile.hide || []);
     const show = (key) => !hide.has(key);
@@ -18604,8 +18898,8 @@ Reply with JSON only: {"summary": "..."}`;
         <button class="link" data-libgo data-filter="unrated">Rate the other ${unrated}</button></p>` : "")),
       panel2("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
       panel2("decades", bars(taste.decades, { max: 4 })),
-      panel2("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName }) : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
-      panel2("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
+      panel2("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
+      panel2("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage }) : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`)
     ].join("") + extraPanels;
     return `
     ${header(profile, taste)}
@@ -18712,8 +19006,8 @@ Reply with JSON only: {"summary": "..."}`;
     const p = ctx2.profileOf(id);
     const person = ctx2.state.people.get(id);
     const view = friendView(person.doc.entries, person.reviews, ctx2.state.me.entries);
-    const top = ctx2.ui.theirSort === "top";
-    const shown2 = sortTheirMovies(ctx2.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows, top ? "top" : "recent");
+    const top2 = ctx2.ui.theirSort === "top";
+    const shown2 = sortTheirMovies(ctx2.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows, top2 ? "top" : "recent");
     const upTo = Math.max(PAGE2, ctx2.ui.theirShown || PAGE2);
     const together = watchTogether(ctx2.state.me.entries, person.doc.entries).filter((m) => ctx2.byId.has(m));
     const vs = youVsThem(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden });
@@ -18751,8 +19045,8 @@ Reply with JSON only: {"summary": "..."}`;
       <button aria-selected="${ctx2.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
     </div>
     ${shown2.length > 3 ? `<div class="seg small their-sort" role="group" aria-label="Order of their movies">
-      <button aria-selected="${!top}" data-fr-msort="recent">Newest</button>
-      <button aria-selected="${top}" data-fr-msort="top">Highest rated</button>
+      <button aria-selected="${!top2}" data-fr-msort="recent">Newest</button>
+      <button aria-selected="${top2}" data-fr-msort="top">Highest rated</button>
     </div>` : ""}
     ${view.locked ? `<p class="lockline">${ICONS.lock}<span>${view.locked} review${view.locked === 1 ? " is" : "s are"} locked until you've watched ${view.locked === 1 ? "that movie" : "those movies"} too.</span></p>` : ""}
     <ul class="reviews">${shown2.slice(0, upTo).map((r) => {
@@ -18894,14 +19188,14 @@ Reply with JSON only: {"summary": "..."}`;
     <span class="btns tight">${buttons}</span>
   </li>`;
   }
-  var SORTS3 = [["match", "Best match"], ["name", "A to Z"], ["active", "Lately active"]];
+  var SORTS4 = [["match", "Best match"], ["name", "A to Z"], ["active", "Lately active"]];
   var SORT_FROM = 3;
   function yourFriends(ctx2) {
-    const how = SORTS3.some(([k]) => k === ctx2.ui.friendSort) ? ctx2.ui.friendSort : "match";
+    const how = SORTS4.some(([k]) => k === ctx2.ui.friendSort) ? ctx2.ui.friendSort : "match";
     const list2 = sortFriends(ctx2.friends, how, ctx2.nameOf);
     const best = bestMatch(ctx2.friends);
     return `<div class="sec-h sub-h"><h3 class="h3">Your friends</h3>
-    ${ctx2.friends.length >= SORT_FROM ? `<div class="seg small fr-sort" role="group" aria-label="Order of your friends">${SORTS3.map(([k, v]) => `<button data-fr-sort="${k}" aria-selected="${how === k}">${v}</button>`).join("")}</div>` : ""}</div>
+    ${ctx2.friends.length >= SORT_FROM ? `<div class="seg small fr-sort" role="group" aria-label="Order of your friends">${SORTS4.map(([k, v]) => `<button data-fr-sort="${k}" aria-selected="${how === k}">${v}</button>`).join("")}</div>` : ""}</div>
     <ul class="people">${list2.map((f) => friendRow(ctx2, f, f.id === best)).join("")}</ul>`;
   }
   function friendRow(ctx2, f, best = false) {
@@ -19017,16 +19311,7 @@ Reply with JSON only: {"summary": "..."}`;
     const t = timeAgo(ms);
     return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
   };
-  var peopleCache = /* @__PURE__ */ new WeakMap();
-  function knownPeople(ctx2) {
-    let known = peopleCache.get(ctx2);
-    if (!known) {
-      known = new Set(peopleIndex(ctx2.movies).filter((p) => p.n >= 2).map((p) => p.name.toLowerCase()));
-      peopleCache.set(ctx2, known);
-    }
-    return known;
-  }
-  var personLink = (ctx2, name) => knownPeople(ctx2).has(String(name).toLowerCase()) ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See their movies in Search">${esc(name)}</button>` : esc(name);
+  var personLink = (ctx2, name) => hasPage(ctx2.movies, name) ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See ${esc(name)}'s page">${esc(name)}</button>` : esc(name);
   var directorLinks = (ctx2, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n) => personLink(ctx2, n)).join(" & ");
   function friendRatings(ctx2, id) {
     const rs = ctx2.friends.map((f) => ctx2.state.people.get(f.id)?.doc?.entries?.[id]).filter((e) => e?.s === "watched" && typeof e.r === "number").map((e) => e.r);
@@ -19724,8 +20009,9 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/chrome.js
   var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste" };
-  function pageTitle(ui3, { waiting: waiting2 = 0, friend = "" } = {}) {
+  function pageTitle(ui3, { waiting: waiting2 = 0, friend = "", person = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
+    if (ui3.tab === "person") return `${waiting2 > 0 ? `(${waiting2}) ` : ""}${person ? `${person} \xB7 ` : ""}MovieMarkey`;
     const base = TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
     return `${waiting2 > 0 ? `(${waiting2}) ` : ""}${friend && ui3.tab === "friends" ? `${friend} \xB7 ` : ""}${base}`;
   }
@@ -19810,7 +20096,8 @@ Reply with JSON only: {"summary": "..."}`;
         return b && !b.hidden ? Number(b.textContent) || 0 : 0;
       };
       const friend = ui3.friend ? $2("#view .fhead h2")?.textContent || "" : "";
-      const title = pageTitle(ui3, { waiting: n("#inbox-badge") + n("#friends-badge"), friend });
+      const person = ui3.tab === "person" ? $2("#pp-name")?.textContent || "" : "";
+      const title = pageTitle(ui3, { waiting: n("#inbox-badge") + n("#friends-badge"), friend, person });
       if (document.title !== title) document.title = title;
     };
     try {
@@ -19850,8 +20137,255 @@ Reply with JSON only: {"summary": "..."}`;
     });
   }
 
+  // src/ui/views/person.js
+  var MARK_ALL_MAX = 25;
+  var PERSON_START = { role: "all", show: "all", sort: "newest", markAsk: false };
+  var initials = (name) => {
+    const words = String(name).trim().split(/\s+/).filter(Boolean);
+    const first = words[0]?.[0] || "?";
+    return (words.length > 1 ? first + words[words.length - 1][0] : first).toUpperCase();
+  };
+  var plural4 = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+  function notFound() {
+    return `<section class="sec oops pp-none">${markey("sleepy", 88)}<h2>Nobody here by that name</h2>
+    <p class="sub">MovieMarkey doesn't have any movies for this person. The link may be old or mistyped.</p>
+    <div class="btns"><a class="btn pri" href="#search">Search for someone</a><a class="btn" href="#home">Go to Home</a></div></section>`;
+  }
+  function ring(page) {
+    const r = 52;
+    const round = 2 * Math.PI * r;
+    const part = page.total ? page.seenCount / page.total : 0;
+    return `<div class="pp-ring${page.done ? " done" : ""}" role="img" aria-label="You've seen ${page.seenCount} of ${page.total}">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${r}"/><circle class="on" cx="60" cy="60" r="${r}" stroke-dasharray="${(round * part).toFixed(1)} ${round.toFixed(1)}"/></svg>
+    <div class="pp-ring-in" aria-hidden="true"><b>${page.seenCount}<i>/${page.total}</i></b><span>seen</span></div>
+  </div>`;
+  }
+  function wall(page) {
+    const tiles = page.films.slice(0, 10).map((f) => {
+      const src = posterUrl2(f.movie.id, "w342");
+      const g = f.movie.genres || [];
+      return `<i style="--a:${genreColour(g[0])};--b:${genreColour(g[1] || g[0])}">${src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : ""}</i>`;
+    });
+    return `<div class="pp-wall" aria-hidden="true"><div class="pp-wall-in">${tiles.join("")}</div></div>`;
+  }
+  function top(ctx2, page, st) {
+    const g = page.genres;
+    const span = page.firstYear ? page.firstYear === page.lastYear ? String(page.firstYear) : `${page.firstYear} to ${page.lastYear}` : "";
+    const size = page.name.length > 22 ? "s" : page.name.length > 13 ? "m" : "";
+    const vs = versusUsual(page.avg, ctx2.taste.ratedCount >= 5 ? ctx2.taste.avg : null);
+    const toMark = page.films.filter((f) => !f.status).length;
+    const web = ctx2.state.platform === "web";
+    return `<section class="pp-hero" aria-labelledby="pp-name" style="--a:${genreColour(g[0]?.name)};--b:${genreColour(g[1]?.name || g[0]?.name)}">
+    ${wall(page)}
+    <div class="pp-in">
+      <button class="pp-back" data-pp="back">${ICONS.left}<span>Back</span></button>
+      <div class="pp-id">
+        <span class="pp-mono" aria-hidden="true">${esc(initials(page.name))}</span>
+        <div>
+          <p class="eyebrow">${esc(page.role)}</p>
+          <h1 id="pp-name" class="hero-t pp-name ${size}">${esc(page.name)}</h1>
+          <p class="hero-meta"><span>${[plural4(page.total, "movie") + " on MovieMarkey", span, g.slice(0, 3).map((x) => x.name).join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        </div>
+      </div>
+      <div class="pp-score">
+        ${ring(page)}
+        <div class="pp-facts">
+          <p class="pp-line">${esc(progressText(page))}</p>
+          <dl>
+            <div><dt>Your average</dt><dd>${page.avg != null ? `<b>\u2605 ${page.avg.toFixed(1)}</b>${vs ? `<span>${esc(vs)}</span>` : ""}` : `<b class="none">\u2605 \u2013</b><span>Rate one to see it</span>`}</dd></div>
+            <div><dt>Time with them</dt><dd><b>${page.minutes ? esc(runtimeText3(page.minutes)) : "0h"}</b><span>${esc(plural4(page.seenCount, "movie"))} watched</span></dd></div>
+            <div><dt>Marked</dt><dd><b>${page.markedCount}</b><span>waiting on your list</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="hero-btns pp-btns">
+        ${toMark && toMark <= MARK_ALL_MAX ? `<button class="btn big pri" data-pp="mark-all">${ICONS.plus}<span>${st.markAsk ? `Tap again to Mark all ${toMark}` : page.markedCount ? `Mark the other ${toMark}` : toMark === 1 ? "Mark the one you haven't seen" : `Mark the ${toMark} you haven't seen`}</span></button>` : page.done ? `<span class="btn big pri done">${ICONS.check}<span>Seen them all</span></span>` : !toMark ? `<span class="btn big pri done">${ICONS.check}<span>All on your lists</span></span>` : ""}
+        ${web ? `<button class="btn big glass" data-pp="share">${ICONS.send}<span>Share</span></button>` : ""}
+      </div>
+    </div>
+  </section>`;
+  }
+  function feature(ctx2, f, { label, line }) {
+    const m = f.movie;
+    return `<article class="pp-feat" style="--a:${genreColour(m.genres?.[0])}">
+    ${poster(m, { size: "md", badge: ctx2.badge(m.id) })}
+    <div class="pp-feat-txt">
+      <p class="eyebrow">${esc(label)}</p>
+      <h3>${esc(m.title)}</h3>
+      <p class="meta">${[m.year, runtimeText3(m.runtime), (m.genres || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</p>
+      <p class="pp-feat-line">${line}</p>
+      <div class="btns">
+        ${f.status === "" ? `<button class="btn sm pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>` : ""}
+        <button class="btn sm" data-open="${esc(m.id)}">${ICONS.info}<span>More info</span></button>
+      </div>
+    </div>
+  </article>`;
+  }
+  function spotlight(ctx2, page) {
+    const parts = [];
+    if (page.next) {
+      const f = page.next;
+      const line = f.status === "want" ? `It's already on your Marked list${f.guess != null ? `, and Markey thinks you'd give it ${fit(f.guess)}` : ""}.` : f.guess != null ? `Markey thinks you'd give it ${fit(f.guess)}. The best guess of everything of theirs you haven't seen.` : "The newest of theirs you haven't seen.";
+      parts.push(feature(ctx2, f, { label: page.seenCount ? "Watch next" : "Start here", line }));
+    }
+    if (page.best) {
+      const f = page.best;
+      parts.push(feature(ctx2, f, { label: "Your favourite of theirs", line: `You gave it <b class="gold">${esc(starText(f.rating))}</b>${page.ratedCount > 1 ? `, your highest of the ${page.ratedCount} you've rated` : ""}.` }));
+    }
+    if (!parts.length) return "";
+    return `<section class="pp-spot${parts.length === 1 ? " one" : ""}" aria-label="Highlights">${parts.join("")}</section>`;
+  }
+  var ROLE_WORD = { all: "All", directed: "Directed", acted: "Acted in" };
+  var SHOW_WORD = { all: "All", seen: "Seen", unseen: "Not seen", marked: "Marked" };
+  var SORT_WORD = { newest: "Newest", oldest: "Oldest", rating: "Your rating", match: "Best match" };
+  function movies(ctx2, page, st) {
+    const list2 = filmography(page, st);
+    const both = page.directedCount > 0 && page.actedCount > 0;
+    const caption3 = (f) => {
+      const year = `<span>${esc(f.movie.year || "")}</span>`;
+      const lead = f.rating != null ? `<b class="fit">\u2605 ${f.rating.toFixed(1).replace(".0", "")}</b>` : f.guess != null && st.sort === "match" ? fit(f.guess) : "";
+      const job = both && st.role === "all" ? ` <span class="pp-job">${f.directed && f.acted ? "Directed, acted" : f.directed ? "Directed" : "Acted"}</span>` : "";
+      return `${lead}${year}${job}`;
+    };
+    const grid = (films) => `<div class="grid cards">${films.map((f) => card(ctx2, f.movie, caption3(f), { quick: "mark", badge: ctx2.badge(f.movie.id) })).join("")}</div>`;
+    const counts = {
+      all: page.total,
+      seen: page.seenCount,
+      unseen: page.leftCount,
+      marked: page.markedCount
+    };
+    const shows = ["all", "seen", "unseen", "marked"].filter((k) => k === "all" || k === st.show || counts[k] > 0);
+    const sorts = ["newest", "oldest", ...page.ratedCount ? ["rating"] : [], ...page.films.some((f) => f.guess != null) ? ["match"] : []];
+    const timeline = st.sort === "newest" || st.sort === "oldest";
+    const body = !list2.length ? `<p class="empty">Nothing fits those choices. <button class="link" data-pp="reset">Show all ${page.total}</button></p>` : timeline && list2.length > 8 ? byDecade(list2).map((d) => `<div class="pp-decade"><h3><span>${esc(d.decade)}</span><i>${d.films.length}</i></h3>${grid(d.films)}</div>`).join("") : grid(list2);
+    return `<section class="sec pp-movies" aria-labelledby="pp-movies-h">
+    <div class="sec-h"><h2 id="pp-movies-h">Movies <span class="h-n">${list2.length === page.total ? page.total : `${list2.length} of ${page.total}`}</span></h2></div>
+    <div class="pp-tools">
+      ${both ? `<div class="seg small" role="tablist" aria-label="Their job on the movie">${["all", "directed", "acted"].map((k) => `<button role="tab" aria-selected="${st.role === k}" data-pp="role" data-v="${k}">${ROLE_WORD[k]}<b>${k === "all" ? page.total : k === "directed" ? page.directedCount : page.actedCount}</b></button>`).join("")}</div>` : ""}
+      <div class="pp-chips" role="group" aria-label="Show">${shows.map((k) => `<button class="chip${st.show === k ? " on" : ""}" aria-pressed="${st.show === k}" data-pp="show" data-v="${k}">${SHOW_WORD[k]}${k === "all" ? "" : ` ${counts[k]}`}</button>`).join("")}</div>
+      <div class="pp-chips pp-sort" role="group" aria-label="Sort by"><span class="meta">Sort</span>${sorts.map((k) => `<button class="chip${st.sort === k ? " on" : ""}" aria-pressed="${st.sort === k}" data-pp="sort" data-v="${k}">${SORT_WORD[k]}</button>`).join("")}</div>
+    </div>
+    ${body}
+  </section>`;
+  }
+  function company(ctx2, page) {
+    if (!page.collaborators.length) return "";
+    const dir = peopleDirectory(ctx2.movies);
+    return `<section class="sec pp-company" aria-labelledby="pp-company-h">
+    <div class="sec-h"><h2 id="pp-company-h">Often works with</h2></div>
+    <ul class="pp-people">${page.collaborators.map((c) => {
+      const them = dir.get(c.slug);
+      return `<li><a class="pp-person" href="${personHash(c.name)}">
+        <span class="pp-mono sm" aria-hidden="true">${esc(initials(c.name))}</span>
+        <span><b>${esc(c.name)}</b><span class="meta">${them ? `${esc(roleOf(them))} \xB7 ` : ""}${c.n} movies together</span></span>
+      </a></li>`;
+    }).join("")}</ul>
+  </section>`;
+  }
+  function friends(ctx2, page) {
+    if (!page.friends.length) return "";
+    return `<section class="sec pp-friends" aria-labelledby="pp-friends-h">
+    <div class="sec-h"><h2 id="pp-friends-h">Your friends and ${esc(page.name)}</h2></div>
+    <ul class="pp-flist">${page.friends.slice(0, 8).map((f) => `<li>
+      ${avatar(ctx2.profileOf(f.id))}
+      <span class="pp-fname"><b>${esc(ctx2.nameOf(f.id))}</b><span class="meta">seen ${f.seen} of ${page.total}${f.avg != null ? ` \xB7 \u2605 ${f.avg.toFixed(1)} on average` : ""}</span></span>
+      <span class="pp-fbar" aria-hidden="true"><i style="width:${Math.max(4, Math.round(f.seen / page.total * 100))}%"></i></span>
+    </li>`).join("")}</ul>
+  </section>`;
+  }
+  var pageCache = /* @__PURE__ */ new WeakMap();
+  function pageFor(ctx2, slug) {
+    let bySlug = pageCache.get(ctx2);
+    if (!bySlug) pageCache.set(ctx2, bySlug = /* @__PURE__ */ new Map());
+    if (!bySlug.has(slug)) {
+      const person = findPerson(ctx2.movies, slug);
+      bySlug.set(slug, person ? personPage(person, { entries: ctx2.state.me.entries, guessFor: ctx2.guessFor, friends: ctx2.friends, movies: ctx2.movies }) : null);
+    }
+    return bySlug.get(slug);
+  }
+  function personView(ctx2) {
+    const st = { ...PERSON_START, ...ctx2.ui.person || {} };
+    const page = st.slug ? pageFor(ctx2, st.slug) : null;
+    if (!page) return notFound();
+    return `<div class="pp">${top(ctx2, page, st)}${spotlight(ctx2, page)}${movies(ctx2, page, st)}${company(ctx2, page)}${friends(ctx2, page)}</div>`;
+  }
+
+  // src/ui/person-events.js
+  function openPerson(ui3, slug) {
+    const clean = String(slug || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
+    if (ui3.person?.slug !== clean) ui3.person = { ...PERSON_START, slug: clean };
+  }
+  function bindPerson({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    const set = (patch) => {
+      ui3.person = { ...PERSON_START, ...ui3.person, markAsk: false, ...patch };
+      render2();
+    };
+    document.addEventListener("click", async (ev) => {
+      if (ui3.tab !== "person") return;
+      const t = ev.target.closest?.("[data-pp]");
+      if (!t) {
+        if (ui3.person?.markAsk) set({});
+        return;
+      }
+      const d = t.dataset;
+      if (d.pp === "back") {
+        if ((ui3.routed || 0) > 1) window.history.back();
+        else window.location.hash = "#home";
+        return;
+      }
+      if (d.pp === "role" && ROLES.includes(d.v)) {
+        set({ role: d.v });
+        return;
+      }
+      if (d.pp === "show" && SHOWS.includes(d.v)) {
+        set({ show: ui3.person.show === d.v ? "all" : d.v });
+        return;
+      }
+      if (d.pp === "sort" && SORTS2.includes(d.v)) {
+        set({ sort: d.v });
+        return;
+      }
+      if (d.pp === "reset") {
+        set({ role: "all", show: "all" });
+        return;
+      }
+      if (d.pp === "mark-all") {
+        const page = pageFor(getCtx2(), ui3.person.slug);
+        const ids = page ? page.films.filter((f) => !f.status).map((f) => f.movie.id) : [];
+        if (!ids.length || ids.length > MARK_ALL_MAX) return;
+        if (ids.length > 1 && !ui3.person.markAsk) {
+          set({ markAsk: true });
+          return;
+        }
+        const done = ids.filter((id) => store2.setStatus(id, "want")).length;
+        set({});
+        toast2(done ? `Marked ${done} ${done === 1 ? "movie" : "movies"} from ${page.name}` : "Couldn't Mark them. Try again in a moment.");
+        return;
+      }
+      if (d.pp === "share") {
+        const page = pageFor(getCtx2(), ui3.person.slug);
+        if (!page) return;
+        const url = `${window.location.origin}${window.location.pathname}#person/${page.slug}`;
+        if (navigator.share) {
+          try {
+            await navigator.share({ title: page.name, text: `${page.name} on MovieMarkey`, url });
+            return;
+          } catch (e) {
+            if (e?.name === "AbortError") return;
+          }
+        }
+        try {
+          await navigator.clipboard.writeText(url);
+          toast2("Link copied");
+        } catch {
+          toast2("Couldn't copy the link");
+        }
+      }
+    });
+  }
+
   // src/ui/app.js
-  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
+  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, person: personView };
   var store = createStore(chooseAdapter);
   var ui2 = {
     tab: "home",
@@ -19984,11 +20518,11 @@ Reply with JSON only: {"summary": "..."}`;
     const sel = focusId && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
     const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .sheet")].map((el2) => [el2.id, el2.scrollLeft, el2.scrollTop]);
     container.innerHTML = html;
-    for (const [id, left, top] of scrolls) {
+    for (const [id, left, top2] of scrolls) {
       const el2 = id ? document.getElementById(id) : container.querySelector(".sheet");
       if (el2) {
         el2.scrollLeft = left;
-        el2.scrollTop = top;
+        el2.scrollTop = top2;
       }
     }
     const el = focusId && document.getElementById(focusId);
@@ -20055,7 +20589,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     updateRails();
-    const key = `${ui2.tab}:${ui2.friend || ""}`;
+    const key = `${ui2.tab}:${ui2.friend || ""}:${ui2.tab === "person" ? ui2.person?.slug : ""}`;
     if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
       view.classList.remove("enter");
       void view.offsetWidth;
@@ -20117,10 +20651,13 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function route() {
-    const h = location.hash.slice(1);
+    const [h, who = ""] = location.hash.slice(1).split("/");
     const before = ui2.tab;
+    const personBefore = ui2.person?.slug;
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
-    if (ui2.tab !== before) {
+    ui2.routed = (ui2.routed || 0) + 1;
+    if (ui2.tab === "person") openPerson(ui2, who);
+    if (ui2.tab !== before || ui2.tab === "person" && ui2.person.slug !== personBefore) {
       toTop();
       document.body.classList.remove("top-away");
     }
@@ -20149,6 +20686,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindPerson({ store, ui: ui2, render, toast, getCtx });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());

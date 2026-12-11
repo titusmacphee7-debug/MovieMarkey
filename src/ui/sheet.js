@@ -13,7 +13,8 @@ import { triggersView } from "./triggers.js";
 import { shelf, card } from "./shelves.js";
 import { moreLikeThis } from "../logic/rows.js";
 import { nightBlock } from "./nights.js";
-import { peopleIndex, isShort, isGem } from "../logic/filter.js";
+import { isShort, isGem } from "../logic/filter.js";
+import { hasPage } from "../logic/person.js";
 import { decadeOf } from "../logic/catalog.js";
 import { vsFriendsText, endsAround } from "../logic/sheet-text.js";
 import { CATALOG } from "../data/movies.js";
@@ -25,19 +26,10 @@ const fame = new Map(CATALOG.map((m, i) => [m.id, i]));
 // "today", "3 days ago", or "on Mar 3, 2026" for anything older than a month.
 const whenText = (ms) => { const t = timeAgo(ms); return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`; };
 
-// People with at least two movies here get a link to all of them in Search. With only one
-// (this movie), the link would lead straight back to where you are. Counted once per draw data.
-const peopleCache = new WeakMap();
-function knownPeople(ctx) {
-  let known = peopleCache.get(ctx);
-  if (!known) {
-    known = new Set(peopleIndex(ctx.movies).filter((p) => p.n >= 2).map((p) => p.name.toLowerCase()));
-    peopleCache.set(ctx, known);
-  }
-  return known;
-}
-const personLink = (ctx, name) => (knownPeople(ctx).has(String(name).toLowerCase())
-  ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See their movies in Search">${esc(name)}</button>`
+// People with at least two movies here get a link to their own page (views/person.js).
+// With only one (this movie), the page would show just the movie you are already on.
+const personLink = (ctx, name) => (hasPage(ctx.movies, name)
+  ? `<button class="plink" data-sheet="person" data-v="${esc(name)}" title="See ${esc(name)}'s page">${esc(name)}</button>`
   : esc(name));
 // "Lana Wachowski & Lilly Wachowski" is two people, so two links.
 const directorLinks = (ctx, director) => String(director || "").split(/\s*(?:&|,| and )\s*/).filter(Boolean).map((n) => personLink(ctx, n)).join(" & ");
