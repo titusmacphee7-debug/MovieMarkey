@@ -489,6 +489,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .fpanel .fnote{margin:8px 0 0;max-width:60ch}
 .results .empty .btn{margin-left:8px;vertical-align:baseline}
 #did-you-mean{margin-top:10px}
+/* Search, round 2: the typed-a-genre offer, "Surprise me", ways out of a dead end */
+.shint{margin:16px 0 0;color:var(--muted)}
+.shint .btn{margin-left:8px;vertical-align:baseline}
+.results .sec-h{flex-wrap:wrap}
+.results .seen-n{white-space:nowrap}
+.results .lucky{margin-left:auto;background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:700;color:var(--gold);cursor:pointer;white-space:nowrap}
+.results .showing{text-align:center;margin:22px 0 -12px}
+.wayout{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.bydecade{margin-top:28px}
+.sortl{font-size:14px;color:var(--muted)}
+.fpanel h3 .fcount{margin-left:6px;vertical-align:2px}
 /* Recent searches: quieter than the genres under them, so the two rows don't look alike.
    On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
 .recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}

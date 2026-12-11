@@ -636,6 +636,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .fpanel .fnote{margin:8px 0 0;max-width:60ch}
 .results .empty .btn{margin-left:8px;vertical-align:baseline}
 #did-you-mean{margin-top:10px}
+/* Search, round 2: the typed-a-genre offer, "Surprise me", ways out of a dead end */
+.shint{margin:16px 0 0;color:var(--muted)}
+.shint .btn{margin-left:8px;vertical-align:baseline}
+.results .sec-h{flex-wrap:wrap}
+.results .seen-n{white-space:nowrap}
+.results .lucky{margin-left:auto;background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:700;color:var(--gold);cursor:pointer;white-space:nowrap}
+.results .showing{text-align:center;margin:22px 0 -12px}
+.wayout{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.bydecade{margin-top:28px}
+.sortl{font-size:14px;color:var(--muted)}
+.fpanel h3 .fcount{margin-left:6px;vertical-align:2px}
 /* Recent searches: quieter than the genres under them, so the two rows don't look alike.
    On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
 .recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}
@@ -1328,17 +1339,33 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   var texts = /* @__PURE__ */ new WeakMap();
   var squish = (s) => s.replace(/[^a-z0-9]+/g, "");
   var SQUISH_MIN = 4;
+  var ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10 };
+  function otherSpelling(title) {
+    return title.replace(/\s*&\s*/g, " and ").replace(/(^|[^a-z0-9])(ii|iii|iv|vi|vii|viii|ix)(?![a-z0-9])/g, (_, pre, r) => `${pre}${ROMAN[r]}`).replace(/([a-z0-9]:?\s)(v|x)(?![a-z0-9-])/g, (_, pre, r) => `${pre}${ROMAN[r]}`);
+  }
+  var WORD_END = /[a-z0-9']/;
+  function titleScore(title, q2) {
+    if (title === q2) return 100;
+    if (title.startsWith(q2)) return 60;
+    const at = title.indexOf(q2);
+    if (at < 0) return 0;
+    return WORD_END.test(title[at - 1]) ? 40 : 50;
+  }
   function textOf(m) {
     let t = texts.get(m);
     if (!t) {
       const title = norm(m.title);
+      const other = otherSpelling(title);
       const director = norm(m.director);
       const cast = (m.cast || []).map(norm);
       t = {
         title,
         director,
         cast,
-        hay: `${title} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
+        other: other === title ? "" : other,
+        hay: `${title} ${other === title ? "" : other} ${director} ${cast.join(" ")} ${norm(m.genres.join(" "))} ${m.year}`,
+        squishOther: other === title ? "" : squish(other),
+        // "rocky ii" -> "rocky2"
         squish: squish(title),
         // "spider-man" -> "spiderman"
         words: title.split(/[^a-z0-9]+/).filter(Boolean)
@@ -1354,20 +1381,21 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function searchMovies(movies, query, limit = 40) {
     const q2 = norm(query).trim();
     if (!q2) return [];
-    const words = q2.split(/\s+/);
+    const qAnd = q2.replace(/\s*&\s*/g, " and ").trim();
+    const words = (qAnd || q2).split(/\s+/);
     const qs = squish(q2);
     const scored = [];
     for (const m of movies) {
       const t = textOf(m);
       const { title, director, cast, hay } = t;
       const plain2 = words.every((w) => hay.includes(w));
-      const squished = qs.length >= SQUISH_MIN && t.squish.includes(qs);
+      const sq = qs.length < SQUISH_MIN ? "" : t.squish.includes(qs) ? t.squish : t.squishOther.includes(qs) ? t.squishOther : "";
+      const squished = !!sq;
       if (!plain2 && !squished) continue;
       let score = 0;
-      if (title === q2) score += 100;
-      else if (title.startsWith(q2)) score += 60;
-      else if (title.includes(q2)) score += 40;
-      else if (squished) score += t.squish === qs ? 90 : t.squish.startsWith(qs) ? 55 : 35;
+      const fits = Math.max(titleScore(title, q2), t.other ? titleScore(t.other, qAnd || q2) : 0);
+      if (fits) score += fits;
+      else if (squished) score += sq === qs ? 90 : sq.startsWith(qs) ? 55 : 35;
       if (director.includes(q2)) score += 20;
       if (cast.some((c) => c.includes(q2))) score += 20;
       scored.push({ m, score });
@@ -13770,10 +13798,16 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/logic/filter.js
   var EMPTY_FILTERS = Object.freeze({ genres: [], genreMode: "any", people: [], decades: [], status: "all", extras: [] });
-  var SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", shortest: "Shortest", guess: "Markey's guess" };
+  var SORTS = { newest: "Newest", oldest: "Oldest", title: "Title", shortest: "Shortest", longest: "Longest", guess: "Markey's guess" };
   var SHORT_UNDER_MIN = 120;
-  var EXTRAS = { short: "Under 2 hours", gems: "Hidden gems" };
+  var QUICK_UNDER_MIN = 90;
+  var LONG_FROM_MIN = 150;
+  var EXTRAS = { fresh: "New releases", quick: "Under 90 minutes", short: "Under 2 hours", long: "Over 2\xBD hours", gems: "Hidden gems" };
   var isShort = (m) => m.runtime > 0 && m.runtime < SHORT_UNDER_MIN;
+  var isQuick = (m) => m.runtime > 0 && m.runtime < QUICK_UNDER_MIN;
+  var isLong = (m) => m.runtime >= LONG_FROM_MIN;
+  var isFresh = (m, thisYear = (/* @__PURE__ */ new Date()).getFullYear()) => m.year >= thisYear - 1;
+  var LENGTH_EXTRAS = ["quick", "short", "long"];
   var isGem = (m, fame3) => fame3?.get(m.id) >= GEM_FROM && fame3.get(m.id) < GEM_TO;
   var lower = (s) => String(s || "").toLowerCase();
   function hasPerson(movie, name) {
@@ -13791,6 +13825,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (f.people.length && !f.people.every((p) => hasPerson(movie, p))) return false;
     if (f.decades.length && !f.decades.includes(decadeOf(movie.year))) return false;
     if (f.extras?.includes("short") && !isShort(movie)) return false;
+    if (f.extras?.includes("quick") && !isQuick(movie)) return false;
+    if (f.extras?.includes("long") && !isLong(movie)) return false;
+    if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
     if (f.extras?.includes("gems") && !isGem(movie, fame3)) return false;
     const s = entries?.[movie.id]?.s;
     if (f.status === "unseen" && s === "watched") return false;
@@ -13828,6 +13865,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       title: (a, b) => sortTitle(a).localeCompare(sortTitle(b)),
       // No runtime on file goes last, not first.
       shortest: (a, b) => (a.runtime || 9999) - (b.runtime || 9999) || a.title.localeCompare(b.title),
+      longest: (a, b) => (b.runtime || 0) - (a.runtime || 0) || a.title.localeCompare(b.title),
       guess: (a, b) => (guessFor(b.id) ?? -1) - (guessFor(a.id) ?? -1) || (b.year || 0) - (a.year || 0)
     };
     return Object.hasOwn(by, sort) ? list2.sort(by[sort]) : list2;
@@ -13843,6 +13881,38 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function decadesIn(movies) {
     return [...new Set(movies.filter((m) => m.year).map((m) => decadeOf(m.year)))].sort().reverse();
+  }
+  var squash = (s) => lower(s).replace(/[^a-z0-9]+/g, "");
+  function typedFilter(q2, genres, decades) {
+    const text2 = lower(q2).trim().replace(/^the\s+/, "");
+    if (!text2) return null;
+    const g = genres.find((x) => squash(x) === squash(text2) || squash(x) + "s" === squash(text2));
+    if (g) return { kind: "genre", value: g };
+    const d = /^(\d{2})?(\d)0'?s$/.exec(text2);
+    if (d) {
+      const century = d[1] || (Number(d[2]) <= 2 ? "20" : "19");
+      const decade = `${century}${d[2]}0s`;
+      if (decades.includes(decade)) return { kind: "decade", value: decade };
+    }
+    return null;
+  }
+  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame3 } = {}, max = 3) {
+    const f = filters;
+    const tries = [
+      ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
+      ...f.people.map((p) => ["person", p, p, { ...f, people: f.people.filter((x) => x !== p) }]),
+      ...f.decades.map((d) => ["decade", d, d, { ...f, decades: f.decades.filter((x) => x !== d) }]),
+      ...(f.extras || []).map((k) => ["extra", k, EXTRAS[k] || k, { ...f, extras: f.extras.filter((x) => x !== k) }]),
+      ...f.status !== "all" ? [["status", f.status, "your status filter", { ...f, status: "all" }]] : []
+    ];
+    if (tries.length < 2) return [];
+    const base = q2.trim() ? searchMovies(movies, q2.trim(), 500) : movies;
+    return tries.map(([kind, value, label, without]) => ({
+      kind,
+      value,
+      label,
+      n: base.filter((m) => matches(m, without, entries, fame3)).length
+    })).filter((w) => w.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
   }
 
   // src/logic/exclude.js
@@ -15627,7 +15697,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     <div class="sbar-top">
       <label class="search" for="q">
         <span class="sr">Search movies</span>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui3.q)}">
+        <input id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui3.q)}">
         ${ui3.q ? `<button class="qclear" type="button" data-s="q-clear" aria-label="Clear search" title="Clear (Esc)">\u2715</button>` : ""}
       </label>
       <button class="btn ${ui3.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui3.filtersOpen}"${n ? ` aria-label="Filters, ${n} on"` : ""}>
@@ -15639,13 +15709,19 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       ${shown2.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
     </div>
     ${q2 || n ? `<div class="ftools">
-      <label class="sr" for="search-sort">Sort</label>
-      <select id="search-sort">${Object.entries(SORTS).map(([k, v]) => `<option value="${k}" ${k === ui3.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
+      <label class="sortl" for="search-sort">Sort by</label>
+      <select id="search-sort">${sortsShown(ctx2).map(([k, v]) => `<option value="${k}" ${k === ui3.searchSort ? "selected" : ""}>${q2 && k === "newest" ? "Best match" : v}</option>`).join("")}</select>
       ${n ? `<button class="link" data-action="filters-clear">Clear filters</button>` : ""}
     </div>` : ""}
     ${ui3.filtersOpen ? "" : chips(f)}
   </section>`;
   }
+  var guessCache = /* @__PURE__ */ new WeakMap();
+  function hasGuesses(ctx2) {
+    if (!guessCache.has(ctx2)) guessCache.set(ctx2, ctx2.movies.slice(0, 60).some((m) => ctx2.guessFor(m.id) != null));
+    return guessCache.get(ctx2);
+  }
+  var sortsShown = (ctx2) => Object.entries(SORTS).filter(([k]) => k !== "guess" || ctx2.ui.searchSort === "guess" || hasGuesses(ctx2));
   var genreCache = /* @__PURE__ */ new WeakMap();
   function genresShown(ctx2) {
     if (genreCache.has(ctx2)) return genreCache.get(ctx2);
@@ -15659,7 +15735,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function caption(ctx2, m) {
     const g = ctx2.guessFor(m.id);
-    const byLength = ctx2.ui.searchSort === "shortest" || ctx2.ui.filters.extras?.includes("short");
+    const byLength = ["shortest", "longest"].includes(ctx2.ui.searchSort) || ctx2.ui.filters.extras?.some((k) => LENGTH_EXTRAS.includes(k));
     const second = byLength && m.runtime ? runtimeText2(m.runtime) : m.director && m.director !== "Unknown" ? m.director : "";
     const rest = [m.year, second].filter(Boolean).map(esc).join(" \xB7 ");
     return g != null ? `${fit(g)} <span>${rest}</span>` : `<span>${rest}</span>`;
@@ -15688,7 +15764,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const guessing = ctx2.guessFor(newest2[0]?.id) != null || genres.some((r) => ctx2.guessFor(r.items[0]?.id) != null);
     const shown2 = ctx2.ui.browseAll ? genres : genres.slice(0, FIRST_ROWS);
     const parts = [];
-    if (newest2.length) parts.push(shelf({ id: "srow-new", title: "Newest", cards: newest2.map((m) => searchCard(ctx2, m)) }));
+    if (newest2.length) parts.push(shelf({
+      id: "srow-new",
+      title: "Newest",
+      more: `<button class="more link" data-s="see-newest">See all</button>`,
+      cards: newest2.map((m) => searchCard(ctx2, m))
+    }));
     shown2.forEach((r, i) => parts.push(shelf({
       id: `srow-g${i}`,
       title: guessing ? `${esc(r.genre)} <em>for you</em>` : esc(r.genre),
@@ -15697,6 +15778,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     })));
     if (shown2.length < genres.length) {
       parts.push(`<div class="btns center"><button class="btn" data-action="browse-all">More genres (${genres.length - shown2.length})</button></div>`);
+    }
+    const decades = decadesIn(ctx2.movies);
+    if (decades.length > 1) {
+      parts.push(`<section class="sec bydecade" aria-labelledby="bydecade-h">
+      <div class="sec-h"><h2 id="bydecade-h">Browse by decade</h2></div>
+      <div class="fchips">${decades.map((d) => `<button class="chip" data-s="decade" data-v="${esc(d)}">${esc(d)}</button>`).join("")}</div>
+    </section>`);
     }
     return parts.join("");
   }
@@ -15720,7 +15808,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const open = n && q2 ? found(ctx2, q2, EMPTY_FILTERS).length : 0;
     const close = q2 && !open ? didYouMean(ctx2.movies, q2) : [];
     const why = !n ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em>.` : !q2 ? "No movie fits all of these filters at once. Try removing one." : open ? `Nothing matches <em>\u201C${esc(q2)}\u201D</em> with your filters, but ${movieCount(open)} ${open === 1 ? "does" : "do"} without them.` : `Nothing matches <em>\u201C${esc(q2)}\u201D</em>, with or without your filters.`;
-    return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}</p>
+    const out = n > 1 && !open ? waysOut(ctx2.movies, { q: q2, filters: ctx2.ui.filters, entries: ctx2.state.me.entries, fame: fame2 }) : [];
+    return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}${q2 && !n ? ` <button class="btn sm" data-s="q-clear">Clear search</button>` : ""}</p>
+    ${out.length ? `<div class="wayout" role="group" aria-label="Filters you could take off"><span class="meta">Take one off:</span>
+      ${out.map((w) => `<button class="btn sm" ${w.kind === "extra" ? `data-s="extra"` : `data-fremove="${w.kind}"`} data-v="${esc(w.value)}">Without ${esc(w.label)}: ${movieCount(w.n)}</button>`).join("")}</div>` : ""}
     ${close.length ? `<div class="sec-h"><h2>Did you mean</h2></div>
     <div class="grid cards" id="did-you-mean">${close.map((m) => searchCard(ctx2, m)).join("")}</div>` : ""}`;
   }
@@ -15730,13 +15821,20 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const rest = top ? list2.slice(1) : list2;
     const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
-    return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+    const tf = q2 ? typedFilter(q2, genresShown(ctx2), decadesIn(ctx2.movies)) : null;
+    const offer = tf && !(tf.kind === "genre" ? ui3.filters.genres : ui3.filters.decades).includes(tf.value) ? `<p class="shint">Looking for ${tf.kind === "genre" ? "the genre" : "the decade"}? <button class="btn sm" data-s="typed-${tf.kind}" data-v="${esc(tf.value)}">${tf.kind === "genre" ? `Show all ${esc(tf.value)} movies` : `Show movies from the ${esc(tf.value)}`}</button></p>` : "";
+    const entries = ctx2.state.me.entries;
+    const seen = ui3.filters.status === "all" ? list2.reduce((k, m) => k + (entries[m.id]?.s === "watched" ? 1 : 0), 0) : 0;
+    const lucky = list2.length >= 5 ? list2[Math.floor(Math.random() * list2.length)] : null;
+    return `${offer}${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   ${q2 ? peopleRows(ctx2, q2) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
-      <span class="count" role="status">${movieCount(list2.length)}</span></div>`}
+      <span class="count" role="status">${movieCount(list2.length)}</span>
+      ${seen ? `<span class="meta seen-n">${seen === list2.length ? "you've watched them all" : `you've watched ${num2(seen)}`}</span>` : ""}
+      ${lucky ? `<button class="link lucky" data-open="${esc(lucky.id)}" title="Open one of these at random">Surprise me</button>` : ""}</div>`}
     ${list2.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : nothing(ctx2, q2, n)}
-    ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${num2(rest.length - page.length)} left)</button></div>` : ""}
+    ${rest.length > page.length ? `<p class="meta showing">Showing ${num2(page.length)} of ${num2(rest.length)}</p><div class="btns center"><button class="btn" data-action="search-more">Show more (${num2(rest.length - page.length)} left)</button></div>` : ""}
     ${q2 ? addBlock(ctx2, q2, list2.length) : ""}
   </section>`;
   }
@@ -15747,29 +15845,30 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     }
     return optionsCache.get(movies);
   }
+  var hn = (k) => k ? ` <b class="fcount" aria-label="${k} picked">${k}</b>` : "";
   function panel(ctx2, total) {
     const f = ctx2.ui.filters;
     const on2 = (cond) => cond ? "on" : "";
     const extras = f.extras || [];
     return `<div class="fpanel">
-    <div class="fhead2"><h3>Genres</h3>
+    <div class="fhead2"><h3>Genres${hn(f.genres.length)}</h3>
       ${f.genres.length > 1 ? `<div class="seg small" role="group" aria-label="Genre match">
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
       </div>` : ""}</div>
     <div class="fchips">${GENRES.filter((g) => ctx2.movies.some((m) => m.genres.includes(g))).map((g) => `<button class="chip ${on2(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
-    <h3>Actor or director</h3>
+    <h3>Actor or director${hn(f.people.length)}</h3>
     <div class="padd">
       <input id="person-input" list="people-list" autocomplete="off" enterkeyhint="done" placeholder="Start typing a name, like Brad Pitt">
       <datalist id="people-list">${peopleOptions(ctx2.movies)}</datalist>
     </div>
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} \u2715</button>`).join("")}</div>` : ""}
 
-    <h3>Decade</h3>
+    <h3>Decade${hn(f.decades.length)}</h3>
     <div class="fchips">${decadesIn(ctx2.movies).map((d) => `<button class="chip ${on2(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
-    <h3>Quick picks</h3>
+    <h3>Quick picks${hn(extras.length)}</h3>
     <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on2(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
     ${extras.includes("gems") ? `<p class="meta fnote">Hidden gems are the less famous movies: not the ones everybody knows, not the ones nobody rated. Sort by Markey's guess to see yours first.</p>` : ""}
 
@@ -18976,10 +19075,16 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/search-events.js
   function bindSearchEvents({ ui: ui3, render: render2, getCtx: getCtx2 }) {
-    const emptyBox = (box) => {
+    const emptyBox = (box, focus = true) => {
       box.value = "";
       box.dispatchEvent(new Event("input", { bubbles: true }));
-      box.focus();
+      if (focus) box.focus();
+    };
+    const toTop2 = () => {
+      try {
+        window.scrollTo(0, 0);
+      } catch {
+      }
     };
     document.addEventListener("click", (ev) => {
       const t = ev.target.closest("[data-s]");
@@ -18989,14 +19094,48 @@ Reply with JSON only: {"summary": "..."}`;
         if (box) emptyBox(box);
         play("click");
       }
+      const v = t.dataset.v;
+      const f = ui3.filters;
+      if (t.dataset.s === "typed-genre" || t.dataset.s === "typed-decade") {
+        const key = t.dataset.s === "typed-genre" ? "genres" : "decades";
+        if (!f[key].includes(v)) ui3.filters = { ...f, [key]: [...f[key], v] };
+        const box = document.getElementById("q");
+        ui3.q = "";
+        if (box) emptyBox(box, false);
+        play("click");
+        render2();
+      }
+      if (t.dataset.s === "see-newest") {
+        ui3.filters = { ...f, status: "unseen" };
+        ui3.searchSort = "newest";
+        toTop2();
+        play("click");
+        render2();
+      }
+      if (t.dataset.s === "decade") {
+        if (!f.decades.includes(v)) ui3.filters = { ...f, decades: [...f.decades, v] };
+        toTop2();
+        play("click");
+        render2();
+      }
       if (t.dataset.s === "extra" && Object.hasOwn(EXTRAS, t.dataset.v)) {
         const now = ui3.filters.extras || [];
-        const v = t.dataset.v;
         ui3.filters = { ...ui3.filters, extras: now.includes(v) ? now.filter((x) => x !== v) : [...now, v] };
         play("click");
         render2();
       }
     });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape" || !ui3.filtersOpen || ui3.tab !== "search") return;
+      if (ui3.sheet || ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit || ui3.signIn) return;
+      if (ev.target.id === "q" && ev.target.value) return;
+      if (ev.target.id === "person-input" && ev.target.value) {
+        ev.target.value = "";
+        return;
+      }
+      ui3.filtersOpen = false;
+      render2();
+    }, true);
     document.addEventListener("keydown", (ev) => {
       const t = ev.target;
       if (t.id === "q") {
@@ -19005,6 +19144,13 @@ Reply with JSON only: {"summary": "..."}`;
           else t.blur();
         }
         if (ev.key === "Enter" && isPhone()) t.blur();
+        if (ev.key === "ArrowDown") {
+          const first = document.querySelector("#view .hero [data-open], #view .results [data-open], #view .shelf [data-open]");
+          if (first) {
+            ev.preventDefault();
+            first.focus();
+          }
+        }
       }
       if (t.id === "person-input" && ev.key === "Enter") {
         const hit = closestPerson(peopleIndex(getCtx2().movies), t.value);
