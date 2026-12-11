@@ -13,6 +13,19 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { billboardSpot, BILLBOARD_PICKS } from "../src/ui/billboard.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// What the page has saved on this device, once `ready(saved)` is true. The page saves half
+// a second after a change, and on a busy test machine later than that, so a fixed wait
+// fails at random. This asks again every 25ms and gives up after 10 seconds.
+// (Same helper as tests/page.test.js.)
+async function savedWhen(window, ready, what) {
+  let saved = null;
+  for (const end = Date.now() + 10_000; Date.now() < end; await wait(25)) {
+    saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
+    try { if (saved && ready(saved)) return saved; } catch { /* that part isn't saved yet */ }
+  }
+  assert.fail(`the page never saved ${what}; it last saved ${JSON.stringify(saved?.me ?? null).slice(0, 300)}`);
+}
 const RATED = { "inception-2010": 5, "the-dark-knight-2008": 5, "the-prestige-2006": 4.5, "heat-1995": 4.5, "alien-1979": 5, "the-matrix-1999": 5 };
 
 // The page with no database (saved on this device only), opened by someone who has
@@ -128,12 +141,7 @@ test("billboard: a dot jumps to its pick, and Mark it acts on the pick showing",
   assert.equal(doc.querySelector(".bb-slide.on").dataset.pick, movie);
 
   doc.querySelector(".bb-slide.on [data-status='want']").click();
-  // The page saves half a second after a change. A fixed 700ms wait lost that race on a busy
-  // test machine (the same bug as NOD-411), so this asks again every 25ms, for up to 10 seconds.
-  let saved = null;
-  for (const end = Date.now() + 10_000; Date.now() < end && !saved?.me?.entries?.[movie]; await wait(25)) {
-    saved = JSON.parse(window.localStorage.getItem("moviemarkey:v1"));
-  }
+  const saved = await savedWhen(window, (s) => s.me.entries[movie].s === "want", "the Marked movie");
   assert.equal(saved.me.entries[movie].s, "want", "the movie that was showing got Marked");
   assert.equal(Object.values(saved.me.entries).filter((e) => e.s === "want").length, 1, "and only that one");
   // It left the picks, so the next pick took its spot: still five, still the 4th dot.
