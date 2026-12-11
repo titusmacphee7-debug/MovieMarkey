@@ -55,10 +55,12 @@ src/
     dom.js                helpers: escaping, posters, stars, icons, Markey's drawing
     sheet.js              the movie sheet (opens when you tap a poster), with its "More like this" row
     rails.js              the sideways rows on Home: arrows, no scrollbar
+    billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
+                          home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
                           home.js: the big pick at the top (the hero), then rows of posters
   v2/                     v2 only, not in the v1 page: server-side Markey, TMDB, v1 import
@@ -78,6 +80,7 @@ tests/
   sql.test.js             v2 database rules in a real Postgres, as three different people
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording
+  billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
   recap.test.js           Your year at the movies: the math, and the card on the real page
   library.test.js         the Library tab: Home-style cards, 48 at a time, sorting

@@ -28,6 +28,7 @@ import { applyMotion, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
+import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
@@ -61,6 +62,7 @@ const ui = {
   pop: null,            // { id, r }: stars to pop after a rating
   flip: null,           // movie id whose Mark it button just flipped
   focusSearch: false,   // "/" was pressed: put the cursor in the search box on the next draw
+  billboard: { at: 0, id: null }, // Home's billboard: which of the top picks is showing (ui/billboard.js)
   starter: null, // the taste starter being edited: { love, skip, era }
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
@@ -250,6 +252,7 @@ applyMotion();
 const markey = createMarkeyActions({ store, ui, render });
 bindEvents({ store, ui, render, toast, markey, getCtx });
 bindRails();
+bindBillboard(ui);
 bindRecentSearches({ ui, render });
 window.addEventListener("hashchange", route);
 store.subscribe(render);
