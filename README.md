@@ -73,6 +73,7 @@ tests/
   sql.test.js             v2 database rules in a real Postgres, as three different people
   filter.test.js          the Search filters
   friends.test.js         friend requests, Watch together, You vs them, activity feed
+  library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
