@@ -306,8 +306,17 @@ export function createStore(chooseAdapter) {
     },
 
     // Everything saved about you, for "Copy my data" and the move to v2.
-    exportMine() {
-      return { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
+    // `me` and `reviews` are already in memory. The rest (your name, email and photo,
+    // recommendations you sent, linked TVs...) is fetched by the adapter when you ask.
+    // If that fetch fails you still get me + reviews, with couldNotRead saying what's missing.
+    async exportMine() {
+      const base = { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
+      if (!adapter?.exportExtras || !state.meId) return base;
+      try {
+        return { ...base, ...(await adapter.exportExtras(state.meId)) };
+      } catch {
+        return { ...base, couldNotRead: ["everything except me and reviews"] };
+      }
     },
 
     // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).

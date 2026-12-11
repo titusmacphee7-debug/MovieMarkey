@@ -226,7 +226,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       render();
     },
     export: async () => {
-      const json = JSON.stringify(store.exportMine(), null, 2);
+      const json = JSON.stringify(await store.exportMine(), null, 2);
       try { await navigator.clipboard.writeText(json); toast("Your data is copied"); }
       catch { ui.exportText = json; render(); } // show it so it can be copied by hand
     },

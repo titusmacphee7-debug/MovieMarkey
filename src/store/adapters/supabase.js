@@ -223,6 +223,72 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       links = [];
     },
 
+    // "Copy my data": everything saved about you that isn't already in your record or
+    // your reviews. Each part is read on its own, so one that can't be read is named in
+    // couldNotRead and the others still come through.
+    //
+    // If you do this: add a table that holds something about a person
+    // Then this must happen too: read it here, or "Copy my data" stops matching the
+    // privacy policy ("See everything we hold about you").
+    async exportExtras(id) {
+      const out = { couldNotRead: [] };
+      const part = async (name, read) => {
+        try { out[name] = await read(); } catch { out.couldNotRead.push(name); }
+      };
+      // allRows reads page after page, so nothing past the first 1,000 rows is left out.
+      const rows = async (makeQuery, orderBy) => { const { data, error } = await allRows(makeQuery, orderBy); if (error) throw error; return data || []; };
+
+      await Promise.all([
+        part("account", async () => {
+          const [{ data, error }, profile] = await Promise.all([
+            supabase.auth.getUser(),
+            supabase.from("profiles").select("display_name, avatar_url, profile_visibility, created_at").eq("id", id).maybeSingle(),
+          ]);
+          if (error || !data?.user || profile.error) throw error || profile.error || new Error("no account");
+          const u = data.user;
+          return {
+            id,
+            name: profile.data?.display_name || "",
+            email: u.email || "",
+            photo: profile.data?.avatar_url || "",
+            signedInWith: (u.identities || []).map((i) => ({ service: i.provider, id: i.id })),
+            whoCanSeeMyProfile: profile.data?.profile_visibility || "friends",
+            createdAt: profile.data?.created_at || u.created_at || null,
+          };
+        }),
+        part("friendLinks", async () => {
+          const [sent, got] = await Promise.all([
+            rows(() => supabase.from("friendships").select("addressee, status, created_at").eq("requester", id), "addressee"),
+            rows(() => supabase.from("friendships").select("requester, status, created_at").eq("addressee", id), "requester"),
+          ]);
+          return [
+            ...sent.map((l) => ({ person: l.addressee, startedBy: "me", status: l.status, at: l.created_at ?? null })),
+            ...got.map((l) => ({ person: l.requester, startedBy: "them", status: l.status, at: l.created_at ?? null })),
+          ];
+        }),
+        part("recommendationsSent", async () =>
+          (await rows(() => supabase.from("recs").select("id, to_id, movie_id, note, at").eq("from_id", id), "id"))
+            .map((r) => ({ to: r.to_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+        // Sent TO you: a friend wrote these, but they're rows about you, so they're in your copy.
+        part("recommendationsReceived", async () =>
+          (await rows(() => supabase.from("recs").select("id, from_id, movie_id, note, at").eq("to_id", id), "id"))
+            .map((r) => ({ from: r.from_id, movieId: r.movie_id, note: r.note || "", at: r.at }))),
+        part("moviesAdded", async () =>
+          (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),
+        part("markeyUsage", async () => rows(() => supabase.from("markey_usage").select("*").eq("user_id", id), "user_id")),
+        // Only the tv server function can read the TV table, so it's asked. An older copy
+        // of that function answers with just the count; the newer one adds the dates.
+        part("linkedTvs", async () => {
+          const { data, error } = await supabase.functions.invoke("tv", { body: { action: "devices" } });
+          if (error) throw error;
+          const tvs = Array.isArray(data?.tvs) ? data.tvs.map((t) => ({ linkedAt: t.linkedAt ?? null, lastOpened: t.lastOpened ?? null })) : null;
+          return { count: tvs ? tvs.length : Number(data?.count) || 0, ...(tvs ? { tvs } : {}) };
+        }),
+      ]);
+      if (!out.couldNotRead.length) delete out.couldNotRead;
+      return out;
+    },
+
     // Posters: a shared table everyone reads, filled in by the movies server function.
     // Both return { posters: { movieId: path or null }, tmdbIds: { movieId: TMDB number } }.
     async getPosters() {

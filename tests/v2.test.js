@@ -475,3 +475,52 @@ test("triggers: the store asks once per movie, checks the answer, and says when 
   adapter.getTriggers = async () => "<html>oops</html>";
   await assert.rejects(store.getTriggers("up-2009"));
 });
+
+test("supabase adapter: Copy my data holds everything the privacy policy lists", async () => {
+  const sb = fakeSupabase({
+    people: [{ id: "u_me", doc: { joinedAt: 1, tasteText: "Crime fan" } }],
+    profiles: [
+      { id: "u_me", display_name: "Titus", avatar_url: "https://x/me.png", profile_visibility: "friends", created_at: "2026-01-01" },
+      { id: "u_f", display_name: "Sam", avatar_url: "https://x/sam.png" },
+    ],
+    friendships: [{ requester: "u_me", addressee: "u_f", status: "accepted" }, { requester: "u_x", addressee: "u_me", status: "pending" }],
+    recs: [
+      { id: "r1", from_id: "u_me", to_id: "u_f", movie_id: "heat-1995", note: "Watch this", at: 5 },
+      { id: "r2", from_id: "u_f", to_id: "u_me", movie_id: "up-2009", note: "theirs", at: 6 },
+    ],
+    movies: [{ id: "my-film-2020", doc: { id: "my-film-2020", title: "My Film" }, added_by: "u_me" }, { id: "other-2021", doc: { title: "Other" }, added_by: "u_f" }],
+  });
+  sb.auth.getUser = async () => ({ data: { user: { id: "u_me", email: "me@example.com", identities: [{ provider: "google", id: "g123" }] } }, error: null });
+  sb.functions.invoke = async (name, { body }) =>
+    name === "tv" && body.action === "devices"
+      ? { data: { count: 1, tvs: [{ linkedAt: "2026-12-01", lastOpened: "2026-12-10" }] }, error: null }
+      : { data: {}, error: null };
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  await wait(300);
+
+  const out = await store.exportMine();
+  assert.equal(out.me.joinedAt, 1);
+  assert.deepEqual(
+    { name: out.account.name, email: out.account.email, photo: out.account.photo },
+    { name: "Titus", email: "me@example.com", photo: "https://x/me.png" },
+  );
+  assert.deepEqual(out.account.signedInWith, [{ service: "google", id: "g123" }]);
+  assert.deepEqual(out.recommendationsSent, [{ to: "u_f", movieId: "heat-1995", note: "Watch this", at: 5 }]);
+  assert.deepEqual(out.recommendationsReceived, [{ from: "u_f", movieId: "up-2009", note: "theirs", at: 6 }]);
+  assert.deepEqual(out.linkedTvs, { count: 1, tvs: [{ linkedAt: "2026-12-01", lastOpened: "2026-12-10" }] });
+  assert.deepEqual(out.friendLinks.map((l) => [l.person, l.startedBy, l.status]), [["u_f", "me", "accepted"], ["u_x", "them", "pending"]]);
+  assert.deepEqual(out.moviesAdded.map((m) => m.id), ["my-film-2020"]);
+  assert.equal(out.couldNotRead, undefined);
+  // Only mine: not a friend's name, their photo, or a movie they added.
+  const text = JSON.stringify(out);
+  for (const theirs of ["Sam", "sam.png", "Other"]) assert.ok(!text.includes(theirs), theirs);
+
+  // An older tv function (count only) and a part that can't be read are both handled.
+  sb.functions.invoke = async () => ({ data: { count: 2 }, error: null });
+  assert.deepEqual((await store.exportMine()).linkedTvs, { count: 2 });
+  sb.functions.invoke = async () => ({ data: null, error: new Error("down") });
+  const partial = await store.exportMine();
+  assert.deepEqual(partial.couldNotRead, ["linkedTvs"]);
+  assert.equal(partial.account.email, "me@example.com");
+});

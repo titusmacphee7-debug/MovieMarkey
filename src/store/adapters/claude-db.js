@@ -56,6 +56,11 @@ export async function createClaudeAdapter() {
       }
       await db.doc(`people/${id}`).delete();
     },
+    // "Copy my data": what's saved about you besides your record and reviews.
+    async exportExtras(id) {
+      const snap = await db.collection(`people/${id}/sent`).get();
+      return { recommendationsSent: snap.docs.map((d) => d.data()) };
+    },
     // Names come from sign-in each time and are never saved.
     names: (ids) => (ids.length ? user.profiles(ids) : Promise.resolve({})),
   };
