@@ -27,6 +27,13 @@ function norm(s) {
 
 // Each movie's text, cleaned up once and remembered: searching ~10,000 movies on every
 // key you type is quick when this work isn't redone each time.
+//
+// The text is remembered per movie OBJECT. A movie that changes arrives from the store
+// as a new object (store.js builds one each time), so it gets fresh text by itself.
+//
+// If you do this: change a movie in place (movie.title = "New name")
+// Then this happens: search keeps matching the old title, because this still holds the
+// old text. Make a new object instead: { ...movie, title: "New name" }.
 const texts = new WeakMap();
 function textOf(m) {
   let t = texts.get(m);

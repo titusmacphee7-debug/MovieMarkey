@@ -95,7 +95,13 @@ function work({ store, ui, profiles }) {
     return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
   };
 
-  const nameOf = (id) => profiles.get(id)?.name || "A friend";
+  // A stand-in for a name that hasn't loaded (or was never set): "A friend" for your
+  // friends, "Someone" for everybody else. Decided here only, so every screen agrees.
+  //
+  // If you do this: swap the stand-in inside one view (the invited card used to)
+  // Then this happens: the same person is "Someone" in one spot and "A friend" in another.
+  const friendIds = new Set(rel.friends);
+  const nameOf = (id) => profiles.get(id)?.name || (friendIds.has(id) ? "A friend" : "Someone");
   return {
     store, state, ui, byId, taste, friends, inbox, starter, rel, publicPeople, settings, achievements,
     movies: settings.excludeInSearch ? allowed : movies,
