@@ -9,7 +9,7 @@
 // The billboard, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
 // sideways with arrows (ui/rails.js).
 import { esc, poster, reasonText, markeySays, ICONS } from "../dom.js";
-import { billboard, shelf, card, fit } from "../shelves.js";
+import { billboard, shelf, card, fit, runtimeText } from "../shelves.js";
 import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
 import { QUICK_START_IDS, QUICK_RATINGS, QUICK_START_GOAL } from "../../data/movies.js";
@@ -40,6 +40,15 @@ export function homeView(ctx) {
   } else if (!ready && ctx.recs.length && !enough) {
     parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
   }
+  // You've run Markey dry (rare: usually a lot of genres are switched off in Settings).
+  if (ready && !ctx.recs.length) {
+    parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
+  }
+  const undo = justHidden(ctx);
+  if (undo) {
+    parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
+      <button class="btn sm" data-action="unhide" data-id="${esc(undo.id)}">Undo</button></section>`);
+  }
   if (ready && !me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
     parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
@@ -61,13 +70,13 @@ export function homeView(ctx) {
   }
   if (ctx.upNext.length) {
     parts.push(shelf({ id: "row-next", title: "Up next from your list", more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
-      cards: ctx.upNext.map((r) => card(ctx, r.movie, `${fit(r.score)} <span>Markey's guess</span>`)) }));
+      cards: ctx.upNext.map((r) => card(ctx, r.movie, `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime) || "Markey's guess")}</span>`)) }));
   }
   const rows = ctx.homeRows();
-  rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, title: `Because you loved <em>${esc(row.seed.title)}</em>`,
+  rows.because.forEach((row, i) => parts.push(shelf({ id: `row-because-${i}`, title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
     cards: row.items.map((r) => card(ctx, r.movie, fit(r.score), { quick: true })) })));
   if (rows.friendsLoved.length) {
-    parts.push(shelf({ id: "row-friends", title: "Your friends loved these",
+    parts.push(shelf({ id: "row-friends", title: "Your friends loved these", more: `<a class="more" href="#friends">See friends</a>`,
       cards: rows.friendsLoved.map((r) => card(ctx, r.movie, esc(why(r)), { quick: true })) }));
   }
   rows.genres.forEach((row, i) => parts.push(shelf({ id: `row-genre-${i}`, title: `Your top ${esc(row.genre)} picks`,
@@ -82,6 +91,19 @@ export function homeView(ctx) {
     cards: row.items.map((r) => card(ctx, r.movie, (under[row.key] || ((x) => fit(x.score)))(r), { quick: true })) })));
   if (ctx.ui.aiReady) parts.push(askMarkey(ctx));
   return parts.join("");
+}
+
+// The movie you pressed "Not interested" on in the last half minute, if any: Home offers
+// to take it back. It's worked out from the time already saved with each hidden movie,
+// so nothing new is stored.
+const UNDO_FOR = 30000;
+function justHidden(ctx) {
+  let last = null;
+  for (const [id, at] of Object.entries(ctx.state.me.hidden || {})) {
+    if (typeof at === "number" && (!last || at > last.at)) last = { id, at };
+  }
+  const m = last && Date.now() - last.at < UNDO_FOR ? ctx.byId.get(last.id) : null;
+  return m ? { id: m.id, title: m.title } : null;
 }
 
 function welcome() {
@@ -121,7 +143,7 @@ function quickStart(ctx, quiet) {
   return `<section class="sec quick">
     ${quiet ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
     <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of ${QUICK_START_GOAL}</span></div>
-    <div class="meter"><span style="width:${Math.min(100, (n / QUICK_START_GOAL) * 100)}%"></span></div>
+    <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n, QUICK_START_GOAL)}" aria-valuetext="${n} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, (n / QUICK_START_GOAL) * 100)}%"></span></div>
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
     <div class="grid rate">${movies.map((m) => rateCard(ctx, m)).join("")}</div>
