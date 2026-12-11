@@ -12680,8 +12680,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const a = genreColour(movie.genres[0]);
     const b = genreColour(movie.genres[1] || movie.genres[0]);
     const len = movie.title.length;
-    const fit2 = len > 34 ? "xl" : len > 16 ? "l" : "";
-    return `<button class="poster p${h % 3} ${fit2} ${size}${img ? " img" : ""}${arrived}" data-open="${esc(movie.id)}"
+    const fit3 = len > 34 ? "xl" : len > 16 ? "l" : "";
+    return `<button class="poster p${h % 3} ${fit3} ${size}${img ? " img" : ""}${arrived}" data-open="${esc(movie.id)}"
     style="--a:${a};--b:${b};--x:${20 + h % 60}%;--y:${15 + (h >> 5) % 50}%"
     aria-label="${esc(movie.title)}">${img}
     <span class="pt">${esc(movie.title)}</span>
@@ -14281,6 +14281,64 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
   var tooltip = (capHtml) => capHtml.replace(/<[^>]*>/g, "").replace(/"/g, "&quot;");
 
+  // src/logic/people-search.js
+  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  var MIN_LETTERS = 3;
+  var MAX_PEOPLE2 = 2;
+  var SECOND_ROW_MOVIES = 5;
+  var HALF_NAME_LETTERS = 4;
+  var NOT_NAMES = /* @__PURE__ */ new Set(["the", "and"]);
+  var directorsOf = (m) => String(m.director || "").split(/\s*(?:&|,| and )\s*/).filter((d) => d && d !== "Unknown");
+  var cache = /* @__PURE__ */ new WeakMap();
+  function everyone(movies) {
+    if (cache.has(movies)) return cache.get(movies);
+    const byName = /* @__PURE__ */ new Map();
+    const person = (name) => {
+      const key = norm2(name);
+      if (!byName.has(key)) byName.set(key, { name, key, words: key.split(/[\s.\-]+/).filter(Boolean), directed: [], acted: [] });
+      return byName.get(key);
+    };
+    for (const m of movies) {
+      for (const d of new Set(directorsOf(m))) person(d).directed.push(m);
+      for (const c of new Set(m.cast || [])) if (c && c !== "Unknown") person(c).acted.push(m);
+    }
+    const list2 = [...byName.values()];
+    cache.set(movies, list2);
+    return list2;
+  }
+  function fit2(p, q2, tokens) {
+    if (p.key === q2) return 3;
+    if (!tokens.every((t) => p.words.some((w) => w.startsWith(t)))) return 0;
+    return tokens.every((t) => p.words.includes(t)) ? 2 : 1;
+  }
+  function findPeople(movies, query, max = MAX_PEOPLE2) {
+    const q2 = norm2(query);
+    if (q2.length < MIN_LETTERS) return [];
+    const tokens = q2.split(/[\s.\-]+/).filter(Boolean);
+    if (tokens.every((t) => NOT_NAMES.has(t))) return [];
+    let hits = [];
+    for (const p of everyone(movies)) {
+      const score = fit2(p, q2, tokens);
+      if (!score) continue;
+      const all = [.../* @__PURE__ */ new Set([...p.directed, ...p.acted])];
+      if (all.length < 2 && score < 3) continue;
+      hits.push({ p, score, all });
+    }
+    const whole = hits.filter((h) => h.score >= 2);
+    if (whole.length) hits = whole;
+    else {
+      if (q2.length < HALF_NAME_LETTERS) return [];
+      max = Math.min(max, 1);
+    }
+    hits.sort((a, b) => b.score - a.score || b.all.length - a.all.length || a.p.name.localeCompare(b.p.name));
+    hits = hits.filter((h, i) => i === 0 || h.score === 3 || h.all.length >= SECOND_ROW_MOVIES);
+    return hits.slice(0, max).map(({ p, all }) => ({
+      name: p.name,
+      role: p.directed.length >= p.acted.length ? "director" : "actor",
+      movies: all.sort((a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title))
+    }));
+  }
+
   // src/ui/views/search.js
   var STATUSES2 = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
   var PAGE = 48;
@@ -14374,15 +14432,31 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     }
     return parts.join("");
   }
-  var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var norm3 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  var PEOPLE_ROW = 20;
+  function peopleRows(ctx2, q2) {
+    const f = ctx2.ui.filters;
+    const picked = f.people.map((p) => p.toLowerCase());
+    return findPeople(ctx2.movies, q2).filter((p) => !picked.includes(p.name.toLowerCase())).map((p, i) => {
+      const mine = p.movies.filter((m) => matches(m, f, ctx2.state.me.entries));
+      if (!mine.length) return "";
+      return shelf({
+        id: `srow-p${i}`,
+        title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
+        more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${mine.length}</button>` : "",
+        cards: mine.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx2, m))
+      });
+    }).join("");
+  }
   function results(ctx2, q2, n) {
     const { ui: ui3 } = ctx2;
     const list2 = filterMovies(ctx2.movies, { q: q2, filters: ui3.filters, sort: q2 && ui3.searchSort === "newest" ? "relevance" : ui3.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
-    const top = q2.length >= 2 && list2[0] && norm2(list2[0].title).includes(norm2(q2)) ? list2[0] : null;
+    const top = q2.length >= 2 && list2[0] && norm3(list2[0].title).includes(norm3(q2)) ? list2[0] : null;
     const rest = top ? list2.slice(1) : list2;
     const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+  ${q2 ? peopleRows(ctx2, q2) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
       <span class="count">${list2.length} movie${list2.length === 1 ? "" : "s"}</span></div>`}
@@ -14910,7 +14984,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     watchPosters(document);
     document.addEventListener("click", (ev) => {
       if (ev.target.closest(".side")) return;
-      const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+      const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-fperson],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
       if (!t) return;
       const d = t.dataset;
       if (d.scroll !== void 0) {
@@ -14971,6 +15045,13 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (d.fgenre !== void 0) {
         ui3.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
         if (t.classList.contains("more")) window.scrollTo(0, 0);
+        render2();
+        return;
+      }
+      if (d.fperson !== void 0) {
+        ui3.q = "";
+        if (!f.people.includes(d.fperson)) ui3.filters = { ...f, people: [...f.people, d.fperson] };
+        window.scrollTo(0, 0);
         render2();
         return;
       }

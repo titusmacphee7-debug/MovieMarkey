@@ -264,7 +264,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-fperson],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
@@ -300,6 +300,14 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.fgenre !== undefined) {
       ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
       if (t.classList.contains("more")) window.scrollTo(0, 0); // "See all" under a browse row
+      render();
+      return;
+    }
+    // "See all" on a person's row in Search: swap the typed name for that person as a filter.
+    if (d.fperson !== undefined) {
+      ui.q = "";
+      if (!f.people.includes(d.fperson)) ui.filters = { ...f, people: [...f.people, d.fperson] };
+      window.scrollTo(0, 0);
       render();
       return;
     }
