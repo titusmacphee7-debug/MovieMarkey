@@ -315,6 +315,45 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .qbtn.on{background:var(--gold);border-color:var(--gold);color:#1b0b10;cursor:default}
 @media (hover:none){.qa{display:none}}
 @media (hover:hover) and (pointer:fine){.shelf .card:hover .qa{top:calc(8px - var(--cw) * .045);right:calc(8px - var(--cw) * .03)}}
+/* Home polish (the "17 improvements" pass). Everything here is scoped to the billboard, rows and cards.
+   - the showing pick's dot fills up as its 8 seconds run out (--p is set by ui/billboard.js)
+   - the pick's words rise a little as it fades in
+   - previous / next arrows at the bottom right, on computers
+   - dashes beside a row's title show which screenful of posters you're on (ui/rails.js)
+   - keyboard: a focused poster grows like a pointed-at one, and the row's arrows show
+   - the quick buttons on a poster say what they do at once, instead of after the browser's slow tooltip */
+.bb-dot{position:relative}
+.bb-dot.on::before{background:#ffd23f4d}
+.bb-dot.on::after{content:"";position:absolute;left:10px;top:10px;height:8px;width:calc(8px + 14px * var(--p,1));border-radius:999px;background:var(--gold);transition:width .5s linear}
+.bb-slide .hero-txt{transform:translateY(14px);transition:transform 0s .7s}
+.bb-slide.on .hero-txt{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.bb-arrows{position:absolute;z-index:2;right:var(--g);bottom:clamp(10px,2.2vh,24px);display:none;gap:8px;opacity:0;transition:opacity .2s}
+.bb-arrow{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:50%;border:1px solid #ffffff40;background:#0d060999;color:#fff;cursor:pointer;transition:background .15s,border-color .15s,transform .12s}
+.bb-arrow svg{width:20px;height:20px}
+.bb-arrow:hover{border-color:#fff;background:#ffffff1f}
+.bb-arrow:active{transform:scale(.92)}
+.pages{display:none;margin-left:auto;align-self:center;gap:3px;opacity:0;transition:opacity .2s}
+.pages i{width:14px;height:3px;border-radius:2px;background:#ffffff40}
+.pages i.on{background:var(--ink)}
+.shelf-h .seed{color:inherit;text-decoration:none}
+.shelf-h .seed:hover em,.shelf-h .seed:focus-visible em{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+.shelf .card:has(.poster:focus-visible){z-index:2}
+.shelf .card .poster:focus-visible{transform:scale(1.06);box-shadow:inset 0 0 0 1px #ffffff26,0 14px 34px #000c}
+.qbtn{position:relative;transition:transform .12s,background .15s,border-color .15s}
+.qbtn:active{transform:scale(.9)}
+.qbtn[data-tip]::after{content:attr(data-tip);position:absolute;right:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:4px 9px;border-radius:6px;background:var(--ink);color:#1b0b10;font-size:12.5px;font-weight:700;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s}
+.qbtn[data-tip]:hover::after,.qbtn[data-tip]:focus-visible::after{opacity:1}
+.tip.undo{gap:10px 12px}
+.tip.undo>svg{width:20px;height:20px;flex:none;color:var(--gold)}
+@media (hover:hover) and (pointer:fine){
+  .pages{display:flex}
+  .shelf:hover .pages,.shelf:focus-within .pages{opacity:1}
+  .rail:focus-within .rail-btn{opacity:1}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:760px){
+  .bb-arrows{display:flex}
+  .billboard:hover .bb-arrows,.bb-arrows:focus-within{opacity:1}
+}
 
 .tip{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .tip .says{margin:0}
@@ -12881,11 +12920,11 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function posterBox(el) {
     return el?.tagName === "IMG" && el.parentElement?.classList.contains("poster") ? el.parentElement : null;
   }
-  function poster(movie, { badge = "", size = "", later = false } = {}) {
+  function poster(movie, { badge = "", size = "", later = false, first = false } = {}) {
     const path = posterPaths?.get(movie.id);
     if (posterPaths && path === void 0) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
     const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
-    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : ""} decoding="async">` : "";
+    const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : first ? ` fetchpriority="high"` : ""} decoding="async">` : "";
     const arrived = img && loaded.has(src) ? " ploaded" : "";
     const h = hash(movie.id);
     const a = genreColour(movie.genres[0]);
@@ -12908,9 +12947,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   function starInput(current, movieId, popTo = 0) {
     let html = `<div class="stars" role="group" aria-label="Your rating">`;
     for (let i = 1; i <= 5; i++) {
-      const fill = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
+      const fill2 = current >= i ? "full" : current >= i - 0.5 ? "half" : "";
       const pop = popTo && i - 0.5 <= popTo ? " pop" : "";
-      html += `<span class="star ${fill}${pop}" style="--i:${i}">\u2605
+      html += `<span class="star ${fill2}${pop}" style="--i:${i}">\u2605
       <button data-rate="${i - 0.5}" data-id="${esc(movieId)}" aria-label="${i - 0.5} stars"></button>
       <button data-rate="${i}" data-id="${esc(movieId)}" aria-label="${i} stars"></button>
     </span>`;
@@ -13719,18 +13758,48 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const slides = [...board()?.querySelectorAll(".bb-slide") || []];
     if (slides.length > 1) showPick(slides.findIndex((s) => s.classList.contains("on")) + dir);
   }
+  function fill(bb) {
+    bb.style.setProperty("--p", motionOff() ? "1" : String(Math.min(1, quiet2 / (EVERY - TICK))));
+  }
   function tick() {
     const bb = board();
-    if (!bb || waiting(bb)) {
+    if (!bb) {
       quiet2 = 0;
+      return;
+    }
+    if (waiting(bb)) {
+      quiet2 = 0;
+      fill(bb);
       return;
     }
     quiet2 += TICK;
     if (quiet2 >= EVERY) step(1);
+    fill(bb);
+  }
+  function followFocus(bb, was) {
+    const old = was?.closest?.(".bb-slide");
+    if (!old || old.classList.contains("on")) return;
+    const i = [...old.querySelectorAll("button")].indexOf(was);
+    const now = [...bb.querySelectorAll(".bb-slide.on button")];
+    (now[i] || now[0])?.focus({ preventScroll: true });
   }
   function bindBillboard(screen) {
     ui = screen;
     setInterval(tick, TICK);
+    document.addEventListener("click", (ev) => {
+      const t = ev.target.closest?.("[data-bbstep]");
+      if (t) step(Number(t.dataset.bbstep) < 0 ? -1 : 1);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+      const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+      const was = document.activeElement;
+      const bb = board();
+      if (!dir || !bb || !inBoard(was)) return;
+      ev.preventDefault();
+      step(dir);
+      followFocus(bb, was);
+    });
     document.addEventListener("pointerdown", (ev) => {
       held = inBoard(ev.target);
     }, { passive: true });
@@ -14484,6 +14553,13 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
+  function runtimeText(mins) {
+    const n = Math.round(Number(mins));
+    if (!(n > 0)) return "";
+    const h = Math.floor(n / 60);
+    const m = n % 60;
+    return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
+  }
   function fit(score) {
     return `<b class="fit">\u2605 ${half(score).toFixed(1).replace(".0", "")}</b>`;
   }
@@ -14504,7 +14580,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       <div class="hero-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(eyebrow)}</span></p>
         <h1 id="${id}" class="hero-t ${size}">${esc(m.title)}</h1>
-        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="hero-meta">${score != null ? fit(score) : ""}<span>${[m.year, runtimeText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <p class="hero-by">Directed by ${esc(m.director)}${cast.length ? ` \xB7 With ${esc(cast.join(", "))}` : ""}</p>
         ${why ? `<p class="hero-why">${esc(why)}</p>` : ""}
         <div class="hero-btns">
@@ -14513,7 +14589,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
           ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
         </div>
       </div>
-      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on) })}</div>
+      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on), first: !slide || slide.on })}</div>
     </div>
   </section>`;
   }
@@ -14523,13 +14599,17 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const n = picks.length;
     return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
     ${picks.map((p, i) => hero(ctx2, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
-    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
+    <div class="bb-arrows">
+      <button class="bb-arrow" data-bbstep="-1" aria-label="Previous pick" title="Previous pick">${ICONS.left}</button>
+      <button class="bb-arrow" data-bbstep="1" aria-label="Next pick" title="Next pick">${ICONS.right}</button>
+    </div>
+    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) => `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" title="${esc(p.movie.title)}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
   }
   function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
     const h = level === 3 ? "h3" : "h2";
     return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}><span class="pages" aria-hidden="true"></span>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
@@ -14542,9 +14622,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const t = esc(movie.title);
     const marked2 = ctx2.state.me.entries[movie.id]?.s === "want";
     const watched = ctx2.state.me.entries[movie.id]?.s === "watched";
-    const markBtn = marked2 ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" title="Mark it">${ICONS.plus}</button>`;
+    const markBtn = marked2 ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>` : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
     const qa = !quick || quick === "mark" && watched ? "" : `<div class="qa">${markBtn}
-      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" title="Not interested">${ICONS.nope}</button>`}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
     </div>`;
     return `<div class="card">${poster(movie, { badge })}${qa}
     ${capHtml ? `<p class="cap" title="${tooltip(capHtml)}">${capHtml}</p>` : ""}</div>`;
@@ -14959,6 +15039,27 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const max = row.scrollWidth - row.clientWidth;
     rail.toggleAttribute("data-start", row.scrollLeft <= 4);
     rail.toggleAttribute("data-end", row.scrollLeft >= max - 4);
+    pages(row, rail, max);
+  }
+  function pages(row, rail, max) {
+    const holder = rail.parentElement?.querySelector(".pages");
+    if (!holder) return;
+    const n = row.clientWidth > 0 ? Math.ceil(row.scrollWidth / row.clientWidth - 0.05) : 0;
+    const count2 = n >= 2 && n <= 8 ? n : 0;
+    const at = count2 && max > 0 ? Math.round(row.scrollLeft / max * (count2 - 1)) : 0;
+    const key = `${count2}:${at}`;
+    if (holder.dataset.at === key) return;
+    holder.dataset.at = key;
+    holder.innerHTML = Array.from({ length: count2 }, (_, i) => `<i${i === at ? ` class="on"` : ""}></i>`).join("");
+  }
+  function arrowKeys(ev) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+    const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
+    const here = dir && ev.target instanceof Element && ev.target.matches(".rail .row .poster") ? ev.target.closest(".card") : null;
+    if (!here) return;
+    const next = (dir > 0 ? here.nextElementSibling : here.previousElementSibling)?.querySelector(".poster");
+    ev.preventDefault();
+    next?.focus();
   }
   function updateRails() {
     for (const row of document.querySelectorAll(".rail .row")) mark(row);
@@ -14968,6 +15069,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (ev.target instanceof Element && ev.target.matches(".rail .row")) mark(ev.target);
     }, { capture: true, passive: true });
     window.addEventListener("resize", updateRails, { passive: true });
+    document.addEventListener("keydown", arrowKeys);
   }
 
   // src/ui/closing.js
@@ -15976,6 +16078,14 @@ Reply with JSON only: {"summary": "..."}`;
     } else if (!ready && ctx2.recs.length && !enough) {
       parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
     }
+    if (ready && !ctx2.recs.length) {
+      parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
+    }
+    const undo = justHidden(ctx2);
+    if (undo) {
+      parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
+      <button class="btn sm" data-action="unhide" data-id="${esc(undo.id)}">Undo</button></section>`);
+    }
     if (ready && !me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
       parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
       <button class="link" data-action="friend-tip-done">Hide this</button></section>`);
@@ -16002,19 +16112,20 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-next",
         title: "Up next from your list",
         more: `<a class="more" href="#library" data-lib="want">See all ${taste.wantCount}</a>`,
-        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>Markey's guess</span>`))
+        cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
     const rows = ctx2.homeRows();
     rows.because.forEach((row, i) => parts.push(shelf({
       id: `row-because-${i}`,
-      title: `Because you loved <em>${esc(row.seed.title)}</em>`,
+      title: `Because you loved <a class="seed" href="#home" data-open="${esc(row.seed.id)}" title="Open ${esc(row.seed.title)}"><em>${esc(row.seed.title)}</em></a>`,
       cards: row.items.map((r) => card(ctx2, r.movie, fit(r.score), { quick: true }))
     })));
     if (rows.friendsLoved.length) {
       parts.push(shelf({
         id: "row-friends",
         title: "Your friends loved these",
+        more: `<a class="more" href="#friends">See friends</a>`,
         cards: rows.friendsLoved.map((r) => card(ctx2, r.movie, esc(why(r)), { quick: true }))
       }));
     }
@@ -16034,6 +16145,15 @@ Reply with JSON only: {"summary": "..."}`;
     })));
     if (ctx2.ui.aiReady) parts.push(askMarkey(ctx2));
     return parts.join("");
+  }
+  var UNDO_FOR = 3e4;
+  function justHidden(ctx2) {
+    let last = null;
+    for (const [id, at] of Object.entries(ctx2.state.me.hidden || {})) {
+      if (typeof at === "number" && (!last || at > last.at)) last = { id, at };
+    }
+    const m = last && Date.now() - last.at < UNDO_FOR ? ctx2.byId.get(last.id) : null;
+    return m ? { id: m.id, title: m.title } : null;
   }
   function welcome() {
     return `<section class="sec welcome">
@@ -16065,7 +16185,7 @@ Reply with JSON only: {"summary": "..."}`;
     return `<section class="sec quick">
     ${quiet3 ? "" : markeySays(esc(line), n ? "wow" : "happy", 68)}
     <div class="sec-h"><h2>Rate movies you've seen</h2><span class="count">${n} of ${QUICK_START_GOAL}</span></div>
-    <div class="meter"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
+    <div class="meter" role="progressbar" aria-label="Movies rated" aria-valuemin="0" aria-valuemax="${QUICK_START_GOAL}" aria-valuenow="${Math.min(n, QUICK_START_GOAL)}" aria-valuetext="${n} of ${QUICK_START_GOAL} movies rated"><span style="width:${Math.min(100, n / QUICK_START_GOAL * 100)}%"></span></div>
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx2.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
     <div class="grid rate">${movies.map((m) => rateCard(ctx2, m)).join("")}</div>
