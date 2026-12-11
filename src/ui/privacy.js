@@ -15,7 +15,7 @@ export function privacyView(ui, web = false) {
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>
-      ${web ? "" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
+      ${web ? "<li>Your taste summary from the old MovieMarkey, if you brought your data over</li>" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
