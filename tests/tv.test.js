@@ -57,6 +57,19 @@ test("the tv function's bundled logic is up to date (run npm run v2:shared if th
   const a = tvHome({ catalog: CATALOG, me: { entries } });
   const b = bundled.tvHome({ catalog: CATALOG, me: { entries } });
   assert.deepEqual(b, a);
+  // Every tab, not only Home. The search fix in NOD-415 changed the source but not the bundle,
+  // and this test didn't notice, because it only compared Home.
+  //
+  // If you do this: change src/tv/tv-home.js and skip npm run v2:shared
+  // Then this happens: the website's tests pass, but the TV keeps running the old code.
+  const source = await import("../src/tv/tv-home.js");
+  assert.deepEqual(Object.keys(bundled).sort(), Object.keys(source).sort(), "the bundle offers the same functions");
+  const me = { entries };
+  for (const q of ["dark knight", "J\u00f8rgen", "\u5343\u3068\u5343\u5c0b"]) {
+    assert.deepEqual(bundled.tvSearch({ catalog: CATALOG, me, q }), source.tvSearch({ catalog: CATALOG, me, q }), `search "${q}"`);
+    assert.equal(bundled.fold(q), source.fold(q), `fold "${q}"`);
+  }
+  for (const tab of ["tvLibrary", "tvTaste"]) assert.deepEqual(bundled[tab]({ catalog: CATALOG, me }), source[tab]({ catalog: CATALOG, me }), tab);
   const src = await readFile("supabase/functions/tv/index.ts", "utf8");
   for (const name of ["tvHome", "markFromTv", "makeCode", "cleanCode"]) assert.ok(src.includes(name));
 });
