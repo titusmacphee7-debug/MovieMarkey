@@ -2,14 +2,20 @@
 //
 // For every movie you haven't watched it guesses the stars you'd give it:
 //
-//   guess = your average rating
-//         + how much more (or less) you like its genres, director, actors and decade   ("content")
+//   guess = your usual rating (your "baseline")
+//         + how much more (or less) you like its genres, genre mix, director, actors,
+//           decade and age rating                                                       ("content")
+//         + a little for being well known, so a classic beats a forgotten movie         ("well known")
 //         + how much friends with similar taste liked it                                ("social")
 //         + a bonus if a friend sent it to you
 //
 // Movies you marked "Not interested" count as mild dislikes, so similar ones sink.
 // Then it sorts by the guess, explains each pick ("Because you like Keanu Reeves"),
-// and diversify() keeps the top of the list from being one director or genre.
+// and diversify() keeps the top of the list from being one director, genre or film series.
+//
+// New people (NOD-412): someone with 3 ratings has only told Markey what they love. So their
+// ratings are compared with a neutral 3 stars, not with their own (tiny) average, and one
+// movie alone isn't enough to decide they like an actor or a decade.
 import { decadeOf } from "./catalog.js";
 import { rated, average } from "./taste.js";
 
@@ -19,10 +25,18 @@ export const WEIGHTS = {
   starterSkip: -1.5,    // a genre you said you skip counts like one movie rated 1.5 stars below
   starterEra: 0.8,      // same idea for "newer movies" or "classics"
   genre: 0.6,
+  genreMix: 0.25,       // the exact mix counts too: "Animation + Family + Comedy" beats plain "Comedy" for a Pixar fan
   director: 0.8,
   actor: 0.5,
   decade: 0.3,
-  social: 1.2,
+  ageRating: 0.3,       // G, PG, PG-13, R: love mostly PG movies and R-rated ones sink a little
+  wellKnown: 1.0,       // up to this many stars for a famous movie (earlier in the catalog = better known)
+  neutral: 3,           // a new person's ratings are compared with 3 stars...
+  neutralFor: 6,        // ...which counts like 6 ratings, so it fades as your own average takes over
+  // "Proof needed": how many average-rated movies each group is assumed to already have.
+  // Higher = one lucky movie counts less.
+  proof: { genre: 1, genreMix: 1, director: 2, actor: 3, decade: 4, ageRating: 3 },
+  social: 1.6,
   sentByFriend: 0.5,
   notInterested: -1.0,  // a hidden movie counts like a rating 1 star below your average...
   notInterestedWeight: 0.5, // ...but only half as much as a real rating
@@ -30,13 +44,11 @@ export const WEIGHTS = {
   trustAfter: 5,        // shared ratings before a friend's match is half-trusted
 };
 
-const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-
-// "How much do I like X compared with my average?" for every genre/director/actor/decade.
-// Dividing by (count + 1) keeps one lucky movie from counting too much.
+// "How much do I like X compared with my baseline?" for every genre/director/actor/decade.
+// Dividing by (count + proof) keeps one lucky movie from counting too much.
 // "seed" holds the taste starter answers as pretend ratings: { key: amount }.
 // Each item can carry a weight w (hidden movies count half).
-function affinity(list, keysOf, myAvg, seed = {}) {
+function affinity(list, keysOf, myAvg, seed = {}, proof = 1) {
   const acc = new Map();
   for (const [key, amount] of Object.entries(seed)) acc.set(key, { sum: amount, count: 1 });
   for (const item of list) {
@@ -49,9 +61,58 @@ function affinity(list, keysOf, myAvg, seed = {}) {
     }
   }
   const out = new Map();
-  for (const [key, a] of acc) out.set(key, a.sum / (a.count + 1));
+  for (const [key, a] of acc) out.set(key, a.sum / (a.count + proof));
   return out;
 }
+
+// Your baseline: the rating everything is compared with. Your own average, pulled toward a
+// neutral 3 stars while you've rated only a few movies.
+//
+// If you do this: compare a new person's ratings with their own average
+// Then this happens: someone who rates 5, 5 and 4.5 has an average of 4.8, so the 4.5 counts
+// as a DISLIKE and the 5s barely count. Three loved movies would teach Markey nothing.
+export function baseline(ratings) {
+  const sum = ratings.reduce((a, b) => a + b, 0);
+  return (sum + WEIGHTS.neutral * WEIGHTS.neutralFor) / (ratings.length + WEIGHTS.neutralFor);
+}
+
+// 0 to 1: how well known a movie is, from its place in the list (the catalog runs from the
+// hand-picked classics down to the least-voted movies on TMDB). Falls quickly at first.
+export function wellKnown(place, total) {
+  return total > 1 ? 1 - Math.sqrt(place / total) : 0;
+}
+
+// Voice actors in an animated movie don't count as "actors you like": loving Toy Story
+// doesn't mean you want every Tom Hanks drama.
+const actorsOf = (m) => (m.genres.includes("Animation") ? [] : m.cast || []);
+const mixKey = (genres) => [...genres].sort().join("|");
+const ageOf = (m) => (m.rating && m.rating !== "NR" ? [m.rating] : []);
+
+// How fully a movie's genre mix matches the mixes you've rated. The closest match (in either
+// direction) wins, scaled by the overlap: the same three genres = all of it, one shared
+// genre out of three = one ninth. Worked out once per mix, since thousands of movies share one.
+function mixScorer(mixAff) {
+  const rated = [...mixAff].map(([key, value]) => ({ genres: key.split("|"), value }));
+  const memo = new Map();
+  return (genres) => {
+    const key = mixKey(genres);
+    if (memo.has(key)) return memo.get(key);
+    let best = 0;
+    for (const r of rated) {
+      const shared = r.genres.filter((g) => genres.includes(g)).length;
+      if (!shared) continue;
+      const v = (shared / (r.genres.length + genres.length - shared)) ** 2 * r.value;
+      if (Math.abs(v) > Math.abs(best)) best = v;
+    }
+    memo.set(key, best);
+    return best;
+  };
+}
+
+// The guess that's shown never tops 5 stars. Above 4 it climbs more and more slowly, so 5
+// stars is rare and means something, and two strong picks never tie (a hard cut-off at 5
+// made every pick of a generous rater tie, and the order fell back to the catalog's).
+const shown = (guess) => (guess <= 4 ? Math.max(0.5, guess) : 4 + (1 - Math.exp(4 - guess)));
 
 // Turns the optional taste starter ({ love: [genres], skip: [genres], era }) into seeds.
 export function starterSeeds(starter) {
@@ -77,7 +138,7 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
   const mine = rated(myEntries)
     .map((x) => ({ ...x, movie: byId.get(x.movieId) }))
     .filter((x) => x.movie);
-  const myAvg = average(mine.map((x) => x.rating)) ?? 3;
+  const myAvg = baseline(mine.map((x) => x.rating));
   const dislikes = Object.keys(hidden || {})
     .map((id) => byId.get(id))
     .filter(Boolean)
@@ -85,10 +146,14 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
   const signals = [...mine, ...dislikes];
 
   const seeds = starterSeeds(starter);
-  const genreAff = affinity(signals, (m) => m.genres, myAvg, seeds.genres);
-  const directorAff = affinity(signals, (m) => [m.director], myAvg);
-  const actorAff = affinity(signals, (m) => m.cast || [], myAvg);
-  const decadeAff = affinity(mine, (m) => [decadeOf(m.year)], myAvg, seeds.decades);
+  const P = WEIGHTS.proof;
+  const genreAff = affinity(signals, (m) => m.genres, myAvg, seeds.genres, P.genre);
+  const mixOf = mixScorer(affinity(signals, (m) => [mixKey(m.genres)], myAvg, {}, P.genreMix));
+  const directorAff = affinity(signals, (m) => [m.director], myAvg, {}, P.director);
+  const actorAff = affinity(signals, actorsOf, myAvg, {}, P.actor);
+  const decadeAff = affinity(mine, (m) => [decadeOf(m.year)], myAvg, seeds.decades, P.decade);
+  const ageAff = affinity(signals, ageOf, myAvg, {}, P.ageRating);
+  const place = new Map(movies.map((m, i) => [m.id, i]));
   const loved = mine.filter((x) => x.rating >= 4).sort((a, b) => b.rating - a.rating);
 
   const friendData = friends.map((f) => {
@@ -112,10 +177,13 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
   const results = candidates.map((movie, index) => {
     const g = average(movie.genres.map((x) => genreAff.get(x) || 0)) || 0;
     const d = directorAff.get(movie.director) || 0;
-    const known = (movie.cast || []).filter((c) => actorAff.has(c)).map((c) => actorAff.get(c));
+    const known = actorsOf(movie).filter((c) => actorAff.has(c)).map((c) => actorAff.get(c));
     const a = average(known) || 0;
     const dec = decadeAff.get(decadeOf(movie.year)) || 0;
-    const content = WEIGHTS.genre * g + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec;
+    const age = ageAff.get(movie.rating) || 0;
+    const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d
+      + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
+    const fame = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
 
     let num = 0;
     let den = 0;
@@ -129,35 +197,41 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
     }
     const social = den ? num / (den + 0.25) : 0;
     const sender = sentBy.get(movie.id);
-    const score = clamp(myAvg + content + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0), 0.5, 5);
+    // rank: the real guess, used for the order. score: the guess that's shown, never above 5.
+    const rank = myAvg + content + fame + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
 
-    return { movie, score, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
+    return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
   });
 
-  // Ties (for example a brand new user) keep catalog order, which starts with classics.
-  results.sort((a, b) => b.score - a.score || a.index - b.index);
+  // Ties keep catalog order, which starts with classics.
+  results.sort((a, b) => b.rank - a.rank || a.index - b.index);
   return results.slice(0, limit).map(({ index, ...r }) => r);
 }
 
-// Picks `limit` from a ranked list, skipping ahead when the same director or main genre
-// would repeat too much. Each repeat costs a little score, so a much better pick still wins.
-export function diversify(ranked, limit, { director = 0.35, genre = 0.12 } = {}) {
+// Picks `limit` from a ranked list, skipping ahead when the same director, lead actor or main
+// genre would repeat too much. Each repeat costs a little, so a much better pick still wins.
+// The lead actor is what stops a film series (four Harry Potters) from filling the row.
+export function diversify(ranked, limit, { director = 0.35, genre = 0.12, lead = 0.35 } = {}) {
   const pool = ranked.slice();
   const picked = [];
   const dirCount = new Map();
   const genreCount = new Map();
+  const leadCount = new Map();
+  const leadOf = (m) => (m.cast || [])[0];
   while (picked.length < limit && pool.length) {
     let best = 0;
     let bestScore = -Infinity;
     for (let i = 0; i < Math.min(pool.length, 40); i++) {
       const m = pool[i].movie;
-      const s = pool[i].score - director * (dirCount.get(m.director) || 0) - genre * (genreCount.get(m.genres[0]) || 0);
+      const s = (pool[i].rank ?? pool[i].score) - director * (dirCount.get(m.director) || 0)
+        - genre * (genreCount.get(m.genres[0]) || 0) - lead * (leadCount.get(leadOf(m)) || 0);
       if (s > bestScore) { bestScore = s; best = i; }
     }
     const [r] = pool.splice(best, 1);
     picked.push(r);
     dirCount.set(r.movie.director, (dirCount.get(r.movie.director) || 0) + 1);
     genreCount.set(r.movie.genres[0], (genreCount.get(r.movie.genres[0]) || 0) + 1);
+    if (leadOf(r.movie)) leadCount.set(leadOf(r.movie), (leadCount.get(leadOf(r.movie)) || 0) + 1);
   }
   return picked;
 }

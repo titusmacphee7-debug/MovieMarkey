@@ -34,16 +34,26 @@ Each person can only write inside their own `people/<id>`. That rule is declared
 For every movie you haven't watched:
 
 ```
-guess = your average rating
-      + genre, director and decade bonus (from how you rated similar movies)
+guess = your baseline (your average rating; for a new person, pulled toward a neutral 3 stars)
+      + genre, genre mix, director, actor, decade and age-rating bonus (from how you rated similar movies)
+      + up to 1 star for being well known (earlier in the catalog = better known)
       + friend bonus (friends with high taste match who rated it above their own average)
       + 0.5 if a friend sent it to you
 ```
 
-The taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). Each counts like one rated movie, so after 10 or 20 real ratings it barely matters.
+The order uses the real guess. The guess that's shown never tops 5 stars.
+
+New people start on Home with the quick start: 36 famous posters picked to split tastes, each
+with three one-tap buttons. Loved it saves 5 stars, Liked it 4, Not for me 2. They are normal
+ratings, so nothing new is stored. Picks show after 3 ratings and the quick start stays until 8.
+
+The optional taste starter adds pretend ratings for genres you love (+1) or skip (-1.5). Each counts like one rated movie, so after 10 or 20 real ratings it barely matters.
 
 If you do this: raise `WEIGHTS.director` in `recommend.js`
 Then this happens: movies by directors you rate highly jump up the list.
+
+If you do this: set `WEIGHTS.wellKnown` to 0
+Then this happens: a movie nobody has heard of can tie with a classic that has the same genres, and For You fills with forgotten movies.
 
 ## More like this (`logic/rows.js`)
 

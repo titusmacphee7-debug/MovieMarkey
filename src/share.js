@@ -7,8 +7,8 @@
 
 // The site's public address. Chat apps fetch the preview picture from their own
 // servers, so that ONE link must be a full address; a relative path shows a blank card.
-// When the move to moviemarkey.com is finished, change this line and nothing else here.
-export const SITE_URL = "https://titusmacphee7-debug.github.io/MovieMarkey/";
+// If the address ever changes again, change this line and nothing else here.
+export const SITE_URL = "https://moviemarkey.com/";
 
 export const SHARE = {
   title: "MovieMarkey",
@@ -27,7 +27,7 @@ export const ICON_TAGS = `<link rel="icon" href="favicon.svg" type="image/svg+xm
 // "Add to Home Screen": MovieMarkey on a phone's home screen with Markey as its icon,
 // opening full screen like an app. The phone reads the name, colours and icons from
 // site/manifest.webmanifest, which this tag points at. Every path in that file is
-// relative too, so it works at the github.io address and at moviemarkey.com alike.
+// relative too, so it works at moviemarkey.com and at the old github.io address alike.
 //
 // If you do this: start a path in the manifest with "/" (say "/icon-192.png")
 // Then this happens: at the github.io address the phone looks one folder too high,

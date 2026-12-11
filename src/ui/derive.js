@@ -8,10 +8,12 @@ import { starText } from "./dom.js";
 import { relationships } from "../logic/friends.js";
 import { isExcluded } from "../logic/exclude.js";
 import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
-import { becauseRows, genreRows } from "../logic/rows.js";
+import { becauseRows, genreRows, directorRow, moreRows } from "../logic/rows.js";
 import { BILLBOARD_PICKS } from "./billboard.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
+// A movie's place in the catalog, 0 = best known. The Hidden gems row uses it (logic/rows.js).
+const fame = new Map(CATALOG.map((m, i) => [m.id, i]));
 export const isCatalogMovie = (id) => catalogIds.has(id);
 
 // Working all this out takes a while with ~10,000 movies (the For You picks alone run
@@ -83,17 +85,20 @@ function work({ store, ui, profiles }) {
   let rowsMemo = null;
   const homeRows = () => (rowsMemo ??= buildHomeRows());
   const buildHomeRows = () => {
-    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [] };
+    if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [] };
     const used = new Set(recs.map((r) => r.movie.id));
     const loved = Object.entries(state.me.entries)
       .filter(([, e]) => e.s === "watched" && e.r)
       .map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at }))
       .filter((x) => x.movie);
+    // Worked out before "Because you loved" (which would take all its movies), shown after.
+    const directors = directorRow({ directors: taste.directors, ranked: unwatched, used });
     const because = becauseRows({ loved, ranked: unwatched, used });
     const friendsLoved = unwatched.filter((r) => !used.has(r.movie.id) && r.reasons.some((x) => x.type === "friend")).slice(0, 14);
     friendsLoved.forEach((r) => used.add(r.movie.id));
     const genres = genreRows({ genres: taste.genres, avg: taste.avg, ranked: unwatched, used });
-    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres };
+    const more = [directors, ...moreRows({ ranked: unwatched, decades: taste.decades, fame, used })].filter(Boolean);
+    return { because, friendsLoved: friendsLoved.length >= 4 ? friendsLoved : [], genres, more };
   };
 
   // A stand-in for a name that hasn't loaded (or was never set): "A friend" for your

@@ -45,6 +45,7 @@ const ui = {
   browseAll: false,     // Search's "More genres"
   peopleQ: "",          // Friends: the find-people box
   peopleAll: false,     // Friends: show everyone, not just the first few
+  friendQr: null,       // Friends: your friend link as a QR code, { link, at } while it's open
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",
@@ -65,6 +66,8 @@ const ui = {
   focusSearch: false,   // "/" was pressed: put the cursor in the search box on the next draw
   billboard: { at: 0, id: null }, // Home's billboard: which of the top picks is showing (ui/billboard.js)
   starter: null, // the taste starter being edited: { love, skip, era }
+  quick: false,    // rating from the quick start right now: it stays up until 8 ratings or "Show my picks"
+  quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
   achOpen: new Set(), // achievement groups opened on the Taste page
