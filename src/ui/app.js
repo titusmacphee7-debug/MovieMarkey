@@ -55,6 +55,7 @@ const ui = {
   friend: null,
   friendTab: "all",
   feedAll: false,
+  unfriend: null,       // a friend's page: the id you're being asked "Remove them?" about
   sheet: null,
   privacy: false,
   settings: false,      // the settings sidebar
