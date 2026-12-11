@@ -39,6 +39,7 @@ src/
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
+    bracket.js            the watchlist bracket: 4, 8 or 16 Marked movies face off until one wins (math only, saves nothing)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
     links.js              links to other sites (Where to watch)
@@ -80,6 +81,7 @@ waves/                    wave files waiting to be checked and added (TEMPLATE.j
 tests/
   logic.test.js           taste, privacy gate, recommendations, limits
   tonight.test.js         "Pick for tonight": the math, and the button in the real page
+  bracket.test.js         the watchlist bracket: seeding, picks, Undo, and a whole bracket played in the real page
   rows.test.js            Home's "Because you loved" and genre rows, and how "More like this" picks
   more-like-this.test.js  the "More like this" row in the real page
   validate.test.js        the checkpoint, fed junk and attack text

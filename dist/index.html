@@ -1094,6 +1094,190 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
+
+/* The watchlist bracket (ui/views/bracket.js): a full-screen stage over the page.
+   Every class starts with bk- so nothing here can restyle the rest of the site.
+   It sits under an open movie (.sheet-bg is 50) so "What's it about?" opens on top of it.
+
+   If you do this: raise .bk above 50
+   Then this happens: "Let's watch this" opens the movie behind the bracket, where nobody can see it. */
+.bk{position:fixed;inset:0;z-index:45;overflow-y:auto;overscroll-behavior:contain;outline:none;padding:0 max(var(--g),env(safe-area-inset-right,0px)) 0 max(var(--g),env(safe-area-inset-left,0px));background:radial-gradient(ellipse 80% 46% at 50% -8%,#e8343e3d,transparent 70%),radial-gradient(ellipse 60% 40% at 50% 112%,#ffd23f17,transparent 70%),var(--bg);animation:bk-fade .22s ease}
+.bk[hidden]{display:none}
+body.bk-lock{overflow:hidden}
+.bk-body{max-width:1180px;margin:0 auto;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.bk-body:has(.bk-go){padding-bottom:0}
+.bk-pair{display:inline-flex;gap:10px}
+.bk-open{flex:none}
+.bk-open svg{flex:none}
+
+/* The bar across the top: the name, and the way out. */
+.bk-top{display:flex;align-items:center;gap:12px;min-height:64px;padding:calc(10px + env(safe-area-inset-top,0px)) 56px 10px 0;margin-bottom:4px}
+.bk-logo{display:inline-flex;align-items:center;gap:8px;color:var(--gold)}
+.bk-logo b{font:900 22px/1 var(--disp);letter-spacing:.14em;text-transform:uppercase;color:#fff7e6}
+.bk-where{color:var(--muted);font-size:14px}
+.bk-x{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top,0px));right:max(var(--g),env(safe-area-inset-right,0px));display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff33;background:#2a1822e6;backdrop-filter:blur(8px);color:#fff;cursor:pointer}
+.bk-x:hover{background:#4a2c3a;border-color:#fff}
+
+/* ---- setting it up ---- */
+.bk-setup{max-width:1060px;margin:0 auto;padding-top:clamp(4px,3vh,36px)}
+.bk-h{margin:0;font:900 clamp(34px,5.4vw,68px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.005em;text-wrap:balance}
+.bk-sub{margin:12px 0 0;max-width:580px;font-size:17px;color:var(--muted)}
+.bk-opts{display:grid;gap:22px;margin-top:26px}
+.bk-opt>b{display:block;font-size:15px}
+.bk-opt .chips{padding:10px 0 2px}
+.bk-opt .meta{margin:6px 0 0}
+.bk-sizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;max-width:560px}
+.bk-size{display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:12px 16px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.bk-size b{font:900 44px/1 var(--disp)}
+.bk-size span{font-weight:700}
+.bk-size small{margin-top:2px;font-size:13px;color:var(--muted)}
+.bk-size:hover:not([disabled]){border-color:#6b3d4f}
+.bk-size:active:not([disabled]){transform:translateY(1px)}
+.bk-size.on{border-color:var(--gold);background:#ffd23f17;box-shadow:inset 0 0 0 1px var(--gold)}
+.bk-size.on b{color:var(--gold)}
+.bk-size[disabled]{opacity:.45;cursor:not-allowed}
+.bk-field{margin-top:26px}
+.bk-field-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.bk-strip{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.bk-strip li{position:relative}
+.bk-strip .poster{width:100%;cursor:default;pointer-events:none}
+.bk-seed{position:absolute;z-index:2;top:-6px;left:-6px;display:grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:var(--gold);color:#1b0b10;font:normal 700 13px/1 "DM Sans",system-ui,sans-serif;box-shadow:0 2px 6px #0008}
+/* Start stays in reach at the bottom of the screen however long the page above it is. */
+.bk-go{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:18px calc(-1 * var(--g)) 0;padding:14px var(--g) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,transparent,var(--bg) 34%)}
+.bk-short,.bk-empty{margin-top:22px}
+.bk-empty{padding-top:8vh}
+
+/* Wide screens: the choices on the left, the movies that are in on the right. */
+@media (min-width:1000px){
+  .bk-setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);column-gap:clamp(32px,5vw,72px);align-items:start}
+  .bk-field,.bk-short{margin-top:44px}
+  .bk-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bk-go{grid-column:1}
+  .bk-empty{display:block}
+}
+
+/* ---- a match ---- */
+.bk-play{text-align:center}
+.bk-round{display:flex;flex-direction:column;align-items:center}
+.bk-rname{margin:0;font:900 clamp(34px,5vw,60px)/.95 var(--disp);letter-spacing:.02em;text-transform:uppercase}
+.bk-final .bk-rname{color:var(--gold);text-shadow:0 0 28px #ffd23f66}
+.bk-rsub{margin:6px 0 0;color:var(--muted)}
+.bk-pips{display:flex;justify-content:center;gap:5px;margin-top:12px;width:min(100%,420px)}
+.bk-pips i{flex:1;max-width:38px;height:5px;border-radius:3px;background:var(--line)}
+.bk-pips .bk-pd{background:var(--gold)}
+.bk-pips .bk-pn{background:var(--red);animation:bk-pulse 1.4s ease-in-out infinite}
+.bk-duel{--bk-w:clamp(132px,min(27vw,31vh),330px);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;justify-items:center;gap:clamp(6px,3vw,44px);max-width:1000px;margin:clamp(14px,3vh,30px) auto 0}
+.bk-side{display:flex;flex-direction:column;align-items:center;width:100%;max-width:calc(var(--bk-w) + 80px);transition:opacity .3s ease,filter .3s ease,transform .3s ease}
+.bk-pick{position:relative;display:block;width:var(--bk-w);padding:0;border:0;border-radius:14px;background:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.bk-pick .poster{width:100%;border-radius:14px;cursor:pointer;pointer-events:none;box-shadow:inset 0 0 0 1px #ffffff1f,0 18px 44px #000b}
+.bk-pick:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+@media (hover:hover){
+  .bk-pick:hover{transform:translateY(-6px) scale(1.025);box-shadow:0 0 0 3px #fff,0 26px 60px #000}
+}
+.bk-pick:active{transform:scale(.98)}
+.bk-key{position:absolute;z-index:2;left:50%;bottom:-14px;transform:translateX(-50%);display:none;place-items:center;min-width:34px;height:28px;padding:0 8px;border-radius:8px;border:1px solid #ffffff40;background:#1a0d14;color:var(--muted);font-size:15px;font-weight:700;box-shadow:0 3px 0 #000a}
+@media (hover:hover) and (min-width:760px){.bk-key{display:grid}}
+.bk-tick{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-8deg) scale(.4);padding:8px 18px;border-radius:8px;background:var(--gold);color:#1b0b10;font:900 clamp(22px,3vw,34px)/1 var(--disp);letter-spacing:.08em;text-transform:uppercase;box-shadow:0 8px 24px #000a;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .22s cubic-bezier(.3,1.6,.5,1)}
+.bk-name{margin:24px 0 0;color:var(--ink);font:800 clamp(20px,2.6vw,32px)/1.02 var(--disp);text-transform:uppercase;text-wrap:balance}
+.bk-meta{margin:6px 0 0;color:var(--muted);font-size:14px}
+.bk-meta .fit{margin-right:8px}
+.bk-about{font-size:14px}
+.bk-vs{align-self:start;margin-top:calc(var(--bk-w) * .75 - 30px);display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--red-d) linear-gradient(180deg,var(--red),var(--red-d));box-shadow:0 0 0 3px var(--gold),0 0 34px #e8343e99;position:relative;z-index:2}
+.bk-vs b{font:900 24px/1 var(--disp);letter-spacing:.04em;color:#fff7e6}
+/* You picked: the winner lights up, the other one fades. */
+.bk-won .bk-pick{transform:scale(1.04);box-shadow:0 0 0 4px var(--gold),0 0 70px #ffd23f73}
+.bk-won .bk-tick{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+.bk-lost{opacity:.2;filter:grayscale(1);transform:scale(.95)}
+.bk-won .bk-key,.bk-lost .bk-key{visibility:hidden}
+.bk-in .bk-a{animation:bk-from-l .42s cubic-bezier(.2,.9,.3,1) both}
+.bk-in .bk-b{animation:bk-from-r .42s cubic-bezier(.2,.9,.3,1) both}
+.bk-in .bk-vs{animation:bk-pop .5s cubic-bezier(.3,1.7,.5,1) .12s both}
+.bk-hint{margin:22px 0 0;color:var(--muted);font-size:15px}
+.bk-tools{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:14px}
+@media (hover:none),(max-width:759px){.bk-keys{display:none}}
+
+/* ---- the whole bracket as a tree: one column per round, lines joining each pair ---- */
+.bk-tree{overflow-x:auto;margin:18px calc(-1 * var(--g)) 0;padding:6px var(--g) 14px;text-align:left;scrollbar-width:thin}
+.bk-cols{display:flex;min-width:calc(var(--bk-rounds) * 172px + 150px)}
+.bk-col{display:flex;flex-direction:column;flex:1 1 0;max-width:280px}
+.bk-col-h{margin:0 24px 6px 0;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.bk-col ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1}
+.bk-m{position:relative;flex:1;display:flex;align-items:center;min-height:82px;padding:5px 24px 5px 0}
+.bk-box{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden}
+.bk-r{display:flex;align-items:center;gap:8px;min-height:34px;padding:6px 10px;font-size:14px;line-height:1.25}
+.bk-r+.bk-r{border-top:1px solid var(--line)}
+.bk-r>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-r i{flex:none;display:grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--raised);color:var(--muted);font:normal 700 11px/1 "DM Sans",system-ui,sans-serif}
+.bk-w{font-weight:700;color:var(--gold);background:#ffd23f14}
+.bk-w i{background:var(--gold);color:#1b0b10}
+.bk-l{color:var(--muted)}
+.bk-l>span{opacity:.6}
+.bk-tbd{color:var(--muted);justify-content:center}
+.bk-now .bk-box{border-color:var(--red);box-shadow:0 0 0 2px #e8343e59,0 0 22px #e8343e40}
+/* The lines: each match reaches right, pairs join, and the next round reaches back. */
+.bk-m::after{content:"";position:absolute;left:calc(100% - 24px);width:12px;border:0 solid #6b4254}
+.bk-m:nth-child(odd)::after{top:50%;height:50%;border-top-width:2px;border-right-width:2px;border-top-right-radius:6px}
+.bk-m:nth-child(even)::after{top:0;height:50%;border-bottom-width:2px;border-right-width:2px;border-bottom-right-radius:6px}
+.bk-m:only-child::after{top:50%;height:0;border-right-width:0;border-radius:0}
+.bk-m::before{content:"";position:absolute;left:-12px;width:12px;top:50%;border-top:2px solid #6b4254}
+.bk-m:nth-child(odd)::before{margin-top:-1px}
+.bk-col:first-child .bk-m::before,.bk-col-c .bk-m::after{display:none}
+.bk-col-c{flex:.8 1 0}
+.bk-col-c .bk-m{padding-right:0}
+.bk-cbox{border-style:dashed}
+.bk-cbox.bk-has{border:2px solid var(--gold);box-shadow:0 0 26px #ffd23f40}
+.bk-cbox .bk-r{min-height:44px;justify-content:center;text-align:center}
+.bk-cbox .bk-r>span{white-space:normal}
+
+/* ---- the winner ---- */
+.bk-done{padding-top:clamp(4px,2vh,24px)}
+.bk-champ{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);max-width:940px;margin:0 auto}
+.bk-cart{position:relative;width:clamp(180px,min(26vw,44vh),320px);margin-top:26px}
+.bk-cart::before{content:"";position:absolute;inset:-22%;z-index:-1;border-radius:50%;background:radial-gradient(closest-side,#ffd23f52,transparent)}
+.bk-cart .poster{border-radius:14px;box-shadow:0 0 0 4px var(--gold),0 0 80px #ffd23f66,0 30px 70px #000c}
+.bk-cart .poster:hover{transform:scale(1.02)}
+.bk-crown{position:absolute;z-index:3;left:50%;top:-30px;width:clamp(48px,26%,72px);height:auto;transform:translateX(-50%) rotate(-6deg);filter:drop-shadow(0 4px 8px #000a)}
+.bk-ct{margin:0;font:900 clamp(38px,6vw,84px)/.92 var(--disp);text-transform:uppercase;text-wrap:balance}
+.bk-ctxt .bk-meta{margin-top:10px;font-size:16px}
+.bk-road{margin:12px 0 0;max-width:520px;color:var(--muted)}
+.bk-ctxt .btns{margin-top:18px}
+.bk-after{gap:4px 22px;margin-top:6px!important}
+.bk-how{margin:clamp(28px,5vh,48px) 0 0;font:800 24px/1 var(--disp);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.bk-done.bk-in .bk-cart{animation:bk-rise .6s cubic-bezier(.2,1.2,.3,1) both}
+.bk-done.bk-in .bk-crown{animation:bk-crown .7s cubic-bezier(.3,1.6,.5,1) .35s both}
+.bk-done.bk-in .bk-ctxt{animation:bk-from-r .5s ease .15s both}
+
+@keyframes bk-fade{from{opacity:0}}
+@keyframes bk-pulse{50%{opacity:.45}}
+@keyframes bk-from-l{from{opacity:0;transform:translateX(-46px) rotate(-3deg)}}
+@keyframes bk-from-r{from{opacity:0;transform:translateX(46px) rotate(3deg)}}
+@keyframes bk-pop{from{opacity:0;transform:scale(.2) rotate(-30deg)}}
+@keyframes bk-rise{from{opacity:0;transform:translateY(40px) scale(.9)}}
+@keyframes bk-crown{from{opacity:0;transform:translateX(-50%) translateY(-34px) rotate(-30deg)}}
+
+/* ---- phones ---- */
+@media (max-width:759px){
+  .bk-pair{display:flex;flex:1 1 100%;gap:8px}
+  .bk-sizes{gap:8px}
+  .bk-size{padding:10px 12px 12px}
+  .bk-size b{font-size:36px}
+  .bk-strip{display:flex;overflow-x:auto;scrollbar-width:none;margin:6px calc(-1 * var(--g)) 0;padding:8px var(--g) 4px}
+  .bk-strip::-webkit-scrollbar{display:none}
+  .bk-strip li{flex:none;width:64px}
+  .bk-go .btn{flex:1 1 100%}
+  .bk-duel{--bk-w:min(40vw,30vh);gap:0}
+  .bk-vs{width:44px;height:44px;margin-inline:-14px}
+  .bk-vs b{font-size:18px}
+  .bk-name{margin-top:14px;padding:0 4px}
+  .bk-meta{padding:0 4px;font-size:13px}
+  .bk-meta .fit{display:block;margin:0 0 2px}
+  .bk-champ{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+  .bk-cart{width:min(52vw,34vh)}
+  .bk-ctxt .eyebrow,.bk-ctxt .btns{justify-content:center}
+  .bk-road{margin-inline:auto}
+  .bk-ctxt .btn.big{flex:1 1 100%}
+  .bk-how{text-align:center}
+}
 </style>
 </head>
 <body>
@@ -13436,8 +13620,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if (said && loved.length < 3) reasons.push({ type: "starter", genre: said });
     }
     if (!reasons.length) {
-      const top = [...movie.genres].sort((a, b) => (genreAff.get(b) || 0) - (genreAff.get(a) || 0))[0];
-      if ((genreAff.get(top) || 0) > 0.1) reasons.push({ type: "genre", genre: top });
+      const top2 = [...movie.genres].sort((a, b) => (genreAff.get(b) || 0) - (genreAff.get(a) || 0))[0];
+      if ((genreAff.get(top2) || 0) > 0.1) reasons.push({ type: "genre", genre: top2 });
     }
     return reasons.slice(0, 2);
   }
@@ -14543,8 +14727,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       if ((counts.get(genre) || 0) > 1 || skip.includes(genre)) continue;
       const picks = pool.filter((r) => r.movie.genres.includes(genre));
       if (picks.length < min) continue;
-      const top = picks.slice(0, min);
-      const avg = top.reduce((s, r) => s + r.score, 0) / top.length;
+      const top2 = picks.slice(0, min);
+      const avg = top2.reduce((s, r) => s + r.score, 0) / top2.length;
       if (!best || avg > best.avg) best = { genre, picks, avg };
     }
     return best && { genre: best.genre, picks: best.picks };
@@ -16166,8 +16350,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
   function results(ctx2, q2, n, list2) {
     const { ui: ui3 } = ctx2;
-    const top = !isPhone() && q2.length >= 2 && list2[0] && norm3(list2[0].title).includes(norm3(q2)) ? list2[0] : null;
-    const rest = top ? list2.slice(1) : list2;
+    const top2 = !isPhone() && q2.length >= 2 && list2[0] && norm3(list2[0].title).includes(norm3(q2)) ? list2[0] : null;
+    const rest = top2 ? list2.slice(1) : list2;
     const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     const tf = q2 ? typedFilter(q2, genresShown(ctx2), decadesIn(ctx2.movies)) : null;
@@ -16175,10 +16359,10 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const entries = ctx2.state.me.entries;
     const seen = ui3.filters.status === "all" ? list2.reduce((k, m) => k + (entries[m.id]?.s === "watched" ? 1 : 0), 0) : 0;
     const lucky = list2.length >= 5 ? list2[Math.floor(Math.random() * list2.length)] : null;
-    return `${offer}${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
+    return `${offer}${top2 ? hero(ctx2, { movie: top2, score: ctx2.guessFor(top2.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   ${q2 ? peopleRows(ctx2, q2) : ""}
   <section class="sec results">
-    ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
+    ${top2 && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top2 ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
       <span class="count" role="status">${movieCount(list2.length)}</span>
       ${seen ? `<span class="meta seen-n">${seen === list2.length ? "you've watched them all" : `you've watched ${num2(seen)}`}</span>` : ""}
       ${lucky ? `<button class="link lucky" data-open="${esc(lucky.id)}" title="Open one of these at random">Surprise me</button>` : ""}</div>`}
@@ -16431,8 +16615,278 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return [h ? `${h}h` : "", m ? `${m}m` : ""].filter(Boolean).join(" ");
   }
 
+  // src/logic/bracket.js
+  var SIZES = [4, 8, 16];
+  var sizesFor = (count2) => SIZES.filter((s) => s <= count2);
+  function bestSize(count2) {
+    const ok = sizesFor(count2);
+    return ok.includes(8) ? 8 : ok[ok.length - 1] || 0;
+  }
+  function eligible({ marked: marked2 = [], time: time2 = "any", entries = {}, hidden = {} }) {
+    const seen = /* @__PURE__ */ new Set();
+    return marked2.filter((r) => {
+      if (!r?.movie?.id || seen.has(r.movie.id)) return false;
+      seen.add(r.movie.id);
+      return entries?.[r.movie.id]?.s !== "watched" && !hidden?.[r.movie.id] && fitsTime(r.movie, time2);
+    });
+  }
+  function seedOrder(size) {
+    let order = [1];
+    while (order.length < size) {
+      const n = order.length * 2;
+      order = order.flatMap((s) => [s, n + 1 - s]);
+    }
+    return order;
+  }
+  function shuffled(list2, rand) {
+    const a = [...list2];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.min(i, Math.floor(rand() * (i + 1)));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  function draw({ pool = [], size, mode = "best", rand = Math.random }) {
+    if (!SIZES.includes(size) || pool.length < size) return null;
+    const ids = pool.map((r) => r.movie.id);
+    let slots;
+    let seeds = null;
+    if (mode === "luck") {
+      slots = shuffled(ids, rand).slice(0, size);
+    } else {
+      const top2 = ids.slice(0, size);
+      slots = seedOrder(size).map((s) => top2[s - 1]);
+      seeds = Object.fromEntries(top2.map((id, i) => [id, i + 1]));
+    }
+    return { size, mode: mode === "luck" ? "luck" : "best", slots, seeds, picks: [] };
+  }
+  function rematch(b, rand = Math.random) {
+    return { ...b, slots: b.mode === "luck" ? shuffled(b.slots, rand) : b.slots, picks: [] };
+  }
+  var totalMatches = (size) => size - 1;
+  var roundCount = (size) => Math.log2(size);
+  function roundName(size, round) {
+    const left = size / 2 ** round;
+    return left === 2 ? "Final" : left === 4 ? "Semi-finals" : left === 8 ? "Quarter-finals" : `Round of ${left}`;
+  }
+  function rounds(b) {
+    const out = [];
+    let ids = b.slots;
+    let at = 0;
+    for (let r = 0; r < roundCount(b.size); r++) {
+      const matches3 = [];
+      for (let i = 0; i < ids.length; i += 2) {
+        const a = ids[i] ?? null;
+        const c = ids[i + 1] ?? null;
+        const picked = a && c ? b.picks[at] : void 0;
+        const winner = picked === a || picked === c ? picked : null;
+        if (a && c) at++;
+        matches3.push({ a, b: c, winner });
+      }
+      out.push(matches3);
+      ids = matches3.map((m) => m.winner);
+    }
+    return out;
+  }
+  function nextMatch(b) {
+    const all = rounds(b);
+    let number = 0;
+    for (let r = 0; r < all.length; r++) {
+      for (let i = 0; i < all[r].length; i++) {
+        number++;
+        const m = all[r][i];
+        if (!m.winner) {
+          return { round: r, match: i, a: m.a, b: m.b, number, total: totalMatches(b.size), name: roundName(b.size, r), inRound: all[r].length };
+        }
+      }
+    }
+    return null;
+  }
+  function choose(b, id) {
+    const m = nextMatch(b);
+    if (!m || id !== m.a && id !== m.b) return b;
+    return { ...b, picks: [...b.picks, id] };
+  }
+  var undo = (b) => b.picks.length ? { ...b, picks: b.picks.slice(0, -1) } : b;
+  function champion(b) {
+    return b.picks.length === totalMatches(b.size) ? b.picks[b.picks.length - 1] : null;
+  }
+  function beaten(b, id) {
+    const out = [];
+    for (const round of rounds(b)) {
+      for (const m of round) if (m.winner === id) out.push(m.a === id ? m.b : m.a);
+    }
+    return out;
+  }
+
+  // src/ui/views/bracket.js
+  var MIN = SIZES[0];
+  var ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h7v14H3M10 12h11"/></svg>`;
+  var CROWN = `<svg class="bk-crown" viewBox="0 0 48 34" width="48" height="34" aria-hidden="true"><path d="M4 30h40l3-22-12 9L24 2 13 17 1 8z" fill="#ffd23f" stroke="#b8860b" stroke-width="1.5" stroke-linejoin="round"/><circle cx="24" cy="22" r="3" fill="#e8343e"/><circle cx="12.5" cy="24" r="2" fill="#fff7e6"/><circle cx="35.5" cy="24" r="2" fill="#fff7e6"/></svg>`;
+  var bracketButton = () => `<button class="btn bk-open" data-bk="open" title="Your Marked movies face off until one wins">${ICON}<span>Bracket</span></button>`;
+  var art = (m, size = "") => poster(m, { size }).replace(/^<button/, "<span").replace(/<\/button>\s*$/, "</span>").replace(/aria-label="[^"]*"/, 'aria-hidden="true"');
+  var metaOf = (m) => [m.year, runtimeText3(m.runtime), (m.genres || []).slice(0, 2).join(", ")].filter(Boolean).map(esc).join(" \xB7 ");
+  var plural2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  var listed = (names) => names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  var poolFor = (ctx2, time2) => eligible({ marked: ctx2.tonight.marked, time: time2, entries: ctx2.state.me.entries, hidden: ctx2.state.me.hidden });
+  function top(label = "") {
+    return `<header class="bk-top">
+    <span class="bk-logo">${ICON}<b>Bracket</b></span>
+    ${label ? `<span class="bk-where">${label}</span>` : ""}
+    <button class="bk-x" data-bk="close" aria-label="Close the bracket" title="Close (Esc)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>`;
+  }
+  function setupView(ctx2, st) {
+    const all = poolFor(ctx2, "any");
+    if (all.length < MIN) {
+      const have = all.length;
+      return `${top()}<div class="bk-setup bk-empty">
+      ${markeySays(`A bracket needs at least ${MIN} Marked movies you haven't watched. ${have ? `You have ${have}.` : "You have none yet."} Mark a few more and come back.`, "think", 72)}
+      <div class="btns"><a class="btn pri" href="#search" data-bk="go">Find movies to Mark</a><button class="btn ghost" data-bk="close">Close</button></div>
+    </div>`;
+    }
+    const pool = poolFor(ctx2, st.time);
+    const b = st.b;
+    const sizes = SIZES.map((s) => {
+      const ok = pool.length >= s;
+      return `<button class="bk-size${s === st.size && ok ? " on" : ""}" data-bk-size="${s}" aria-pressed="${s === st.size && ok}" ${ok ? "" : "disabled"}>
+      <b>${s}</b><span>movies</span><small>${ok ? `${plural2(totalMatches(s), "pick")} to make` : `you have ${pool.length}`}</small></button>`;
+    }).join("");
+    const modes = [["best", "Markey's best guesses"], ["luck", "Luck of the draw"]].map(([k, label]) => `<button class="chip${k === st.mode ? " on" : ""}" data-bk-mode="${k}" aria-pressed="${k === st.mode}">${label}</button>`).join("");
+    const times = Object.entries(TIMES).map(([k, v]) => `<button class="chip${k === st.time ? " on" : ""}" data-bk-time="${k}" aria-pressed="${k === st.time}">${esc(v.label)}</button>`).join("");
+    const inIds = b ? b.seeds ? [...b.slots].sort((x, y) => b.seeds[x] - b.seeds[y]) : b.slots : [];
+    const field = inIds.map((id) => {
+      const m = ctx2.byId.get(id);
+      return m ? `<li>${art(m, "sm")}${b.seeds ? `<i class="bk-seed">${b.seeds[id]}</i>` : ""}<span class="sr">${esc(m.title)}</span></li>` : "";
+    }).join("");
+    return `${top()}<div class="bk-setup">
+    <div class="bk-s-main">
+    <p class="eyebrow">${markey("think", 22)}<span>Can't decide?</span></p>
+    <h1 class="bk-h" id="bk-title">Let your Marked movies fight it out</h1>
+    <p class="bk-sub">Two movies at a time, you pick the one you'd rather watch. The last one standing is tonight's movie.</p>
+    <div class="bk-opts">
+      <div class="bk-opt" role="group" aria-labelledby="bk-l-size"><b id="bk-l-size">How many go in?</b><div class="bk-sizes">${sizes}</div></div>
+      <div class="bk-opt" role="group" aria-labelledby="bk-l-mode"><b id="bk-l-mode">Who gets in?</b><div class="chips">${modes}</div>
+        <p class="meta">${st.mode === "best" ? "Your Marked movies Markey thinks you'll like most. The favourites can't meet until the end." : `Any of your ${pool.length} Marked movies, by chance. Upsets welcome.`}</p></div>
+      <div class="bk-opt" role="group" aria-labelledby="bk-l-time"><b id="bk-l-time">How much time do you have?</b><div class="chips">${times}</div></div>
+    </div>
+    </div>
+    ${b ? `<div class="bk-field">
+      <div class="bk-field-h"><b>In this bracket</b>${st.mode === "luck" && pool.length > b.size ? `<button class="link" data-bk="redraw">Draw again</button>` : ""}</div>
+      <ol class="bk-strip">${field}</ol>
+    </div>
+    <div class="bk-go"><button class="btn pri big" data-bk="start">Start the bracket</button>
+      <span class="meta">Nothing is saved. Close it and the bracket is gone.</span></div>` : `<div class="bk-short">${markeySays(`Only ${pool.length} of your Marked movies ${pool.length === 1 ? "fits" : "fit"} that time, and a bracket needs ${MIN}. Try a longer time.`, "sleepy", 56)}</div>`}
+  </div>`;
+  }
+  function treeView(ctx2, b) {
+    const all = rounds(b);
+    const now = nextMatch(b);
+    const champ = champion(b);
+    const row = (id, m) => {
+      if (!id) return `<span class="bk-r bk-tbd">&nbsp;</span>`;
+      const movie = ctx2.byId.get(id);
+      const state = m.winner ? m.winner === id ? " bk-w" : " bk-l" : "";
+      return `<span class="bk-r${state}">${b.seeds ? `<i>${b.seeds[id]}</i>` : ""}<span>${esc(movie?.title || "A movie")}</span>${m.winner === id ? `<em class="sr"> (won)</em>` : ""}</span>`;
+    };
+    const cols = all.map((round, r) => `<div class="bk-col">
+    <p class="bk-col-h">${esc(roundName(b.size, r))}</p>
+    <ol>${round.map((m, i) => `<li class="bk-m${now && now.round === r && now.match === i ? " bk-now" : ""}"><div class="bk-box">${row(m.a, m)}${row(m.b, m)}</div></li>`).join("")}</ol>
+  </div>`).join("");
+    const c = champ && ctx2.byId.get(champ);
+    return `<div class="bk-tree" id="bk-tree" tabindex="0" role="group" aria-label="The whole bracket">
+    <div class="bk-cols" style="--bk-rounds:${all.length}">${cols}
+      <div class="bk-col bk-col-c"><p class="bk-col-h">Winner</p><ol><li class="bk-m"><div class="bk-box bk-cbox${c ? " bk-has" : ""}">${c ? `<span class="bk-r bk-w"><span>${esc(c.title)}</span></span>` : `<span class="bk-r bk-tbd">?</span>`}</div></li></ol></div>
+    </div>
+  </div>`;
+  }
+  function side(ctx2, id, which) {
+    const m = ctx2.byId.get(id);
+    const g = ctx2.guessFor(id);
+    return `<div class="bk-side bk-${which}" data-bk-side="${esc(id)}">
+    <button class="bk-pick" data-bk-pick="${esc(id)}" aria-label="Pick ${esc(m.title)}${m.year ? ` (${esc(m.year)})` : ""}">
+      ${art(m, "feat")}
+      <span class="bk-tick" aria-hidden="true">Winner</span>
+      <span class="bk-key" aria-hidden="true">${which === "a" ? "\u2190" : "\u2192"}</span>
+    </button>
+    <h2 class="bk-name">${esc(m.title)}</h2>
+    <p class="bk-meta">${g != null ? fit(g) : ""}<span>${metaOf(m)}</span></p>
+    <button class="link bk-about" data-open="${esc(id)}" data-bk-pass>What's it about?</button>
+  </div>`;
+  }
+  function playView(ctx2, st) {
+    const b = st.b;
+    const m = nextMatch(b);
+    const done = m.number - 1;
+    const pips = Array.from({ length: m.total }, (_, i) => `<i class="${i < done ? "bk-pd" : i === done ? "bk-pn" : ""}"></i>`).join("");
+    const where = m.name === "Final" ? "The final" : `${esc(m.name)} \xB7 match ${m.match + 1} of ${m.inRound}`;
+    return `${top()}<div class="bk-play${m.name === "Final" ? " bk-final" : ""}">
+    <div class="bk-round">
+      <h1 class="bk-rname" id="bk-title">${esc(m.name)}</h1>
+      <p class="bk-rsub">${m.name === "Final" ? "One pick left. Winner is tonight's movie." : `Match ${m.match + 1} of ${m.inRound}`}</p>
+      <div class="bk-pips" role="img" aria-label="${done} of ${plural2(m.total, "pick")} made">${pips}</div>
+    </div>
+    ${st.tree ? treeView(ctx2, b) : `<div class="bk-duel${st.fx === "in" ? " bk-in" : ""}" data-bk-match="${m.number}" data-where="${where}">
+      ${side(ctx2, m.a, "a")}
+      <div class="bk-vs" aria-hidden="true"><b>VS</b></div>
+      ${side(ctx2, m.b, "b")}
+    </div>
+    <p class="bk-hint">Tap the one you'd rather watch tonight.<span class="bk-keys"> On a keyboard: \u2190 and \u2192 pick, U takes one back.</span></p>`}
+    <div class="bk-tools">
+      <button class="btn ghost sm" data-bk="undo" ${b.picks.length ? "" : "disabled"}>Undo</button>
+      <button class="btn ghost sm" data-bk="tree" aria-pressed="${Boolean(st.tree)}">${st.tree ? "Back to the match" : "See the bracket"}</button>
+      <button class="btn ghost sm" data-bk="new">Start over</button>
+    </div>
+  </div>`;
+  }
+  function doneView(ctx2, st) {
+    const b = st.b;
+    const id = champion(b);
+    const m = ctx2.byId.get(id);
+    const g = ctx2.guessFor(id);
+    const road = beaten(b, id).map((x) => ctx2.byId.get(x)?.title).filter(Boolean);
+    const upset = b.seeds && b.seeds[id] > 2;
+    return `${top()}<div class="bk-done${st.fx === "in" ? " bk-in" : ""}">
+    <div class="bk-champ">
+      <div class="bk-cart" data-bk-pass>${CROWN}${poster(m, { size: "feat", first: true })}</div>
+      <div class="bk-ctxt">
+        <p class="eyebrow">${markey("wow", 22)}<span>Tonight's winner</span></p>
+        <h1 class="bk-ct" id="bk-title">${esc(m.title)}</h1>
+        <p class="bk-meta">${g != null ? fit(g) : ""}<span>${metaOf(m)}</span></p>
+        <p class="bk-road">Beat ${esc(listed(road))} to get here.${upset ? ` Seeded ${b.seeds[id]} of ${b.size}: an upset.` : ""}</p>
+        <div class="btns">
+          <button class="btn pri big" data-open="${esc(id)}" data-bk-pass>Let's watch this</button>
+          <button class="btn big" data-bk="rematch">Rematch</button>
+        </div>
+        <div class="btns bk-after">
+          <button class="link" data-bk="undo">Undo the final</button>
+          <button class="link" data-bk="new">New bracket</button>
+        </div>
+      </div>
+    </div>
+    <h2 class="bk-how">How it went</h2>
+    ${treeView(ctx2, b)}
+  </div>`;
+  }
+  function bracketView(ctx2, st) {
+    if (st.stage !== "setup" && (!st.b || st.b.slots.some((id) => !ctx2.byId.has(id)))) return setupView(ctx2, { ...st, b: null });
+    if (st.stage === "play" && nextMatch(st.b)) return playView(ctx2, st);
+    if (st.stage === "done" && champion(st.b)) return doneView(ctx2, st);
+    return setupView(ctx2, st);
+  }
+  function bracketSays(ctx2, st) {
+    if (st.stage === "play" && st.b) {
+      const m = nextMatch(st.b);
+      if (!m) return "";
+      const t = (id) => ctx2.byId.get(id)?.title || "a movie";
+      return `${m.name}${m.name === "Final" ? "" : `, match ${m.match + 1} of ${m.inRound}`}: ${t(m.a)} against ${t(m.b)}.`;
+    }
+    if (st.stage === "done" && st.b) return `${ctx2.byId.get(champion(st.b))?.title || "A movie"} wins the bracket.`;
+    return "";
+  }
+
   // src/ui/tonight.js
-  var tonightButton = (ui3) => `<button class="btn pri tn-open" id="tn-open" data-action="tonight" aria-expanded="${Boolean(ui3.tonight)}">Pick for tonight</button>`;
+  var tonightButton = (ui3) => `<span class="bk-pair"><button class="btn pri tn-open" id="tn-open" data-action="tonight" aria-expanded="${Boolean(ui3.tonight)}">Pick for tonight</button>${bracketButton()}</span>`;
   function tonightView(ctx2) {
     const t = ctx2.ui.tonight;
     if (!t) return "";
@@ -16471,7 +16925,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/views/library.js
   var FIND_FROM = 12;
-  var plural2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  var plural3 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   var libKey = (ui3) => `${ui3.lib}|${sortFor(ui3.lib, ui3.sorts?.[ui3.lib])}|${ui3.libFilter}|${ui3.libGenre || ""}|${(ui3.libQ || "").trim().toLowerCase()}`;
   function caption2(ctx2, { movie: m, e }, tab, sort, now) {
     const lead = sort === "recent" || sort === "oldest" ? dateText(e.at, now) : sort === "short" || sort === "long" ? lengthText(m.runtime) : "";
@@ -16520,7 +16974,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     const page = list2.slice(0, shown2);
     const left = list2.length - page.length;
     const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
-    const stats = tab === "watched" ? [taste.hours ? `${plural2(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average \u2605 ${taste.avg.toFixed(1)}` : ""] : [hoursOf(all) ? `About ${plural2(hoursOf(all), "hour")} to watch` : ""];
+    const stats = tab === "watched" ? [taste.hours ? `${plural3(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average \u2605 ${taste.avg.toFixed(1)}` : ""] : [hoursOf(all) ? `About ${plural3(hoursOf(all), "hour")} to watch` : ""];
     const meta = stats.filter(Boolean).join(" \xB7 ");
     const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
     const name = tab === "watched" ? "Watched" : "Marked";
@@ -16557,7 +17011,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   </div>` : ""}
   ${checkInView(ctx2, asks, now, tab === "watched")}
   <section class="sec lib" id="lib-panel" role="tabpanel" aria-labelledby="lib-tab-${tab}">
-    ${all.length ? `<p class="meta lib-count" role="status">${narrowed ? `${list2.length} of ${plural2(all.length, "movie")}${hrs ? ` \xB7 about ${plural2(hrs, "hour")}` : ""}${list2.length ? ` <button class="link lib-clear" data-lib-reset>Clear</button>` : ""}` : left > 0 ? `Showing ${page.length} of ${all.length} movies` : plural2(all.length, "movie")}</p>` : ""}
+    ${all.length ? `<p class="meta lib-count" role="status">${narrowed ? `${list2.length} of ${plural3(all.length, "movie")}${hrs ? ` \xB7 about ${plural3(hrs, "hour")}` : ""}${list2.length ? ` <button class="link lib-clear" data-lib-reset>Clear</button>` : ""}` : left > 0 ? `Showing ${page.length} of ${all.length} movies` : plural3(all.length, "movie")}</p>` : ""}
     ${body}
     ${left > 0 ? `<div class="btns center"><button class="btn" id="lib-more" data-action="lib-more">Show ${Math.min(PAGE, left)} more (${left} left)</button></div>` : ""}
     ${page.length > PAGE ? `<div class="btns center"><button class="btn ghost" data-lib-top>Back to top</button></div>` : ""}
@@ -17178,8 +17632,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
         if (!r) return;
         const before = ratedCount();
         const cur = store2.state.me.entries[d.id];
-        const undo = cur?.s === "watched" && cur.r === r;
-        if (did(undo ? store2.setStatus(d.id, null) : store2.setRating(d.id, r))) {
+        const undo2 = cur?.s === "watched" && cur.r === r;
+        if (did(undo2 ? store2.setStatus(d.id, null) : store2.setRating(d.id, r))) {
           ui3.quick = true;
           const now = ratedCount();
           if (before === 2 && now === 3) {
@@ -17191,7 +17645,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
             popcorn(center(t));
             toast2("Markey's got your taste!");
             window.scrollTo(0, 0);
-          } else play(undo ? "whoosh" : "star");
+          } else play(undo2 ? "whoosh" : "star");
         }
         return;
       }
@@ -17647,12 +18101,12 @@ Reply with JSON only: {"summary": "..."}`;
     };
     if (!me.welcomed) parts.push(welcome());
     if (rating) parts.push(quickStart(ctx2, !me.welcomed));
-    const top = ready ? ctx2.recs.slice(0, BILLBOARD_PICKS) : [];
-    if (top.length) {
+    const top2 = ready ? ctx2.recs.slice(0, BILLBOARD_PICKS) : [];
+    if (top2.length) {
       parts.push(billboard(
         ctx2,
-        top.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
-        billboardSpot(ctx2.ui.billboard, top.map((r) => r.movie.id))
+        top2.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
+        billboardSpot(ctx2.ui.billboard, top2.map((r) => r.movie.id))
       ));
     } else if (!ready && ctx2.recs.length && !enough) {
       parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
@@ -17660,10 +18114,10 @@ Reply with JSON only: {"summary": "..."}`;
     if (ready && !ctx2.recs.length) {
       parts.push(`<section class="sec">${markeySays(`You've been through every movie I'd pick for you. Rate a few more so I can dig deeper, or have a look around in <a href="#search">Search</a>.`, "think", 56)}</section>`);
     }
-    const undo = justHidden(ctx2);
-    if (undo) {
-      parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo.title)}</b> in your picks any more.</span>
-      <button class="btn sm" data-action="unhide" data-id="${esc(undo.id)}">Undo</button></section>`);
+    const undo2 = justHidden(ctx2);
+    if (undo2) {
+      parts.push(`<section class="sec tip undo" role="status">${ICONS.nope}<span>You won't see <b>${esc(undo2.title)}</b> in your picks any more.</span>
+      <button class="btn sm" data-action="unhide" data-id="${esc(undo2.id)}">Undo</button></section>`);
     }
     if (ready && !me.friendTipDone && !ctx2.friends.length && ctx2.state.mode === "shared") {
       parts.push(`<section class="sec tip">${markeySays(`Movies are better with friends. <a href="#friends">See how to invite them</a>.`, "happy", 44)}
@@ -17674,9 +18128,9 @@ Reply with JSON only: {"summary": "..."}`;
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
     const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
-    const fresh = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
-    const picks = fresh.length >= 6 ? fresh : ctx2.recs.slice(top.length);
-    const shuffled = picks === fresh;
+    const fresh = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top2.length, taken }) : [];
+    const picks = fresh.length >= 6 ? fresh : ctx2.recs.slice(top2.length);
+    const shuffled2 = picks === fresh;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
       const caption3 = (r) => {
@@ -17688,10 +18142,10 @@ Reply with JSON only: {"summary": "..."}`;
       const n = taste.ratedCount;
       parts.push(shelf({
         id: "row-recs",
-        title: shuffled ? "More picks for you" : "Top picks for you",
+        title: shuffled2 ? "More picks for you" : "Top picks for you",
         recs: true,
-        note: shuffled ? `Batch ${page + 1} of ${SHUFFLE_PAGES}. Still good guesses, just further down Markey's list.` : n ? `Worked out from your ${n} rating${n === 1 ? "" : "s"}. Every movie you rate sharpens these.` : "",
-        more: ready && ctx2.pickAll ? `<button class="more link" id="recs-shuffle" data-home="shuffle" title="Show different picks">${shuffled && page === SHUFFLE_PAGES - 1 ? "Back to the best" : "Shuffle"}</button>` : "",
+        note: shuffled2 ? `Batch ${page + 1} of ${SHUFFLE_PAGES}. Still good guesses, just further down Markey's list.` : n ? `Worked out from your ${n} rating${n === 1 ? "" : "s"}. Every movie you rate sharpens these.` : "",
+        more: ready && ctx2.pickAll ? `<button class="more link" id="recs-shuffle" data-home="shuffle" title="Show different picks">${shuffled2 && page === SHUFFLE_PAGES - 1 ? "Back to the best" : "Shuffle"}</button>` : "",
         cards: picks.map((r) => card(ctx2, r.movie, caption3(r), { quick: true }))
       }));
     }
@@ -18363,13 +18817,13 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     const avgOf = (g) => g.rated ? g.sum / g.rated : 0;
-    const [top] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf(b) - avgOf(a) || a.name.localeCompare(b.name));
-    return top ? { name: top.name, count: top.count } : null;
+    const [top2] = [...groups.values()].sort((a, b) => b.count - a.count || avgOf(b) - avgOf(a) || a.name.localeCompare(b.name));
+    return top2 ? { name: top2.name, count: top2.count } : null;
   }
   function highest(rated2) {
     if (!rated2.length) return null;
-    const [top] = [...rated2].sort((a, b) => b.rating - a.rating || b.at - a.at || a.id.localeCompare(b.id));
-    return { id: top.id, rating: top.rating, tied: rated2.filter((x) => x.rating === top.rating).length };
+    const [top2] = [...rated2].sort((a, b) => b.rating - a.rating || b.at - a.at || a.id.localeCompare(b.id));
+    return { id: top2.id, rating: top2.rating, tied: rated2.filter((x) => x.rating === top2.rating).length };
   }
   function disagreement(rated2, friends) {
     let best = null;
@@ -18398,11 +18852,11 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/views/recap.js
   var halves = (n) => `${Math.floor(n) || ""}${n % 1 ? "\xBD" : ""}`;
-  var plural3 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+  var plural4 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
   var MONTHS2 = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function countCard(r) {
     const facts = [
-      r.hours ? plural3(r.hours, "hour") : "",
+      r.hours ? plural4(r.hours, "hour") : "",
       r.avg != null ? `${r.avg.toFixed(1)}\u2605 average` : ""
     ].filter(Boolean);
     return `<div class="recap-card recap-count">
@@ -18430,7 +18884,7 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="recap-col"><span class="recap-k">Highest rated</span>
       <b class="recap-title">${esc(m.title)}</b>
       <span class="recap-stars">${esc(starText(r.highest.rating))}</span>
-      ${more > 0 ? `<span class="recap-s">and ${plural3(more, "more movie")} you rated this high</span>` : ""}</div>
+      ${more > 0 ? `<span class="recap-s">and ${plural4(more, "more movie")} you rated this high</span>` : ""}</div>
   </div>`;
   }
   function vsCard(ctx2, r) {
@@ -18462,7 +18916,7 @@ Reply with JSON only: {"summary": "..."}`;
       return `<div class="recap recap-wait" id="recap">
       ${head}
       <div class="recap-nudge">${markey("think", 52)}
-        <div class="recap-col"><p class="recap-say">${r.count ? `You've watched ${plural3(r.count, "movie")} this year. <b>${r.needed} more</b> and your recap lights up.` : `Mark <b>${r.min} movies</b> as Watched this year and your recap lights up.`}</p>
+        <div class="recap-col"><p class="recap-say">${r.count ? `You've watched ${plural4(r.count, "movie")} this year. <b>${r.needed} more</b> and your recap lights up.` : `Mark <b>${r.min} movies</b> as Watched this year and your recap lights up.`}</p>
           <span class="recap-meter" role="img" aria-label="${r.count} of ${r.min} movies"><span style="width:${Math.round(r.count / r.min * 100)}%"></span></span></div>
       </div>
     </div>`;
@@ -18500,7 +18954,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function records(entries, moviesById) {
     const watched = Object.entries(entries || {}).filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ movie: moviesById.get(id), e })).filter((x) => x.movie);
-    const best = (list2, score) => list2.reduce((top, x) => top === null || score(x) > score(top) ? x : top, null);
+    const best = (list2, score) => list2.reduce((top2, x) => top2 === null || score(x) > score(top2) ? x : top2, null);
     const timed = watched.filter((x) => x.movie.runtime > 0);
     const dated = watched.filter((x) => x.movie.year > 0);
     const logged = watched.filter((x) => x.e.at > 0);
@@ -18546,9 +19000,9 @@ Reply with JSON only: {"summary": "..."}`;
   var sectionLabel = (key) => SECTION_LABELS[key] || key;
   function bars(groups, { colourOf = () => "var(--red)", max = 5, value = (g) => g.count, label = defaultLabel, link = null } = {}) {
     if (!groups.length) return `<p class="sub">Watch and rate more movies to fill this in.</p>`;
-    const top = groups.slice(0, max);
-    const most = Math.max(...top.map(value), 1);
-    return `<ul class="bars">${top.map((g) => `<li>
+    const top2 = groups.slice(0, max);
+    const most = Math.max(...top2.map(value), 1);
+    return `<ul class="bars">${top2.map((g) => `<li>
     ${link ? `<button class="bl bl-go" data-libgo ${link(g)} title="See these in your Library">${esc(g.name)}</button>` : `<span class="bl">${esc(g.name)}</span>`}
     <span class="bt"><span style="width:${Math.max(6, value(g) / most * 100)}%;background:${colourOf(g.name)}"></span></span>
     <span class="bv">${esc(label(g))}</span>
@@ -18558,19 +19012,19 @@ Reply with JSON only: {"summary": "..."}`;
     return g.avg != null ? `${g.count} \xB7 ${g.avg.toFixed(1)}\u2605` : `${g.count} watched`;
   }
   function mostGiven(h) {
-    let top = -1;
+    let top2 = -1;
     h.forEach((n, i) => {
-      if (n && (top < 0 || n >= h[top])) top = i;
+      if (n && (top2 < 0 || n >= h[top2])) top2 = i;
     });
-    return top < 0 ? null : { rating: (top + 1) / 2, count: h[top] };
+    return top2 < 0 ? null : { rating: (top2 + 1) / 2, count: h[top2] };
   }
   function histogram(h) {
     const most = Math.max(1, ...h);
-    const top = mostGiven(h);
-    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
-    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
+    const top2 = mostGiven(h);
+    return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top2 ? ` Most given: ${top2.rating} stars, ${top2.count} time${top2.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
+    <span class="hcol${top2 && (i + 1) / 2 === top2.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${n / most * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>\xBD\u2605</span><span>5\u2605</span></div>
-  ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
+  ${top2 ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top2.rating))}</b> (${top2.count} time${top2.count === 1 ? "" : "s"})</p>` : ""}`;
   }
   function header(profile, taste) {
     const paras = (profile.bio || "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
@@ -18712,8 +19166,8 @@ Reply with JSON only: {"summary": "..."}`;
     const p = ctx2.profileOf(id);
     const person = ctx2.state.people.get(id);
     const view = friendView(person.doc.entries, person.reviews, ctx2.state.me.entries);
-    const top = ctx2.ui.theirSort === "top";
-    const shown2 = sortTheirMovies(ctx2.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows, top ? "top" : "recent");
+    const top2 = ctx2.ui.theirSort === "top";
+    const shown2 = sortTheirMovies(ctx2.ui.friendTab === "reviews" ? view.rows.filter((r) => r.hasReview) : view.rows, top2 ? "top" : "recent");
     const upTo = Math.max(PAGE2, ctx2.ui.theirShown || PAGE2);
     const together = watchTogether(ctx2.state.me.entries, person.doc.entries).filter((m) => ctx2.byId.has(m));
     const vs = youVsThem(ctx2.state.me.entries, person.doc.entries, { hidden: ctx2.state.me.hidden });
@@ -18751,8 +19205,8 @@ Reply with JSON only: {"summary": "..."}`;
       <button aria-selected="${ctx2.ui.friendTab === "reviews"}" data-ftab="reviews">Reviews ${view.readable + view.locked}</button>
     </div>
     ${shown2.length > 3 ? `<div class="seg small their-sort" role="group" aria-label="Order of their movies">
-      <button aria-selected="${!top}" data-fr-msort="recent">Newest</button>
-      <button aria-selected="${top}" data-fr-msort="top">Highest rated</button>
+      <button aria-selected="${!top2}" data-fr-msort="recent">Newest</button>
+      <button aria-selected="${top2}" data-fr-msort="top">Highest rated</button>
     </div>` : ""}
     ${view.locked ? `<p class="lockline">${ICONS.lock}<span>${view.locked} review${view.locked === 1 ? " is" : "s are"} locked until you've watched ${view.locked === 1 ? "that movie" : "those movies"} too.</span></p>` : ""}
     <ul class="reviews">${shown2.slice(0, upTo).map((r) => {
@@ -19850,6 +20304,258 @@ Reply with JSON only: {"summary": "..."}`;
     });
   }
 
+  // src/ui/bracket-events.js
+  var MARK2 = "mmBk";
+  var WIN_SHOW = 560;
+  function bindBracket({ store: store2, ui: ui3, render: render2, getCtx: getCtx2 }) {
+    const root = document.createElement("div");
+    root.id = "bk";
+    root.className = "bk";
+    root.hidden = true;
+    root.setAttribute("role", "dialog");
+    root.setAttribute("aria-modal", "true");
+    root.setAttribute("aria-labelledby", "bk-title");
+    root.tabIndex = -1;
+    root.innerHTML = `<p class="sr" id="bk-live" aria-live="polite"></p><div class="bk-body"></div>`;
+    document.body.append(root);
+    const body = root.querySelector(".bk-body");
+    const live = root.querySelector("#bk-live");
+    let st = null;
+    let ctx2 = null;
+    let busy = null;
+    let cameFrom = null;
+    const marked2 = () => {
+      try {
+        return Boolean(window.history.state?.[MARK2]);
+      } catch {
+        return false;
+      }
+    };
+    const covered = () => panelOpen(ui3);
+    function redraw() {
+      const pool = poolFor(ctx2, st.time);
+      if (!sizesFor(pool.length).includes(st.size)) st.size = bestSize(pool.length);
+      st.b = st.size ? draw({ pool, size: st.size, mode: st.mode }) : null;
+    }
+    const KEYS = ["data-bk", "data-bk-size", "data-bk-mode", "data-bk-time", "data-bk-pick"];
+    function focusKey() {
+      const el = document.activeElement;
+      if (!el || !body.contains(el)) return null;
+      for (const k of KEYS) if (el.hasAttribute(k)) return `[${k}="${CSS.escape(el.getAttribute(k))}"]`;
+      return el.id ? `#${CSS.escape(el.id)}` : null;
+    }
+    function paint({ say = false } = {}) {
+      if (!st) return;
+      const key = focusKey();
+      const had = root.contains(document.activeElement);
+      const scroll = root.querySelector(".bk-tree")?.scrollLeft || 0;
+      body.innerHTML = bracketView(ctx2, st);
+      st.fx = null;
+      const tree = root.querySelector(".bk-tree");
+      if (tree) {
+        if (scroll) tree.scrollLeft = scroll;
+        else tree.querySelector(".bk-now")?.scrollIntoView?.({ block: "nearest", inline: "center" });
+      }
+      if (!covered()) {
+        const again = key && body.querySelector(key);
+        if (again && !again.disabled) again.focus({ preventScroll: true });
+        else if (had || !root.contains(document.activeElement)) root.focus({ preventScroll: true });
+      }
+      if (say) live.textContent = bracketSays(ctx2, st);
+      if (store2.state.platform === "web" && body.querySelector(".poster:not(.img)[data-open]")) render2();
+    }
+    function open(from) {
+      if (st) return;
+      cameFrom = from?.id ? `#${CSS.escape(from.id)}` : '[data-bk="open"]';
+      ctx2 = getCtx2();
+      st = { stage: "setup", size: 0, mode: "best", time: "any", b: null, tree: false, fx: null };
+      st.size = bestSize(poolFor(ctx2, "any").length);
+      redraw();
+      root.hidden = false;
+      root.scrollTop = 0;
+      document.body.classList.add("bk-lock");
+      try {
+        if (!marked2()) window.history.pushState({ [MARK2]: true }, "");
+      } catch {
+      }
+      play("whoosh");
+      paint();
+      root.focus({ preventScroll: true });
+    }
+    function close({ viaBack = false, then = null } = {}) {
+      if (!st) return;
+      clearTimeout(busy);
+      busy = null;
+      st = null;
+      root.hidden = true;
+      body.innerHTML = "";
+      live.textContent = "";
+      document.body.classList.remove("bk-lock");
+      document.querySelector(cameFrom)?.focus?.({ preventScroll: true });
+      if (!viaBack && marked2()) {
+        if (then) window.addEventListener("popstate", then, { once: true });
+        try {
+          window.history.back();
+        } catch {
+          then?.();
+        }
+      } else then?.();
+    }
+    function start() {
+      if (!st.b) return;
+      st.b = { ...st.b, picks: [] };
+      Object.assign(st, { stage: "play", tree: false, fx: "in" });
+      root.scrollTop = 0;
+      play("whoosh");
+      paint({ say: true });
+    }
+    function pick(id) {
+      if (!st || st.stage !== "play" || busy) return;
+      const next = choose(st.b, id);
+      if (next === st.b) return;
+      st.b = next;
+      const done = Boolean(champion(next));
+      for (const el of root.querySelectorAll("[data-bk-side]")) el.classList.add(el.dataset.bkSide === id ? "bk-won" : "bk-lost");
+      play(done ? "chime" : "mark");
+      const after = () => {
+        busy = null;
+        if (!st) return;
+        Object.assign(st, { stage: done ? "done" : "play", fx: "in", tree: false });
+        root.scrollTop = 0;
+        paint({ say: true });
+        if (done) popcorn({ y: window.innerHeight * 0.45, count: 48 });
+      };
+      if (motionOff()) after();
+      else busy = setTimeout(after, WIN_SHOW);
+    }
+    function back() {
+      if (!st?.b?.picks.length || busy) return;
+      st.b = undo(st.b);
+      Object.assign(st, { stage: "play", fx: "in" });
+      play("click");
+      paint({ say: true });
+    }
+    const actions = {
+      close: () => close(),
+      start,
+      undo: back,
+      redraw: () => {
+        redraw();
+        play("click");
+        paint();
+      },
+      tree: () => {
+        st.tree = !st.tree;
+        paint();
+      },
+      rematch: () => {
+        st.b = rematch(st.b);
+        start();
+      },
+      new: () => {
+        clearTimeout(busy);
+        busy = null;
+        Object.assign(st, { stage: "setup", tree: false });
+        redraw();
+        root.scrollTop = 0;
+        paint();
+      }
+    };
+    document.addEventListener("click", (ev) => {
+      const opener = ev.target.closest?.('[data-bk="open"]');
+      if (opener && !root.contains(opener)) open(opener);
+    });
+    root.addEventListener("click", (ev) => {
+      if (!st) return;
+      if (ev.target.closest("[data-bk-pass]")) return;
+      ev.stopPropagation();
+      const t = ev.target.closest("[data-bk],[data-bk-size],[data-bk-mode],[data-bk-time],[data-bk-pick]");
+      if (!t || t.disabled) return;
+      const d = t.dataset;
+      if (d.bkPick) return pick(d.bkPick);
+      if (d.bkSize) {
+        st.size = Number(d.bkSize);
+        redraw();
+        play("click");
+        return paint();
+      }
+      if (d.bkMode) {
+        st.mode = d.bkMode === "luck" ? "luck" : "best";
+        redraw();
+        play("click");
+        return paint();
+      }
+      if (d.bkTime) {
+        st.time = d.bkTime;
+        redraw();
+        play("click");
+        return paint();
+      }
+      if (d.bk === "go") {
+        ev.preventDefault();
+        const href = t.getAttribute("href");
+        return close({ then: () => {
+          window.location.hash = href;
+        } });
+      }
+      actions[d.bk]?.();
+    });
+    window.addEventListener("keydown", (ev) => {
+      if (!st || covered()) return;
+      if (ev.key === "Tab") {
+        const to = nextStop(tabStops(root), document.activeElement, ev.shiftKey);
+        if (to) {
+          ev.preventDefault();
+          to.focus();
+        }
+        ev.stopImmediatePropagation();
+        return;
+      }
+      ev.stopImmediatePropagation();
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      const key = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+      if (key === "Escape") {
+        ev.preventDefault();
+        if (st.tree && st.stage === "play") actions.tree();
+        else close();
+        return;
+      }
+      if (st.stage === "setup") return;
+      if (key === "u" || key === "Backspace") {
+        ev.preventDefault();
+        back();
+        return;
+      }
+      if (st.stage !== "play") return;
+      if (key === "b") {
+        ev.preventDefault();
+        actions.tree();
+        return;
+      }
+      if (st.tree) return;
+      const m = nextMatch(st.b);
+      if (key === "ArrowLeft") {
+        ev.preventDefault();
+        pick(m.a);
+      }
+      if (key === "ArrowRight") {
+        ev.preventDefault();
+        pick(m.b);
+      }
+    }, true);
+    window.addEventListener("popstate", () => {
+      if (st && !marked2() && !covered()) close({ viaBack: true });
+    });
+    window.addEventListener("hashchange", () => {
+      if (st) close({ viaBack: !marked2() });
+    });
+    store2.subscribe(() => {
+      if (!st) return;
+      ctx2 = getCtx2();
+      if (!busy) paint();
+    });
+  }
+
   // src/ui/app.js
   var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
   var store = createStore(chooseAdapter);
@@ -19975,7 +20681,7 @@ Reply with JSON only: {"summary": "..."}`;
     queued = true;
     requestAnimationFrame(() => {
       queued = false;
-      draw();
+      draw2();
     });
   }
   function replaceKeeping(container, html) {
@@ -19984,11 +20690,11 @@ Reply with JSON only: {"summary": "..."}`;
     const sel = focusId && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
     const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .sheet")].map((el2) => [el2.id, el2.scrollLeft, el2.scrollTop]);
     container.innerHTML = html;
-    for (const [id, left, top] of scrolls) {
+    for (const [id, left, top2] of scrolls) {
       const el2 = id ? document.getElementById(id) : container.querySelector(".sheet");
       if (el2) {
         el2.scrollLeft = left;
-        el2.scrollTop = top;
+        el2.scrollTop = top2;
       }
     }
     const el = focusId && document.getElementById(focusId);
@@ -20000,7 +20706,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
   }
-  function draw() {
+  function draw2() {
     if (document.title !== pageTitle(ui2)) document.title = pageTitle(ui2);
     if (ui2.signIn) {
       document.body.classList.add("signed-out");
@@ -20149,6 +20855,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindBracket({ store, ui: ui2, render, getCtx });
   window.addEventListener("hashchange", route);
   try {
     window.matchMedia("(max-width:759px)").addEventListener("change", () => render());
