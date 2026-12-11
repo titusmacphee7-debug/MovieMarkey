@@ -78,6 +78,14 @@ export function settingsView(ctx) {
       ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>
          <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>`
       : `<button class="link" data-action="delete-ask">Delete my data</button>`}
+    <div class="keys-help">
+      <h3>Keyboard shortcuts</h3>
+      <ul class="keys">
+        <li><kbd>/</kbd><span>Jump to Search</span></li>
+        <li><kbd>M</kbd><span>Mark the movie that's open</span></li>
+        <li><kbd>Esc</kbd><span>Close what's open</span></li>
+      </ul>
+    </div>
     ${web ? `<h3>Account</h3>
     <div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>
     <h3>About</h3>
