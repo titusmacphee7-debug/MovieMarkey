@@ -62,6 +62,8 @@ const ui = {
   flip: null,           // movie id whose Mark it button just flipped
   focusSearch: false,   // "/" was pressed: put the cursor in the search box on the next draw
   starter: null, // the taste starter being edited: { love, skip, era }
+  quick: false,    // rating from the quick start right now: it stays up until 8 ratings or "Show my picks"
+  quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
   achFilter: "all", // achievements shown: all / earned / locked
   achOpen: new Set(), // achievement groups opened on the Taste page

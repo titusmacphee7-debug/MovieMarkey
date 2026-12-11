@@ -145,7 +145,8 @@ test("actors: loving two Keanu movies boosts his others, with the reason", () =>
   const all = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity });
   const base = recommend({ myEntries: otherAction, movies: CATALOG, limit: Infinity });
   const pos = (list, id) => list.findIndex((r) => r.movie.id === id);
-  const withKeanu = CATALOG.filter((m) => m.cast.includes("Keanu Reeves") && !mine[m.id] && !otherAction[m.id]);
+  // Animated movies are left out: a voice role doesn't count as an actor you like.
+  const withKeanu = CATALOG.filter((m) => m.cast.includes("Keanu Reeves") && !m.genres.includes("Animation") && !mine[m.id] && !otherAction[m.id]);
   assert.ok(withKeanu.length >= 3);
   for (const m of withKeanu) assert.ok(pos(all, m.id) < pos(base, m.id), `${m.title} should rank higher for a Keanu fan`);
   // and they fill most of the top 10 (or half of them do, if he has fewer than 10)
