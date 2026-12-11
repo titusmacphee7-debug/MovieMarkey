@@ -12,6 +12,7 @@ import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
 import { shortcutKey } from "./shortcuts.js";
+import { libKey } from "./views/library.js";
 import { friendLinkFor } from "../v2/friend-link.js";
 import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
@@ -206,6 +207,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       }
     },
     "feed-more": () => { ui.feedAll = true; render(); },
+    // Library: "Show more" adds another page of cards to the list you're looking at
+    "lib-more": () => {
+      const key = libKey(ui);
+      ui.libMore = { key, shown: (ui.libMore?.key === key ? ui.libMore.shown : PAGE) + PAGE };
+      render();
+    },
     // ---- v2 only ----
     "sign-in": async (d) => {
       ui.signingIn = true; ui.signInError = ""; render();

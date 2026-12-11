@@ -65,8 +65,7 @@ img{max-width:100%}
 @media (max-width:420px){.mode{display:none}}
 
 .wrap{margin:0 auto;padding:4px max(var(--g),env(safe-area-inset-right,0px)) 40px max(var(--g),env(safe-area-inset-left,0px))}
-#view[data-tab=library]{max-width:1680px}
-/* Search runs the whole width, like Home: its rows and spotlight are Home's (ui/shelves.js). */
+/* Search and Library run the whole width, like Home: their cards are Home's (ui/shelves.js). */
 #view[data-tab=friends],#view[data-tab=taste]{max-width:1240px}
 .sec{padding:22px 0 8px}
 .sec-h{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap}
@@ -156,7 +155,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .poster.sm{width:76px;flex:none}
 .poster.sm .pm{display:none}
 .poster.md{width:116px;flex:none}
-.has-review .poster{box-shadow:inset 0 0 0 2px var(--gold),0 4px 14px #0006}
 
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:14px 12px;margin-top:12px}
 @media (min-width:760px){.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
@@ -327,9 +325,24 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .seg button[aria-selected=true]{background:var(--red);color:#fff}
 .seg b{font-weight:400;opacity:.8;margin-left:4px}
 .seg.small button{min-height:40px;font-size:15px}
-.toolbar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
-.toolbar label{color:var(--muted);font-size:14px}
-.toolbar select{width:auto;min-height:40px;padding:6px 10px}
+/* Laid out like Home and Search: a title bar, then the same cards in a grid (.grid.cards).
+   On phones the title hides (the tab bar already says Library) and the two lists share the width. */
+.lbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px clamp(14px,2vw,28px);padding-top:20px}
+.lib-t{margin:0;font:900 clamp(38px,3.4vw,56px)/.9 var(--disp);text-transform:uppercase;letter-spacing:.005em}
+.lbar .seg{margin-top:0}
+.lbar .ftools{margin:0 0 0 auto}
+.lib{padding-top:8px}
+.rvd svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.lib-empty{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;padding:24px 0}
+.lib-empty .says,.lib-empty .bubble{margin-bottom:0}
+@media (max-width:759px){
+  .lib-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .lbar{padding-top:14px}
+  .lbar .seg{display:flex;flex:1 1 100%}
+  .lbar .seg button{flex:1}
+  .lbar .ftools{margin-left:0;flex:1}
+  .lbar .ftools select{margin-left:auto}
+}
 
 /* Taste profile */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
@@ -412,6 +425,15 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .grail::-webkit-scrollbar{display:none}
 .grail .chip{flex:none}
 .sbar + .fpanel{max-width:1240px}
+/* Recent searches: quieter than the genres under them, so the two rows don't look alike.
+   On a phone the searches scroll sideways while "Recent" and "Clear" stay put. */
+.recent{display:flex;align-items:center;gap:8px;margin-top:12px;max-width:980px}
+.recent-h{flex:none;margin-right:4px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.recent-list{display:flex;gap:8px;flex:0 1 auto;overflow-x:auto;scrollbar-width:none;padding:2px 20px 2px 2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.recent-list::-webkit-scrollbar{display:none}
+.recent .chip{flex:none;display:block;max-width:15em;overflow:hidden;text-overflow:ellipsis;background:none;color:var(--muted)}
+.recent .chip:hover,.recent .chip:focus-visible{color:var(--ink);border-color:var(--muted)}
+.recent .link{flex:none;font-size:14px}
 .hero.compact{min-height:0;margin-top:14px}
 .hero.compact .hero-in{padding-block:clamp(20px,3vh,36px)}
 .hero.compact .hero-t{font-size:clamp(36px,4.4vw,72px)}
@@ -419,8 +441,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hero.compact .hero-t.s{font-size:clamp(28px,2.8vw,46px)}
 .hero.compact .hero-art{width:clamp(140px,11vw,210px)}
 .results .sec-h h2 em{font-style:normal;color:var(--gold)}
-/* Result cards: the same size and hover as Home's row posters, in a grid */
-.grid.cards{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),42vw),1fr));gap:18px clamp(8px,.8vw,14px)}
+/* Result cards: the same size and hover as Home's row posters, in a grid (Search and Library).
+   28vw fits three across on every phone; at 42vw an iPhone-width screen fit only two big ones. */
+.grid.cards{--cw:clamp(118px,calc((100vw - 2 * var(--g)) / 7.4),212px);grid-template-columns:repeat(auto-fill,minmax(min(var(--cw),28vw),1fr));gap:18px clamp(8px,.8vw,14px)}
 .grid.cards .card{width:auto}
 .card .pb{right:auto;left:6px}
 @media (hover:hover) and (pointer:fine){
@@ -876,9 +899,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     function scheduleSave() {
       dirty = true;
       clearTimeout(timer);
-      timer = setTimeout(save, SAVE_DELAY);
+      timer = setTimeout(save2, SAVE_DELAY);
     }
-    async function save() {
+    async function save2() {
       if (saving || !dirty) return;
       saving = true;
       dirty = false;
@@ -12374,10 +12397,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     // shared ratings before a friend's match is half-trusted
   };
   var clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-  function affinity(list, keysOf, myAvg, seed = {}) {
+  function affinity(list2, keysOf, myAvg, seed = {}) {
     const acc = /* @__PURE__ */ new Map();
     for (const [key, amount] of Object.entries(seed)) acc.set(key, { sum: amount, count: 1 });
-    for (const item of list) {
+    for (const item of list2) {
       const w = item.w ?? 1;
       for (const key of keysOf(item.movie)) {
         const a = acc.get(key) || { sum: 0, count: 0 };
@@ -12685,6 +12708,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     plus: P('<path d="M12 5v14M5 12h14"/>'),
     download: P('<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>'),
     check: P('<path d="M5 12.5l4.5 4.5L19 7"/>'),
+    pen: P('<path d="M4 20l1-4.5L16.3 4.2a2.3 2.3 0 0 1 3.3 3.3L8.5 19z"/><path d="M14 6.5l3.5 3.5"/>'),
     info: P('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/>'),
     nope: P('<path d="M7 14V4.5M7 14l3.2 6c1.6 0 2.3-1 2-2.5L11.5 14H18a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 16.8 4H7"/><path d="M3 4h4v10H3z"/>'),
     left: P('<path d="M15 5l-7 7 7 7"/>'),
@@ -12803,16 +12827,16 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   }
   function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null } = {}) {
     const text2 = q2.trim();
-    let list = text2 ? searchMovies(movies, text2, 500) : movies.slice();
-    list = list.filter((m) => matches(m, filters, entries));
-    if (text2 && sort === "relevance") return list;
+    let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
+    list2 = list2.filter((m) => matches(m, filters, entries));
+    if (text2 && sort === "relevance") return list2;
     const by = {
       newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
       oldest: (a, b) => (a.year || 9999) - (b.year || 9999) || a.title.localeCompare(b.title),
       title: (a, b) => a.title.localeCompare(b.title),
       guess: (a, b) => (guessFor(b.id) ?? -1) - (guessFor(a.id) ?? -1) || (b.year || 0) - (a.year || 0)
     };
-    return Object.hasOwn(by, sort) ? list.sort(by[sort]) : list;
+    return Object.hasOwn(by, sort) ? list2.sort(by[sort]) : list2;
   }
   function peopleIndex(movies) {
     const count2 = /* @__PURE__ */ new Map();
@@ -13105,9 +13129,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
     const known = watched.filter((x) => x.m);
     const ratings = watched.map((x) => x.e.r).filter((r) => typeof r === "number");
-    const count2 = (list, keyOf) => {
+    const count2 = (list2, keyOf) => {
       const map = {};
-      for (const x of list) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
+      for (const x of list2) for (const k of keyOf(x)) if (k) map[k] = (map[k] || 0) + 1;
       return map;
     };
     const genres = count2(known, (x) => x.m.genres || []);
@@ -13515,7 +13539,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   };
   function titleStyle(genres) {
     const first = Array.isArray(genres) ? genres[0] : null;
-    for (const [style, list] of Object.entries(STYLES)) if (list.includes(first)) return style;
+    for (const [style, list2] of Object.entries(STYLES)) if (list2.includes(first)) return style;
     return "tall";
   }
 
@@ -13780,6 +13804,99 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     return { me: keep, reviews, counts: { movies: Object.keys(keep.entries).length, reviews: reviews.length } };
   }
 
+  // src/logic/recent.js
+  var MAX_RECENT = 5;
+  var MAX_LENGTH = 60;
+  var tidy = (q2) => String(q2 ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_LENGTH);
+  var same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  function addRecent(list2, q2, replace = null) {
+    const text2 = tidy(q2);
+    if (text2.length < 2) return list2;
+    const old = replace ? tidy(replace) : "";
+    const rest = list2.filter((x) => !same(x, text2) && !(old && same(x, old)));
+    return [text2, ...rest].slice(0, MAX_RECENT);
+  }
+  function cleanRecent(raw) {
+    if (!Array.isArray(raw)) return [];
+    let out = [];
+    for (const x of raw.slice(0, 20).reverse()) if (typeof x === "string") out = addRecent(out, x);
+    return out;
+  }
+
+  // src/ui/recent-searches.js
+  var KEY3 = "moviemarkey:recent-searches";
+  var PAUSE = 1500;
+  var list = [];
+  try {
+    list = cleanRecent(JSON.parse(localStorage.getItem(KEY3) || "[]"));
+  } catch {
+  }
+  function save() {
+    try {
+      if (list.length) localStorage.setItem(KEY3, JSON.stringify(list));
+      else localStorage.removeItem(KEY3);
+    } catch {
+    }
+  }
+  function clearRecent() {
+    list = [];
+    save();
+  }
+  function recentRow() {
+    if (!list.length) return "";
+    return `<div class="recent" role="group" aria-label="Recent searches">
+    <span class="recent-h" aria-hidden="true">Recent</span>
+    <div class="recent-list">${list.map((q2) => `<button class="chip" data-recent="${esc(q2)}" title="${esc(q2)}">${esc(q2)}</button>`).join("")}</div>
+    <button class="link" data-recent-clear aria-label="Clear recent searches">Clear</button>
+  </div>`;
+  }
+  function bindRecentSearches({ ui: ui3, render: render2 }) {
+    let timer = null;
+    let typed = null;
+    const remember = (lock) => {
+      clearTimeout(timer);
+      const next = addRecent(list, ui3.q, typed);
+      if (next === list) return;
+      list = next;
+      save();
+      typed = lock ? null : list[0];
+    };
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "q") return;
+      clearTimeout(timer);
+      if (!ev.target.value.trim()) {
+        typed = null;
+        return;
+      }
+      timer = setTimeout(() => remember(false), PAUSE);
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && ev.target.id === "q" && ui3.q.trim()) remember(true);
+    });
+    document.addEventListener("click", (ev) => {
+      const chip = ev.target.closest("[data-recent]");
+      if (chip) {
+        clearTimeout(timer);
+        ui3.q = chip.dataset.recent;
+        list = addRecent(list, ui3.q);
+        typed = null;
+        save();
+        play("click");
+        render2();
+        return;
+      }
+      if (ev.target.closest("[data-recent-clear]")) {
+        clearTimeout(timer);
+        typed = null;
+        clearRecent();
+        play("click");
+        render2();
+        return;
+      }
+      if (ui3.tab === "search" && ui3.q.trim() && ev.target.closest("#view [data-open]")) remember(true);
+    });
+  }
+
   // src/ui/settings-events.js
   function bindSettingsEvents({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2, did }) {
     const patchSettings = (patch) => did(store2.patchMe({ settings: { ...store2.state.me.settings, ...patch } }));
@@ -13798,11 +13915,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     }
     const actions = {
       // ---- v2 only ----
-      "sign-out": () => auth.signOut(),
+      // Recent searches live in this browser, not your account, so leaving forgets them:
+      // the next person to sign in on this device shouldn't see what you searched.
+      "sign-out": () => {
+        clearRecent();
+        return auth.signOut();
+      },
       "delete-account": async () => {
         ui3.confirmDelete = false;
         try {
           await auth.deleteAccount();
+          clearRecent();
           location.reload();
         } catch {
           toast2("Your account wasn't deleted. Try again.");
@@ -13874,6 +13997,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       "delete-mine": async () => {
         ui3.confirmDelete = false;
         if (await store2.deleteMine()) {
+          clearRecent();
           toast2("Your data is deleted");
           ui3.settings = false;
         } else did(false);
@@ -13891,8 +14015,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       if (!t || !t.closest(".side")) return;
       const d = t.dataset;
       if (d.unexclude !== void 0) {
-        const list = store2.state.me.settings.exclude[d.unexclude];
-        if (Array.isArray(list)) patchExclude({ [d.unexclude]: list.filter((x) => x !== d.v) });
+        const list2 = store2.state.me.settings.exclude[d.unexclude];
+        if (Array.isArray(list2)) patchExclude({ [d.unexclude]: list2.filter((x) => x !== d.v) });
       } else if (d.maxrating !== void 0) {
         patchSettings({ maxRating: d.maxrating });
       } else if (d.visibility !== void 0) {
@@ -13931,8 +14055,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
           const hit = matchExclude(el.value);
           ui3.excludeMiss = hit ? "" : el.value.trim();
           if (hit) {
-            const list = store2.state.me.settings.exclude[hit.kind];
-            if (!list.includes(hit.value) && patchExclude({ [hit.kind]: [...list, hit.value] })) toast2("Excluded");
+            const list2 = store2.state.me.settings.exclude[hit.kind];
+            if (!list2.includes(hit.value) && patchExclude({ [hit.kind]: [...list2, hit.value] })) toast2("Excluded");
             el.value = "";
           }
           render2();
@@ -13982,19 +14106,6 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const key = String(ev.key || "").toLowerCase();
     return key === "/" || key === "m" ? key : "";
   }
-
-  // src/v2/friend-link.js
-  var ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  var isAccountId = (v) => typeof v === "string" && ACCOUNT_ID.test(v);
-  function friendLinkFor(meId, href) {
-    if (!isAccountId(meId)) return null;
-    const u = new URL(href);
-    u.search = `?friend=${meId}`;
-    u.hash = "friends";
-    return u.toString();
-  }
-  var invited = null;
-  var invitedBy = () => invited;
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
@@ -14092,6 +14203,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       <button class="btn ${ui3.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui3.filtersOpen}">
         Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
     </div>
+    ${q2 ? "" : recentRow()}
     <div class="grail" role="group" aria-label="Genres">
       <button class="chip ${f.genres.length ? "" : "on"}" data-action="genres-clear" aria-pressed="${!f.genres.length}">All</button>
       ${shown.map((g) => `<button class="chip ${f.genres.includes(g) ? "on" : ""}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}
@@ -14111,9 +14223,9 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     for (const m of ctx2.movies) for (const g of m.genres) count2.set(g, (count2.get(g) || 0) + 1);
     const fav = (ctx2.taste.genres || []).map((g) => g.name).filter((g) => count2.has(g));
     const rest = GENRES.filter((g) => count2.has(g) && !fav.includes(g)).sort((a, b) => count2.get(b) - count2.get(a));
-    const list = [...fav, ...rest];
-    genreCache.set(ctx2, list);
-    return list;
+    const list2 = [...fav, ...rest];
+    genreCache.set(ctx2, list2);
+    return list2;
   }
   function caption(ctx2, m) {
     const g = ctx2.guessFor(m.id);
@@ -14130,10 +14242,10 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     const byGenre = new Map(genresShown(ctx2).map((g) => [g, []]));
     for (const m of unseen) for (const g of m.genres) byGenre.get(g)?.push(m);
     const used = new Set(newest.map((m) => m.id));
-    const genres = [...byGenre].map(([g, list]) => {
-      const items = list.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
+    const genres = [...byGenre].map(([g, list2]) => {
+      const items = list2.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
       if (items.length >= MIN_ROW) items.forEach((m) => used.add(m.id));
-      return { genre: g, total: list.length, items };
+      return { genre: g, total: list2.length, items };
     }).filter((r) => r.items.length >= MIN_ROW);
     const out = { newest, genres };
     browseCache.set(ctx2, out);
@@ -14159,18 +14271,18 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   var norm2 = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase();
   function results(ctx2, q2, n) {
     const { ui: ui3 } = ctx2;
-    const list = filterMovies(ctx2.movies, { q: q2, filters: ui3.filters, sort: q2 && ui3.searchSort === "newest" ? "relevance" : ui3.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
-    const top = q2.length >= 2 && list[0] && norm2(list[0].title).includes(norm2(q2)) ? list[0] : null;
-    const rest = top ? list.slice(1) : list;
+    const list2 = filterMovies(ctx2.movies, { q: q2, filters: ui3.filters, sort: q2 && ui3.searchSort === "newest" ? "relevance" : ui3.searchSort, entries: ctx2.state.me.entries, guessFor: ctx2.guessFor });
+    const top = q2.length >= 2 && list2[0] && norm2(list2[0].title).includes(norm2(q2)) ? list2[0] : null;
+    const rest = top ? list2.slice(1) : list2;
     const shownCount = ui3.searchMore?.key === resultsKey(ui3) ? ui3.searchMore.shown : PAGE;
     const page = rest.slice(0, shownCount);
     return `${top ? hero(ctx2, { movie: top, score: ctx2.guessFor(top.id), eyebrow: "Top result", id: "search-top", compact: true }) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q2 ? `${top ? "More results" : "Results"} for <em>\u201C${esc(q2)}\u201D</em>` : "Results"}</h2>
-      <span class="count">${list.length} movie${list.length === 1 ? "" : "s"}</span></div>`}
-    ${list.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
+      <span class="count">${list2.length} movie${list2.length === 1 ? "" : "s"}</span></div>`}
+    ${list2.length ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx2, m)).join("")}</div>` : "" : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
     ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${rest.length - page.length} left)</button></div>` : ""}
-    ${q2 ? addBlock(ctx2, q2, list.length) : ""}
+    ${q2 ? addBlock(ctx2, q2, list2.length) : ""}
   </section>`;
   }
   var optionsCache = /* @__PURE__ */ new WeakMap();
@@ -14259,6 +14371,63 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
 
+  // src/ui/views/library.js
+  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
+  var libKey = (ui3) => `${ui3.lib}|${ui3.sort}`;
+  function caption2(ctx2, m, tab) {
+    const rest = `<span>${[m.year, m.director && m.director !== "Unknown" ? m.director : ""].filter(Boolean).map(esc).join(" \xB7 ")}</span>`;
+    if (tab === "watched") return ctx2.state.myReviews[m.id] ? `<b class="fit rvd">${ICONS.pen}<span class="sr">Reviewed </span></b>${rest}` : rest;
+    const g = ctx2.guessFor(m.id);
+    return g != null ? `${fit(g)} ${rest}` : rest;
+  }
+  function libraryView(ctx2) {
+    const { ui: ui3, state, taste } = ctx2;
+    const tab = ui3.lib;
+    const list2 = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
+    const by = {
+      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
+      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
+      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
+      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
+    };
+    const sort = !Object.hasOwn(by, ui3.sort) || tab === "want" && ui3.sort === "rating" ? "recent" : ui3.sort;
+    list2.sort(by[sort]);
+    const shown = ui3.libMore?.key === libKey(ui3) ? ui3.libMore.shown : PAGE;
+    const page = list2.slice(0, shown);
+    const left = list2.length - page.length;
+    const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
+    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
+    return `<section class="lbar">
+    <h1 class="lib-t">Library</h1>
+    <div class="seg" role="tablist" aria-label="Your lists">
+      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
+      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
+    </div>
+    ${list2.length ? `<div class="ftools">
+      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
+      <label class="sr" for="sort">Sort</label>
+      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+    </div>` : ""}
+  </section>
+  <section class="sec lib">
+    ${list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
+    ${left > 0 ? `<div class="btns center"><button class="btn" data-action="lib-more">Show more (${left} left)</button></div>` : ""}
+  </section>`;
+  }
+
+  // src/v2/friend-link.js
+  var ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  var isAccountId = (v) => typeof v === "string" && ACCOUNT_ID.test(v);
+  function friendLinkFor(meId, href) {
+    if (!isAccountId(meId)) return null;
+    const u = new URL(href);
+    u.search = `?friend=${meId}`;
+    u.hash = "friends";
+    return u.toString();
+  }
+  var invited = null;
+  var invitedBy = () => invited;
+
   // src/ui/rails.js
   function scrollRail(rowId, dir) {
     const row = document.getElementById(rowId);
@@ -14284,7 +14453,7 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 
   // src/ui/events.js
   var RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
-  var toggle = (list, v) => list.includes(v) ? list.filter((x) => x !== v) : [...list, v];
+  var toggle = (list2, v) => list2.includes(v) ? list2.filter((x) => x !== v) : [...list2, v];
   function bindEvents({ store: store2, ui: ui3, render: render2, toast: toast2, markey: markey3, getCtx: getCtx2 }) {
     const $2 = (s) => document.querySelector(s);
     const did = (ok, message) => {
@@ -14553,6 +14722,12 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
       },
       "feed-more": () => {
         ui3.feedAll = true;
+        render2();
+      },
+      // Library: "Show more" adds another page of cards to the list you're looking at
+      "lib-more": () => {
+        const key = libKey(ui3);
+        ui3.libMore = { key, shown: (ui3.libMore?.key === key ? ui3.libMore.shown : PAGE) + PAGE };
         render2();
       },
       // ---- v2 only ----
@@ -15100,7 +15275,7 @@ Reply with JSON only: {"summary": "..."}`;
     const picks = ctx2.recs.slice(top.length);
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
-      const caption2 = (r) => {
+      const caption3 = (r) => {
         const w = why(r);
         const n = (said.get(w) || 0) + 1;
         said.set(w, n);
@@ -15110,7 +15285,7 @@ Reply with JSON only: {"summary": "..."}`;
         id: "row-recs",
         title: "Top picks for you",
         recs: true,
-        cards: picks.map((r) => card(ctx2, r.movie, caption2(r), { quick: true }))
+        cards: picks.map((r) => card(ctx2, r.movie, caption3(r), { quick: true }))
       }));
     }
     if (ctx2.upNext.length) {
@@ -15217,38 +15392,6 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
 
-  // src/ui/views/library.js
-  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
-  function libraryView(ctx2) {
-    const { ui: ui3, state, taste } = ctx2;
-    const tab = ui3.lib;
-    let list = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
-    const by = {
-      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
-      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
-      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
-      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
-    };
-    const sort = !Object.hasOwn(by, ui3.sort) || tab === "want" && ui3.sort === "rating" ? "recent" : ui3.sort;
-    list.sort(by[sort]);
-    const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap Watched.` : `Nothing marked yet. Open any movie and tap Mark it.`;
-    return `<section class="sec">
-    <div class="seg" role="tablist">
-      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
-      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
-    </div>
-    <div class="toolbar">
-      <label for="sort">Sort</label>
-      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
-      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
-    </div>
-    ${list.length ? `<div class="grid">${list.map((x) => {
-      const reviewed = ctx2.state.myReviews[x.movie.id] ? "has-review" : "";
-      return `<div class="${reviewed}">${poster(x.movie, { badge: ctx2.badge(x.movie.id) })}</div>`;
-    }).join("")}</div>` : `<p class="empty">${esc(empty)}</p>`}
-  </section>`;
-  }
-
   // src/ui/views/achievements.js
   var FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
   function tile(a, { isMe, pinned, earnedAt }) {
@@ -15265,12 +15408,12 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function achievementsBlock(ctx2, { earned = {}, evaluated = null, showcase = [], isMe = false }) {
     const ui3 = ctx2.ui;
-    const list = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
-    const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list.length;
+    const list2 = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
+    const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list2.length;
     const total = ACHIEVEMENTS.length;
     const pins = showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned);
     const filter = ui3.achFilter || "all";
-    const shown = list.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
+    const shown = list2.filter((a) => filter === "earned" ? a.done : filter === "locked" ? !a.done : true);
     const next = evaluated ? upNext(evaluated, 4) : [];
     const opts = (a) => ({ isMe, pinned: showcase.includes(a.id), earnedAt: earned[a.id] ?? null });
     return `<div class="achs">
@@ -15283,8 +15426,8 @@ Reply with JSON only: {"summary": "..."}`;
       const items = shown.filter((a) => a.group === g);
       if (!items.length) return "";
       const open = ui3.achOpen?.has(g);
-      const doneHere = list.filter((a) => a.group === g && a.done).length;
-      const allHere = evaluated ? list.filter((a) => a.group === g).length : null;
+      const doneHere = list2.filter((a) => a.group === g && a.done).length;
+      const allHere = evaluated ? list2.filter((a) => a.group === g).length : null;
       return `<div class="ach-group">
         <button class="ach-head" data-action="ach-group" data-id="${g}" aria-expanded="${Boolean(open)}">
           <span>${icon} ${esc(label)}</span><span class="meta">${doneHere}${allHere != null ? ` / ${allHere}` : ""} ${open ? "\u25B2" : "\u25BC"}</span></button>
@@ -15469,8 +15612,8 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
   function vsList(ctx2, title, items, line, empty) {
-    const list = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
-    return `<div class="panel"><h3>${title}</h3>${list.length ? `<ul class="vs">${list.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
+    const list2 = items.filter((x) => ctx2.byId.has(x.id)).slice(0, 5);
+    return `<div class="panel"><h3>${title}</h3>${list2.length ? `<ul class="vs">${list2.map((x) => `<li><button class="feed-i" data-open="${esc(x.id)}">
         <b>${esc(ctx2.byId.get(x.id).title)}</b><span class="meta gold">${esc(line(x))}</span></button></li>`).join("")}</ul>` : `<p class="sub">${empty}</p>`}</div>`;
   }
 
@@ -15524,11 +15667,11 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function requests(ctx2) {
     const { incoming } = ctx2.rel;
-    const list = incoming.filter(notOnCard(ctx2));
-    if (!list.length) return "";
+    const list2 = incoming.filter(notOnCard(ctx2));
+    if (!list2.length) return "";
     return `<div class="sec-h sub-h"><h3 class="h3">Friend requests</h3>
-    ${list.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list.length}</button>` : ""}</div>
-    <ul class="people">${list.map((id) => personRow(ctx2, id, `
+    ${list2.length > 1 ? `<button class="btn sm pri" data-action="friend-accept-all">Accept all ${list2.length}</button>` : ""}</div>
+    <ul class="people">${list2.map((id) => personRow(ctx2, id, `
       <button class="btn sm pri" data-action="friend-add" data-id="${esc(id)}">Accept</button>
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
   }
@@ -15783,7 +15926,10 @@ Reply with JSON only: {"summary": "..."}`;
     <h3>Shared, not tied to you</h3>
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
-    <ul class="plain"><li>Sound volume, mute and Reduce animations</li></ul>
+    <ul class="plain">
+      <li>Sound volume, mute and Reduce animations</li>
+      <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+    </ul>
     <h3>Never saved</h3>
     <ul class="plain">
       ${web ? "<li>No phone number, birthday or location</li>" : `<li>No email, phone number or location</li>
@@ -16042,6 +16188,8 @@ Reply with JSON only: {"summary": "..."}`;
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
     sort: "recent",
+    libMore: null,
+    // Library's "Show more": { key, shown } (views/library.js)
     friend: null,
     friendTab: "all",
     feedAll: false,
@@ -16263,6 +16411,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindEvents({ store, ui: ui2, render, toast, markey: markey2, getCtx });
   bindRails();
   bindBillboard(ui2);
+  bindRecentSearches({ ui: ui2, render });
   window.addEventListener("hashchange", route);
   store.subscribe(render);
   route();

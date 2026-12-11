@@ -31,6 +31,7 @@ src/
     recommend.js          the For You algorithm: genres, directors, actors, friends, Not interested, variety
     rows.js               Home's extra rows: "Because you loved X", "Your top Thriller picks"
     filter.js             the Search tab's filters
+    recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
@@ -54,6 +55,7 @@ src/
     sheet.js              the movie sheet (opens when you tap a poster)
     rails.js              the sideways rows on Home: arrows, no scrollbar
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
+    recent-searches.js    your last 5 searches under the Search box, kept in this browser only
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
@@ -73,7 +75,10 @@ tests/
   v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
   sql.test.js             v2 database rules in a real Postgres, as three different people
   filter.test.js          the Search filters
+  recent-searches.test.js recent searches: the list, the real page, and the privacy wording
+  billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
+  library.test.js         the Library tab: Home-style cards, 48 at a time, sorting
   waves.test.js           the whole catalog passes the full check, with no duplicates
 docs/
   how-it-works.md         how the pieces fit, in plain words
