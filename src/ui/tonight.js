@@ -4,9 +4,10 @@
 import { esc, poster, markey, markeySays } from "./dom.js";
 import { fit } from "./shelves.js";
 import { TIMES, pickTonight } from "../logic/tonight.js";
+import { lengthText } from "../logic/library.js";
 
 export const tonightButton = (ui) =>
-  `<button class="btn pri tn-open" data-action="tonight" aria-expanded="${Boolean(ui.tonight)}">Pick for tonight</button>`;
+  `<button class="btn pri tn-open" id="tn-open" data-action="tonight" aria-expanded="${Boolean(ui.tonight)}">Pick for tonight</button>`;
 
 export function tonightView(ctx) {
   const t = ctx.ui.tonight;
@@ -28,12 +29,12 @@ export function tonightView(ctx) {
       <div class="tn-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(where)}</span></p>
         <h2 class="tn-t">${esc(m.title)}</h2>
-        <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
+        <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, lengthText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" · ")}</span></p>
         <div class="btns">
           <button class="btn pri" data-open="${esc(m.id)}">Let's watch this</button>
           ${pick.total > 1 ? `<button class="btn" data-action="tonight-next">Not this one</button>` : ""}
         </div>
-        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}</p>` : ""}
+        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}${pick.at === 0 && t.skip > 0 ? ". That was all of them, so this is your best pick again." : ""}</p>` : ""}
       </div>
     </div>`;
   }
