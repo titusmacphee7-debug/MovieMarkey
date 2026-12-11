@@ -1241,9 +1241,9 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     for (const m of movies) {
       const t = textOf(m);
       const { title, director, cast, hay } = t;
-      const plain = words.every((w) => hay.includes(w));
+      const plain2 = words.every((w) => hay.includes(w));
       const squished = qs.length >= SQUISH_MIN && t.squish.includes(qs);
-      if (!plain && !squished) continue;
+      if (!plain2 && !squished) continue;
       let score = 0;
       if (title === q2) score += 100;
       else if (title.startsWith(q2)) score += 60;
@@ -14370,7 +14370,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     });
     let shown2 = null;
     let cameFrom = null;
-    const afterDraw = () => {
+    const afterDraw2 = () => {
       const id = ui3.sheet || null;
       if (id !== shown2) {
         ui3.removeAsk = null;
@@ -14394,7 +14394,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
     };
     try {
-      new MutationObserver(afterDraw).observe(slot, { childList: true });
+      new MutationObserver(afterDraw2).observe(slot, { childList: true });
     } catch {
     }
   }
@@ -14879,8 +14879,8 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 
   // src/ui/shelves.js
   var half = (x) => Math.round(x * 2) / 2;
-  function runtimeText3(mins) {
-    const n = Math.round(Number(mins));
+  function runtimeText3(mins2) {
+    const n = Math.round(Number(mins2));
     if (!(n > 0)) return "";
     const h = Math.floor(n / 60);
     const m = n % 60;
