@@ -7,7 +7,8 @@
 //   - have a movie or Settings open on top, scroll it off the screen, or switch browser tabs
 // and it starts counting from zero again afterwards, so you always get a full 8 seconds.
 // With animations off (Settings, or the device's "reduce motion") it never moves by itself.
-// The dots and a sideways swipe still work.
+// The dots and a sideways swipe still work. The pause button (computers) stops it for the
+// rest of the visit, and the number keys 1 to 5 jump to a pick while the keyboard is on it.
 //
 // If you do this: redraw the whole page each time the billboard moves
 // Then this happens: no fade (brand new HTML can't fade in from the old one), and every
@@ -42,7 +43,7 @@ const holds = (el, sel) => { try { return Boolean(el.querySelector(sel)); } catc
 const canHover = () => { try { return window.matchMedia("(hover:hover)").matches; } catch { return false; } };
 
 function waiting(bb) {
-  if (held || motionOff() || document.hidden) return true;
+  if (held || ui?.bbPaused || motionOff() || document.hidden) return true;
   if (document.body.classList.contains("no-scroll")) return true; // a movie or Settings is open on top
   if (canHover() && matches(bb, ":hover")) return true;           // phones have no "pointing at"
   if (holds(bb, ":focus-visible")) return true;                   // the keyboard is on it
@@ -64,6 +65,9 @@ export function showPick(i) {
     d.classList.toggle("on", k === at);
     if (k === at) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current");
   });
+  // "Next: <title>" beside the arrows always names the pick that comes after this one.
+  const next = bb.querySelector(".bb-next b");
+  if (next) next.textContent = slides[(at + 1) % slides.length].querySelector(".hero-t")?.textContent || "";
   if (ui) ui.billboard = { at, id: slides[at].dataset.pick || null };
   quiet = 0;
 }
@@ -106,6 +110,18 @@ export function bindBillboard(screen) {
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest?.("[data-bbstep]");
     if (t) step(Number(t.dataset.bbstep) < 0 ? -1 : 1);
+    // The pause button: the billboard stays on this pick until you press it again. The
+    // arrows, dots and swipes still work. It's remembered in ui.bbPaused for this visit.
+    const p = ev.target.closest?.("[data-bbpause]");
+    if (p && ui) {
+      ui.bbPaused = !ui.bbPaused;
+      quiet = 0;
+      p.setAttribute("aria-pressed", String(ui.bbPaused));
+      p.setAttribute("aria-label", ui.bbPaused ? "Start the billboard moving again" : "Stop the billboard moving");
+      p.title = ui.bbPaused ? "Play" : "Pause";
+    }
+    // "Next: <title>" is a button too: it shows that pick.
+    if (ev.target.closest?.(".bb-next")) step(1);
   });
   // Keyboard: with the billboard in focus, the left and right arrow keys change the pick.
   document.addEventListener("keydown", (ev) => {
@@ -113,7 +129,11 @@ export function bindBillboard(screen) {
     const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
     const was = document.activeElement;
     const bb = board();
-    if (!dir || !bb || !inBoard(was)) return;
+    if (!bb || !inBoard(was)) return;
+    // The number keys 1 to 5 jump straight to that pick.
+    const n = /^[1-9]$/.test(ev.key) ? Number(ev.key) : 0;
+    if (n && n <= bb.querySelectorAll(".bb-slide").length) { showPick(n - 1); followFocus(bb, was); return; }
+    if (!dir) return;
     ev.preventDefault();
     step(dir);
     followFocus(bb, was);

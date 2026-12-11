@@ -42,6 +42,15 @@ function pages(row, rail, max) {
 // it (Tab still works too). The row scrolls along by itself to keep the poster in view.
 function arrowKeys(ev) {
   if (ev.altKey || ev.ctrlKey || ev.metaKey || ev.shiftKey) return;
+  // Home and End jump to the first and last poster of the row.
+  const edge = ev.key === "Home" ? "first" : ev.key === "End" ? "last" : "";
+  if (edge && ev.target instanceof Element && ev.target.matches(".rail .row .poster")) {
+    const row = ev.target.closest(".row");
+    const to = (edge === "first" ? row.firstElementChild : row.lastElementChild)?.querySelector(".poster");
+    ev.preventDefault(); // or the whole page would jump to its top or bottom
+    to?.focus();
+    return;
+  }
   const dir = ev.key === "ArrowRight" ? 1 : ev.key === "ArrowLeft" ? -1 : 0;
   const here = dir && ev.target instanceof Element && ev.target.matches(".rail .row .poster") ? ev.target.closest(".card") : null;
   if (!here) return;

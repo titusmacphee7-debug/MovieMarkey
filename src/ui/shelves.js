@@ -80,6 +80,8 @@ export function billboard(ctx, picks, at = 0) {
   return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
     ${picks.map((p, i) => hero(ctx, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
     <div class="bb-arrows">
+      <span class="bb-next" aria-hidden="true">Next: <b>${esc(picks[(at + 1) % n].movie.title)}</b></span>
+      ${pauseButton(Boolean(ctx.ui.bbPaused))}
       <button class="bb-arrow" data-bbstep="-1" aria-label="Previous pick" title="Previous pick">${ICONS.left}</button>
       <button class="bb-arrow" data-bbstep="1" aria-label="Next pick" title="Next pick">${ICONS.right}</button>
     </div>
@@ -88,14 +90,26 @@ export function billboard(ctx, picks, at = 0) {
   </section>`;
 }
 
+// The billboard's pause button. Anything that moves by itself needs a way to stop it.
+// ui/billboard.js flips it in place when pressed (it never redraws the page).
+const PAUSE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>`;
+const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>`;
+const EYE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>`;
+export function pauseButton(paused) {
+  const label = paused ? "Start the billboard moving again" : "Stop the billboard moving";
+  return `<button class="bb-arrow bb-pause" data-bbpause aria-pressed="${paused}" aria-label="${label}" title="${paused ? "Play" : "Pause"}"><span class="ic-pause">${PAUSE}</span><span class="ic-play">${PLAY}</span></button>`;
+}
+
 // A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
 // scroll spot when the page redraws. more: an optional link or button beside the title.
 // level: the title's heading level. 2 on a tab; 3 inside the movie sheet, where the
 // movie's own title is the 2.
-export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
+// note: one quiet line under the title that says what the row is (already escaped).
+export function shelf({ id, title, more = "", cards, recs = false, level = 2, note = "" }) {
   const h = level === 3 ? "h3" : "h2";
   return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
     <div class="shelf-h"><${h} id="${id}-h">${title}</${h}><span class="pages" aria-hidden="true"></span>${more}</div>
+    ${note ? `<p class="shelf-note">${note}</p>` : ""}
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
@@ -105,7 +119,7 @@ export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) 
 }
 
 // One poster with a caption under it. capHtml must already be escaped.
-//   quick  true: Mark it and Not interested show when you point at the poster;
+//   quick  true: Mark it, Seen it (opens the movie so you can rate it) and Not interested show when you point at the poster;
 //          "mark": Mark it only (Search, where Not interested would be confusing).
 //          Computers only; phones use the movie sheet.
 //   badge  your status on the poster ("Marked", "★★★★")
@@ -117,6 +131,7 @@ export function card(ctx, movie, capHtml, { quick = false, badge = "" } = {}) {
   const markBtn = marked ? `<span class="qbtn on" title="Marked">${ICONS.check}</span>`
     : `<button class="qbtn" data-status="want" data-id="${id}" aria-label="Mark ${t}" data-tip="Mark it">${ICONS.plus}</button>`;
   const qa = !quick || (quick === "mark" && watched) ? "" : `<div class="qa">${markBtn}
+      ${quick === "mark" ? "" : `<button class="qbtn" data-open="${id}" aria-label="Seen ${t}? Rate it" data-tip="Seen it? Rate it">${EYE}</button>`}
       ${quick === "mark" ? "" : `<button class="qbtn" data-action="hide" data-id="${id}" aria-label="Not interested in ${t}" data-tip="Not interested">${ICONS.nope}</button>`}
     </div>`;
   return `<div class="card">${poster(movie, { badge })}${qa}
