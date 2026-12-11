@@ -2,7 +2,8 @@
 //   search bar      the box, then a sideways row of genres to tap, then Filters and Sort
 //   recent          your last 5 searches, under the box while it's empty (ui/recent-searches.js)
 //   empty box       browse: Newest, then a row per genre (your favourite genres first)
-//   typing          the top result in a spotlight (when the title matches), then a row per
+//   typing          the top result in a spotlight (when the title matches; on a phone it's
+//                   the first card in the grid instead), then a row per
 //                   person the text names ("Movies by Christopher Nolan"), then a grid of
 //                   cards, 48 at a time with "Show more"
 //   filters panel   genres (any or all), actors and directors, decades, status
@@ -10,7 +11,7 @@
 //
 // If you do this: draw every movie when the box is empty (it used to)
 // Then this happens: ~10,000 posters on screen, and the tab takes seconds to open.
-import { esc, poster } from "../dom.js";
+import { esc, poster, isPhone } from "../dom.js";
 import { GENRES } from "../../logic/catalog.js";
 import { filterMovies, matches, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
 import { findPeople } from "../../logic/people-search.js";
@@ -155,8 +156,13 @@ function peopleRows(ctx, q) {
 function results(ctx, q, n) {
   const { ui } = ctx;
   const list = filterMovies(ctx.movies, { q, filters: ui.filters, sort: q && ui.searchSort === "newest" ? "relevance" : ui.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
-  // A title match gets the spotlight, like Home's big pick.
-  const top = q.length >= 2 && list[0] && norm(list[0].title).includes(norm(q)) ? list[0] : null;
+  // A title match gets the spotlight, like Home's big pick. Not on a phone: there the best
+  // match is simply the first poster in the grid.
+  //
+  // If you do this: show the spotlight on phones too (it used to)
+  // Then this happens: one movie fills the whole screen while you type, and every other
+  // result is a scroll away.
+  const top = !isPhone() && q.length >= 2 && list[0] && norm(list[0].title).includes(norm(q)) ? list[0] : null;
   const rest = top ? list.slice(1) : list;
   const shownCount = ui.searchMore?.key === resultsKey(ui) ? ui.searchMore.shown : PAGE;
   const page = rest.slice(0, shownCount);

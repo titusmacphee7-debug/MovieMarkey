@@ -15,6 +15,11 @@ const GENRE_COLOURS = {
 };
 export const genreColour = (g) => GENRE_COLOURS[g] || "#6b4a57";
 
+// True on a phone-sized screen: the same width where the tabs move to the bottom (base.css).
+export function isPhone() {
+  try { return window.matchMedia("(max-width:759px)").matches; } catch { return false; }
+}
+
 function hash(s) {
   let h = 2166136261;
   for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619);

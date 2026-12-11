@@ -15,7 +15,8 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body.no-scroll{overflow:hidden}
+body.no-scroll{overflow:hidden;overscroll-behavior:none}
+html:has(body.no-scroll){overscroll-behavior:none} /* a panel is open: dragging it down closes it, it mustn't also pull the page down to refresh */
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:inherit}
 h2,h3{margin:0;line-height:1.1;text-wrap:balance}
