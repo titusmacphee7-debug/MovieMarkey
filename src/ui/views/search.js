@@ -12,12 +12,20 @@
 // If you do this: draw every movie when the box is empty (it used to)
 // Then this happens: ~10,000 posters on screen, and the tab takes seconds to open.
 import { esc, poster, isPhone } from "../dom.js";
-import { GENRES } from "../../logic/catalog.js";
-import { filterMovies, matches, peopleIndex, decadesIn, activeCount, SORTS } from "../../logic/filter.js";
+import { GENRES, didYouMean } from "../../logic/catalog.js";
+import { filterMovies, matches, peopleIndex, decadesIn, activeCount, runtimeText, SORTS, EXTRAS, EMPTY_FILTERS } from "../../logic/filter.js";
+import { CATALOG } from "../../data/movies.js";
 import { findPeople } from "../../logic/people-search.js";
 import { findDuplicate } from "../../logic/movie-check.js";
 import { hero, shelf, card, fit } from "../shelves.js";
 import { recentRow } from "../recent-searches.js";
+
+// Each movie's place in the catalog's order (0 = best known): what "Hidden gems" goes by,
+// the same map Home's row uses (ui/derive.js).
+const fame = new Map(CATALOG.map((m, i) => [m.id, i]));
+// 9789 -> "9,789"
+const num = (n) => n.toLocaleString("en-US");
+const movieCount = (n) => `${num(n)} movie${n === 1 ? "" : "s"}`;
 
 const STATUSES = [["all", "All"], ["unseen", "Not seen"], ["want", "Marked"], ["watched", "Watched"]];
 export const PAGE = 48;      // results drawn at once; "Show more" adds this many
@@ -32,10 +40,17 @@ export function searchView(ctx) {
   const { ui } = ctx;
   const q = ui.q.trim();
   const n = activeCount(ui.filters);
+  const list = q || n ? found(ctx, q, ui.filters) : null;
   return `${bar(ctx, q, n)}
-    ${ui.filtersOpen ? panel(ctx) : ""}
-    ${!q && !n ? browse(ctx) : results(ctx, q, n)}`;
+    ${ui.filtersOpen ? panel(ctx, list ? list.length : ctx.movies.length) : ""}
+    ${list ? results(ctx, q, n, list) : browse(ctx)}`;
 }
+
+// The movies that fit the typed text and the filters, in the picked order.
+const found = (ctx, q, filters) => filterMovies(ctx.movies, {
+  q, filters, fame, entries: ctx.state.me.entries, guessFor: ctx.guessFor,
+  sort: q && ctx.ui.searchSort === "newest" ? "relevance" : ctx.ui.searchSort,
+});
 
 function bar(ctx, q, n) {
   const { ui } = ctx;
@@ -45,10 +60,11 @@ function bar(ctx, q, n) {
     <div class="sbar-top">
       <label class="search" for="q">
         <span class="sr">Search movies</span>
-        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Title, actor, director or genre" value="${esc(ui.q)}">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="${isPhone() ? "Search movies" : "Title, actor, director or genre"}" value="${esc(ui.q)}">
+        ${ui.q ? `<button class="qclear" type="button" data-s="q-clear" aria-label="Clear search" title="Clear (Esc)">✕</button>` : ""}
       </label>
-      <button class="btn ${ui.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui.filtersOpen}">
-        Filters${n ? ` <b class="fcount">${n}</b>` : ""}</button>
+      <button class="btn ${ui.filtersOpen ? "pri" : ""}" data-action="filters-toggle" aria-expanded="${ui.filtersOpen}"${n ? ` aria-label="Filters, ${n} on"` : ""}>
+        Filters${n ? ` <b class="fcount" aria-hidden="true">${n}</b>` : ""}</button>
     </div>
     ${q ? "" : recentRow()}
     <div class="grail" role="group" aria-label="Genres">
@@ -78,9 +94,13 @@ function genresShown(ctx) {
 }
 
 // Caption under a poster: Markey's guess (when there is one), year and director.
+// When you're picking by length (the "Under 2 hours" filter or the "Shortest" sort), the
+// runtime takes the director's place, so you can see what you asked about.
 function caption(ctx, m) {
   const g = ctx.guessFor(m.id);
-  const rest = [m.year, m.director && m.director !== "Unknown" ? m.director : ""].filter(Boolean).map(esc).join(" · ");
+  const byLength = ctx.ui.searchSort === "shortest" || ctx.ui.filters.extras?.includes("short");
+  const second = byLength && m.runtime ? runtimeText(m.runtime) : m.director && m.director !== "Unknown" ? m.director : "";
+  const rest = [m.year, second].filter(Boolean).map(esc).join(" · ");
   return g != null ? `${fit(g)} <span>${rest}</span>` : `<span>${rest}</span>`;
 }
 const searchCard = (ctx, m) => card(ctx, m, caption(ctx, m), { quick: "mark", badge: ctx.badge(m.id) });
@@ -122,7 +142,7 @@ function browse(ctx) {
   shown.forEach((r, i) => parts.push(shelf({
     id: `srow-g${i}`,
     title: guessing ? `${esc(r.genre)} <em>for you</em>` : esc(r.genre),
-    more: `<button class="more link" data-fgenre="${esc(r.genre)}">See all ${r.total}</button>`,
+    more: `<button class="more link" data-fgenre="${esc(r.genre)}">See all ${num(r.total)}</button>`,
     cards: r.items.map((m) => searchCard(ctx, m)),
   })));
   if (shown.length < genres.length) {
@@ -142,20 +162,34 @@ function peopleRows(ctx, q) {
   const f = ctx.ui.filters;
   const picked = f.people.map((p) => p.toLowerCase());
   return findPeople(ctx.movies, q).filter((p) => !picked.includes(p.name.toLowerCase())).map((p, i) => {
-    const mine = p.movies.filter((m) => matches(m, f, ctx.state.me.entries));
+    const mine = p.movies.filter((m) => matches(m, f, ctx.state.me.entries, fame));
     if (!mine.length) return "";
     return shelf({
       id: `srow-p${i}`,
       title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
-      more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${mine.length}</button>` : "",
+      more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num(mine.length)}</button>` : "",
       cards: mine.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx, m)),
     });
   }).join("");
 }
 
-function results(ctx, q, n) {
+// Nothing fits: say why, and offer the nearest way out.
+//   filters in the way   how many movies the same words find without them, one tap away
+//   a typo               "Did you mean": the titles one slip from what was typed
+function nothing(ctx, q, n) {
+  const open = n && q ? found(ctx, q, EMPTY_FILTERS).length : 0;
+  const close = q && !open ? didYouMean(ctx.movies, q) : [];
+  const why = !n ? `Nothing matches <em>“${esc(q)}”</em>.`
+    : !q ? "No movie fits all of these filters at once. Try removing one."
+    : open ? `Nothing matches <em>“${esc(q)}”</em> with your filters, but ${movieCount(open)} ${open === 1 ? "does" : "do"} without them.`
+    : `Nothing matches <em>“${esc(q)}”</em>, with or without your filters.`;
+  return `<p class="empty">${why}${open ? ` <button class="btn sm" data-action="filters-clear">Search without filters</button>` : ""}</p>
+    ${close.length ? `<div class="sec-h"><h2>Did you mean</h2></div>
+    <div class="grid cards" id="did-you-mean">${close.map((m) => searchCard(ctx, m)).join("")}</div>` : ""}`;
+}
+
+function results(ctx, q, n, list) {
   const { ui } = ctx;
-  const list = filterMovies(ctx.movies, { q, filters: ui.filters, sort: q && ui.searchSort === "newest" ? "relevance" : ui.searchSort, entries: ctx.state.me.entries, guessFor: ctx.guessFor });
   // A title match gets the spotlight, like Home's big pick. Not on a phone: there the best
   // match is simply the first poster in the grid.
   //
@@ -170,11 +204,11 @@ function results(ctx, q, n) {
   ${q ? peopleRows(ctx, q) : ""}
   <section class="sec results">
     ${top && !rest.length ? "" : `<div class="sec-h"><h2>${q ? `${top ? "More results" : "Results"} for <em>“${esc(q)}”</em>` : "Results"}</h2>
-      <span class="count">${list.length} movie${list.length === 1 ? "" : "s"}</span></div>`}
+      <span class="count" role="status">${movieCount(list.length)}</span></div>`}
     ${list.length
       ? page.length ? `<div class="grid cards">${page.map((m) => searchCard(ctx, m)).join("")}</div>` : ""
-      : `<p class="empty">Nothing matches.${n ? " Try removing a filter." : ""}</p>`}
-    ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${rest.length - page.length} left)</button></div>` : ""}
+      : nothing(ctx, q, n)}
+    ${rest.length > page.length ? `<div class="btns center"><button class="btn" data-action="search-more">Show more (${num(rest.length - page.length)} left)</button></div>` : ""}
     ${q ? addBlock(ctx, q, list.length) : ""}
   </section>`;
 }
@@ -183,26 +217,29 @@ function results(ctx, q, n) {
 const optionsCache = new WeakMap();
 function peopleOptions(movies) {
   if (!optionsCache.has(movies)) {
-    optionsCache.set(movies, peopleIndex(movies).map((p) => `<option value="${esc(p.name)}">${p.n} movie${p.n === 1 ? "" : "s"}</option>`).join(""));
+    optionsCache.set(movies, peopleIndex(movies).map((p) => `<option value="${esc(p.name)}">${movieCount(p.n)}</option>`).join(""));
   }
   return optionsCache.get(movies);
 }
 
-function panel(ctx) {
+// `total`: how many movies fit right now, shown on the button that closes the panel.
+function panel(ctx, total) {
   const f = ctx.ui.filters;
   const on = (cond) => (cond ? "on" : "");
+  const extras = f.extras || [];
+  // "Any of these / All of these" only means something once 2 genres are picked.
   return `<div class="fpanel">
     <div class="fhead2"><h3>Genres</h3>
-      <div class="seg small" role="group" aria-label="Genre match">
+      ${f.genres.length > 1 ? `<div class="seg small" role="group" aria-label="Genre match">
         <button data-gmode="any" aria-selected="${f.genreMode === "any"}">Any of these</button>
         <button data-gmode="all" aria-selected="${f.genreMode === "all"}">All of these</button>
-      </div></div>
+      </div>` : ""}</div>
     <div class="fchips">${GENRES.filter((g) => ctx.movies.some((m) => m.genres.includes(g)))
       .map((g) => `<button class="chip ${on(f.genres.includes(g))}" data-fgenre="${g}" aria-pressed="${f.genres.includes(g)}">${g}</button>`).join("")}</div>
 
     <h3>Actor or director</h3>
     <div class="padd">
-      <input id="person-input" list="people-list" autocomplete="off" placeholder="Start typing a name, like Brad Pitt">
+      <input id="person-input" list="people-list" autocomplete="off" enterkeyhint="done" placeholder="Start typing a name, like Brad Pitt">
       <datalist id="people-list">${peopleOptions(ctx.movies)}</datalist>
     </div>
     ${f.people.length ? `<div class="fchips">${f.people.map((p) => `<button class="chip on" data-fremove="person" data-v="${esc(p)}">${esc(p)} ✕</button>`).join("")}</div>` : ""}
@@ -210,10 +247,15 @@ function panel(ctx) {
     <h3>Decade</h3>
     <div class="fchips">${decadesIn(ctx.movies).map((d) => `<button class="chip ${on(f.decades.includes(d))}" data-fdecade="${d}" aria-pressed="${f.decades.includes(d)}">${d}</button>`).join("")}</div>
 
+    <h3>Quick picks</h3>
+    <div class="fchips">${Object.entries(EXTRAS).map(([k, v]) => `<button class="chip ${on(extras.includes(k))}" data-s="extra" data-v="${k}" aria-pressed="${extras.includes(k)}">${v}</button>`).join("")}</div>
+    ${extras.includes("gems") ? `<p class="meta fnote">Hidden gems are the less famous movies: not the ones everybody knows, not the ones nobody rated. Sort by Markey's guess to see yours first.</p>` : ""}
+
     <h3>Status</h3>
     <div class="seg small" role="group" aria-label="Status">${STATUSES.map(([k, v]) => `<button data-fstatus="${k}" aria-selected="${f.status === k}">${v}</button>`).join("")}</div>
 
-    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">Done</button></div>
+    <div class="btns"><button class="btn sm pri" data-action="filters-toggle">${total ? `Show ${movieCount(total)}` : "Done (no movies fit)"}</button>
+      ${activeCount(f) ? `<button class="btn sm" data-action="filters-clear">Clear all</button>` : ""}</div>
   </div>`;
 }
 
@@ -223,11 +265,12 @@ function chips(f) {
     ...f.genres.map((g) => ["genre", g, f.genres.length > 1 && f.genreMode === "all" ? `${g} (all)` : g]),
     ...f.people.map((p) => ["person", p, p]),
     ...f.decades.map((d) => ["decade", d, d]),
+    ...(f.extras || []).map((k) => ["extra", k, EXTRAS[k] || k]),
     ...(f.status !== "all" ? [["status", f.status, STATUSES.find(([k]) => k === f.status)[1]]] : []),
   ];
   if (!items.length) return "";
   return `<div class="fchips active">${items.map(([kind, v, label]) =>
-    `<button class="chip on" data-fremove="${kind}" data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} ✕</button>`).join("")}</div>`;
+    `<button class="chip on" ${kind === "extra" ? `data-s="extra"` : `data-fremove="${kind}"`} data-v="${esc(v)}" aria-label="Remove ${esc(label)}">${esc(label)} ✕</button>`).join("")}</div>`;
 }
 
 function addBlock(ctx, q, foundCount) {
