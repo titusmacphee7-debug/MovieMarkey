@@ -18,6 +18,7 @@ import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
 import { QUICK_RATINGS, QUICK_START_GOAL } from "../data/movies.js";
 import { showPick } from "./billboard.js";
+import { bindBack, bindSwipeClose, panelOpen } from "./closing.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -75,6 +76,8 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     document.querySelector("#sheet").classList.add("out");
     closeTimer = setTimeout(() => { closeTimer = null; document.querySelector("#sheet").classList.remove("out"); reallyClose(); }, 170);
   };
+  bindBack({ isOpen: () => panelOpen(ui), close }); // the phone's Back button closes it too
+  bindSwipeClose({ close });                         // and so does dragging a movie down
   const ratedCount = () => Object.values(store.state.me.entries).filter((e) => e.s === "watched" && e.r).length;
   // Putting a movie on a list: "watched", "want" (Marked) or "" (neither).
   const setStatus = (id, status, msg = status === "want" ? "Marked it!" : status === "watched" ? "Nice. Now rate it." : "") => {

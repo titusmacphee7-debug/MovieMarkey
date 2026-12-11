@@ -30,6 +30,7 @@ import { usePosters, posterAsk } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
 import { bindRecentSearches } from "./recent-searches.js";
+import { syncBack, panelOpen } from "./closing.js";
 
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView };
 const store = createStore(chooseAdapter);
@@ -201,6 +202,7 @@ function draw() {
     slot.classList.add("in");
   }
   ui.justOpened = false;
+  syncBack(() => panelOpen(ui)); // the phone's Back button closes an open panel (ui/closing.js)
   if (store.state.platform === "web") watchPosters();
   checkAchievements({ store, ctx, toast });
   // One-shot effects: shown in this draw only.
@@ -262,6 +264,9 @@ bindRails();
 bindBillboard(ui);
 bindRecentSearches({ ui, render });
 window.addEventListener("hashchange", route);
+// Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
+// screen crosses that width: turning a tablet, or dragging a window narrower.
+try { window.matchMedia("(max-width:759px)").addEventListener("change", () => render()); } catch { /* no matchMedia here */ }
 store.subscribe(render);
 route();
 aiAvailable().then((ok) => { ui.aiReady = ok; render(); }).catch(() => {});
