@@ -25,7 +25,7 @@ import { starterView } from "./starter.js";
 import { profileEditView } from "./profile-edit.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
-import { applyMotion, motionOff } from "./prefs.js";
+import { applyMotion, applyTheme, motionOff } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
@@ -297,6 +297,7 @@ function toast(text) {
 }
 
 applyMotion();
+applyTheme();
 const markey = createMarkeyActions({ store, ui, render });
 bindLibrary({ ui, render }); // before bindEvents: its Esc must see an open movie before that closes
 bindEvents({ store, ui, render, toast, markey, getCtx });

@@ -1,4 +1,4 @@
-// The settings sidebar: sound and motion (this device), exclude lists, age limit,
+// The settings sidebar: theme, sound and motion (this device), exclude lists, age limit,
 // profile visibility, and your data. Opens from the gear in the header.
 import { esc, ICONS, markey } from "./dom.js";
 import { getPrefs } from "./prefs.js";
@@ -6,6 +6,7 @@ import { GENRES } from "../logic/catalog.js";
 import { peopleIndex } from "../logic/filter.js";
 import { TMDB_CREDIT } from "../v2/tmdb.js";
 import { getRecent } from "./recent-searches.js";
+import { themeBlock } from "./theme-picker.js";
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
@@ -27,6 +28,8 @@ export function settingsView(ctx) {
   <aside class="side" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
     <div class="says">${markey("happy", 44)}<h2 id="settings-title">Settings</h2></div>
+
+    ${themeBlock(prefs.theme)}
 
     <h3>Sound <span class="meta">on this device</span></h3>
     ${toggle("set-muted", prefs.muted, "Mute all sounds")}

@@ -1,0 +1,131 @@
+/* THEMES: the looks you can pick in Settings (the list is logic/themes.js).
+
+   How it works: every colour in the other style files is a variable (--bg, --red, --gold,
+   and the --t-... ones, which carry the classic colour as their fallback). A theme is just
+   a block below that gives those variables new values. ui/prefs.js puts the chosen theme's
+   name on the page as <html data-skin="...">.
+
+   The classic look, Marquee, has NO block here: picking it removes data-skin, and the page
+   uses the original colours.
+
+   If you do this: write a colour straight into a rule (background:#3a1220)
+   Then this happens: that piece stays plum in every theme. Use a variable instead.
+
+   If you do this: name the attribute data-theme
+   Then this happens: it clashes with Claude's own page, which sets data-theme for light/dark. */
+
+/* ---------- Midnight: pure black, one bold red ---------- */
+:root[data-skin=midnight]{
+  --bg:#0b0b0b;--surface:#161616;--raised:#232323;--line:#383838;--ink:#f5f5f5;--muted:#b9b9b9;
+  --red:#e50914;--red-d:#b00710;--gold:#f5c518;
+  --t-pri-h:#f6222c;--t-edge:#5c5c5c;--t-bar:#0b0b0bf2;--t-sk1:#171717;--t-sk2:#262626;
+  --t-head:linear-gradient(180deg,#000,#0b0b0b);--t-head-ink:#e5e5e5;--t-brand:#e50914;
+  --t-tab-h:#ffffff1a;--t-tab-on:#ffffff24;
+  --t-warm:#2a0d10;--t-dim:#4a4a4a;--t-deep:#050505;--t-strip:#b00710;--t-bulb:#fff1c2;
+  --t-rc1:#5c0a10;--t-rc2:#2b0709;--t-rc-card:#161616d9;--t-fade:#0b0b0bf2;--t-fade0:#0b0b0b00;
+  --t-g-soft:#f5c5181f;--t-g-mid:#f5c51855;--t-g-glow:#f5c51880;
+}
+/* A plain black bar with a thin red line under it, and the name in red. No bulbs. */
+:root[data-skin=midnight] .top::after{height:2px;background:var(--red)}
+:root[data-skin=midnight] .brand span{text-shadow:none}
+
+/* ---------- Noir: black and white, with one red ---------- */
+:root[data-skin=noir]{
+  --bg:#101011;--surface:#19191a;--raised:#262628;--line:#3d3d41;--ink:#f2efe8;--muted:#bbb8b0;
+  --red:#b3121f;--red-d:#7d0c16;--gold:#e9e2d0;
+  --t-pri-h:#cf1a29;--t-edge:#66666b;--t-bar:#101011f2;--t-sk1:#1a1a1b;--t-sk2:#2a2a2c;
+  --t-head:linear-gradient(180deg,#19191a,#0c0c0d);--t-head-ink:#dedbd3;--t-brand:#f2efe8;
+  --t-tab-h:#ffffff1a;--t-tab-on:#ffffff24;
+  --t-warm:#2b2b2e;--t-dim:#4b4b50;--t-deep:#08080a;--t-strip:#000;--t-bulb:#f2efe8;
+  --t-rc1:#3a3a3e;--t-rc2:#232326;--t-rc-card:#19191ad9;--t-fade:#101011f2;--t-fade0:#10101100;
+  --t-g-soft:#e9e2d01f;--t-g-mid:#e9e2d055;--t-g-glow:#e9e2d066;
+}
+/* The strip under the header is a film edge: a row of sprocket holes. */
+:root[data-skin=noir] .top::after{height:12px;background:linear-gradient(90deg,transparent 0 5px,#e9e2d0 5px 13px,transparent 13px) 0 50%/18px 6px repeat-x,#000}
+:root[data-skin=noir] .brand span{text-shadow:none;letter-spacing:.04em}
+/* Posters are black and white until you point at one (or reach it with Tab). An open
+   movie is always in full colour: that's the moment the film starts.
+   If you do this: put the filter on the whole page instead of on posters
+   Then this happens: the red buttons and Markey go grey too, and the one-red-thing idea is lost. */
+:root[data-skin=noir] .poster,:root[data-skin=noir] .hero-bg{filter:grayscale(1) contrast(1.06);transition:filter .3s ease,transform .12s ease}
+:root[data-skin=noir] .poster:hover,:root[data-skin=noir] .poster:focus-visible,:root[data-skin=noir] .card:hover .poster,:root[data-skin=noir] .card:focus-within .poster,:root[data-skin=noir] .sheet .poster,:root[data-skin=noir] .hero:hover .poster{filter:none}
+
+/* ---------- Neon: an 80s arcade after dark ---------- */
+:root[data-skin=neon]{
+  --bg:#0e0820;--surface:#17102e;--raised:#24153f;--line:#3f2b6b;--ink:#f4edff;--muted:#c5b6ea;
+  --red:#e0218a;--red-d:#a3127a;--gold:#41e8f5;
+  --t-pri-h:#f43aa0;--t-edge:#6a4bb0;--t-bar:#130a2af2;--t-sk1:#191033;--t-sk2:#2a1a4d;
+  --t-head:linear-gradient(100deg,#2a0c5c,#6a1379 55%,#b3157f);--t-head-ink:#f6e3ff;--t-brand:#fff;
+  --t-tab-h:#0000002e;--t-tab-on:#00000052;
+  --t-warm:#3a1150;--t-dim:#43306e;--t-deep:#090515;--t-strip:#2a0c5c;--t-bulb:#d4fbff;
+  --t-rc1:#6a1379;--t-rc2:#1c2a7a;--t-rc-card:#17102ed9;--t-fade:#0e0820f2;--t-fade0:#0e082000;
+  --t-g-soft:#41e8f51f;--t-g-mid:#41e8f555;--t-g-glow:#41e8f580;
+}
+/* A glowing tube of light under the header, and the name lit like a sign. */
+:root[data-skin=neon] .top::after{height:3px;background:linear-gradient(90deg,#41e8f5,#ff5fc0 50%,#41e8f5);box-shadow:0 0 14px #41e8f5cc,0 0 4px #fff}
+:root[data-skin=neon] .brand span{text-shadow:0 0 6px #ff9bd8,0 0 18px #ff2fa6,0 0 34px #e0218a}
+:root[data-skin=neon] h2{text-shadow:0 0 22px #e0218a59}
+:root[data-skin=neon] .tabs a[aria-current=page] svg{filter:drop-shadow(0 0 5px #41e8f5aa)}
+
+/* ---------- Emerald City: green velvet and brass ---------- */
+:root[data-skin=emerald]{
+  --bg:#07130f;--surface:#0e1f19;--raised:#16302a;--line:#28493f;--ink:#f3efdf;--muted:#b7c6ba;
+  --red:#0e8a5f;--red-d:#0a5e44;--gold:#e8c468;
+  --t-pri-h:#12a36f;--t-edge:#3f6f60;--t-bar:#0a1a15f2;--t-sk1:#0f211b;--t-sk2:#1a362e;
+  --t-head:linear-gradient(180deg,#0f6a4b,#094533);--t-head-ink:#e2f2e6;--t-brand:#fbf3d6;
+  --t-tab-h:#0000001f;--t-tab-on:#00000038;
+  --t-warm:#12382c;--t-dim:#2e4c42;--t-deep:#040d0a;--t-strip:#052a1f;--t-bulb:#fff0bd;
+  --t-rc1:#0f5a41;--t-rc2:#3b3110;--t-rc-card:#0e1f19d9;--t-fade:#07130ff2;--t-fade0:#07130f00;
+  --t-g-soft:#e8c4681f;--t-g-mid:#e8c46855;--t-g-glow:#e8c46880;
+}
+
+/* Every theme: asking the device for more contrast still brightens quiet text and lines. */
+@media (prefers-contrast:more){
+  :root[data-skin]{--muted:var(--ink);--line:var(--t-edge)}
+}
+/* Switching looks: the colours melt from one to the next instead of snapping.
+   ui/prefs.js adds "skin-fade" for a moment (never when animations are reduced). */
+.skin-fade,.skin-fade *,.skin-fade *::before,.skin-fade *::after{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,filter .35s ease!important}
+
+/* ---------- The picker in Settings (ui/theme-picker.js) ----------
+   Each card is a tiny drawing of the site in that look. Its colours come from the card's
+   own --p... variables (set from logic/themes.js), NOT the page's, so every card keeps
+   its own look whichever theme is on. */
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.theme{position:relative;display:flex;flex-direction:column;gap:6px;padding:6px 6px 8px;border:2px solid var(--line);border-radius:14px;background:var(--raised);text-align:left;cursor:pointer;transition:border-color .15s,transform .12s}
+.theme:first-child{grid-column:1/-1}
+.theme:hover{border-color:var(--t-edge,#6b3d4f);transform:translateY(-2px)}
+.theme:active{transform:scale(.98)}
+.theme[aria-checked=true]{border-color:var(--gold);box-shadow:0 0 0 3px var(--t-g-soft,#ffd23f1f)}
+.theme-name{display:flex;align-items:center;gap:6px;padding:0 4px;font-weight:700;font-size:15px;line-height:1.2}
+.theme-name small{font-weight:500;font-size:12px;color:var(--muted)}
+.theme-on{display:none;margin-left:auto;width:20px;height:20px;border-radius:50%;background:var(--gold);color:#1b0b10;place-items:center;flex:none}
+.theme-on svg{width:13px;height:13px;stroke-width:3.5}
+.theme[aria-checked=true] .theme-on{display:grid}
+.theme-say{margin:10px 0 0;min-height:2.9em}
+/* The tiny drawing: a header with its strip, a billboard line and button, a row of posters. */
+.tp{display:block;border-radius:9px;overflow:hidden;background:var(--pg);box-shadow:0 0 0 1px #ffffff14}
+.tp-bar{display:flex;align-items:center;gap:4px;height:15px;padding:0 7px;background:linear-gradient(180deg,var(--pb),var(--pb2))}
+.tp-bar i{width:14px;height:3px;border-radius:2px;background:#fff;opacity:.55}
+.tp-bar i:first-child{width:24px;height:5px;opacity:1;background:var(--pn)}
+.tp-strip{display:block;height:4px}
+.tp-strip.bulbs{background:radial-gradient(circle,var(--ps) 0 1.1px,transparent 1.6px) 0 50%/7px 4px repeat-x,var(--pb2)}
+.tp-strip.line{height:2px;background:var(--pa)}
+.tp-strip.film{background:linear-gradient(90deg,transparent 0 2px,var(--ps) 2px 5px,transparent 5px) 0 50%/7px 2px repeat-x,#000}
+.tp-strip.glow{height:2px;background:linear-gradient(90deg,var(--ps),#ff5fc0,var(--ps));box-shadow:0 0 6px var(--ps)}
+.tp-body{display:grid;gap:5px;padding:8px 7px 7px}
+.tp-t{width:46%;height:7px;border-radius:2px;background:var(--pi)}
+.tp-m{display:flex;align-items:center;gap:4px}
+.tp-m b{width:26px;height:9px;border-radius:3px;background:var(--pa)}
+.tp-m u{width:16px;height:9px;border-radius:3px;background:var(--pc)}
+.tp-m s{margin-left:2px;width:30px;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ps) 70%,var(--pc) 70%)}
+.tp-row{display:flex;gap:4px;margin-top:2px}
+.tp-row i{flex:1;aspect-ratio:2/3;border-radius:2.5px;background:var(--pc)}
+.tp-row i:nth-child(1){background:linear-gradient(160deg,#c0563a,#3d1a2e)}
+.tp-row i:nth-child(2){background:linear-gradient(160deg,#3a7ac0,#161d3f)}
+.tp-row i:nth-child(3){background:linear-gradient(160deg,#d9a03a,#4a2414)}
+.tp-row i:nth-child(4){background:linear-gradient(160deg,#4aa06a,#12301f)}
+.tp-row i:nth-child(5){background:linear-gradient(160deg,#9a55c9,#25123f)}
+.tp-row i:nth-child(6){background:linear-gradient(160deg,#c93a6a,#3a0f24)}
+.tp.grey .tp-row i{filter:grayscale(1)}
+.theme:not(:first-child) .tp-row i:nth-child(n+5){display:none}
