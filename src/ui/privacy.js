@@ -27,7 +27,7 @@ export function privacyView(ui, web = false) {
     <ul class="plain"><li>${web ? "Movies people add, and posters, overviews and cast from TMDB" : "Movies people add, and overviews and cast that Markey looks up"}</li></ul>
     <h3>On this device only</h3>
     <ul class="plain">
-      <li>Sound volume, mute and Reduce animations</li>
+      <li>Sound volume, mute, Reduce animations and the theme you picked</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
       <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
     </ul>
