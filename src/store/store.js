@@ -29,7 +29,13 @@ export function createStore(chooseAdapter) {
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
   };
   const listeners = new Set();
-  const emit = () => listeners.forEach((fn) => fn(state));
+  // rev goes up with every change, so the screens can skip re-working-out things that
+  // didn't change (ui/derive.js). Typing in Search changes no data, so it costs almost nothing.
+  //
+  // If you do this: change state somewhere without calling emit()
+  // Then this happens: the screens keep showing the old data until something else changes.
+  state.rev = 0;
+  const emit = () => { state.rev += 1; listeners.forEach((fn) => fn(state)); };
   let adapter = null;
 
   // ---- saving my record: one write at a time, coalesced --------------------
@@ -300,8 +306,17 @@ export function createStore(chooseAdapter) {
     },
 
     // Everything saved about you, for "Copy my data" and the move to v2.
-    exportMine() {
-      return { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
+    // `me` and `reviews` are already in memory. The rest (your name, email and photo,
+    // recommendations you sent, linked TVs...) is fetched by the adapter when you ask.
+    // If that fetch fails you still get me + reviews, with couldNotRead saying what's missing.
+    async exportMine() {
+      const base = { exportedAt: new Date().toISOString(), me: state.me, reviews: state.myReviews };
+      if (!adapter?.exportExtras || !state.meId) return base;
+      try {
+        return { ...base, ...(await adapter.exportExtras(state.meId)) };
+      } catch {
+        return { ...base, couldNotRead: ["everything except me and reviews"] };
+      }
     },
 
     // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).

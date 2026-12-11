@@ -29,10 +29,15 @@ export function rememberFriend(href, storage) {
 }
 
 // After sign-in: who invited you, from the address or from before sign-in. Read once.
+// Also remembered for this visit, so the Friends tab can show "<name> invited you".
+let invited = null;
 export function takeFriend(href, storage) {
   const fromUrl = new URL(href).searchParams.get("friend");
   let saved = null;
   try { saved = storage?.getItem(KEY) ?? null; storage?.removeItem(KEY); } catch { /* ignore */ }
-  if (isAccountId(fromUrl)) return fromUrl;
-  return isAccountId(saved) ? saved : null;
+  invited = isAccountId(fromUrl) ? fromUrl : isAccountId(saved) ? saved : null;
+  return invited;
 }
+
+// Whose friend link you opened this visit, or null.
+export const invitedBy = () => invited;

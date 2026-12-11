@@ -12,6 +12,7 @@ import { motionOff } from "./prefs.js";
 import { bindSettingsEvents } from "./settings-events.js";
 import { hop, celebrated, center } from "./effects.js";
 import { friendLinkFor } from "../v2/friend-link.js";
+import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
@@ -177,6 +178,17 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
         if (nowFriends) popcorn(center(el)); else play("click");
       }
     },
+    // Every request at once: adding them all accepts them all.
+    "friend-accept-all": (d, el) => {
+      const me = store.state.me;
+      const ids = getCtx().rel.incoming;
+      if (ids.length && did(store.patchMe({ friends: [...new Set([...me.friends, ...ids])], ignored: me.ignored.filter((x) => !ids.includes(x)) }))) {
+        toast(`You're friends with ${ids.length} more people!`);
+        popcorn(center(el));
+      }
+    },
+    "invite-hide": () => { ui.inviteHidden = true; render(); },
+    "people-all": () => { ui.peopleAll = true; render(); },
     "friend-ignore": (d) => did(store.patchMe({ ignored: [...new Set([...store.state.me.ignored, d.id])] }), "Request ignored"),
     "friend-remove": (d) => {
       const me = store.state.me;
@@ -206,15 +218,23 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "filters-toggle": () => { ui.filtersOpen = !ui.filtersOpen; render(); },
     "filters-clear": () => { ui.filters = { ...EMPTY_FILTERS }; render(); },
+    // Search: the "All" genre chip, "More genres" and "Show more"
+    "genres-clear": () => { ui.filters = { ...ui.filters, genres: [] }; render(); },
+    "browse-all": () => { ui.browseAll = true; render(); },
+    "search-more": () => {
+      const key = resultsKey(ui);
+      ui.searchMore = { key, shown: (ui.searchMore?.key === key ? ui.searchMore.shown : PAGE) + PAGE };
+      render();
+    },
     export: async () => {
-      const json = JSON.stringify(store.exportMine(), null, 2);
+      const json = JSON.stringify(await store.exportMine(), null, 2);
       try { await navigator.clipboard.writeText(json); toast("Your data is copied"); }
       catch { ui.exportText = json; render(); } // show it so it can be copied by hand
     },
   };
 
   // Actions that make their own sound; every other tap gets a soft click.
-  const OWN_SOUND = new Set(["friend-add", "pick-add", "inbox-add", "close", "settings-open"]);
+  const OWN_SOUND = new Set(["friend-add", "friend-accept-all", "pick-add", "inbox-add", "close", "settings-open"]);
 
   watchPosters(document);
 
@@ -258,7 +278,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     if (d.lib !== undefined) { ui.lib = d.lib === "want" ? "want" : "watched"; if (ui.tab !== "library") location.hash = "#library"; render(); return; }
     // Search filters
     const f = ui.filters;
-    if (d.fgenre !== undefined) { ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) }; render(); return; }
+    if (d.fgenre !== undefined) {
+      ui.filters = { ...f, genres: toggle(f.genres, d.fgenre) };
+      if (t.classList.contains("more")) window.scrollTo(0, 0); // "See all" under a browse row
+      render();
+      return;
+    }
     if (d.gmode !== undefined) { ui.filters = { ...f, genreMode: d.gmode === "all" ? "all" : "any" }; render(); return; }
     if (d.fdecade !== undefined) { ui.filters = { ...f, decades: toggle(f.decades, d.fdecade) }; render(); return; }
     if (d.fstatus !== undefined) { ui.filters = { ...f, status: d.fstatus }; render(); return; }
@@ -330,9 +355,13 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
   });
 
+  let qTimer = null;
   document.addEventListener("input", (ev) => {
     const t = ev.target;
-    if (t.id === "q") { ui.q = t.value; ui.add = RESET_ADD(); render(); }
+    // Search redraws once you pause (about a tenth of a second), not on every letter:
+    // fast typing stays smooth, and the box itself always shows what you typed.
+    if (t.id === "q") { ui.q = t.value; ui.add = RESET_ADD(); clearTimeout(qTimer); qTimer = setTimeout(render, ui.q ? 90 : 0); }
+    if (t.id === "people-q") { ui.peopleQ = t.value; render(); }
     if (t.dataset.draft) ui.drafts[t.dataset.draft] = t.value;
     // Customize: typing updates the draft without redrawing (so the cursor stays put).
     if (ui.profileEdit && t.id === "pe-tagline") ui.profileEdit.tagline = t.value;

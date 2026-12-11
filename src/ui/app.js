@@ -12,6 +12,7 @@ import { bindEvents } from "./events.js";
 import { createMarkeyActions } from "./markey-actions.js";
 import { aiAvailable } from "../ai/claude.js";
 import { EMPTY_FILTERS } from "../logic/filter.js";
+import { prepareSearch } from "../logic/catalog.js";
 import { homeView } from "./views/home.js";
 import { searchView } from "./views/search.js";
 import { libraryView } from "./views/library.js";
@@ -38,6 +39,11 @@ const ui = {
   filters: { ...EMPTY_FILTERS },
   filtersOpen: false,
   searchSort: "newest",
+  searchMore: null,     // Search's "Show more": { key, shown } (views/search.js)
+  browseAll: false,     // Search's "More genres"
+  peopleQ: "",          // Friends: the find-people box
+  peopleAll: false,     // Friends: show everyone, not just the first few
+  inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
   sort: "recent",
   friend: null,
@@ -94,6 +100,7 @@ let queued = false;
 let postersAsked = false;
 if (__V2__) usePosters(store.state.posters); // v1 keeps its drawn posters
 let lastViewKey = null;
+let searchReady = false;
 function render() {
   if (queued) return;
   queued = true;
@@ -158,6 +165,11 @@ function draw() {
     view.classList.add("enter");
   }
   lastViewKey = key;
+  // Search: get its text ready while the page is idle, so the first letter typed is quick.
+  if (ui.tab === "search" && !searchReady) {
+    searchReady = true;
+    (window.requestIdleCallback || setTimeout)(() => prepareSearch(ctx.movies));
+  }
 
   let sheet = "";
   try {
