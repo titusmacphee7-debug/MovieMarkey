@@ -5,6 +5,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Watched**: rate from ½ to 5 stars and write a review
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
+- **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
 - **Ask Markey**: AI picks, heavily limited (see `src/logic/limits.js`)
 
@@ -36,6 +37,7 @@ src/
     recent.js             the recent searches list: newest first, last 5
     friends.js            friend requests, Watch together, You vs them, activity feed
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
+    nights.js             movie nights: which ones to show, the checks before saving, how the time reads
     tonight.js            "Pick for tonight": one movie from your Marked list that fits your time (math only)
     movie-check.js        the checker every new movie passes (waves and the Add form)
     limits.js             AI usage limits
@@ -62,6 +64,7 @@ src/
     rails.js              the sideways rows on Home: arrows, no scrollbar
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
+    nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
     starter.js            the optional taste starter
     privacy.js            the "What we store" panel, with Copy my data
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
@@ -84,6 +87,7 @@ tests/
   page.test.js            the real page, with a "friend" whose data is attack text
   v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
   sql.test.js             v2 database rules in a real Postgres, as three different people
+  nights.test.js          movie nights: the checks, saving, and the planner and list on the page
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording
   billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
