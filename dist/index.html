@@ -1095,6 +1095,160 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
 
+/* The franchise tracker (NOD-432): the Series page (ui/views/series.js), the series strip on
+   a movie's page and the caption under Home's "Finish the series" posters (ui/series.js).
+   Everything here starts with .sr- so it can't collide with another screen's styles. */
+
+/* The progress bar: marquee red filling toward bulb gold; all gold once the series is done. */
+.sr-bar{display:block;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.sr-bar i{display:block;height:100%;min-width:0;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .5s cubic-bezier(.2,.7,.2,1)}
+.sr-bar.full i{background:var(--gold)}
+
+/* ---- the list ---- */
+#view[data-tab=series]{max-width:1500px}
+.sr-head{padding-top:20px}
+.sr-head .eyebrow,.sr-hero .eyebrow{font-size:13px}
+.sr-head .eyebrow a,.sr-hero .eyebrow a{text-decoration:none;color:var(--muted)}
+.sr-head .eyebrow a:hover,.sr-hero .eyebrow a:hover{color:var(--ink);text-decoration:underline}
+.sr-t{position:static!important;width:auto!important;height:auto!important;clip:auto!important}
+.sr-lead{max-width:62ch;margin-top:12px}
+.sr-lead b{color:var(--gold)}
+.sr-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.sr-tools .search.small{flex:1 1 280px;margin:0}
+.sr-chips{padding:0}
+.sr-chips .chip{flex:none;gap:6px}
+.sr-chips .chip b{font-weight:400;opacity:.75}
+.sr-group{margin-top:clamp(22px,3vw,38px)}
+.sr-group .sec-h{justify-content:flex-start}
+.sr-group h2{font:800 clamp(24px,2.1vw,32px)/1.05 var(--disp)}
+.sr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:14px}
+.sr-more{justify-content:center;margin-top:20px}
+
+/* One series: three posters fanned on the left, name and bar on the right. */
+.sr-tile{position:relative;display:flex;align-items:center;gap:16px;padding:14px 16px 14px 14px;border-radius:14px;border:1px solid var(--line);background:linear-gradient(120deg,var(--raised),var(--surface) 70%);text-decoration:none;overflow:hidden;transition:transform .18s ease,border-color .18s,box-shadow .18s}
+.sr-tile:hover,.sr-tile:focus-visible{border-color:#ffffff59;transform:translateY(-3px);box-shadow:0 14px 34px #000a}
+.sr-tile.done{border-color:#ffd23f66;background:linear-gradient(120deg,#3a2a12,var(--surface) 70%)}
+.sr-fan{position:relative;flex:none;width:122px;height:108px}
+.sr-fan .poster{position:absolute;top:4px;width:66px;padding:5px;border-radius:7px;box-shadow:0 6px 16px #000b;cursor:inherit;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.sr-fan .poster .pm,.sr-fan .poster .pb,.sr-fan .poster .po{display:none}
+.sr-fan .poster:nth-last-child(1){left:0;z-index:3}
+.sr-fan .poster:nth-last-child(2){left:28px;z-index:2;transform:rotate(5deg) scale(.94);filter:brightness(.8)}
+.sr-fan .poster:nth-last-child(3){left:56px;z-index:1;transform:rotate(10deg) scale(.88);filter:brightness(.6)}
+.sr-tile:hover .sr-fan .poster:nth-last-child(2){transform:translateX(6px) rotate(7deg) scale(.94)}
+.sr-tile:hover .sr-fan .poster:nth-last-child(3){transform:translateX(12px) rotate(13deg) scale(.88)}
+.sr-tile-txt{display:grid;gap:5px;flex:1}
+.sr-name{font:800 23px/1.05 var(--disp);letter-spacing:.01em;text-wrap:balance;padding-right:74px}
+.sr-count{font-size:13.5px;color:var(--muted)}
+.sr-tile .sr-bar{margin:3px 0 2px}
+.sr-next{font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-tag{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#ffffff1a;color:var(--ink)}
+.sr-tag.done{background:var(--gold);color:#1b0b10}
+.sr-tag svg{width:13px;height:13px;stroke-width:3}
+.sr-tile:not(:has(.sr-tag)) .sr-name{padding-right:0}
+
+/* ---- one series ---- */
+.sr-hero{position:relative;display:grid;grid-template-columns:minmax(220px,34%) 1fr;align-items:center;gap:clamp(20px,4vw,64px);margin:14px calc(var(--g) * -1) 0;padding:clamp(26px,4vw,56px) var(--g);background:radial-gradient(90% 120% at 12% 20%,#e8343e40,transparent 60%),linear-gradient(180deg,#2a1320,var(--bg));overflow:hidden}
+.sr-hero.done{background:radial-gradient(90% 120% at 12% 20%,#ffd23f38,transparent 60%),linear-gradient(180deg,#2c2010,var(--bg))}
+.sr-hero-art{position:relative;aspect-ratio:1.18;max-width:440px;width:100%;justify-self:center}
+.sr-hero-art .poster{position:absolute;top:6%;width:52%;border-radius:12px;box-shadow:0 26px 60px #000c,0 0 0 1px #ffffff1f;cursor:inherit}
+.sr-hero-art .poster .po{display:none}
+.sr-hero-art .poster:nth-last-child(1){left:2%;z-index:3;transform:rotate(-3deg)}
+.sr-hero-art .poster:nth-last-child(2){left:26%;z-index:2;transform:rotate(4deg) scale(.93);filter:brightness(.75)}
+.sr-hero-art .poster:nth-last-child(3){left:48%;z-index:1;transform:rotate(11deg) scale(.86);filter:brightness(.55)}
+.sr-hero-txt{max-width:760px}
+.sr-prog{margin-top:22px;max-width:520px}
+.sr-prog-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.sr-prog-h b{display:inline-flex;align-items:center;gap:6px;font:800 26px/1 var(--disp);letter-spacing:.01em}
+.sr-prog-h b svg{width:22px;height:22px;stroke-width:3;color:var(--gold)}
+.sr-prog-h span{color:var(--gold);font-weight:700}
+.sr-prog .sr-bar{height:10px;border-radius:5px}
+.sr-pips{display:flex;gap:3px;margin-top:6px}
+.sr-pips i{flex:1;max-width:28px;height:3px;border-radius:2px;background:#ffffff26}
+.sr-pips i.on{background:var(--gold)}
+.sr-stats{display:flex;flex-wrap:wrap;gap:10px 28px;list-style:none;margin:20px 0 0;padding:0}
+.sr-stats li{display:grid;gap:1px;max-width:15em}
+.sr-stats b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-stats span{font-size:13px;color:var(--muted)}
+.sr-hero .hero-btns .btn span{overflow:hidden;text-overflow:ellipsis}
+.sr-hero .hero-btns .btn{max-width:100%}
+.sr-friends{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:22px}
+.sr-friend{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;border:1px solid var(--line);background:#00000040;font-size:14px;cursor:pointer}
+.sr-friend:hover{border-color:var(--muted)}
+.sr-friend .av{width:26px;height:26px;font-size:13px}
+
+.sr-list{margin-top:clamp(18px,2.4vw,30px);max-width:980px}
+.sr-list .sec-h{align-items:center}
+.sr-list .seg{margin-top:0}
+.sr-rows{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.sr-row{position:relative;display:grid;grid-template-columns:40px 58px minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px 10px 10px;border-radius:14px;border:1px solid transparent;background:var(--surface);transition:background .15s,border-color .15s}
+.sr-row:hover{background:var(--raised)}
+.sr-row.next{border-color:var(--red);background:linear-gradient(90deg,#e8343e24,var(--surface) 60%)}
+.sr-row.seen .poster{filter:saturate(.75) brightness(.8)}
+/* The numbers run down the page like stops on a line; a watched stop turns gold. */
+.sr-n{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);font:800 18px/1 var(--disp);color:var(--muted);justify-self:center;background:var(--bg)}
+.sr-n svg{width:18px;height:18px;stroke-width:3}
+.sr-row.seen .sr-n{background:var(--gold);border-color:var(--gold);color:#1b0b10}
+.sr-row.next .sr-n{border-color:var(--red);color:#fff;background:var(--red)}
+.sr-row .poster.sm{width:58px;padding:4px;border-radius:7px}
+.sr-row .poster .pb,.sr-row .poster .po{display:none}
+.sr-row-txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.sr-title{flex:1 1 100%;background:none;border:0;padding:0;text-align:left;font-size:17.5px;font-weight:700;line-height:1.25;cursor:pointer}
+.sr-title:hover{text-decoration:underline;text-underline-offset:3px}
+.sr-up{flex:1 1 100%;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#ff8088}
+.sr-stars{color:var(--gold);letter-spacing:.05em;font-size:15px}
+.sr-guess .fit{font-size:13.5px}
+.sr-rate{padding:0;min-height:0;font-size:14px;color:var(--gold)}
+.sr-acts{display:flex;align-items:center;gap:8px}
+.sr-acts .btn svg{width:17px;height:17px}
+.sr-did{display:inline-flex;align-items:center;gap:6px;padding:0 8px;font-size:14px;font-weight:700;color:var(--gold)}
+.sr-did.marked{color:var(--muted)}
+.sr-did svg{width:16px;height:16px;stroke-width:3}
+.sr-list > .btns{margin-top:22px}
+
+/* ---- on a movie's page ---- */
+.sr-strip{border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
+.sr-strip-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin:18px 0 10px}
+.sr-strip-h h3{margin:0}
+.sr-strip-h h3 a{color:var(--gold);text-underline-offset:3px}
+.sr-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 12px}
+.sr-step{display:grid;gap:2px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#00000033;text-align:left;position:relative}
+button.sr-step{cursor:pointer}
+button.sr-step:hover{border-color:var(--muted)}
+.sr-step span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sr-step b{font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.sr-step.none b{font-weight:400;color:var(--muted)}
+.sr-step i{position:absolute;top:8px;right:10px;font-style:normal;color:var(--gold);font-weight:700}
+.sr-strip .btn svg{width:17px;height:17px}
+
+/* ---- Home's row and the Library button ---- */
+.sr-cap{display:grid;gap:6px;text-decoration:none;color:inherit}
+.sr-cap span:last-child{overflow:hidden;text-overflow:ellipsis}
+.sr-cap:hover span:last-child{color:var(--ink);text-decoration:underline}
+.sr-open b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--gold);color:#1b0b10;font-size:13px}
+
+@media (max-width:759px){
+  .sr-hero{grid-template-columns:1fr;text-align:center;gap:10px;padding-top:18px}
+  .sr-hero-art{max-width:230px}
+  .sr-hero .eyebrow,.sr-stats,.sr-friends{justify-content:center}
+  .sr-hero .hero-t{font-size:clamp(38px,11vw,56px)}
+  .sr-prog{margin-inline:auto}
+  .sr-stats li{justify-items:center}
+  .sr-hero .hero-btns .btn{flex:1 1 100%}
+  .sr-row{grid-template-columns:32px 50px minmax(0,1fr);gap:10px;padding:10px}
+  .sr-n{width:30px;height:30px;font-size:16px}
+  .sr-row .poster.sm{width:50px}
+  .sr-acts{grid-column:2/-1}
+  .sr-acts .btn{flex:1}
+  .sr-row.seen .sr-acts{display:none}
+  .sr-fan{width:104px;height:96px}
+  .sr-fan .poster{width:58px}
+  .sr-fan .poster:nth-last-child(2){left:23px}
+  .sr-fan .poster:nth-last-child(3){left:46px}
+  .sr-name{font-size:21px}
+  .sr-open{flex:1}
+}
+@media (prefers-reduced-motion:reduce){.sr-tile,.sr-fan .poster,.sr-bar i{transition:none}}
+
 /* Swipe mode (NOD-429): one poster at a time over the whole page. Drawn by ui/views/swipe.js.
    It sits above the page and the tab bar (z 40) and below an open movie (z 50), so tapping
    the poster opens the movie page on top of it.
@@ -14216,21 +14370,21 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       const dec = decadeAff.get(decadeOf(movie.year)) || 0;
       const age = ageAff.get(movie.rating) || 0;
       const content = WEIGHTS.genre * g + WEIGHTS.genreMix * mixOf(movie.genres) + WEIGHTS.director * d + WEIGHTS.actor * a + WEIGHTS.decade * dec + WEIGHTS.ageRating * age;
-      const fame5 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
+      const fame6 = WEIGHTS.wellKnown * wellKnown(place.get(movie.id), movies.length);
       let num5 = 0;
       let den = 0;
-      let fan = null;
+      let fan2 = null;
       for (const f of friendData) {
         const r = f.ratings.get(movie.id);
         if (r == null) continue;
         num5 += f.weight * (r - f.avg);
         den += f.weight;
-        if (r >= 4 && (!fan || f.weight * r > fan.weight * fan.rating)) fan = { who: f.id, rating: r, weight: f.weight };
+        if (r >= 4 && (!fan2 || f.weight * r > fan2.weight * fan2.rating)) fan2 = { who: f.id, rating: r, weight: f.weight };
       }
       const social = den ? num5 / (den + 0.25) : 0;
       const sender = sentBy.get(movie.id);
-      const rank = myAvg + content + fame5 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
-      return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
+      const rank = myAvg + content + fame6 + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
+      return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan: fan2, starter }), index };
     });
     results3.sort((a, b) => b.rank - a.rank || a.index - b.index);
     return results3.slice(0, limit).map(({ index, ...r }) => r);
@@ -14261,7 +14415,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     }
     return picked;
   }
-  function explain({ movie, loved, genreAff, sender, fan, starter }) {
+  function explain({ movie, loved, genreAff, sender, fan: fan2, starter }) {
     const reasons = [];
     if (sender) reasons.push({ type: "sent", who: sender });
     const sameDirector2 = loved.find((x) => x.movie.director === movie.director && x.movie.id !== movie.id);
@@ -14270,7 +14424,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       const actor = (movie.cast || []).find((c) => loved.filter((x) => x.movie.id !== movie.id && (x.movie.cast || []).includes(c)).length >= 2);
       if (actor) reasons.push({ type: "actor", actor });
     }
-    if (fan) reasons.push({ type: "friend", who: fan.who, rating: fan.rating });
+    if (fan2) reasons.push({ type: "friend", who: fan2.who, rating: fan2.rating });
     if (!reasons.length) {
       let best = null;
       for (const x of loved) {
@@ -14682,7 +14836,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     });
     return takeRow("directors", "From directors you love", picks, used, per, min);
   }
-  function moreRows({ ranked, decades = [], fame: fame5 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
+  function moreRows({ ranked, decades = [], fame: fame6 = /* @__PURE__ */ new Map(), used = /* @__PURE__ */ new Set(), per = 14, min = 6 }) {
     const pool2 = ranked.slice(0, LOOK_AT);
     const free = (r) => !used.has(r.movie.id);
     const out = [];
@@ -14690,7 +14844,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       const row = takeRow(key, title, pool2.filter((r) => free(r) && test(r.movie)), used, per, min);
       if (row) out.push(row);
     };
-    add("gems", "Hidden gems for you", (m) => fame5.get(m.id) >= GEM_FROM && fame5.get(m.id) < GEM_TO);
+    add("gems", "Hidden gems for you", (m) => fame6.get(m.id) >= GEM_FROM && fame6.get(m.id) < GEM_TO);
     add("short", `Under ${SHORT_UNDER} minutes`, (m) => m.runtime > 0 && m.runtime < SHORT_UNDER);
     const decade = decades.find((d) => d.name !== "Unknown" && d.count >= 3 && d.score > 0);
     if (decade) add("decade", `Your best decade: the ${decade.name}`, (m) => decadeOf(m.year) === decade.name);
@@ -14713,7 +14867,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
   var isLong = (m) => m.runtime >= LONG_FROM_MIN;
   var isFresh = (m, thisYear = (/* @__PURE__ */ new Date()).getFullYear()) => m.year >= thisYear - 1;
   var LENGTH_EXTRAS = ["quick", "short", "long"];
-  var isGem = (m, fame5) => fame5?.get(m.id) >= GEM_FROM && fame5.get(m.id) < GEM_TO;
+  var isGem = (m, fame6) => fame6?.get(m.id) >= GEM_FROM && fame6.get(m.id) < GEM_TO;
   var lower = (s2) => String(s2 || "").toLowerCase();
   function hasPerson(movie, name) {
     const n2 = lower(name);
@@ -14722,7 +14876,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
   function activeCount(f) {
     return f.genres.length + f.people.length + f.decades.length + (f.status !== "all" ? 1 : 0) + (f.extras?.length || 0);
   }
-  function matches(movie, f, entries, fame5) {
+  function matches(movie, f, entries, fame6) {
     if (f.genres.length) {
       const has = (g) => movie.genres.includes(g);
       if (f.genreMode === "all" ? !f.genres.every(has) : !f.genres.some(has)) return false;
@@ -14733,7 +14887,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     if (f.extras?.includes("quick") && !isQuick(movie)) return false;
     if (f.extras?.includes("long") && !isLong(movie)) return false;
     if (f.extras?.includes("fresh") && !isFresh(movie)) return false;
-    if (f.extras?.includes("gems") && !isGem(movie, fame5)) return false;
+    if (f.extras?.includes("gems") && !isGem(movie, fame6)) return false;
     const s2 = entries?.[movie.id]?.s;
     if (f.status === "unseen" && s2 === "watched") return false;
     if (f.status === "want" && s2 !== "want") return false;
@@ -14759,10 +14913,10 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     if (q2.length < 3) return null;
     return people.find((p) => lower(p.name) === q2) || people.find((p) => lower(p.name).startsWith(q2)) || people.find((p) => lower(p.name).includes(q2)) || null;
   }
-  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame5 } = {}) {
+  function filterMovies(movies, { q: q2 = "", filters = EMPTY_FILTERS, sort = "newest", entries = {}, guessFor = () => null, fame: fame6 } = {}) {
     const text2 = q2.trim();
     let list2 = text2 ? searchMovies(movies, text2, 500) : movies.slice();
-    list2 = list2.filter((m) => matches(m, filters, entries, fame5));
+    list2 = list2.filter((m) => matches(m, filters, entries, fame6));
     if (text2 && sort === "relevance") return list2;
     const by = {
       newest: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title),
@@ -14801,7 +14955,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     }
     return null;
   }
-  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame5 } = {}, max = 3) {
+  function waysOut(movies, { q: q2 = "", filters, entries = {}, fame: fame6 } = {}, max = 3) {
     const f = filters;
     const tries = [
       ...f.genres.map((g) => ["genre", g, g, { ...f, genres: f.genres.filter((x) => x !== g) }]),
@@ -14816,7 +14970,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       kind,
       value,
       label,
-      n: base.filter((m) => matches(m, without, entries, fame5)).length
+      n: base.filter((m) => matches(m, without, entries, fame6)).length
     })).filter((w) => w.n > 0).sort((a, b) => b.n - a.n).slice(0, max);
   }
 
@@ -14862,10 +15016,10 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     ["social", "Friends and profile", "\u{1F91D}"]
   ];
   var defs = [];
-  function ladder(group, idBase, metric, unit, goals, describe2) {
+  function ladder(group2, idBase, metric, unit, goals, describe2) {
     goals.forEach(([goal, name], i) => {
       const tier = TIERS[Math.min(TIERS.length - 1, Math.round(i / Math.max(1, goals.length - 1) * (TIERS.length - 1)))];
-      defs.push({ id: `${idBase}-${goal}`, group, name, desc: describe2(goal), goal, metric, unit, tier });
+      defs.push({ id: `${idBase}-${goal}`, group: group2, name, desc: describe2(goal), goal, metric, unit, tier });
     });
   }
   var plural = (n2, one, many = `${one}s`) => `${n2.toLocaleString("en-US")} ${n2 === 1 ? one : many}`;
@@ -15397,7 +15551,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     }
     return best && { genre: best.genre, picks: best.picks };
   }
-  function pickRows({ ranked, taste, fame: fame5 = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), now = Date.now(), per = 14, min = 6 }) {
+  function pickRows({ ranked, taste, fame: fame6 = /* @__PURE__ */ new Map(), skip = [], used = /* @__PURE__ */ new Set(), now = Date.now(), per = 14, min = 6 }) {
     const out = [];
     const push = (row) => {
       if (row) out.push(row);
@@ -15409,7 +15563,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     push(take(
       "big",
       "The big ones you haven't seen",
-      ranked.filter((r) => !used.has(r.movie.id) && fame5.get(r.movie.id) < BIG_ONES),
+      ranked.filter((r) => !used.has(r.movie.id) && fame6.get(r.movie.id) < BIG_ONES),
       used,
       per,
       min
@@ -15468,6 +15622,1632 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     return out.sort((a, b) => b.lastAt - a.lastAt).slice(0, NOTES_ON_HOME);
   }
 
+  // src/data/franchises.js
+  var FRANCHISES = [
+    {
+      id: "marvel-cinematic-universe",
+      name: "Marvel Cinematic Universe",
+      movies: ["iron-man-2008", "the-incredible-hulk-2008", "iron-man-2-2010", "thor-2011", "captain-america-the-first-avenger-2011", "the-avengers-2012", "iron-man-3-2013", "thor-the-dark-world-2013", "captain-america-the-winter-soldier-2014", "guardians-of-the-galaxy-2014", "avengers-age-of-ultron-2015", "ant-man-2015", "captain-america-civil-war-2016", "doctor-strange-2016", "guardians-of-the-galaxy-vol-2-2017", "spider-man-homecoming-2017", "thor-ragnarok-2017", "black-panther-2018", "avengers-infinity-war-2018", "ant-man-and-the-wasp-2018", "captain-marvel-2019", "avengers-endgame-2019", "spider-man-far-from-home-2019", "black-widow-2021", "shang-chi-and-the-legend-of-the-ten-rings-2021", "eternals-2021", "spider-man-no-way-home-2021", "doctor-strange-in-the-multiverse-of-madness-2022", "thor-love-and-thunder-2022", "black-panther-wakanda-forever-2022", "ant-man-and-the-wasp-quantumania-2023", "guardians-of-the-galaxy-vol-3-2023", "the-marvels-2023", "deadpool-wolverine-2024", "captain-america-brave-new-world-2025", "thunderbolts-2025", "the-fantastic-4-first-steps-2025", "spider-man-brand-new-day-2026"],
+      story: ["captain-america-the-first-avenger-2011", "captain-marvel-2019", "iron-man-2008", "iron-man-2-2010", "the-incredible-hulk-2008", "thor-2011", "the-avengers-2012", "iron-man-3-2013", "thor-the-dark-world-2013", "captain-america-the-winter-soldier-2014", "guardians-of-the-galaxy-2014", "guardians-of-the-galaxy-vol-2-2017", "avengers-age-of-ultron-2015", "ant-man-2015", "captain-america-civil-war-2016", "black-widow-2021", "black-panther-2018", "spider-man-homecoming-2017", "doctor-strange-2016", "thor-ragnarok-2017", "ant-man-and-the-wasp-2018", "avengers-infinity-war-2018", "avengers-endgame-2019", "spider-man-far-from-home-2019", "shang-chi-and-the-legend-of-the-ten-rings-2021", "eternals-2021", "spider-man-no-way-home-2021", "doctor-strange-in-the-multiverse-of-madness-2022", "thor-love-and-thunder-2022", "black-panther-wakanda-forever-2022", "ant-man-and-the-wasp-quantumania-2023", "guardians-of-the-galaxy-vol-3-2023", "the-marvels-2023", "deadpool-wolverine-2024", "captain-america-brave-new-world-2025", "thunderbolts-2025", "the-fantastic-4-first-steps-2025", "spider-man-brand-new-day-2026"]
+    },
+    {
+      id: "star-wars",
+      name: "Star Wars",
+      movies: ["star-wars-1977", "the-empire-strikes-back-1980", "return-of-the-jedi-1983", "star-wars-episode-i-the-phantom-menace-1999", "star-wars-episode-ii-attack-of-the-clones-2002", "star-wars-episode-iii-revenge-of-the-sith-2005", "star-wars-the-clone-wars-2008", "star-wars-the-force-awakens-2015", "rogue-one-a-star-wars-story-2016", "star-wars-the-last-jedi-2017", "solo-a-star-wars-story-2018", "star-wars-the-rise-of-skywalker-2019", "the-mandalorian-and-grogu-2026"],
+      story: ["star-wars-episode-i-the-phantom-menace-1999", "star-wars-episode-ii-attack-of-the-clones-2002", "star-wars-the-clone-wars-2008", "star-wars-episode-iii-revenge-of-the-sith-2005", "solo-a-star-wars-story-2018", "rogue-one-a-star-wars-story-2016", "star-wars-1977", "the-empire-strikes-back-1980", "return-of-the-jedi-1983", "the-mandalorian-and-grogu-2026", "star-wars-the-force-awakens-2015", "star-wars-the-last-jedi-2017", "star-wars-the-rise-of-skywalker-2019"]
+    },
+    {
+      id: "wizarding-world",
+      name: "Wizarding World",
+      movies: ["harry-potter-and-the-sorcerer-s-stone-2001", "harry-potter-and-the-chamber-of-secrets-2002", "harry-potter-and-the-prisoner-of-azkaban-2004", "harry-potter-and-the-goblet-of-fire-2005", "harry-potter-and-the-order-of-the-phoenix-2007", "harry-potter-and-the-half-blood-prince-2009", "harry-potter-and-the-deathly-hallows-part-1-2010", "harry-potter-and-the-deathly-hallows-part-2-2011", "fantastic-beasts-and-where-to-find-them-2016", "fantastic-beasts-the-crimes-of-grindelwald-2018", "fantastic-beasts-the-secrets-of-dumbledore-2022"],
+      story: ["fantastic-beasts-and-where-to-find-them-2016", "fantastic-beasts-the-crimes-of-grindelwald-2018", "fantastic-beasts-the-secrets-of-dumbledore-2022", "harry-potter-and-the-sorcerer-s-stone-2001", "harry-potter-and-the-chamber-of-secrets-2002", "harry-potter-and-the-prisoner-of-azkaban-2004", "harry-potter-and-the-goblet-of-fire-2005", "harry-potter-and-the-order-of-the-phoenix-2007", "harry-potter-and-the-half-blood-prince-2009", "harry-potter-and-the-deathly-hallows-part-1-2010", "harry-potter-and-the-deathly-hallows-part-2-2011"]
+    },
+    {
+      id: "middle-earth",
+      name: "Middle-earth",
+      movies: ["the-lord-of-the-rings-the-fellowship-of-the-ring-2001", "the-lord-of-the-rings-the-two-towers-2002", "the-lord-of-the-rings-the-return-of-the-king-2003", "the-hobbit-an-unexpected-journey-2012", "the-hobbit-the-desolation-of-smaug-2013", "the-hobbit-the-battle-of-the-five-armies-2014", "the-lord-of-the-rings-the-war-of-the-rohirrim-2024"],
+      story: ["the-lord-of-the-rings-the-war-of-the-rohirrim-2024", "the-hobbit-an-unexpected-journey-2012", "the-hobbit-the-desolation-of-smaug-2013", "the-hobbit-the-battle-of-the-five-armies-2014", "the-lord-of-the-rings-the-fellowship-of-the-ring-2001", "the-lord-of-the-rings-the-two-towers-2002", "the-lord-of-the-rings-the-return-of-the-king-2003"]
+    },
+    {
+      id: "james-bond",
+      name: "James Bond",
+      movies: ["dr-no-1962", "from-russia-with-love-1963", "goldfinger-1964", "thunderball-1965", "you-only-live-twice-1967", "on-her-majesty-s-secret-service-1969", "diamonds-are-forever-1971", "live-and-let-die-1973", "the-man-with-the-golden-gun-1974", "the-spy-who-loved-me-1977", "moonraker-1979", "for-your-eyes-only-1981", "octopussy-1983", "a-view-to-a-kill-1985", "the-living-daylights-1987", "licence-to-kill-1989", "goldeneye-1995", "tomorrow-never-dies-1997", "the-world-is-not-enough-1999", "die-another-day-2002", "casino-royale-2006", "quantum-of-solace-2008", "skyfall-2012", "spectre-2015", "no-time-to-die-2021"]
+    },
+    {
+      id: "fast-and-furious",
+      name: "Fast & Furious",
+      movies: ["the-fast-and-the-furious-2001", "2-fast-2-furious-2003", "the-fast-and-the-furious-tokyo-drift-2006", "fast-furious-2009", "fast-five-2011", "fast-furious-6-2013", "furious-7-2015", "the-fate-of-the-furious-2017", "fast-furious-presents-hobbs-shaw-2019", "f9-2021", "fast-x-2023"],
+      story: ["the-fast-and-the-furious-2001", "2-fast-2-furious-2003", "fast-furious-2009", "fast-five-2011", "fast-furious-6-2013", "the-fast-and-the-furious-tokyo-drift-2006", "furious-7-2015", "the-fate-of-the-furious-2017", "fast-furious-presents-hobbs-shaw-2019", "f9-2021", "fast-x-2023"]
+    },
+    {
+      id: "mission-impossible",
+      name: "Mission: Impossible",
+      movies: ["mission-impossible-1996", "mission-impossible-ii-2000", "mission-impossible-iii-2006", "mission-impossible-ghost-protocol-2011", "mission-impossible-rogue-nation-2015", "mission-impossible-fallout-2018", "mission-impossible-dead-reckoning-part-one-2023", "mission-impossible-the-final-reckoning-2025"]
+    },
+    {
+      id: "jurassic-park",
+      name: "Jurassic Park",
+      movies: ["jurassic-park-1993", "the-lost-world-jurassic-park-1997", "jurassic-park-iii-2001", "jurassic-world-2015", "jurassic-world-fallen-kingdom-2018", "jurassic-world-dominion-2022", "jurassic-world-rebirth-2025"]
+    },
+    {
+      id: "indiana-jones",
+      name: "Indiana Jones",
+      movies: ["raiders-of-the-lost-ark-1981", "indiana-jones-and-the-temple-of-doom-1984", "indiana-jones-and-the-last-crusade-1989", "indiana-jones-and-the-kingdom-of-the-crystal-skull-2008", "indiana-jones-and-the-dial-of-destiny-2023"],
+      story: ["indiana-jones-and-the-temple-of-doom-1984", "raiders-of-the-lost-ark-1981", "indiana-jones-and-the-last-crusade-1989", "indiana-jones-and-the-kingdom-of-the-crystal-skull-2008", "indiana-jones-and-the-dial-of-destiny-2023"]
+    },
+    {
+      id: "toy-story",
+      name: "Toy Story",
+      movies: ["toy-story-1995", "toy-story-2-1999", "toy-story-3-2010", "toy-story-4-2019", "toy-story-5-2026"]
+    },
+    {
+      id: "cars",
+      name: "Cars",
+      movies: ["cars-2006", "cars-2-2011", "cars-3-2017"]
+    },
+    {
+      id: "the-incredibles",
+      name: "The Incredibles",
+      movies: ["the-incredibles-2004", "incredibles-2-2018"]
+    },
+    {
+      id: "finding-nemo",
+      name: "Finding Nemo",
+      movies: ["finding-nemo-2003", "finding-dory-2016"]
+    },
+    {
+      id: "monsters-inc",
+      name: "Monsters, Inc.",
+      movies: ["monsters-inc-2001", "monsters-university-2013"],
+      story: ["monsters-university-2013", "monsters-inc-2001"]
+    },
+    {
+      id: "inside-out",
+      name: "Inside Out",
+      movies: ["inside-out-2015", "inside-out-2-2024"]
+    },
+    {
+      id: "shrek",
+      name: "Shrek",
+      movies: ["shrek-2001", "shrek-2-2004", "shrek-the-third-2007", "shrek-forever-after-2010", "puss-in-boots-2011", "puss-in-boots-the-last-wish-2022"]
+    },
+    {
+      id: "despicable-me",
+      name: "Despicable Me",
+      movies: ["despicable-me-2010", "despicable-me-2-2013", "minions-2015", "despicable-me-3-2017", "minions-the-rise-of-gru-2022", "despicable-me-4-2024", "minions-monsters-2026"]
+    },
+    {
+      id: "how-to-train-your-dragon",
+      name: "How to Train Your Dragon",
+      movies: ["how-to-train-your-dragon-2010", "how-to-train-your-dragon-2-2014", "how-to-train-your-dragon-the-hidden-world-2019"]
+    },
+    {
+      id: "kung-fu-panda",
+      name: "Kung Fu Panda",
+      movies: ["kung-fu-panda-2008", "kung-fu-panda-2-2011", "kung-fu-panda-3-2016", "kung-fu-panda-4-2024"]
+    },
+    {
+      id: "ice-age",
+      name: "Ice Age",
+      movies: ["ice-age-2002", "ice-age-the-meltdown-2006", "ice-age-dawn-of-the-dinosaurs-2009", "ice-age-continental-drift-2012", "ice-age-collision-course-2016"]
+    },
+    {
+      id: "madagascar",
+      name: "Madagascar",
+      movies: ["madagascar-2005", "madagascar-escape-2-africa-2008", "madagascar-3-europe-s-most-wanted-2012", "penguins-of-madagascar-2014"]
+    },
+    {
+      id: "frozen",
+      name: "Frozen",
+      movies: ["frozen-2013", "frozen-ii-2019"]
+    },
+    {
+      id: "hotel-transylvania",
+      name: "Hotel Transylvania",
+      movies: ["hotel-transylvania-2012", "hotel-transylvania-2-2015", "hotel-transylvania-3-summer-vacation-2018", "hotel-transylvania-transformania-2022"]
+    },
+    {
+      id: "the-lego-movie",
+      name: "The LEGO Movie",
+      movies: ["the-lego-movie-2014", "the-lego-batman-movie-2017", "the-lego-ninjago-movie-2017", "the-lego-movie-2-the-second-part-2019"]
+    },
+    {
+      id: "spider-verse",
+      name: "Spider-Verse",
+      movies: ["spider-man-into-the-spider-verse-2018", "spider-man-across-the-spider-verse-2023"]
+    },
+    {
+      id: "sing",
+      name: "Sing",
+      movies: ["sing-2016", "sing-2-2021"]
+    },
+    {
+      id: "trolls",
+      name: "Trolls",
+      movies: ["trolls-2016", "trolls-world-tour-2020", "trolls-band-together-2023"]
+    },
+    {
+      id: "paddington",
+      name: "Paddington",
+      movies: ["paddington-2014", "paddington-2-2017", "paddington-in-peru-2024"]
+    },
+    {
+      id: "moana",
+      name: "Moana",
+      movies: ["moana-2016", "moana-2-2024"]
+    },
+    {
+      id: "wreck-it-ralph",
+      name: "Wreck-It Ralph",
+      movies: ["wreck-it-ralph-2012", "ralph-breaks-the-internet-2018"]
+    },
+    {
+      id: "zootopia",
+      name: "Zootopia",
+      movies: ["zootopia-2016", "zootopia-2-2025"]
+    },
+    {
+      id: "the-matrix",
+      name: "The Matrix",
+      movies: ["the-matrix-1999", "the-matrix-reloaded-2003", "the-matrix-revolutions-2003", "the-matrix-resurrections-2021"]
+    },
+    {
+      id: "terminator",
+      name: "Terminator",
+      movies: ["the-terminator-1984", "terminator-2-judgment-day-1991", "terminator-3-rise-of-the-machines-2003", "terminator-salvation-2009", "terminator-genisys-2015", "terminator-dark-fate-2019"]
+    },
+    {
+      id: "alien",
+      name: "Alien",
+      movies: ["alien-1979", "aliens-1986", "alien3-1992", "alien-resurrection-1997", "prometheus-2012", "alien-covenant-2017", "alien-romulus-2024"],
+      story: ["prometheus-2012", "alien-covenant-2017", "alien-1979", "alien-romulus-2024", "aliens-1986", "alien3-1992", "alien-resurrection-1997"]
+    },
+    {
+      id: "predator",
+      name: "Predator",
+      movies: ["predator-1987", "predator-2-1990", "predators-2010", "the-predator-2018", "prey-2022", "predator-killer-of-killers-2025", "predator-badlands-2025"],
+      story: ["prey-2022", "predator-killer-of-killers-2025", "predator-1987", "predator-2-1990", "predators-2010", "the-predator-2018", "predator-badlands-2025"]
+    },
+    {
+      id: "back-to-the-future",
+      name: "Back to the Future",
+      movies: ["back-to-the-future-1985", "back-to-the-future-part-ii-1989", "back-to-the-future-part-iii-1990"]
+    },
+    {
+      id: "the-godfather",
+      name: "The Godfather",
+      movies: ["the-godfather-1972", "the-godfather-part-ii-1974", "the-godfather-part-iii-1990"]
+    },
+    {
+      id: "rocky",
+      name: "Rocky and Creed",
+      movies: ["rocky-1976", "rocky-ii-1979", "rocky-iii-1982", "rocky-iv-1985", "rocky-v-1990", "rocky-balboa-2006", "creed-2015", "creed-ii-2018", "creed-iii-2023"]
+    },
+    {
+      id: "rambo",
+      name: "Rambo",
+      movies: ["first-blood-1982", "rambo-first-blood-part-ii-1985", "rambo-iii-1988", "rambo-2008", "rambo-last-blood-2019"]
+    },
+    {
+      id: "die-hard",
+      name: "Die Hard",
+      movies: ["die-hard-1988", "die-hard-2-1990", "die-hard-with-a-vengeance-1995", "live-free-or-die-hard-2007", "a-good-day-to-die-hard-2013"]
+    },
+    {
+      id: "lethal-weapon",
+      name: "Lethal Weapon",
+      movies: ["lethal-weapon-1987", "lethal-weapon-2-1989", "lethal-weapon-3-1992", "lethal-weapon-4-1998"]
+    },
+    {
+      id: "mad-max",
+      name: "Mad Max",
+      movies: ["mad-max-1979", "mad-max-2-1981", "mad-max-beyond-thunderdome-1985", "mad-max-fury-road-2015", "furiosa-a-mad-max-saga-2024"],
+      story: ["mad-max-1979", "mad-max-2-1981", "mad-max-beyond-thunderdome-1985", "furiosa-a-mad-max-saga-2024", "mad-max-fury-road-2015"]
+    },
+    {
+      id: "planet-of-the-apes-original",
+      name: "Planet of the Apes: the originals",
+      movies: ["planet-of-the-apes-1968", "beneath-the-planet-of-the-apes-1970", "escape-from-the-planet-of-the-apes-1971", "conquest-of-the-planet-of-the-apes-1972", "battle-for-the-planet-of-the-apes-1973"]
+    },
+    {
+      id: "planet-of-the-apes",
+      name: "Planet of the Apes",
+      movies: ["rise-of-the-planet-of-the-apes-2011", "dawn-of-the-planet-of-the-apes-2014", "war-for-the-planet-of-the-apes-2017", "kingdom-of-the-planet-of-the-apes-2024"]
+    },
+    {
+      id: "bourne",
+      name: "Jason Bourne",
+      movies: ["the-bourne-identity-2002", "the-bourne-supremacy-2004", "the-bourne-ultimatum-2007", "the-bourne-legacy-2012", "jason-bourne-2016"]
+    },
+    {
+      id: "john-wick",
+      name: "John Wick",
+      movies: ["john-wick-2014", "john-wick-chapter-2-2017", "john-wick-chapter-3-parabellum-2019", "john-wick-chapter-4-2023", "ballerina-2025"],
+      story: ["john-wick-2014", "john-wick-chapter-2-2017", "john-wick-chapter-3-parabellum-2019", "ballerina-2025", "john-wick-chapter-4-2023"]
+    },
+    {
+      id: "the-hunger-games",
+      name: "The Hunger Games",
+      movies: ["the-hunger-games-2012", "the-hunger-games-catching-fire-2013", "the-hunger-games-mockingjay-part-1-2014", "the-hunger-games-mockingjay-part-2-2015", "the-hunger-games-the-ballad-of-songbirds-snakes-2023", "the-hunger-games-sunrise-on-the-reaping-2026"],
+      story: ["the-hunger-games-the-ballad-of-songbirds-snakes-2023", "the-hunger-games-sunrise-on-the-reaping-2026", "the-hunger-games-2012", "the-hunger-games-catching-fire-2013", "the-hunger-games-mockingjay-part-1-2014", "the-hunger-games-mockingjay-part-2-2015"]
+    },
+    {
+      id: "twilight",
+      name: "Twilight",
+      movies: ["twilight-2008", "the-twilight-saga-new-moon-2009", "the-twilight-saga-eclipse-2010", "the-twilight-saga-breaking-dawn-part-1-2011", "the-twilight-saga-breaking-dawn-part-2-2012"]
+    },
+    {
+      id: "the-maze-runner",
+      name: "The Maze Runner",
+      movies: ["the-maze-runner-2014", "maze-runner-the-scorch-trials-2015", "maze-runner-the-death-cure-2018"]
+    },
+    {
+      id: "divergent",
+      name: "Divergent",
+      movies: ["divergent-2014", "insurgent-2015", "allegiant-2016"]
+    },
+    {
+      id: "pirates-of-the-caribbean",
+      name: "Pirates of the Caribbean",
+      movies: ["pirates-of-the-caribbean-the-curse-of-the-black-pearl-2003", "pirates-of-the-caribbean-dead-man-s-chest-2006", "pirates-of-the-caribbean-at-world-s-end-2007", "pirates-of-the-caribbean-on-stranger-tides-2011", "pirates-of-the-caribbean-dead-men-tell-no-tales-2017"]
+    },
+    {
+      id: "transformers",
+      name: "Transformers",
+      movies: ["transformers-2007", "transformers-revenge-of-the-fallen-2009", "transformers-dark-of-the-moon-2011", "transformers-age-of-extinction-2014", "transformers-the-last-knight-2017", "bumblebee-2018", "transformers-rise-of-the-beasts-2023"],
+      story: ["bumblebee-2018", "transformers-rise-of-the-beasts-2023", "transformers-2007", "transformers-revenge-of-the-fallen-2009", "transformers-dark-of-the-moon-2011", "transformers-age-of-extinction-2014", "transformers-the-last-knight-2017"]
+    },
+    {
+      id: "x-men",
+      name: "X-Men",
+      movies: ["x-men-2000", "x2-2003", "x-men-the-last-stand-2006", "x-men-origins-wolverine-2009", "x-men-first-class-2011", "the-wolverine-2013", "x-men-days-of-future-past-2014", "deadpool-2016", "x-men-apocalypse-2016", "logan-2017", "deadpool-2-2018", "dark-phoenix-2019", "the-new-mutants-2020"],
+      story: ["x-men-first-class-2011", "x-men-days-of-future-past-2014", "x-men-origins-wolverine-2009", "x-men-apocalypse-2016", "dark-phoenix-2019", "x-men-2000", "x2-2003", "x-men-the-last-stand-2006", "the-wolverine-2013", "deadpool-2016", "deadpool-2-2018", "the-new-mutants-2020", "logan-2017"]
+    },
+    {
+      id: "dc-extended-universe",
+      name: "DC Extended Universe",
+      movies: ["man-of-steel-2013", "batman-v-superman-dawn-of-justice-2016", "suicide-squad-2016", "wonder-woman-2017", "justice-league-2017", "aquaman-2018", "shazam-2019", "birds-of-prey-and-the-fantabulous-emancipation-of-one-harley-quinn-2020", "wonder-woman-1984-2020", "the-suicide-squad-2021", "black-adam-2022", "shazam-fury-of-the-gods-2023", "the-flash-2023", "blue-beetle-2023", "aquaman-and-the-lost-kingdom-2023"]
+    },
+    {
+      id: "the-dark-knight",
+      name: "The Dark Knight trilogy",
+      movies: ["batman-begins-2005", "the-dark-knight-2008", "the-dark-knight-rises-2012"]
+    },
+    {
+      id: "batman-1989",
+      name: "Batman (1989 to 1997)",
+      movies: ["batman-1989", "batman-returns-1992", "batman-forever-1995", "batman-robin-1997"]
+    },
+    {
+      id: "superman",
+      name: "Superman (1978 to 2006)",
+      movies: ["superman-1978", "superman-ii-1980", "superman-iii-1983", "superman-iv-the-quest-for-peace-1987", "superman-returns-2006"]
+    },
+    {
+      id: "spider-man-raimi",
+      name: "Spider-Man (2002 to 2007)",
+      movies: ["spider-man-2002", "spider-man-2-2004", "spider-man-3-2007"]
+    },
+    {
+      id: "the-amazing-spider-man",
+      name: "The Amazing Spider-Man",
+      movies: ["the-amazing-spider-man-2012", "the-amazing-spider-man-2-2014"]
+    },
+    {
+      id: "venom",
+      name: "Venom",
+      movies: ["venom-2018", "venom-let-there-be-carnage-2021", "venom-the-last-dance-2024"]
+    },
+    {
+      id: "star-trek",
+      name: "Star Trek",
+      movies: ["star-trek-the-motion-picture-1979", "star-trek-ii-the-wrath-of-khan-1982", "star-trek-iii-the-search-for-spock-1984", "star-trek-iv-the-voyage-home-1986", "star-trek-v-the-final-frontier-1989", "star-trek-vi-the-undiscovered-country-1991", "star-trek-generations-1994", "star-trek-first-contact-1996", "star-trek-insurrection-1998", "star-trek-nemesis-2002", "star-trek-2009", "star-trek-into-darkness-2013", "star-trek-beyond-2016"]
+    },
+    {
+      id: "monsterverse",
+      name: "MonsterVerse",
+      movies: ["godzilla-2014", "kong-skull-island-2017", "godzilla-king-of-the-monsters-2019", "godzilla-vs-kong-2021", "godzilla-x-kong-the-new-empire-2024"]
+    },
+    {
+      id: "the-conjuring",
+      name: "The Conjuring Universe",
+      movies: ["the-conjuring-2013", "annabelle-2014", "the-conjuring-2-2016", "annabelle-creation-2017", "the-nun-2018", "the-curse-of-la-llorona-2019", "annabelle-comes-home-2019", "the-conjuring-the-devil-made-me-do-it-2021", "the-nun-ii-2023", "the-conjuring-last-rites-2025"],
+      story: ["the-nun-2018", "annabelle-creation-2017", "the-nun-ii-2023", "annabelle-2014", "the-conjuring-2013", "annabelle-comes-home-2019", "the-curse-of-la-llorona-2019", "the-conjuring-2-2016", "the-conjuring-the-devil-made-me-do-it-2021", "the-conjuring-last-rites-2025"]
+    },
+    {
+      id: "insidious",
+      name: "Insidious",
+      movies: ["insidious-2010", "insidious-chapter-2-2013", "insidious-chapter-3-2015", "insidious-the-last-key-2018", "insidious-the-red-door-2023"]
+    },
+    {
+      id: "saw",
+      name: "Saw",
+      movies: ["saw-2004", "saw-ii-2005", "saw-iii-2006", "saw-iv-2007", "saw-v-2008", "saw-vi-2009", "saw-3d-2010", "jigsaw-2017", "spiral-from-the-book-of-saw-2021", "saw-x-2023"]
+    },
+    {
+      id: "scream",
+      name: "Scream",
+      movies: ["scream-1996", "scream-2-1997", "scream-3-2000", "scream-4-2011", "scream-2022", "scream-vi-2023", "scream-7-2026"]
+    },
+    {
+      id: "halloween",
+      name: "Halloween",
+      movies: ["halloween-1978", "halloween-ii-1981", "halloween-iii-season-of-the-witch-1982", "halloween-4-the-return-of-michael-myers-1988", "halloween-5-the-revenge-of-michael-myers-1989", "halloween-the-curse-of-michael-myers-1995", "halloween-h20-20-years-later-1998", "halloween-resurrection-2002", "halloween-2018", "halloween-kills-2021", "halloween-ends-2022"]
+    },
+    {
+      id: "friday-the-13th",
+      name: "Friday the 13th",
+      movies: ["friday-the-13th-1980", "friday-the-13th-part-2-1981", "friday-the-13th-part-iii-1982", "friday-the-13th-the-final-chapter-1984", "friday-the-13th-a-new-beginning-1985", "jason-lives-friday-the-13th-part-vi-1986", "friday-the-13th-part-vii-the-new-blood-1988", "friday-the-13th-part-viii-jason-takes-manhattan-1989", "jason-goes-to-hell-the-final-friday-1993", "jason-x-2001"]
+    },
+    {
+      id: "a-nightmare-on-elm-street",
+      name: "A Nightmare on Elm Street",
+      movies: ["a-nightmare-on-elm-street-1984", "a-nightmare-on-elm-street-part-2-freddy-s-revenge-1985", "a-nightmare-on-elm-street-3-dream-warriors-1987", "a-nightmare-on-elm-street-4-the-dream-master-1988", "a-nightmare-on-elm-street-the-dream-child-1989", "freddy-s-dead-the-final-nightmare-1991", "wes-craven-s-new-nightmare-1994", "freddy-vs-jason-2003"]
+    },
+    {
+      id: "childs-play",
+      name: "Child's Play",
+      movies: ["child-s-play-1988", "child-s-play-2-1990", "child-s-play-3-1991", "bride-of-chucky-1998", "seed-of-chucky-2004", "curse-of-chucky-2013", "cult-of-chucky-2017"]
+    },
+    {
+      id: "final-destination",
+      name: "Final Destination",
+      movies: ["final-destination-2000", "final-destination-2-2003", "final-destination-3-2006", "the-final-destination-2009", "final-destination-5-2011", "final-destination-bloodlines-2025"]
+    },
+    {
+      id: "paranormal-activity",
+      name: "Paranormal Activity",
+      movies: ["paranormal-activity-2009", "paranormal-activity-2-2010", "paranormal-activity-3-2011", "paranormal-activity-4-2012", "paranormal-activity-the-marked-ones-2014", "paranormal-activity-the-ghost-dimension-2015", "paranormal-activity-next-of-kin-2021"]
+    },
+    {
+      id: "the-purge",
+      name: "The Purge",
+      movies: ["the-purge-2013", "the-purge-anarchy-2014", "the-purge-election-year-2016", "the-first-purge-2018", "the-forever-purge-2021"],
+      story: ["the-first-purge-2018", "the-purge-2013", "the-purge-anarchy-2014", "the-purge-election-year-2016", "the-forever-purge-2021"]
+    },
+    {
+      id: "a-quiet-place",
+      name: "A Quiet Place",
+      movies: ["a-quiet-place-2018", "a-quiet-place-part-ii-2021", "a-quiet-place-day-one-2024"],
+      story: ["a-quiet-place-day-one-2024", "a-quiet-place-2018", "a-quiet-place-part-ii-2021"]
+    },
+    {
+      id: "evil-dead",
+      name: "Evil Dead",
+      movies: ["the-evil-dead-1983", "evil-dead-ii-1987", "army-of-darkness-1992", "evil-dead-2013", "evil-dead-rise-2023", "evil-dead-burn-2026"]
+    },
+    {
+      id: "it",
+      name: "It",
+      movies: ["it-2017", "it-chapter-two-2019"]
+    },
+    {
+      id: "resident-evil",
+      name: "Resident Evil",
+      movies: ["resident-evil-2002", "resident-evil-apocalypse-2004", "resident-evil-extinction-2007", "resident-evil-afterlife-2010", "resident-evil-retribution-2012", "resident-evil-the-final-chapter-2016"]
+    },
+    {
+      id: "underworld",
+      name: "Underworld",
+      movies: ["underworld-2003", "underworld-evolution-2006", "underworld-rise-of-the-lycans-2009", "underworld-awakening-2012", "underworld-blood-wars-2016"],
+      story: ["underworld-rise-of-the-lycans-2009", "underworld-2003", "underworld-evolution-2006", "underworld-awakening-2012", "underworld-blood-wars-2016"]
+    },
+    {
+      id: "28-days-later",
+      name: "28 Days Later",
+      movies: ["28-days-later-2002", "28-weeks-later-2007", "28-years-later-2025", "28-years-later-the-bone-temple-2026"]
+    },
+    {
+      id: "jaws",
+      name: "Jaws",
+      movies: ["jaws-1975", "jaws-2-1978", "jaws-3-d-1983", "jaws-the-revenge-1987"]
+    },
+    {
+      id: "hannibal-lecter",
+      name: "Hannibal Lecter",
+      movies: ["the-silence-of-the-lambs-1991", "hannibal-2001", "red-dragon-2002", "hannibal-rising-2007"],
+      story: ["hannibal-rising-2007", "red-dragon-2002", "the-silence-of-the-lambs-1991", "hannibal-2001"]
+    },
+    {
+      id: "oceans",
+      name: "Ocean's",
+      movies: ["ocean-s-eleven-2001", "ocean-s-twelve-2004", "ocean-s-thirteen-2007", "ocean-s-eight-2018"]
+    },
+    {
+      id: "the-hangover",
+      name: "The Hangover",
+      movies: ["the-hangover-2009", "the-hangover-part-ii-2011", "the-hangover-part-iii-2013"]
+    },
+    {
+      id: "austin-powers",
+      name: "Austin Powers",
+      movies: ["austin-powers-international-man-of-mystery-1997", "austin-powers-the-spy-who-shagged-me-1999", "austin-powers-in-goldmember-2002"]
+    },
+    {
+      id: "men-in-black",
+      name: "Men in Black",
+      movies: ["men-in-black-1997", "men-in-black-ii-2002", "men-in-black-3-2012", "men-in-black-international-2019"]
+    },
+    {
+      id: "ghostbusters",
+      name: "Ghostbusters",
+      movies: ["ghostbusters-1984", "ghostbusters-ii-1989", "ghostbusters-afterlife-2021", "ghostbusters-frozen-empire-2024"]
+    },
+    {
+      id: "home-alone",
+      name: "Home Alone",
+      movies: ["home-alone-1990", "home-alone-2-lost-in-new-york-1992"]
+    },
+    {
+      id: "night-at-the-museum",
+      name: "Night at the Museum",
+      movies: ["night-at-the-museum-2006", "night-at-the-museum-battle-of-the-smithsonian-2009", "night-at-the-museum-secret-of-the-tomb-2014"]
+    },
+    {
+      id: "national-treasure",
+      name: "National Treasure",
+      movies: ["national-treasure-2004", "national-treasure-book-of-secrets-2007"]
+    },
+    {
+      id: "bill-and-ted",
+      name: "Bill & Ted",
+      movies: ["bill-ted-s-excellent-adventure-1989", "bill-ted-s-bogus-journey-1991", "bill-ted-face-the-music-2020"]
+    },
+    {
+      id: "jumanji",
+      name: "Jumanji",
+      movies: ["jumanji-1995", "jumanji-welcome-to-the-jungle-2017", "jumanji-the-next-level-2019"]
+    },
+    {
+      id: "the-karate-kid",
+      name: "The Karate Kid",
+      movies: ["the-karate-kid-1984", "the-karate-kid-part-ii-1986", "the-karate-kid-part-iii-1989", "the-next-karate-kid-1994", "karate-kid-legends-2025"]
+    },
+    {
+      id: "the-mummy",
+      name: "The Mummy",
+      movies: ["the-mummy-1999", "the-mummy-returns-2001", "the-mummy-tomb-of-the-dragon-emperor-2008"]
+    },
+    {
+      id: "bad-boys",
+      name: "Bad Boys",
+      movies: ["bad-boys-1995", "bad-boys-ii-2003", "bad-boys-for-life-2020", "bad-boys-ride-or-die-2024"]
+    },
+    {
+      id: "beverly-hills-cop",
+      name: "Beverly Hills Cop",
+      movies: ["beverly-hills-cop-1984", "beverly-hills-cop-ii-1987", "beverly-hills-cop-iii-1994", "beverly-hills-cop-axel-f-2024"]
+    },
+    {
+      id: "kingsman",
+      name: "Kingsman",
+      movies: ["kingsman-the-secret-service-2014", "kingsman-the-golden-circle-2017", "the-king-s-man-2021"],
+      story: ["the-king-s-man-2021", "kingsman-the-secret-service-2014", "kingsman-the-golden-circle-2017"]
+    },
+    {
+      id: "sherlock-holmes",
+      name: "Sherlock Holmes",
+      movies: ["sherlock-holmes-2009", "sherlock-holmes-a-game-of-shadows-2011"]
+    },
+    {
+      id: "now-you-see-me",
+      name: "Now You See Me",
+      movies: ["now-you-see-me-2013", "now-you-see-me-2-2016", "now-you-see-me-now-you-don-t-2025"]
+    },
+    {
+      id: "knives-out",
+      name: "Knives Out",
+      movies: ["knives-out-2019", "glass-onion-a-knives-out-mystery-2022", "wake-up-dead-man-a-knives-out-mystery-2025"]
+    },
+    {
+      id: "dune",
+      name: "Dune",
+      movies: ["dune-2021", "dune-part-two-2024"]
+    },
+    {
+      id: "avatar",
+      name: "Avatar",
+      movies: ["avatar-2009", "avatar-the-way-of-water-2022", "avatar-fire-and-ash-2025"]
+    },
+    {
+      id: "blade-runner",
+      name: "Blade Runner",
+      movies: ["blade-runner-1982", "blade-runner-2049-2017"]
+    },
+    {
+      id: "tron",
+      name: "Tron",
+      movies: ["tron-1982", "tron-legacy-2010", "tron-ares-2025"]
+    },
+    {
+      id: "top-gun",
+      name: "Top Gun",
+      movies: ["top-gun-1986", "top-gun-maverick-2022"]
+    },
+    {
+      id: "kill-bill",
+      name: "Kill Bill",
+      movies: ["kill-bill-vol-1-2003", "kill-bill-vol-2-2004"]
+    },
+    {
+      id: "before-trilogy",
+      name: "The Before trilogy",
+      movies: ["before-sunrise-1995", "before-sunset-2004", "before-midnight-2013"]
+    },
+    {
+      id: "three-colours",
+      name: "Three Colours",
+      movies: ["three-colors-blue-1993", "three-colors-white-1994", "three-colors-red-1994"]
+    },
+    {
+      id: "dollars-trilogy",
+      name: "The Dollars trilogy",
+      movies: ["a-fistful-of-dollars-1964", "for-a-few-dollars-more-1965", "the-good-the-bad-and-the-ugly-1966"]
+    },
+    {
+      id: "cornetto-trilogy",
+      name: "The Cornetto trilogy",
+      movies: ["shaun-of-the-dead-2004", "hot-fuzz-2007", "the-world-s-end-2013"]
+    },
+    {
+      id: "vengeance-trilogy",
+      name: "The Vengeance trilogy",
+      movies: ["sympathy-for-mr-vengeance-2002", "oldboy-2003", "lady-vengeance-2005"]
+    },
+    {
+      id: "the-raid",
+      name: "The Raid",
+      movies: ["the-raid-2011", "the-raid-2-2014"]
+    },
+    {
+      id: "ip-man",
+      name: "Ip Man",
+      movies: ["ip-man-2008", "ip-man-2-2010", "ip-man-3-2015", "ip-man-4-the-finale-2019"]
+    },
+    {
+      id: "narnia",
+      name: "The Chronicles of Narnia",
+      movies: ["the-chronicles-of-narnia-the-lion-the-witch-and-the-wardrobe-2005", "the-chronicles-of-narnia-prince-caspian-2008", "the-chronicles-of-narnia-the-voyage-of-the-dawn-treader-2010"]
+    },
+    {
+      id: "percy-jackson",
+      name: "Percy Jackson",
+      movies: ["percy-jackson-the-olympians-the-lightning-thief-2010", "percy-jackson-sea-of-monsters-2013"]
+    },
+    {
+      id: "bridget-jones",
+      name: "Bridget Jones",
+      movies: ["bridget-jones-s-diary-2001", "bridget-jones-the-edge-of-reason-2004", "bridget-jones-s-baby-2016", "bridget-jones-mad-about-the-boy-2025"]
+    },
+    {
+      id: "pitch-perfect",
+      name: "Pitch Perfect",
+      movies: ["pitch-perfect-2012", "pitch-perfect-2-2015", "pitch-perfect-3-2017"]
+    },
+    {
+      id: "high-school-musical",
+      name: "High School Musical",
+      movies: ["high-school-musical-2006", "high-school-musical-2-2007", "high-school-musical-3-senior-year-2008"]
+    },
+    {
+      id: "magic-mike",
+      name: "Magic Mike",
+      movies: ["magic-mike-2012", "magic-mike-xxl-2015", "magic-mike-s-last-dance-2023"]
+    },
+    {
+      id: "the-expendables",
+      name: "The Expendables",
+      movies: ["the-expendables-2010", "the-expendables-2-2012", "the-expendables-3-2014", "expend4bles-2023"]
+    },
+    {
+      id: "taken",
+      name: "Taken",
+      movies: ["taken-2008", "taken-2-2012", "taken-3-2014"]
+    },
+    {
+      id: "the-equalizer",
+      name: "The Equalizer",
+      movies: ["the-equalizer-2014", "the-equalizer-2-2018", "the-equalizer-3-2023"]
+    },
+    {
+      id: "jack-reacher",
+      name: "Jack Reacher",
+      movies: ["jack-reacher-2012", "jack-reacher-never-go-back-2016"]
+    },
+    {
+      id: "sicario",
+      name: "Sicario",
+      movies: ["sicario-2015", "sicario-day-of-the-soldado-2018"]
+    },
+    {
+      id: "kick-ass",
+      name: "Kick-Ass",
+      movies: ["kick-ass-2010", "kick-ass-2-2013"]
+    },
+    {
+      id: "hellboy",
+      name: "Hellboy (2004 and 2008)",
+      movies: ["hellboy-2004", "hellboy-ii-the-golden-army-2008"]
+    },
+    {
+      id: "blade",
+      name: "Blade",
+      movies: ["blade-1998", "blade-ii-2002", "blade-trinity-2004"]
+    },
+    {
+      id: "robocop",
+      name: "RoboCop",
+      movies: ["robocop-1987", "robocop-2-1990", "robocop-3-1993"]
+    },
+    {
+      id: "the-naked-gun",
+      name: "The Naked Gun",
+      movies: ["the-naked-gun-from-the-files-of-police-squad-1988", "the-naked-gun-21-2-the-smell-of-fear-1991", "naked-gun-331-3-the-final-insult-1994", "the-naked-gun-2025"]
+    },
+    {
+      id: "american-pie",
+      name: "American Pie",
+      movies: ["american-pie-1999", "american-pie-2-2001", "american-wedding-2003", "american-reunion-2012"]
+    },
+    {
+      id: "scary-movie",
+      name: "Scary Movie",
+      movies: ["scary-movie-2000", "scary-movie-2-2001", "scary-movie-3-2003", "scary-movie-4-2006", "scary-movie-5-2013", "scary-movie-2026"]
+    },
+    {
+      id: "meet-the-parents",
+      name: "Meet the Parents",
+      movies: ["meet-the-parents-2000", "meet-the-fockers-2004", "little-fockers-2010"]
+    },
+    {
+      id: "zombieland",
+      name: "Zombieland",
+      movies: ["zombieland-2009", "zombieland-double-tap-2019"]
+    },
+    {
+      id: "jump-street",
+      name: "21 Jump Street",
+      movies: ["21-jump-street-2012", "22-jump-street-2014"]
+    },
+    {
+      id: "ted",
+      name: "Ted",
+      movies: ["ted-2012", "ted-2-2015"]
+    },
+    {
+      id: "anchorman",
+      name: "Anchorman",
+      movies: ["anchorman-the-legend-of-ron-burgundy-2004", "anchorman-2-the-legend-continues-2013"]
+    },
+    {
+      id: "sonic",
+      name: "Sonic the Hedgehog",
+      movies: ["sonic-the-hedgehog-2020", "sonic-the-hedgehog-2-2022", "sonic-the-hedgehog-3-2024"]
+    },
+    {
+      id: "mamma-mia",
+      name: "Mamma Mia!",
+      movies: ["mamma-mia-2008", "mamma-mia-here-we-go-again-2018"]
+    },
+    {
+      id: "unbreakable",
+      name: "The Unbreakable trilogy",
+      movies: ["unbreakable-2000", "split-2016", "glass-2019"]
+    },
+    {
+      id: "cloverfield",
+      name: "Cloverfield",
+      movies: ["cloverfield-2008", "10-cloverfield-lane-2016", "the-cloverfield-paradox-2018"]
+    },
+    {
+      id: "fifty-shades",
+      name: "Fifty Shades",
+      movies: ["fifty-shades-of-grey-2015", "fifty-shades-darker-2017", "fifty-shades-freed-2018"]
+    },
+    {
+      id: "to-all-the-boys",
+      name: "To All the Boys",
+      movies: ["to-all-the-boys-i-ve-loved-before-2018", "to-all-the-boys-p-s-i-still-love-you-2020", "to-all-the-boys-always-and-forever-2021"]
+    },
+    {
+      id: "spy-kids",
+      name: "Spy Kids",
+      movies: ["spy-kids-2001", "spy-kids-2-the-island-of-lost-dreams-2002", "spy-kids-3-d-game-over-2003", "spy-kids-all-the-time-in-the-world-2011"]
+    },
+    {
+      id: "the-santa-clause",
+      name: "The Santa Clause",
+      movies: ["the-santa-clause-1994", "the-santa-clause-2-2002", "the-santa-clause-3-the-escape-clause-2006"]
+    },
+    {
+      id: "the-mighty-ducks",
+      name: "The Mighty Ducks",
+      movies: ["the-mighty-ducks-1992", "d2-the-mighty-ducks-1994", "d3-the-mighty-ducks-1996"]
+    },
+    {
+      id: "dirty-harry",
+      name: "Dirty Harry",
+      movies: ["dirty-harry-1971", "magnum-force-1973", "the-enforcer-1976", "sudden-impact-1983", "the-dead-pool-1988"]
+    },
+    {
+      id: "evangelion-rebuild",
+      name: "Rebuild of Evangelion",
+      movies: ["evangelion-1-0-you-are-not-alone-2007", "evangelion-2-0-you-can-not-advance-2009", "evangelion-3-0-you-can-not-redo-2012", "evangelion-3-0-1-0-thrice-upon-a-time-2021"]
+    },
+    {
+      id: "trainspotting",
+      name: "Trainspotting",
+      movies: ["trainspotting-1996", "t2-trainspotting-2017"]
+    },
+    {
+      id: "zorro",
+      name: "Zorro",
+      movies: ["the-mask-of-zorro-1998", "the-legend-of-zorro-2005"]
+    },
+    {
+      id: "infernal-affairs",
+      name: "Infernal Affairs",
+      movies: ["infernal-affairs-2002", "infernal-affairs-ii-2003", "infernal-affairs-iii-2003"]
+    },
+    {
+      id: "zoolander",
+      name: "Zoolander",
+      movies: ["zoolander-2001", "zoolander-2-2016"]
+    },
+    {
+      id: "dumb-and-dumber",
+      name: "Dumb and Dumber",
+      movies: ["dumb-and-dumber-1994", "dumb-and-dumber-to-2014"]
+    },
+    {
+      id: "horrible-bosses",
+      name: "Horrible Bosses",
+      movies: ["horrible-bosses-2011", "horrible-bosses-2-2014"]
+    },
+    {
+      id: "neighbors",
+      name: "Neighbors",
+      movies: ["neighbors-2014", "neighbors-2-sorority-rising-2016"]
+    },
+    {
+      id: "hot-shots",
+      name: "Hot Shots!",
+      movies: ["hot-shots-1991", "hot-shots-part-deux-1993"]
+    },
+    {
+      id: "airplane",
+      name: "Airplane!",
+      movies: ["airplane-1980", "airplane-ii-the-sequel-1982"]
+    },
+    {
+      id: "ace-ventura",
+      name: "Ace Ventura",
+      movies: ["ace-ventura-pet-detective-1994", "ace-ventura-when-nature-calls-1995"]
+    },
+    {
+      id: "legally-blonde",
+      name: "Legally Blonde",
+      movies: ["legally-blonde-2001", "legally-blonde-2-red-white-blonde-2003"]
+    },
+    {
+      id: "sister-act",
+      name: "Sister Act",
+      movies: ["sister-act-1992", "sister-act-2-back-in-the-habit-1993"]
+    },
+    {
+      id: "father-of-the-bride",
+      name: "Father of the Bride",
+      movies: ["father-of-the-bride-1991", "father-of-the-bride-part-ii-1995"]
+    },
+    {
+      id: "grown-ups",
+      name: "Grown Ups",
+      movies: ["grown-ups-2010", "grown-ups-2-2013"]
+    },
+    {
+      id: "daddys-home",
+      name: "Daddy's Home",
+      movies: ["daddy-s-home-2015", "daddy-s-home-2-2017"]
+    },
+    {
+      id: "happy-death-day",
+      name: "Happy Death Day",
+      movies: ["happy-death-day-2017", "happy-death-day-2u-2019"]
+    },
+    {
+      id: "dont-breathe",
+      name: "Don't Breathe",
+      movies: ["don-t-breathe-2016", "don-t-breathe-2-2021"]
+    },
+    {
+      id: "sinister",
+      name: "Sinister",
+      movies: ["sinister-2012", "sinister-2-2015"]
+    },
+    {
+      id: "smile",
+      name: "Smile",
+      movies: ["smile-2022", "smile-2-2024"]
+    },
+    {
+      id: "m3gan",
+      name: "M3GAN",
+      movies: ["m3gan-2022", "m3gan-2-0-2025"]
+    },
+    {
+      id: "terrifier",
+      name: "Terrifier",
+      movies: ["terrifier-2018", "terrifier-2-2022", "terrifier-3-2024"]
+    },
+    {
+      id: "hostel",
+      name: "Hostel",
+      movies: ["hostel-2006", "hostel-part-ii-2007"]
+    },
+    {
+      id: "poltergeist",
+      name: "Poltergeist",
+      movies: ["poltergeist-1982", "poltergeist-ii-the-other-side-1986", "poltergeist-iii-1988"]
+    },
+    {
+      id: "the-omen",
+      name: "The Omen",
+      movies: ["the-omen-1976", "damien-omen-ii-1978", "the-final-conflict-1981", "the-first-omen-2024"],
+      story: ["the-first-omen-2024", "the-omen-1976", "damien-omen-ii-1978", "the-final-conflict-1981"]
+    },
+    {
+      id: "psycho",
+      name: "Psycho",
+      movies: ["psycho-1960", "psycho-ii-1983", "psycho-iii-1986"]
+    },
+    {
+      id: "gremlins",
+      name: "Gremlins",
+      movies: ["gremlins-1984", "gremlins-2-the-new-batch-1990"]
+    },
+    {
+      id: "riddick",
+      name: "Riddick",
+      movies: ["pitch-black-2000", "the-chronicles-of-riddick-2004", "riddick-2013"]
+    },
+    {
+      id: "tomb-raider",
+      name: "Lara Croft: Tomb Raider",
+      movies: ["lara-croft-tomb-raider-2001", "lara-croft-tomb-raider-the-cradle-of-life-2003"]
+    },
+    {
+      id: "charlies-angels",
+      name: "Charlie's Angels",
+      movies: ["charlie-s-angels-2000", "charlie-s-angels-full-throttle-2003"]
+    },
+    {
+      id: "xxx",
+      name: "xXx",
+      movies: ["xxx-2002", "xxx-state-of-the-union-2005", "xxx-return-of-xander-cage-2017"]
+    },
+    {
+      id: "the-transporter",
+      name: "The Transporter",
+      movies: ["the-transporter-2002", "transporter-2-2005", "transporter-3-2008"]
+    },
+    {
+      id: "crank",
+      name: "Crank",
+      movies: ["crank-2006", "crank-high-voltage-2009"]
+    },
+    {
+      id: "has-fallen",
+      name: "Has Fallen",
+      movies: ["olympus-has-fallen-2013", "london-has-fallen-2016", "angel-has-fallen-2019"]
+    },
+    {
+      id: "jack-ryan",
+      name: "Jack Ryan",
+      movies: ["the-hunt-for-red-october-1990", "patriot-games-1992", "clear-and-present-danger-1994", "the-sum-of-all-fears-2002", "jack-ryan-shadow-recruit-2014"]
+    },
+    {
+      id: "sin-city",
+      name: "Sin City",
+      movies: ["sin-city-2005", "sin-city-a-dame-to-kill-for-2014"]
+    },
+    {
+      id: "300",
+      name: "300",
+      movies: ["300-2006", "300-rise-of-an-empire-2014"]
+    },
+    {
+      id: "pacific-rim",
+      name: "Pacific Rim",
+      movies: ["pacific-rim-2013", "pacific-rim-uprising-2018"]
+    },
+    {
+      id: "independence-day",
+      name: "Independence Day",
+      movies: ["independence-day-1996", "independence-day-resurgence-2016"]
+    },
+    {
+      id: "fantastic-four",
+      name: "Fantastic Four (2005 and 2007)",
+      movies: ["fantastic-four-2005", "fantastic-four-rise-of-the-silver-surfer-2007"]
+    },
+    {
+      id: "peter-rabbit",
+      name: "Peter Rabbit",
+      movies: ["peter-rabbit-2018", "peter-rabbit-2-the-runaway-2021"]
+    },
+    {
+      id: "stuart-little",
+      name: "Stuart Little",
+      movies: ["stuart-little-1999", "stuart-little-2-2002"]
+    },
+    {
+      id: "babe",
+      name: "Babe",
+      movies: ["babe-1995", "babe-pig-in-the-city-1998"]
+    },
+    {
+      id: "happy-feet",
+      name: "Happy Feet",
+      movies: ["happy-feet-2006", "happy-feet-two-2011"]
+    },
+    {
+      id: "rio",
+      name: "Rio",
+      movies: ["rio-2011", "rio-2-2014"]
+    },
+    {
+      id: "cloudy",
+      name: "Cloudy with a Chance of Meatballs",
+      movies: ["cloudy-with-a-chance-of-meatballs-2009", "cloudy-with-a-chance-of-meatballs-2-2013"]
+    },
+    {
+      id: "the-croods",
+      name: "The Croods",
+      movies: ["the-croods-2013", "the-croods-a-new-age-2020"]
+    },
+    {
+      id: "the-boss-baby",
+      name: "The Boss Baby",
+      movies: ["the-boss-baby-2017", "the-boss-baby-family-business-2021"]
+    },
+    {
+      id: "secret-life-of-pets",
+      name: "The Secret Life of Pets",
+      movies: ["the-secret-life-of-pets-2016", "the-secret-life-of-pets-2-2019"]
+    },
+    {
+      id: "angry-birds",
+      name: "The Angry Birds Movie",
+      movies: ["the-angry-birds-movie-2016", "the-angry-birds-movie-2-2019"]
+    },
+    {
+      id: "spongebob",
+      name: "SpongeBob",
+      movies: ["the-spongebob-squarepants-movie-2004", "the-spongebob-movie-sponge-out-of-water-2015", "the-spongebob-movie-sponge-on-the-run-2020", "the-spongebob-movie-search-for-squarepants-2025"]
+    },
+    {
+      id: "dragon-tattoo",
+      name: "Millennium (Swedish)",
+      movies: ["the-girl-with-the-dragon-tattoo-2009", "the-girl-who-played-with-fire-2009", "the-girl-who-kicked-the-hornet-s-nest-2009"]
+    },
+    {
+      id: "elite-squad",
+      name: "Elite Squad",
+      movies: ["elite-squad-2007", "elite-squad-the-enemy-within-2010"]
+    },
+    {
+      id: "baahubali",
+      name: "Baahubali",
+      movies: ["baahubali-the-beginning-2015", "bahubali-2-the-conclusion-2017"]
+    },
+    {
+      id: "rush-hour",
+      name: "Rush Hour",
+      movies: ["rush-hour-1998", "rush-hour-2-2001", "rush-hour-3-2007"]
+    },
+    {
+      id: "shanghai-noon",
+      name: "Shanghai Noon",
+      movies: ["shanghai-noon-2000", "shanghai-knights-2003"]
+    },
+    {
+      id: "police-story",
+      name: "Police Story",
+      movies: ["police-story-1985", "police-story-2-1988", "police-story-3-super-cop-1992", "police-story-4-first-strike-1996"]
+    },
+    {
+      id: "the-meg",
+      name: "The Meg",
+      movies: ["the-meg-2018", "meg-2-the-trench-2023"]
+    },
+    {
+      id: "i-know-what-you-did",
+      name: "I Know What You Did Last Summer",
+      movies: ["i-know-what-you-did-last-summer-1997", "i-still-know-what-you-did-last-summer-1998", "i-know-what-you-did-last-summer-2025"]
+    },
+    {
+      id: "the-ring",
+      name: "The Ring",
+      movies: ["the-ring-2002", "the-ring-two-2005", "rings-2017"]
+    },
+    {
+      id: "rec",
+      name: "[REC]",
+      movies: ["rec-2007", "rec-2-2009", "rec-3-genesis-2012", "rec-4-apocalypse-2014"]
+    },
+    {
+      id: "ouija",
+      name: "Ouija",
+      movies: ["ouija-2014", "ouija-origin-of-evil-2016"],
+      story: ["ouija-origin-of-evil-2016", "ouija-2014"]
+    },
+    {
+      id: "escape-room",
+      name: "Escape Room",
+      movies: ["escape-room-2019", "escape-room-tournament-of-champions-2021"]
+    },
+    {
+      id: "fear-street",
+      name: "Fear Street",
+      movies: ["fear-street-1994-2021", "fear-street-1978-2021", "fear-street-1666-2021", "fear-street-prom-queen-2025"]
+    },
+    {
+      id: "enola-holmes",
+      name: "Enola Holmes",
+      movies: ["enola-holmes-2020", "enola-holmes-2-2022", "enola-holmes-3-2026"]
+    },
+    {
+      id: "murder-mystery",
+      name: "Murder Mystery",
+      movies: ["murder-mystery-2019", "murder-mystery-2-2023"]
+    },
+    {
+      id: "extraction",
+      name: "Extraction",
+      movies: ["extraction-2020", "extraction-2-2023"]
+    },
+    {
+      id: "the-old-guard",
+      name: "The Old Guard",
+      movies: ["the-old-guard-2020", "the-old-guard-2-2025"]
+    },
+    {
+      id: "the-princess-diaries",
+      name: "The Princess Diaries",
+      movies: ["the-princess-diaries-2001", "the-princess-diaries-2-royal-engagement-2004"]
+    },
+    {
+      id: "wayne-s-world",
+      name: "Wayne's World",
+      movies: ["wayne-s-world-1992", "wayne-s-world-2-1993"]
+    },
+    {
+      id: "escape-from",
+      name: "Snake Plissken",
+      movies: ["escape-from-new-york-1981", "escape-from-l-a-1996"]
+    },
+    {
+      id: "conan",
+      name: "Conan",
+      movies: ["conan-the-barbarian-1982", "conan-the-destroyer-1984"]
+    },
+    {
+      id: "the-fly",
+      name: "The Fly",
+      movies: ["the-fly-1986", "the-fly-ii-1989"]
+    },
+    {
+      id: "candyman",
+      name: "Candyman",
+      movies: ["candyman-1992", "candyman-farewell-to-the-flesh-1995", "candyman-2021"]
+    },
+    {
+      id: "creep",
+      name: "Creep",
+      movies: ["creep-2014", "creep-2-2017"]
+    },
+    {
+      id: "the-strangers",
+      name: "The Strangers",
+      movies: ["the-strangers-2008", "the-strangers-prey-at-night-2018", "the-strangers-chapter-1-2024", "the-strangers-chapter-2-2025"]
+    },
+    {
+      id: "lilo-and-stitch",
+      name: "Lilo & Stitch",
+      movies: ["lilo-stitch-2002", "stitch-the-movie-2003", "lilo-stitch-2-stitch-has-a-glitch-2005", "leroy-stitch-2006"],
+      story: ["lilo-stitch-2002", "lilo-stitch-2-stitch-has-a-glitch-2005", "stitch-the-movie-2003", "leroy-stitch-2006"]
+    },
+    {
+      id: "romero-dead",
+      name: "George A. Romero's Dead series",
+      movies: ["night-of-the-living-dead-1968", "dawn-of-the-dead-1978", "day-of-the-dead-1985", "land-of-the-dead-2005", "diary-of-the-dead-2007", "survival-of-the-dead-2010"]
+    },
+    {
+      id: "the-exorcist",
+      name: "The Exorcist",
+      movies: ["the-exorcist-1973", "exorcist-ii-the-heretic-1977", "the-exorcist-iii-1990", "the-exorcist-believer-2023"]
+    },
+    {
+      id: "x-trilogy",
+      name: "The X trilogy",
+      movies: ["x-2022", "pearl-2022", "maxxxine-2024"],
+      story: ["pearl-2022", "x-2022", "maxxxine-2024"]
+    },
+    {
+      id: "orphan",
+      name: "Orphan",
+      movies: ["orphan-2009", "orphan-first-kill-2022"],
+      story: ["orphan-first-kill-2022", "orphan-2009"]
+    },
+    {
+      id: "the-black-phone",
+      name: "The Black Phone",
+      movies: ["the-black-phone-2022", "black-phone-2-2025"]
+    },
+    {
+      id: "train-to-busan",
+      name: "Train to Busan",
+      movies: ["train-to-busan-2016", "peninsula-2020"]
+    },
+    {
+      id: "blair-witch",
+      name: "Blair Witch",
+      movies: ["the-blair-witch-project-1999", "book-of-shadows-blair-witch-2-2000", "blair-witch-2016"]
+    },
+    {
+      id: "creepshow",
+      name: "Creepshow",
+      movies: ["creepshow-1982", "creepshow-2-1987"]
+    },
+    {
+      id: "five-nights-at-freddys",
+      name: "Five Nights at Freddy's",
+      movies: ["five-nights-at-freddy-s-2023", "five-nights-at-freddy-s-2-2025"]
+    },
+    {
+      id: "gladiator",
+      name: "Gladiator",
+      movies: ["gladiator-2000", "gladiator-ii-2024"]
+    },
+    {
+      id: "joker",
+      name: "Joker",
+      movies: ["joker-2019", "joker-folie-a-deux-2024"]
+    },
+    {
+      id: "beetlejuice",
+      name: "Beetlejuice",
+      movies: ["beetlejuice-1988", "beetlejuice-beetlejuice-2024"]
+    },
+    {
+      id: "wicked",
+      name: "Wicked",
+      movies: ["wicked-2024", "wicked-for-good-2025"]
+    },
+    {
+      id: "twister",
+      name: "Twister",
+      movies: ["twister-1996", "twisters-2024"]
+    },
+    {
+      id: "maleficent",
+      name: "Maleficent",
+      movies: ["maleficent-2014", "maleficent-mistress-of-evil-2019"]
+    },
+    {
+      id: "alice-in-wonderland",
+      name: "Alice in Wonderland",
+      movies: ["alice-in-wonderland-2010", "alice-through-the-looking-glass-2016"]
+    },
+    {
+      id: "enchanted",
+      name: "Enchanted",
+      movies: ["enchanted-2007", "disenchanted-2022"]
+    },
+    {
+      id: "hocus-pocus",
+      name: "Hocus Pocus",
+      movies: ["hocus-pocus-1993", "hocus-pocus-2-2022"]
+    },
+    {
+      id: "mary-poppins",
+      name: "Mary Poppins",
+      movies: ["mary-poppins-1964", "mary-poppins-returns-2018"]
+    },
+    {
+      id: "coming-to-america",
+      name: "Coming to America",
+      movies: ["coming-to-america-1988", "coming-2-america-2021"]
+    },
+    {
+      id: "clerks",
+      name: "Clerks",
+      movies: ["clerks-1994", "clerks-ii-2006"]
+    },
+    {
+      id: "harold-and-kumar",
+      name: "Harold & Kumar",
+      movies: ["harold-kumar-go-to-white-castle-2004", "harold-kumar-escape-from-guantanamo-bay-2008", "a-very-harold-kumar-christmas-2011"]
+    },
+    {
+      id: "the-addams-family",
+      name: "The Addams Family",
+      movies: ["the-addams-family-1991", "addams-family-values-1993"]
+    },
+    {
+      id: "tmnt",
+      name: "Teenage Mutant Ninja Turtles (1990 to 1993)",
+      movies: ["teenage-mutant-ninja-turtles-1990", "teenage-mutant-ninja-turtles-ii-the-secret-of-the-ooze-1991", "teenage-mutant-ninja-turtles-iii-1993"]
+    },
+    {
+      id: "scooby-doo",
+      name: "Scooby-Doo",
+      movies: ["scooby-doo-2002", "scooby-doo-2-monsters-unleashed-2004"]
+    },
+    {
+      id: "gi-joe",
+      name: "G.I. Joe",
+      movies: ["g-i-joe-the-rise-of-cobra-2009", "g-i-joe-retaliation-2013"]
+    },
+    {
+      id: "mexico-trilogy",
+      name: "The Mexico trilogy",
+      movies: ["el-mariachi-1993", "desperado-1995", "once-upon-a-time-in-mexico-2003"]
+    },
+    {
+      id: "the-boondock-saints",
+      name: "The Boondock Saints",
+      movies: ["the-boondock-saints-1999", "the-boondock-saints-ii-all-saints-day-2009"]
+    },
+    {
+      id: "johnny-english",
+      name: "Johnny English",
+      movies: ["johnny-english-2003", "johnny-english-reborn-2011", "johnny-english-strikes-again-2018"]
+    },
+    {
+      id: "mr-bean",
+      name: "Mr. Bean",
+      movies: ["bean-1997", "mr-bean-s-holiday-2007"]
+    },
+    {
+      id: "nanny-mcphee",
+      name: "Nanny McPhee",
+      movies: ["nanny-mcphee-2005", "nanny-mcphee-and-the-big-bang-2010"]
+    },
+    {
+      id: "vacation",
+      name: "National Lampoon's Vacation",
+      movies: ["national-lampoon-s-vacation-1983", "national-lampoon-s-european-vacation-1985", "national-lampoon-s-christmas-vacation-1989", "vegas-vacation-1997"]
+    },
+    {
+      id: "48-hrs",
+      name: "48 Hrs.",
+      movies: ["48-hrs-1982", "another-48-hrs-1990"]
+    },
+    {
+      id: "speed",
+      name: "Speed",
+      movies: ["speed-1994", "speed-2-cruise-control-1997"]
+    },
+    {
+      id: "nobody",
+      name: "Nobody",
+      movies: ["nobody-2021", "nobody-2-2025"]
+    },
+    {
+      id: "the-accountant",
+      name: "The Accountant",
+      movies: ["the-accountant-2016", "the-accountant2-2025"]
+    },
+    {
+      id: "den-of-thieves",
+      name: "Den of Thieves",
+      movies: ["den-of-thieves-2018", "den-of-thieves-2-pantera-2025"]
+    },
+    {
+      id: "bad-moms",
+      name: "Bad Moms",
+      movies: ["bad-moms-2016", "a-bad-moms-christmas-2017"]
+    },
+    {
+      id: "ride-along",
+      name: "Ride Along",
+      movies: ["ride-along-2014", "ride-along-2-2016"]
+    },
+    {
+      id: "friday",
+      name: "Friday",
+      movies: ["friday-1995", "next-friday-2000", "friday-after-next-2002"]
+    },
+    {
+      id: "sex-and-the-city",
+      name: "Sex and the City",
+      movies: ["sex-and-the-city-2008", "sex-and-the-city-2-2010"]
+    },
+    {
+      id: "my-big-fat-greek-wedding",
+      name: "My Big Fat Greek Wedding",
+      movies: ["my-big-fat-greek-wedding-2002", "my-big-fat-greek-wedding-2-2016"]
+    },
+    {
+      id: "downton-abbey",
+      name: "Downton Abbey",
+      movies: ["downton-abbey-2019", "downton-abbey-a-new-era-2022"]
+    },
+    {
+      id: "goosebumps",
+      name: "Goosebumps",
+      movies: ["goosebumps-2015", "goosebumps-2-haunted-halloween-2018"]
+    },
+    {
+      id: "jean-de-florette",
+      name: "Jean de Florette",
+      movies: ["jean-de-florette-1986", "manon-of-the-spring-1986"]
+    },
+    {
+      id: "department-q",
+      name: "Department Q",
+      movies: ["the-keeper-of-lost-causes-2013", "the-absent-one-2014", "a-conspiracy-of-faith-2016", "the-purity-of-vengeance-2018"]
+    },
+    {
+      id: "red",
+      name: "RED",
+      movies: ["red-2010", "red-2-2013"]
+    },
+    {
+      id: "the-bad-guys",
+      name: "The Bad Guys",
+      movies: ["the-bad-guys-2022", "the-bad-guys-2-2025"]
+    },
+    {
+      id: "chicken-run",
+      name: "Chicken Run",
+      movies: ["chicken-run-2000", "chicken-run-dawn-of-the-nugget-2023"]
+    },
+    {
+      id: "wallace-and-gromit",
+      name: "Wallace & Gromit",
+      movies: ["wallace-gromit-the-curse-of-the-were-rabbit-2005", "wallace-gromit-vengeance-most-fowl-2024"]
+    },
+    {
+      id: "shaun-the-sheep",
+      name: "Shaun the Sheep",
+      movies: ["shaun-the-sheep-movie-2015", "a-shaun-the-sheep-movie-farmageddon-2019"]
+    },
+    {
+      id: "super-mario",
+      name: "Super Mario",
+      movies: ["the-super-mario-bros-movie-2023", "the-super-mario-galaxy-movie-2026"]
+    },
+    {
+      id: "mortal-kombat",
+      name: "Mortal Kombat",
+      movies: ["mortal-kombat-2021", "mortal-kombat-ii-2026"]
+    },
+    {
+      id: "dc-universe",
+      name: "DC Universe",
+      movies: ["superman-2025", "supergirl-2026"]
+    },
+    {
+      id: "jackass",
+      name: "Jackass",
+      movies: ["jackass-the-movie-2002", "jackass-number-two-2006", "jackass-3d-2010", "jackass-forever-2022"]
+    },
+    {
+      id: "grease",
+      name: "Grease",
+      movies: ["grease-1978", "grease-2-1982"]
+    },
+    {
+      id: "space-jam",
+      name: "Space Jam",
+      movies: ["space-jam-1996", "space-jam-a-new-legacy-2021"]
+    },
+    {
+      id: "cube",
+      name: "Cube",
+      movies: ["cube-1998", "cube-2-hypercube-2002", "cube-zero-2004"]
+    },
+    {
+      id: "jeepers-creepers",
+      name: "Jeepers Creepers",
+      movies: ["jeepers-creepers-2001", "jeepers-creepers-2-2003", "jeepers-creepers-3-2017"],
+      story: ["jeepers-creepers-2001", "jeepers-creepers-3-2017", "jeepers-creepers-2-2003"]
+    },
+    {
+      id: "the-christmas-chronicles",
+      name: "The Christmas Chronicles",
+      movies: ["the-christmas-chronicles-2018", "the-christmas-chronicles-part-two-2020"]
+    },
+    {
+      id: "bad-santa",
+      name: "Bad Santa",
+      movies: ["bad-santa-2003", "bad-santa-2-2016"]
+    },
+    {
+      id: "the-mechanic",
+      name: "The Mechanic",
+      movies: ["the-mechanic-2011", "mechanic-resurrection-2016"]
+    },
+    {
+      id: "ghost-in-the-shell",
+      name: "Ghost in the Shell",
+      movies: ["ghost-in-the-shell-1995", "ghost-in-the-shell-2-innocence-2004"]
+    },
+    {
+      id: "rebel-moon",
+      name: "Rebel Moon",
+      movies: ["rebel-moon-part-one-a-child-of-fire-2023", "rebel-moon-part-two-the-scargiver-2024"]
+    },
+    {
+      id: "three-musketeers",
+      name: "The Three Musketeers (2023)",
+      movies: ["the-three-musketeers-d-artagnan-2023", "the-three-musketeers-milady-2023"]
+    },
+    {
+      id: "oss-117",
+      name: "OSS 117",
+      movies: ["oss-117-cairo-nest-of-spies-2006", "oss-117-lost-in-rio-2009", "oss-117-from-africa-with-love-2021"]
+    },
+    {
+      id: "demon-slayer",
+      name: "Demon Slayer",
+      movies: ["demon-slayer-kimetsu-no-yaiba-the-movie-mugen-train-2020", "demon-slayer-kimetsu-no-yaiba-infinity-castle-2025"]
+    },
+    {
+      id: "dragon-ball-super",
+      name: "Dragon Ball Super",
+      movies: ["dragon-ball-super-broly-2018", "dragon-ball-super-super-hero-2022"]
+    },
+    {
+      id: "ong-bak",
+      name: "Ong-Bak",
+      movies: ["ong-bak-2003", "ong-bak-2-2008", "ong-bak-3-2010"]
+    },
+    {
+      id: "drunken-master",
+      name: "Drunken Master",
+      movies: ["drunken-master-1978", "the-legend-of-drunken-master-1994"]
+    },
+    {
+      id: "yojimbo",
+      name: "Yojimbo and Sanjuro",
+      movies: ["yojimbo-1961", "sanjuro-1962"]
+    },
+    {
+      id: "police-academy",
+      name: "Police Academy",
+      movies: ["police-academy-1984", "police-academy-2-their-first-assignment-1985", "police-academy-3-back-in-training-1986", "police-academy-4-citizens-on-patrol-1987", "police-academy-5-assignment-miami-beach-1988", "police-academy-6-city-under-siege-1989", "police-academy-mission-to-moscow-1994"]
+    },
+    {
+      id: "step-up",
+      name: "Step Up",
+      movies: ["step-up-2006", "step-up-2-the-streets-2008", "step-up-3d-2010", "step-up-revolution-2012", "step-up-all-in-2014"]
+    },
+    {
+      id: "tremors",
+      name: "Tremors",
+      movies: ["tremors-1990", "tremors-2-aftershocks-1996", "tremors-3-back-to-perfection-2001", "tremors-4-the-legend-begins-2004", "tremors-5-bloodlines-2015", "tremors-a-cold-day-in-hell-2018"],
+      story: ["tremors-4-the-legend-begins-2004", "tremors-1990", "tremors-2-aftershocks-1996", "tremors-3-back-to-perfection-2001", "tremors-5-bloodlines-2015", "tremors-a-cold-day-in-hell-2018"]
+    }
+  ];
+
+  // src/logic/franchises.js
+  var ORDERS = { release: "Release order", story: "Story order" };
+  var byMovie = /* @__PURE__ */ new Map();
+  var bySeries = /* @__PURE__ */ new Map();
+  for (const f of FRANCHISES) {
+    bySeries.set(f.id, f);
+    for (const id of f.movies) byMovie.set(id, f);
+  }
+  var franchiseOf = (movieId) => byMovie.get(movieId) || null;
+  var franchiseById = (id) => bySeries.get(id) || null;
+  var hasStoryOrder = (f) => Array.isArray(f?.story) && f.story.length === f.movies.length;
+  function orderOf(f, order = "release") {
+    return order === "story" && hasStoryOrder(f) ? f.story : f.movies;
+  }
+  function seriesProgress(f, { entries = {}, byId, order = "release", skip = () => false } = {}) {
+    const release = new Map(f.movies.map((id, i) => [id, i + 1]));
+    const items = orderOf(f, order).map((id, i) => {
+      const movie = byId.get(id);
+      if (!movie) return null;
+      const e = entries[id];
+      return {
+        movie,
+        n: i + 1,
+        // its place in the order being shown
+        part: release.get(id),
+        // its place by release, whatever order is shown
+        status: e?.s === "watched" ? "watched" : e?.s === "want" ? "want" : "",
+        rating: e?.s === "watched" && typeof e.r === "number" ? e.r : null,
+        at: e?.at || 0
+      };
+    }).filter(Boolean);
+    if (items.length < 2) return null;
+    const watched = items.filter((x) => x.status === "watched");
+    const left = items.filter((x) => x.status !== "watched");
+    const rated2 = watched.filter((x) => x.rating != null);
+    const mins2 = (list2) => list2.reduce((s2, x) => s2 + (Number(x.movie.runtime) || 0), 0);
+    const years2 = items.map((x) => x.movie.year).filter(Boolean);
+    const next = left.find((x) => !skip(x.movie)) || null;
+    const best = rated2.length ? rated2.reduce((a, b) => b.rating > a.rating ? b : a) : null;
+    const worst = rated2.length > 1 ? rated2.reduce((a, b) => b.rating < a.rating ? b : a) : null;
+    return {
+      id: f.id,
+      name: f.name,
+      order: order === "story" && hasStoryOrder(f) ? "story" : "release",
+      hasStory: hasStoryOrder(f),
+      items,
+      total: items.length,
+      seen: watched.length,
+      left: left.length,
+      pct: Math.round(watched.length / items.length * 100),
+      started: watched.length > 0,
+      done: left.length === 0,
+      next,
+      minutes: mins2(items),
+      minutesLeft: mins2(left),
+      avg: rated2.length ? rated2.reduce((s2, x) => s2 + x.rating, 0) / rated2.length : null,
+      best,
+      worst: worst && best && worst.rating < best.rating ? worst : null,
+      lastAt: watched.reduce((t, x) => Math.max(t, x.at), 0),
+      from: years2.length ? Math.min(...years2) : null,
+      to: years2.length ? Math.max(...years2) : null
+    };
+  }
+  function allSeries({ entries = {}, byId, fame: fame6 = /* @__PURE__ */ new Map(), skip = () => false, franchises = FRANCHISES } = {}) {
+    const all = franchises.map((f) => seriesProgress(f, { entries, byId, skip })).filter(Boolean);
+    const place = (p) => Math.min(...p.items.map((x) => fame6.get(x.movie.id) ?? 1e9));
+    return {
+      all,
+      going: all.filter((p) => p.started && !p.done).sort((a, b) => b.lastAt - a.lastAt || b.pct - a.pct || a.name.localeCompare(b.name)),
+      done: all.filter((p) => p.done).sort((a, b) => b.lastAt - a.lastAt || a.name.localeCompare(b.name)),
+      fresh: all.filter((p) => !p.started).sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name))
+    };
+  }
+  function seriesTotals({ all = [], going = [], done = [] }) {
+    return {
+      series: all.length,
+      going: going.length,
+      done: done.length,
+      seen: all.reduce((s2, p) => s2 + p.seen, 0),
+      movies: all.reduce((s2, p) => s2 + p.total, 0)
+    };
+  }
+  function finishRow({ going = [], hidden = {}, per = 14, min = 2 } = {}) {
+    const items = going.filter((p) => p.next && !hidden?.[p.next.movie.id]).sort((a, b) => a.left - b.left || b.lastAt - a.lastAt).slice(0, per).map((p) => ({ movie: p.next.movie, series: p, seen: p.seen, total: p.total, left: p.left }));
+    return items.length >= min ? items : [];
+  }
+  function seriesOfMovie(movieId, { entries = {}, byId, skip = () => false } = {}) {
+    const f = franchiseOf(movieId);
+    if (!f) return null;
+    const p = seriesProgress(f, { entries, byId, skip });
+    if (!p) return null;
+    const i = p.items.findIndex((x) => x.movie.id === movieId);
+    if (i < 0) return null;
+    return { series: p, part: i + 1, prev: p.items[i - 1] || null, next: p.items[i + 1] || null };
+  }
+  function findSeries(list2, q2) {
+    const words = String(q2 || "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return list2;
+    return list2.filter((p) => {
+      const hay = `${p.name} ${p.items.map((x) => x.movie.title).join(" ")}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+  }
+  function friendProgress(p, friendEntries = {}) {
+    return p.items.filter((x) => friendEntries[x.movie.id]?.s === "watched").length;
+  }
+  function lengthOf(mins2) {
+    const n2 = Math.round(Number(mins2) || 0);
+    if (n2 <= 0) return "";
+    if (n2 >= 600) return `${Math.round(n2 / 60)} hours`;
+    const h = Math.floor(n2 / 60);
+    const m = n2 % 60;
+    return h ? `${h}h${m ? ` ${m}m` : ""}` : `${m}m`;
+  }
+
   // src/ui/derive.js
   var catalogIds = new Set(CATALOG.map((m) => m.id));
   var fame = new Map(CATALOG.map((m, i) => [m.id, i]));
@@ -15524,6 +17304,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     const buildHomeRows = () => {
       if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [], yours: [] };
       const used = new Set(recs.map((r) => r.movie.id));
+      for (const x of finishRow({ going: allSeries({ entries: state.me.entries, byId, skip: (m) => isExcluded(m, settings) }).going, hidden: state.me.hidden })) used.add(x.movie.id);
       const loved = Object.entries(state.me.entries).filter(([, e]) => e.s === "watched" && e.r).map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at })).filter((x) => x.movie);
       const directors = directorRow({ directors: taste.directors, ranked: unwatched, used });
       const because = becauseRows({ loved, ranked: unwatched, used });
@@ -17129,6 +18910,61 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     ${a.error ? `<p class="sub err">${esc(a.error)}</p>` : ""}</div>`;
   }
 
+  // src/ui/series.js
+  var fame3 = new Map(CATALOG.map((m, i) => [m.id, i]));
+  var cache2 = /* @__PURE__ */ new WeakMap();
+  function seriesData(ctx2) {
+    let data = cache2.get(ctx2);
+    if (!data) {
+      data = allSeries({ entries: ctx2.state.me.entries, byId: ctx2.byId, fame: fame3, skip: ctx2.isExcluded });
+      cache2.set(ctx2, data);
+    }
+    return data;
+  }
+  function bar2(seen, total, label = `${seen} of ${total} watched`) {
+    const pct2 = total ? Math.round(seen / total * 100) : 0;
+    return `<span class="sr-bar${seen >= total ? " full" : ""}" role="img" aria-label="${esc(label)}"><i style="width:${pct2}%"></i></span>`;
+  }
+  var seriesHref = (id) => `#series/${encodeURIComponent(id)}`;
+  function finishItems(ctx2, shown2 = /* @__PURE__ */ new Set()) {
+    return finishRow({ going: seriesData(ctx2).going.filter((p) => !p.next || !shown2.has(p.next.movie.id)), hidden: ctx2.state.me.hidden });
+  }
+  function finishShelf(ctx2, items) {
+    if (!items.length) return "";
+    return shelf({
+      id: "row-series",
+      title: "Finish the series",
+      note: "The next movie in each series you've started. The ones you're closest to finishing come first.",
+      more: `<a class="more" href="#series" aria-label="See all series">All series</a>`,
+      cards: items.map((x) => card(
+        ctx2,
+        x.movie,
+        `<a class="sr-cap" href="${seriesHref(x.series.id)}" title="${esc(x.series.name)}: ${x.seen} of ${x.total} watched">${bar2(x.seen, x.total)}<span>${esc(x.series.name)} \xB7 ${x.seen} of ${x.total}</span></a>`,
+        { quick: "mark", badge: ctx2.badge(x.movie.id) }
+      ))
+    });
+  }
+  function seriesStrip(ctx2, movieId) {
+    if (!franchiseOf(movieId)) return "";
+    const at = seriesOfMovie(movieId, { entries: ctx2.state.me.entries, byId: ctx2.byId, skip: ctx2.isExcluded });
+    if (!at) return "";
+    const { series: p, part, prev, next } = at;
+    const step2 = (x, label) => x ? `<button class="sr-step" data-open="${esc(x.movie.id)}" title="${esc(x.movie.title)}"><span>${label}</span><b>${esc(x.movie.title)}</b>${x.status === "watched" ? `<i aria-label="Watched">\u2713</i>` : ""}</button>` : `<span class="sr-step none"><span>${label}</span><b>${label === "Before it" ? "This is the first one" : "This is the last one, so far"}</b></span>`;
+    return `<div class="blk sr-strip" id="series-strip">
+    <div class="sr-strip-h">
+      <h3>Part ${part} of ${p.total} in <a href="${seriesHref(p.id)}" data-series-go>${esc(p.name)}</a></h3>
+      <span class="meta">${p.done ? "You've seen them all" : `${p.seen} of ${p.total} watched`}</span>
+    </div>
+    ${bar2(p.seen, p.total)}
+    <div class="sr-steps">${step2(prev, "Before it")}${step2(next, "After it")}</div>
+    <a class="btn sm" href="${seriesHref(p.id)}" data-series-go>${ICONS.library}<span>See the whole series</span></a>
+  </div>`;
+  }
+  function seriesButton(ctx2) {
+    const n2 = seriesData(ctx2).going.length;
+    return `<a class="btn sr-open" id="sr-open" href="#series" title="Movie series and how far you are through each">Series${n2 ? ` <b>${n2}</b>` : ""}</a>`;
+  }
+
   // src/logic/tonight.js
   var TIMES = {
     short: { label: "Under 1\xBD hours", max: 90 },
@@ -17352,16 +19188,16 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     const now = Date.now();
     const all = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
     const opts = { reviews: state.myReviews, now, guessFor: ctx2.guessFor };
-    const FILTERS3 = filtersFor(tab);
+    const FILTERS4 = filtersFor(tab);
     const genres = genreCounts(all);
     const genre = genres.some((g) => g.name === ui3.libGenre) ? ui3.libGenre : "";
     const inGenre = byGenre(all, genre);
-    const counts = filterCounts(inGenre, opts, FILTERS3);
-    const filter = Object.hasOwn(FILTERS3, ui3.libFilter) && counts[ui3.libFilter] ? ui3.libFilter : "all";
+    const counts = filterCounts(inGenre, opts, FILTERS4);
+    const filter = Object.hasOwn(FILTERS4, ui3.libFilter) && counts[ui3.libFilter] ? ui3.libFilter : "all";
     const q2 = (ui3.libQ || "").trim();
     const tools = all.length >= FIND_FROM || Boolean(q2) || Boolean(genre);
     const sort = sortFor(tab, ui3.sorts?.[tab]);
-    const list2 = sortList(findIn(applyFilter(inGenre, filter, opts, FILTERS3), tools ? q2 : ""), sort, ctx2.guessFor);
+    const list2 = sortList(findIn(applyFilter(inGenre, filter, opts, FILTERS4), tools ? q2 : ""), sort, ctx2.guessFor);
     const narrowed = list2.length !== all.length;
     const lucky = list2.length >= 2 ? surprise(list2) : null;
     const shown2 = ui3.libMore?.key === libKey(ui3) ? ui3.libMore.shown : PAGE;
@@ -17372,7 +19208,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
     const meta = stats.filter(Boolean).join(" \xB7 ");
     const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
     const name = tab === "watched" ? "Watched" : "Marked";
-    const chips2 = Object.entries(FILTERS3).filter(([k]) => k === "all" || counts[k]);
+    const chips2 = Object.entries(FILTERS4).filter(([k]) => k === "all" || counts[k]);
     const plainList = !q2 && !genre && filter === "all";
     const asks = !plainList ? [] : tab === "want" ? checkIns(all, { now, skipped: ui3.ciSkip }) : needStars(all, { skipped: ui3.ciSkip });
     const starters = tab === "want" && !all.length ? (ctx2.recs || []).slice(0, 6) : [];
@@ -17392,6 +19228,7 @@ button.st-name:hover,.st-fact-m:hover{text-decoration:underline;color:var(--gold
       <label class="sr" for="lib-sort">Sort your ${name} list</label>
       <select id="lib-sort">${Object.entries(SORTS2[tab]).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
+    ${seriesButton(ctx2)}
     ${tonightButton(ui3)}
   </section>
   ${tonightView(ctx2)}
@@ -18713,14 +20550,14 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function roundUp(ctx2, s2, t) {
     const marked2 = s2.history.filter((h) => h.action === "want").map((h) => ctx2.byId.get(h.id)).filter(Boolean).slice(-12).reverse();
-    const tile2 = (n2, label, cls = "") => `<div class="sw-tile ${cls}"><b>${n2}</b><span>${label}</span></div>`;
+    const tile3 = (n2, label, cls = "") => `<div class="sw-tile ${cls}"><b>${n2}</b><span>${label}</span></div>`;
     const taught = t.rated + t.hide + t.want;
     const line = !t.total ? "You skipped the lot. That's allowed." : t.rated >= 3 ? `You rated ${t.rated} movies, so my next guesses are sharper already.` : taught ? "Every swipe tells me a little more about your taste." : "Nothing saved this round. Skips don't count for or against a movie.";
     return `<div class="sw-end sw-roundup">
     <p class="eyebrow">${markey("wow", 22)}<span>Round ${s2.round + 1} done</span></p>
     <h2 class="sw-end-h" id="sw-title" tabindex="-1">${t.want ? `${t.want} on your list` : "That's a round"}</h2>
     <div class="sw-tiles">
-      ${tile2(t.want, "Marked", "m")}${tile2(t.watched, "Watched", "w")}${tile2(t.hide, "Passed")}${tile2(t.skip, "Skipped")}
+      ${tile3(t.want, "Marked", "m")}${tile3(t.watched, "Watched", "w")}${tile3(t.hide, "Passed")}${tile3(t.skip, "Skipped")}
     </div>
     <p class="sw-end-line">${esc(line)}</p>
     ${marked2.length ? `<p class="sw-end-sub">Marked this visit</p><div class="sw-marked">${marked2.map((m) => poster(m, { size: "sm" })).join("")}</div>` : ""}
@@ -18948,7 +20785,7 @@ Reply with JSON only: {"summary": "..."}`;
     const answer = kept || dailyMovie(thePool(), day, (m) => !ctx2.isExcluded(m)) || dailyMovie(thePool(), day);
     return { day, answer, ...state };
   }
-  var fame3 = new Map(CATALOG.map((m, i) => [m.id, i]));
+  var fame4 = new Map(CATALOG.map((m, i) => [m.id, i]));
   var plain2 = (s2) => String(s2).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   function rankTitles(found2, text2) {
     const q2 = plain2(text2);
@@ -18959,7 +20796,7 @@ Reply with JSON only: {"summary": "..."}`;
       if (` ${t}`.includes(` ${q2}`)) return 2;
       return t.includes(q2) ? 3 : 4;
     };
-    return found2.map((m) => ({ m, s: score(m), f: fame3.get(m.id) ?? 1e9 })).sort((a, b) => a.s - b.s || a.f - b.f).map((x) => x.m);
+    return found2.map((m) => ({ m, s: score(m), f: fame4.get(m.id) ?? 1e9 })).sort((a, b) => a.s - b.s || a.f - b.f).map((x) => x.m);
   }
   var yesterdayMovie = (ctx2, day) => dailyMovie(thePool(), day - 1, (m) => !ctx2.isExcluded(m));
   var FLAME = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.5 2c.6 3.2-1 5-2.6 6.7C8.3 10.5 6.5 12.4 6.5 15.5a5.5 5.5 0 0 0 11 0c0-2.1-.9-3.7-1.8-5-.3 1.2-.9 2-1.9 2.5.6-3.6-.2-7.6-1.3-11z"/></svg>`;
@@ -19195,9 +21032,12 @@ Reply with JSON only: {"summary": "..."}`;
     if (ctx2.notes?.length) parts.push(notesSection(ctx2));
     const rows = ctx2.homeRows();
     const page = ready ? (ctx2.ui.recsPage || 0) % SHUFFLE_PAGES : 0;
-    const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id)));
+    const series = ready ? finishItems(ctx2, new Set([...top, ...ctx2.upNext].map((r) => r.movie.id))) : [];
+    const inSeries = new Set(series.map((x) => x.movie.id));
+    const taken = new Set([...rows.because, ...rows.genres, ...rows.more].flatMap((row) => row.items.map((r) => r.movie.id)).concat(rows.friendsLoved.map((r) => r.movie.id), [...inSeries]));
     const fresh2 = page ? shuffledPicks({ pickAll: ctx2.pickAll, page, skipFirst: top.length, taken }) : [];
-    const picks = fresh2.length >= 6 ? fresh2 : ctx2.recs.slice(top.length);
+    const usual = ctx2.recs.slice(top.length).filter((r) => !inSeries.has(r.movie.id));
+    const picks = fresh2.length >= 6 ? fresh2 : usual;
     const shuffled = picks === fresh2;
     if (picks.length) {
       const said = /* @__PURE__ */ new Map();
@@ -19225,6 +21065,7 @@ Reply with JSON only: {"summary": "..."}`;
         cards: ctx2.upNext.map((r) => card(ctx2, r.movie, `${fit(r.score)} <span>${esc(runtimeText3(r.movie.runtime) || "Markey's guess")}</span>`))
       }));
     }
+    if (series.length) parts.push(finishShelf(ctx2, series));
     rows.because.forEach((row, i) => parts.push(shelf({
       id: `row-because-${i}`,
       note: seedNote(ctx2, row.seed),
@@ -20082,11 +21923,11 @@ Reply with JSON only: {"summary": "..."}`;
     return Object.entries(entries || {}).filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, movie: moviesById.get(id), rating: typeof e.r === "number" ? e.r : null, at: e.at > 0 ? e.at : 0 })).filter((x) => x.movie);
   }
   function statsYears(entries) {
-    const years = /* @__PURE__ */ new Set();
+    const years2 = /* @__PURE__ */ new Set();
     for (const e of Object.values(entries || {})) {
-      if (e?.s === "watched" && e.at >= FIRST_REAL_DATE) years.add(new Date(e.at).getFullYear());
+      if (e?.s === "watched" && e.at >= FIRST_REAL_DATE) years2.add(new Date(e.at).getFullYear());
     }
-    return [...years].sort((a, b) => b - a);
+    return [...years2].sort((a, b) => b - a);
   }
   function groupBy(list2, keysOf) {
     const groups = /* @__PURE__ */ new Map();
@@ -20237,7 +22078,7 @@ Reply with JSON only: {"summary": "..."}`;
       row.minutes += x.movie.runtime || 0;
       perYear.set(y, row);
     }
-    const years = [...perYear.values()].sort((a, b) => a.year - b.year);
+    const years2 = [...perYear.values()].sort((a, b) => a.year - b.year);
     const monthCounts = /* @__PURE__ */ new Map();
     const dayCounts = /* @__PURE__ */ new Map();
     for (const x of dated) {
@@ -20297,7 +22138,7 @@ Reply with JSON only: {"summary": "..."}`;
       avg,
       pace,
       months,
-      years,
+      years: years2,
       calendar: calendar(dated, year, now),
       genreTime: genresOverTime(dated, months, genres),
       weekdays,
@@ -20323,17 +22164,17 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function statsHighlights(s2) {
     const out = [];
-    const plural6 = (n2, word) => `${n2.toLocaleString("en-US")} ${word}${n2 === 1 ? "" : "s"}`;
-    if (s2.genres[0]) out.push({ key: "genre", label: "Most watched genre", value: s2.genres[0].name, note: `${plural6(s2.genres[0].count, "movie")}, ${Math.round(s2.genres[0].share * 100)}% of your watching` });
-    if (s2.busiestMonth && s2.busiestMonth.count >= 2) out.push({ key: "month", label: "Biggest month", value: s2.busiestMonth.name, note: `${plural6(s2.busiestMonth.count, "movie")} logged` });
+    const plural7 = (n2, word) => `${n2.toLocaleString("en-US")} ${word}${n2 === 1 ? "" : "s"}`;
+    if (s2.genres[0]) out.push({ key: "genre", label: "Most watched genre", value: s2.genres[0].name, note: `${plural7(s2.genres[0].count, "movie")}, ${Math.round(s2.genres[0].share * 100)}% of your watching` });
+    if (s2.busiestMonth && s2.busiestMonth.count >= 2) out.push({ key: "month", label: "Biggest month", value: s2.busiestMonth.name, note: `${plural7(s2.busiestMonth.count, "movie")} logged` });
     const d = s2.directors[0];
-    if (d && d.count >= 2) out.push({ key: "director", label: "Most watched director", value: d.name, note: `${plural6(d.count, "movie")}${d.avg != null ? `, ${d.avg.toFixed(1)}\u2605 average` : ""}` });
+    if (d && d.count >= 2) out.push({ key: "director", label: "Most watched director", value: d.name, note: `${plural7(d.count, "movie")}${d.avg != null ? `, ${d.avg.toFixed(1)}\u2605 average` : ""}` });
     const a = s2.actors[0];
-    if (a && a.count >= 2) out.push({ key: "actor", label: "Most watched actor", value: a.name, note: `${plural6(a.count, "movie")}${a.avg != null ? `, ${a.avg.toFixed(1)}\u2605 average` : ""}` });
+    if (a && a.count >= 2) out.push({ key: "actor", label: "Most watched actor", value: a.name, note: `${plural7(a.count, "movie")}${a.avg != null ? `, ${a.avg.toFixed(1)}\u2605 average` : ""}` });
     const day = [...s2.weekdays].sort((x, y) => y.count - x.count)[0];
     if (day && day.count >= 2 && s2.datedCount >= 5) out.push({ key: "weekday", label: "Movie day", value: `${day.name}s`, note: `${Math.round(day.count / s2.datedCount * 100)}% of your movies are logged on a ${day.name}` });
     if (s2.streak.best >= 2) out.push({ key: "streak", label: "Longest streak", value: `${s2.streak.best} weeks`, note: s2.streak.current >= 2 ? `${s2.streak.current} weeks in a row right now` : "in a row with a movie logged" });
-    if (s2.busiestDay) out.push({ key: "day", label: "Biggest day", value: dayLabel2(s2.busiestDay.date), note: `${plural6(s2.busiestDay.count, "movie")} logged in one day` });
+    if (s2.busiestDay) out.push({ key: "day", label: "Biggest day", value: dayLabel2(s2.busiestDay.date), note: `${plural7(s2.busiestDay.count, "movie")} logged in one day` });
     if (s2.ratings.kindest && s2.ratings.toughest) out.push({ key: "kind", label: "Kindest to", value: s2.ratings.kindest.name, note: `${s2.ratings.kindest.avg.toFixed(1)}\u2605 average. Toughest on ${s2.ratings.toughest.name} (${s2.ratings.toughest.avg.toFixed(1)}\u2605)` });
     if (s2.movieAge != null && s2.datedCount >= 5) out.push({ key: "age", label: "Typical movie age", value: s2.movieAge === 0 ? "Brand new" : `${s2.movieAge} year${s2.movieAge === 1 ? "" : "s"} old`, note: "when you get around to it" });
     return out;
@@ -20456,8 +22297,8 @@ Reply with JSON only: {"summary": "..."}`;
     if (!taste.watchedCount) return "";
     const { goal, left } = nextMilestone(taste.watchedCount);
     const y = yearCompare(entries, now);
-    const years = y.thisYear || y.lastYear ? ` ${y.thisYear} watched in ${y.year}${y.lastYear ? `, ${y.lastYear} in ${y.year - 1}` : ""}.` : "";
-    return `<p class="meta taste-progress"><b>${left} movie${left === 1 ? "" : "s"} to go</b> until ${goal.toLocaleString("en-US")} watched.${years}</p>`;
+    const years2 = y.thisYear || y.lastYear ? ` ${y.thisYear} watched in ${y.year}${y.lastYear ? `, ${y.lastYear} in ${y.year - 1}` : ""}.` : "";
+    return `<p class="meta taste-progress"><b>${left} movie${left === 1 ? "" : "s"} to go</b> until ${goal.toLocaleString("en-US")} watched.${years2}</p>`;
   }
   function recordsPanel(ctx2, now) {
     const r = records(ctx2.state.me.entries, ctx2.byId);
@@ -20835,7 +22676,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/sheet.js
-  var fame4 = new Map(CATALOG.map((m, i) => [m.id, i]));
+  var fame5 = new Map(CATALOG.map((m, i) => [m.id, i]));
   var whenText2 = (ms) => {
     const t = timeAgo(ms);
     return /^\d|^today|^yesterday/.test(t) ? t : `on ${t}`;
@@ -20904,7 +22745,7 @@ Reply with JSON only: {"summary": "..."}`;
         <div class="tags">
           ${m.genres.map((g) => `<button class="tag" data-sheet="genre" data-v="${esc(g)}" title="See ${esc(g)} movies in Search" style="--c:${genreColour(g)}">${esc(g)}</button>`).join("")}
           ${isShort(m) ? `<button class="tag extra" data-sheet="extra" data-v="short" title="See movies under 2 hours in Search">Under 2 hours</button>` : ""}
-          ${isGem(m, fame4) ? `<button class="tag extra" data-sheet="extra" data-v="gems" title="See hidden gems in Search">Hidden gem</button>` : ""}
+          ${isGem(m, fame5) ? `<button class="tag extra" data-sheet="extra" data-v="gems" title="See hidden gems in Search">Hidden gem</button>` : ""}
           ${(details?.tags || []).map((t) => `<span class="tag mood">${esc(t)}</span>`).join("")}
         </div>
         ${tmdbLink(ctx2, id)}
@@ -20937,6 +22778,7 @@ Reply with JSON only: {"summary": "..."}`;
       <span class="meta rv-count${review.length >= 3600 ? " near" : ""}" id="rv-count">${review.length} / 4000</span></div>
     </div>` : ""}
 
+    ${seriesStrip(ctx2, id)}
     ${watchBlock(ctx2, m)}
     ${details || ctx2.ui.aiReady ? `<div class="blk">${detailsBlock(ctx2, id, details)}</div>` : ""}
     ${triggersBlock(ctx2, id)}
@@ -20965,17 +22807,17 @@ Reply with JSON only: {"summary": "..."}`;
   }
   var moreCache = /* @__PURE__ */ new WeakMap();
   function similarTo(ctx2, m) {
-    let byMovie = moreCache.get(ctx2);
-    if (!byMovie) moreCache.set(ctx2, byMovie = /* @__PURE__ */ new Map());
-    if (!byMovie.has(m.id)) {
+    let byMovie2 = moreCache.get(ctx2);
+    if (!byMovie2) moreCache.set(ctx2, byMovie2 = /* @__PURE__ */ new Map());
+    if (!byMovie2.has(m.id)) {
       const me = ctx2.state.me;
-      byMovie.set(m.id, moreLikeThis(m, ctx2.allMovies, {
+      byMovie2.set(m.id, moreLikeThis(m, ctx2.allMovies, {
         skip: (x) => Boolean(me.hidden?.[x.id]) || ctx2.isExcluded(x),
         // Ties go to the movie you'd like more: Markey's guess, or your own rating if you've seen it.
         liking: (id) => ctx2.guessFor(id) ?? me.entries[id]?.r ?? 0
       }));
     }
-    return byMovie.get(m.id);
+    return byMovie2.get(m.id);
   }
   var whyText2 = (why) => why.type === "director" ? "Same director" : why.type === "actor" ? `With ${why.actor}` : why.genres.join(" \xB7 ");
   function moreBlock(ctx2, m) {
@@ -21550,7 +23392,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/chrome.js
-  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", game: "Guess the movie", stats: "Stats", share: "Share card" };
+  var TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", stats: "Stats", share: "Share card" };
   function pageTitle(ui3, { waiting: waiting2 = 0, friend = "" } = {}) {
     if (ui3.signIn) return "Sign in \xB7 MovieMarkey";
     const base = TAB_NAMES[ui3.tab] ? `${TAB_NAMES[ui3.tab]} \xB7 MovieMarkey` : "MovieMarkey";
@@ -21674,6 +23516,235 @@ Reply with JSON only: {"summary": "..."}`;
       ui3.friend = null;
       ui3.unfriend = null;
       render2();
+    });
+  }
+
+  // src/ui/views/series.js
+  var FRESH_PAGE = 24;
+  var FILTERS3 = { all: "All", going: "In progress", done: "Finished", fresh: "Not started" };
+  var plural4 = (n2, word) => `${n2} ${word}${n2 === 1 ? "" : "s"}`;
+  var years = (p) => p.from && p.to ? p.from === p.to ? `${p.from}` : `${p.from} to ${p.to}` : "";
+  function seriesView(ctx2) {
+    const f = ctx2.ui.series ? franchiseById(ctx2.ui.series) : null;
+    if (ctx2.ui.series && !f) return notFound();
+    return f ? oneSeries(ctx2, f) : listView(ctx2);
+  }
+  function notFound() {
+    return `<section class="sec oops">${markeySays("I don't know that series. It may have been renamed.", "think", 64)}
+    <div class="btns"><a class="btn pri" href="#series">See all series</a></div></section>`;
+  }
+  function fan(p) {
+    return `<div class="sr-fan" aria-hidden="true" inert>${p.items.slice(0, 3).reverse().map((x) => poster(x.movie, { size: "sm" })).join("")}</div>`;
+  }
+  function tile2(p) {
+    const state = p.done ? `<span class="sr-tag done">${ICONS.check}Finished</span>` : p.started ? `<span class="sr-tag">${p.left} to go</span>` : "";
+    const line = p.done ? p.avg != null ? `Your average \u2605 ${p.avg.toFixed(1)}` : "All watched" : p.next ? `${p.started ? "Next" : "Starts with"}: ${p.next.movie.title}` : "";
+    return `<a class="sr-tile${p.done ? " done" : ""}" href="${seriesHref(p.id)}" id="sr-${esc(p.id)}">
+    ${fan(p)}
+    <span class="sr-tile-txt">
+      <b class="sr-name">${esc(p.name)}</b>
+      <span class="sr-count">${p.started ? `${p.seen} of ${p.total} watched` : plural4(p.total, "movie")}${years(p) ? ` \xB7 ${esc(years(p))}` : ""}</span>
+      ${bar2(p.seen, p.total)}
+      ${line ? `<span class="sr-next">${esc(line)}</span>` : ""}
+    </span>
+    ${state}
+  </a>`;
+  }
+  function group(id, title, note, list2, more = "") {
+    if (!list2.length) return "";
+    return `<section class="sr-group" aria-labelledby="${id}-h">
+    <div class="sec-h"><h2 id="${id}-h">${title}</h2><span class="count">${list2.length}</span></div>
+    ${note ? `<p class="shelf-note">${note}</p>` : ""}
+    <div class="sr-grid">${list2.map(tile2).join("")}</div>
+    ${more}
+  </section>`;
+  }
+  function listView(ctx2) {
+    const { ui: ui3 } = ctx2;
+    const data = seriesData(ctx2);
+    const t = seriesTotals(data);
+    const q2 = (ui3.seriesQ || "").trim();
+    const filter = FILTERS3[ui3.seriesFilter] ? ui3.seriesFilter : "all";
+    const pick = (key) => filter === "all" || filter === key ? findSeries(data[key], q2) : [];
+    const going = pick("going");
+    const done = pick("done");
+    const freshAll = pick("fresh");
+    const shown2 = q2 ? freshAll.length : Math.max(FRESH_PAGE, ui3.seriesShown || 0);
+    const fresh2 = freshAll.slice(0, shown2);
+    const none = !going.length && !done.length && !freshAll.length;
+    const counts = { all: t.series, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
+    const lead = t.going || t.done ? `You've watched <b>${t.seen}</b> of the ${t.movies.toLocaleString("en-US")} movies in them${t.done ? `, and finished <b>${t.done}</b> of the series` : ""}.` : `Watch a movie from any of these and its series shows up under \u201CKeep going\u201D, with a bar that fills as you go.`;
+    return `<section class="sr-head">
+    <p class="eyebrow"><a href="#library">Library</a><span aria-hidden="true">\u203A</span><span>Series</span></p>
+    <h1 class="lib-t sr-t">Series</h1>
+    <p class="sub sr-lead">${t.series} movie series, each one checked by hand. ${lead}</p>
+    <div class="sr-tools">
+      <label class="search small" for="sr-q"><span class="sr">Find a series</span>
+        <input id="sr-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Find a series or a movie in one" value="${esc(ui3.seriesQ || "")}"></label>
+      <div class="chips sr-chips" role="group" aria-label="Show">${Object.entries(FILTERS3).map(([k, label]) => `<button class="chip${k === filter ? " on" : ""}" id="sr-f-${k}" data-series="filter" data-v="${k}" aria-pressed="${k === filter}">${label} <b>${counts[k]}</b></button>`).join("")}</div>
+    </div>
+  </section>
+  ${none ? `<section class="sec sr-none">${markeySays(q2 ? `No series matches \u201C${esc(q2)}\u201D. I only know series that have two or more movies here.` : "Nothing in this list yet.", "think", 56)}
+    ${q2 || filter !== "all" ? `<div class="btns"><button class="btn" data-series="clear">Show every series</button></div>` : ""}</section>` : ""}
+  ${group("sr-going", "Keep going", "Series you've started. The one you watched from last comes first.", going)}
+  ${group("sr-done", "Finished", "Every movie watched. Nice work.", done)}
+  ${group(
+      "sr-fresh",
+      going.length || done.length ? "Start a series" : "Every series",
+      "The best-known ones come first.",
+      fresh2,
+      freshAll.length > fresh2.length ? `<div class="btns sr-more"><button class="btn" id="sr-more" data-series="more">Show ${Math.min(FRESH_PAGE, freshAll.length - fresh2.length)} more</button><span class="meta">Showing ${fresh2.length} of ${freshAll.length}</span></div>` : ""
+    )}`;
+  }
+  function rowState(ctx2, x) {
+    if (x.status === "watched") {
+      return x.rating != null ? `<span class="sr-stars" aria-label="You gave it ${x.rating} stars">${esc(starText(x.rating))}</span>` : `<button class="link sr-rate" data-open="${esc(x.movie.id)}">Rate it</button>`;
+    }
+    const g = ctx2.guessFor(x.movie.id);
+    return g != null ? `<span class="sr-guess" title="Markey's guess for you">${fit(g)}</span>` : "";
+  }
+  function movieRow(ctx2, p, x) {
+    const m = x.movie;
+    const id = esc(m.id);
+    const isNext = p.next && p.next.movie.id === m.id;
+    const cls = x.status === "watched" ? " seen" : isNext ? " next" : "";
+    const part = p.order === "story" && x.part !== x.n ? ` \xB7 released ${ordinal(x.part)}` : "";
+    const actions = x.status === "watched" ? `<span class="sr-did">${ICONS.check}<span>Watched</span></span>` : `<button class="btn sm${isNext ? " pri" : ""}" data-status="watched" data-id="${id}" aria-label="Mark ${esc(m.title)} as watched">${ICONS.check}<span>Watched</span></button>
+       ${x.status === "want" ? `<span class="sr-did marked">Marked</span>` : `<button class="btn sm ghost" data-status="want" data-id="${id}" aria-label="Mark ${esc(m.title)} to watch later">${ICONS.plus}<span>Mark it</span></button>`}`;
+    return `<li class="sr-row${cls}" id="sr-row-${id}">
+    <span class="sr-n" aria-hidden="true">${x.status === "watched" ? ICONS.check : x.n}</span>
+    ${poster(m, { size: "sm" })}
+    <div class="sr-row-txt">
+      ${isNext ? `<span class="sr-up">Up next</span>` : ""}
+      <button class="sr-title" data-open="${id}"><span class="sr">Movie ${x.n}: </span>${esc(m.title)}</button>
+      <span class="meta">${[m.year, runtimeText3(m.runtime)].filter(Boolean).map(esc).join(" \xB7 ")}${part}</span>
+      ${rowState(ctx2, x)}
+    </div>
+    <div class="sr-acts">${actions}</div>
+  </li>`;
+  }
+  var ordinal = (n2) => `${n2}${n2 % 100 >= 11 && n2 % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n2 % 10] || "th"}`;
+  function friendsLine2(ctx2, p) {
+    const rows = ctx2.friends.map((f) => ({ f, n: friendProgress(p, f.entries) })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 6);
+    if (!rows.length) return "";
+    return `<div class="sr-friends" aria-label="Friends on this series"><span class="meta">Friends</span>
+    ${rows.map(({ f, n: n2 }) => `<button class="sr-friend" data-friend="${esc(f.id)}" title="${esc(ctx2.nameOf(f.id))} has watched ${n2} of ${p.total}">${avatar(ctx2.profileOf(f.id))}<span><b>${esc(ctx2.nameOf(f.id))}</b> ${n2 === p.total ? "finished it" : `${n2} of ${p.total}`}</span></button>`).join("")}
+  </div>`;
+  }
+  function oneSeries(ctx2, f) {
+    const want = ctx2.ui.seriesOrder?.[f.id] === "story" ? "story" : "release";
+    const p = seriesProgress(f, { entries: ctx2.state.me.entries, byId: ctx2.byId, order: want, skip: ctx2.isExcluded });
+    if (!p) return notFound();
+    const toMark = p.items.filter((x) => !x.status).length;
+    const facts = [plural4(p.total, "movie"), years(p), lengthOf(p.minutes) ? `${lengthOf(p.minutes)} in all` : ""].filter(Boolean);
+    const headline = p.done ? "Series complete" : p.started ? `${p.seen} of ${p.total} watched` : "Not started yet";
+    const stats = [
+      !p.done && p.minutesLeft ? `<li><b>${esc(lengthOf(p.minutesLeft))}</b><span>left to watch</span></li>` : "",
+      p.avg != null ? `<li><b>\u2605 ${p.avg.toFixed(1)}</b><span>your average</span></li>` : "",
+      p.best && p.seen > 1 ? `<li><b>${esc(p.best.movie.title)}</b><span>your favourite${p.done ? "" : " so far"}</span></li>` : "",
+      p.worst && p.seen > 2 ? `<li><b>${esc(p.worst.movie.title)}</b><span>your least favourite</span></li>` : ""
+    ].filter(Boolean).join("");
+    return `<section class="sr-hero${p.done ? " done" : ""}" aria-labelledby="sr-h">
+    <div class="sr-hero-art" aria-hidden="true" inert>${p.items.slice(0, 3).reverse().map((x) => poster(x.movie, { size: "feat" })).join("")}</div>
+    <div class="sr-hero-txt">
+      <p class="eyebrow"><a href="#series">Series</a><span aria-hidden="true">\u203A</span><span>${esc(p.name)}</span></p>
+      <h1 id="sr-h" class="hero-t ${p.name.length > 22 ? "m" : ""}">${esc(p.name)}</h1>
+      <p class="hero-meta"><span>${facts.map(esc).join(" \xB7 ")}</span></p>
+      <div class="sr-prog">
+        <div class="sr-prog-h"><b>${p.done ? `${ICONS.check} ` : ""}${headline}</b><span>${p.pct}%</span></div>
+        ${bar2(p.seen, p.total)}
+        <div class="sr-pips" aria-hidden="true">${p.items.map((x) => `<i class="${x.status === "watched" ? "on" : ""}"></i>`).join("")}</div>
+      </div>
+      ${stats ? `<ul class="sr-stats">${stats}</ul>` : ""}
+      <div class="hero-btns">
+        ${p.next ? `<button class="btn big pri" data-open="${esc(p.next.movie.id)}">${ICONS.play}<span>${p.started ? "Up next" : "Start with"}: ${esc(p.next.movie.title)}</span></button>` : ""}
+        ${toMark ? `<button class="btn big glass" id="sr-mark-rest" data-series="mark-rest" data-id="${esc(p.id)}">${ICONS.plus}<span>Mark ${toMark === p.total ? `all ${toMark}` : `the other ${toMark}`}</span></button>` : ""}
+      </div>
+      ${friendsLine2(ctx2, p)}
+    </div>
+  </section>
+  <section class="sr-list" aria-labelledby="sr-list-h">
+    <div class="sec-h">
+      <h2 id="sr-list-h">${p.order === "story" ? "In story order" : "In release order"}</h2>
+      ${p.hasStory ? `<div class="seg small" role="group" aria-label="Watch order">${Object.entries(ORDERS).map(([k, label]) => `<button id="sr-order-${k}" data-series="order" data-id="${esc(p.id)}" data-v="${k}" aria-pressed="${p.order === k}" aria-selected="${p.order === k}">${label}</button>`).join("")}</div>` : ""}
+    </div>
+    <p class="shelf-note">${p.hasStory ? p.order === "story" ? "The order the story happens in, prequels first. New here? Release order is the safer way in: prequels can give away twists." : "The order they came out, which is how most people watch them. Story order puts the prequels first." : "The order they came out."}</p>
+    <ol class="sr-rows">${p.items.map((x) => movieRow(ctx2, p, x)).join("")}</ol>
+    <div class="btns"><a class="btn" href="#series">${ICONS.left}<span>All series</span></a></div>
+  </section>`;
+  }
+
+  // src/ui/series-events.js
+  function seriesFromHash(hash3) {
+    const [tab, id] = String(hash3 || "").replace(/^#/, "").split("/");
+    if (tab !== "series" || !id) return null;
+    try {
+      return decodeURIComponent(id);
+    } catch {
+      return id;
+    }
+  }
+  function bindSeries({ store: store2, ui: ui3, render: render2, toast: toast2, getCtx: getCtx2 }) {
+    ui3.series = seriesFromHash(location.hash);
+    ui3.seriesQ = "";
+    ui3.seriesFilter = "all";
+    ui3.seriesShown = FRESH_PAGE;
+    ui3.seriesOrder = {};
+    window.addEventListener("hashchange", () => {
+      const before = ui3.series;
+      ui3.series = seriesFromHash(location.hash);
+      if (ui3.series !== before && location.hash.startsWith("#series")) window.scrollTo(0, 0);
+    });
+    document.addEventListener("click", (ev) => {
+      if (ev.target.closest?.("[data-series-go]")) {
+        ui3.sheet = null;
+        return;
+      }
+      const t = ev.target.closest?.("[data-series]");
+      if (!t) return;
+      const d = t.dataset;
+      if (d.series === "filter") {
+        ui3.seriesFilter = d.v;
+        ui3.seriesShown = FRESH_PAGE;
+        render2();
+      } else if (d.series === "more") {
+        ui3.seriesShown = (ui3.seriesShown || FRESH_PAGE) + FRESH_PAGE;
+        render2();
+      } else if (d.series === "clear") {
+        ui3.seriesQ = "";
+        ui3.seriesFilter = "all";
+        render2();
+      } else if (d.series === "order") {
+        ui3.seriesOrder = { ...ui3.seriesOrder, [d.id]: d.v };
+        render2();
+      } else if (d.series === "mark-rest") markRest(d.id);
+    });
+    function markRest(id) {
+      const f = franchiseById(id);
+      if (!f) return;
+      const ctx2 = getCtx2();
+      const p = seriesProgress(f, { entries: ctx2.state.me.entries, byId: ctx2.byId });
+      const add = (p?.items || []).filter((x) => !x.status);
+      if (!add.length) return;
+      const entries = { ...store2.state.me.entries };
+      const at = Date.now();
+      add.forEach((x, i) => {
+        entries[x.movie.id] = { s: "want", r: null, at: at - i };
+      });
+      if (store2.patchMe({ entries }) === false) toast2(store2.state.mode === "loading" ? "Still loading, try again in a second" : "This page is read-only for you");
+      else toast2(`Marked ${add.length} ${add.length === 1 ? "movie" : "movies"} from ${f.name}`);
+    }
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "sr-q") return;
+      ui3.seriesQ = ev.target.value;
+      render2();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && ev.target.id === "sr-q" && ui3.seriesQ) {
+        ev.stopPropagation();
+        ui3.seriesQ = "";
+        render2();
+      }
     });
   }
 
@@ -22514,7 +24585,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function matchFilms(films, movies) {
     const index = buildIndex(movies);
-    const byMovie = /* @__PURE__ */ new Map();
+    const byMovie2 = /* @__PURE__ */ new Map();
     const missing = [];
     for (const film of films) {
       const hit = matchFilm(film, index);
@@ -22522,16 +24593,16 @@ Reply with JSON only: {"summary": "..."}`;
         missing.push(film);
         continue;
       }
-      const had = byMovie.get(hit.movie.id);
+      const had = byMovie2.get(hit.movie.id);
       if (!had) {
-        byMovie.set(hit.movie.id, { film, movie: hit.movie, how: hit.how });
+        byMovie2.set(hit.movie.id, { film, movie: hit.movie, how: hit.how });
         continue;
       }
       if (had.how !== "exact" && hit.how === "exact") {
-        byMovie.set(hit.movie.id, { film, movie: hit.movie, how: "exact" });
+        byMovie2.set(hit.movie.id, { film, movie: hit.movie, how: "exact" });
       }
     }
-    const matched = [...byMovie.values()];
+    const matched = [...byMovie2.values()];
     missing.sort((a, b) => Number(b.watched) - Number(a.watched) || (b.year || 0) - (a.year || 0) || a.name.localeCompare(b.name));
     return { matched, missing, exact: matched.filter((m) => m.how === "exact").length, close: matched.filter((m) => m.how === "close").length };
   }
@@ -22738,7 +24809,7 @@ Reply with JSON only: {"summary": "..."}`;
     const c = plan.counts;
     const close = match.matched.filter((m) => m.how === "close");
     const kinds = new Set(data.used.map((u) => u.kind));
-    const tile2 = (key, num5, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num5 ? " on" : ""}" for="lb-opt-${key}">
+    const tile3 = (key, num5, label, sub, on2, off = false) => `<label class="lb-tile${on2 && num5 ? " on" : ""}" for="lb-opt-${key}">
       <span class="lb-num">${n(num5)}</span>
       <span class="lb-tile-l">${label}</span>
       <span class="meta">${sub}</span>
@@ -22788,9 +24859,9 @@ Reply with JSON only: {"summary": "..."}`;
       <p class="lb-lede">${pct2}% matched to MovieMarkey's catalog${missing.length ? `. ${s(missing.length, "film")} ${missing.length === 1 ? "isn't" : "aren't"} here yet and will be skipped.` : "."}</p>
     </header>
     <div class="lb-tiles">
-      ${tile2("watched", mWatched.length, "Watched", mRated ? `${n(mRated)} with your star rating` : "No ratings in this file", lb.opts.watched)}
-      ${tile2("watchlist", mWant, "Watchlist", "Goes on your Marked list", lb.opts.watchlist)}
-      ${tile2("reviews", mReviews, mReviews === 1 ? "Review" : "Reviews", "Friends can read one only after they've watched that movie", lb.opts.reviews && lb.opts.watched, !lb.opts.watched)}
+      ${tile3("watched", mWatched.length, "Watched", mRated ? `${n(mRated)} with your star rating` : "No ratings in this file", lb.opts.watched)}
+      ${tile3("watchlist", mWant, "Watchlist", "Goes on your Marked list", lb.opts.watchlist)}
+      ${tile3("reviews", mReviews, mReviews === 1 ? "Review" : "Reviews", "Friends can read one only after they've watched that movie", lb.opts.reviews && lb.opts.watched, !lb.opts.watched)}
     </div>
     ${stripHtml}
     <section class="lb-sec lb-plan">
@@ -23028,9 +25099,9 @@ Reply with JSON only: {"summary": "..."}`;
       let saved = [];
       if (plan.addReviews.length) {
         const out = await store2.importReviews(plan.addReviews, (done, total) => {
-          const bar2 = root?.querySelector("#lb-prog");
+          const bar3 = root?.querySelector("#lb-prog");
           const label = root?.querySelector("#lb-prog-t");
-          if (bar2) bar2.style.width = `${Math.round(done / total * 100)}%`;
+          if (bar3) bar3.style.width = `${Math.round(done / total * 100)}%`;
           if (label) label.textContent = `Review ${n(Math.min(done + 1, total))} of ${n(total)}`;
         });
         saved = out.saved;
@@ -23482,7 +25553,7 @@ Reply with JSON only: {"summary": "..."}`;
   var AGE_COLOURS = { G: "#ffe9a3", PG: "#ffd23f", "PG-13": "#f08a2e", R: "#e8343e", "NC-17": "#9a1b30", NR: OTHER };
   var AGE_WORDS = { NR: "Not rated" };
   var num3 = (n2) => Number(n2).toLocaleString("en-US");
-  var plural4 = (n2, word) => `${num3(n2)} ${word}${n2 === 1 ? "" : "s"}`;
+  var plural5 = (n2, word) => `${num3(n2)} ${word}${n2 === 1 ? "" : "s"}`;
   var pct = (share) => `${Math.round(share * 100)}%`;
   var tip = (text2) => `data-tip="${esc(text2)}" tabindex="0"`;
   var memo = null;
@@ -23502,13 +25573,13 @@ Reply with JSON only: {"summary": "..."}`;
   </table></div></details>`;
   }
   function tiles(s2) {
-    const tile2 = (value, label, note = "") => `<div class="st-tile"><b>${value}</b><span>${label}</span>${note ? `<i>${note}</i>` : ""}</div>`;
+    const tile3 = (value, label, note = "") => `<div class="st-tile"><b>${value}</b><span>${label}</span>${note ? `<i>${note}</i>` : ""}</div>`;
     return `<div class="st-tiles">
-    ${tile2(num3(s2.count), s2.count === 1 ? "movie" : "movies", s2.ratedCount < s2.count ? `${num3(s2.ratedCount)} rated` : "all rated")}
-    ${tile2(num3(s2.hours), "hours", s2.days >= 1 ? `${s2.days} days back to back` : "")}
-    ${tile2(s2.avg != null ? s2.avg.toFixed(2) : "\u2013", "average \u2605", s2.avg != null ? esc(starText(Math.round(s2.avg * 2) / 2)) : "nothing rated yet")}
-    ${s2.pace != null ? tile2(s2.pace, "a month", "since your first log here") : ""}
-    ${tile2(num3(s2.directorCount), s2.directorCount === 1 ? "director" : "directors", s2.runtimes.avg ? `${lengthText(s2.runtimes.avg)} average length` : "")}
+    ${tile3(num3(s2.count), s2.count === 1 ? "movie" : "movies", s2.ratedCount < s2.count ? `${num3(s2.ratedCount)} rated` : "all rated")}
+    ${tile3(num3(s2.hours), "hours", s2.days >= 1 ? `${s2.days} days back to back` : "")}
+    ${tile3(s2.avg != null ? s2.avg.toFixed(2) : "\u2013", "average \u2605", s2.avg != null ? esc(starText(Math.round(s2.avg * 2) / 2)) : "nothing rated yet")}
+    ${s2.pace != null ? tile3(s2.pace, "a month", "since your first log here") : ""}
+    ${tile3(num3(s2.directorCount), s2.directorCount === 1 ? "director" : "directors", s2.runtimes.avg ? `${lengthText(s2.runtimes.avg)} average length` : "")}
   </div>`;
   }
   function headlines(s2) {
@@ -23523,7 +25594,7 @@ Reply with JSON only: {"summary": "..."}`;
     const cells = c.weeks.map((col) => col.map((d) => {
       if (!d) return `<i class="st-day off"></i>`;
       if (d.future) return `<i class="st-day soon"></i>`;
-      return `<i class="st-day l${level(d.count)}" ${tip(`${dayLabel2(d.date)}: ${d.count ? plural4(d.count, "movie") : "no movies"}`)}></i>`;
+      return `<i class="st-day l${level(d.count)}" ${tip(`${dayLabel2(d.date)}: ${d.count ? plural5(d.count, "movie") : "no movies"}`)}></i>`;
     }).join("")).join("");
     const marks = c.monthMarks.map((m) => `<span style="grid-column:${m.week + 1}">${m.label}</span>`).join("");
     return panel2(
@@ -23532,9 +25603,9 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="st-cal-scroll" id="st-cal"><div class="st-cal" style="--weeks:${c.weeks.length}">
       <div class="st-cal-months" aria-hidden="true">${marks}</div>
       <div class="st-cal-days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
-      <div class="st-cal-grid" role="img" aria-label="A calendar with one square per day. ${plural4(c.activeDays, "day")} with a movie logged${c.max > 1 ? `, the most in one day is ${c.max}` : ""}.">${cells}</div>
+      <div class="st-cal-grid" role="img" aria-label="A calendar with one square per day. ${plural5(c.activeDays, "day")} with a movie logged${c.max > 1 ? `, the most in one day is ${c.max}` : ""}.">${cells}</div>
     </div></div>
-    <div class="st-cal-foot"><p class="meta"><b>${plural4(c.activeDays, "day")}</b> with a movie logged${s2.streak.best >= 2 ? ` \xB7 longest streak <b>${s2.streak.best} weeks</b> in a row` : ""}${s2.streak.current >= 2 ? ` \xB7 <b>${s2.streak.current} weeks</b> running right now` : ""}</p>
+    <div class="st-cal-foot"><p class="meta"><b>${plural5(c.activeDays, "day")}</b> with a movie logged${s2.streak.best >= 2 ? ` \xB7 longest streak <b>${s2.streak.best} weeks</b> in a row` : ""}${s2.streak.current >= 2 ? ` \xB7 <b>${s2.streak.current} weeks</b> running right now` : ""}</p>
       <p class="st-scale" aria-hidden="true"><span>0</span><i class="st-day l0"></i><i class="st-day l1"></i><i class="st-day l2"></i><i class="st-day l3"></i><i class="st-day l4"></i><span>4+</span></p></div>`,
       { wide: true, sub: "One square per day. Brighter means more movies logged that day." }
     );
@@ -23555,7 +25626,7 @@ Reply with JSON only: {"summary": "..."}`;
       label: m.label,
       value: val(m),
       dim: m.future,
-      tip: m.future ? `${m.name}: not here yet` : `${m.name}: ${plural4(m.count, "movie")}, ${plural4(Math.round(m.minutes / 60), "hour")}${m.avg != null ? `, ${m.avg.toFixed(1)}\u2605 average` : ""}`
+      tip: m.future ? `${m.name}: not here yet` : `${m.name}: ${plural5(m.count, "movie")}, ${plural5(Math.round(m.minutes / 60), "hour")}${m.avg != null ? `, ${m.avg.toFixed(1)}\u2605 average` : ""}`
     }));
     const best = [...s2.months].sort((a, b) => b.count - a.count)[0];
     return panel2(
@@ -23565,7 +25636,7 @@ Reply with JSON only: {"summary": "..."}`;
       <button data-st-unit="count" aria-selected="${!hours}" aria-pressed="${!hours}">Movies</button>
       <button data-st-unit="hours" aria-selected="${hours}" aria-pressed="${hours}">Hours</button>
     </div>
-    ${columns(cols, { label: `${hours ? "Hours" : "Movies"} logged in each month. ${best?.count ? `The biggest month is ${best.name} with ${plural4(best.count, "movie")}.` : ""}` })}
+    ${columns(cols, { label: `${hours ? "Hours" : "Movies"} logged in each month. ${best?.count ? `The biggest month is ${best.name} with ${plural5(best.count, "movie")}.` : ""}` })}
     ${total ? "" : `<p class="sub">Nothing logged in these months.</p>`}
     ${table2(["Month", "Movies", "Hours", "Average \u2605"], s2.months.filter((m) => !m.future).map((m) => [m.name, num3(m.count), num3(Math.round(m.minutes / 60)), m.avg != null ? m.avg.toFixed(1) : "\u2013"]))}`,
       { wide: true, id: "st-months", sub: s2.year != null ? `Counted in the month you marked each movie Watched.` : `The last 12 months, counted in the month you marked each movie Watched.` }
@@ -23579,7 +25650,7 @@ Reply with JSON only: {"summary": "..."}`;
     const cols = g.periods.map((p) => {
       const parts = series.map((sr) => ({ ...sr, v: sr.of(p) })).filter((x) => x.v > 1e-3);
       const mix = parts.slice().sort((a, b) => b.v - a.v).map((x) => `${x.name} ${pct(x.v / p.total)}`).join(", ");
-      return `<div class="st-col${p.future ? " dim" : ""}" ${tip(p.total ? `${p.name}: ${plural4(p.total, "movie")}. ${mix}` : `${p.name}: ${p.future ? "not here yet" : "no movies"}`)}>
+      return `<div class="st-col${p.future ? " dim" : ""}" ${tip(p.total ? `${p.name}: ${plural5(p.total, "movie")}. ${mix}` : `${p.name}: ${p.future ? "not here yet" : "no movies"}`)}>
       <span class="st-colbar"><em>${p.total ? num3(p.total) : ""}</em><i class="st-stack" style="--h:${p.total ? Math.max(0.03, p.total / most).toFixed(3) : 0}">${parts.map((x) => `<b style="flex:${x.v.toFixed(3)};background:${x.colour}"></b>`).join("")}</i></span>
       <span class="st-x">${esc(p.label)}</span></div>`;
     }).join("");
@@ -23597,8 +25668,8 @@ Reply with JSON only: {"summary": "..."}`;
     const top = s2.genres.slice().sort((a, b) => b.share - a.share).slice(0, 6);
     const rest = 1 - top.reduce((n2, g) => n2 + g.share, 0);
     const slices = [
-      ...top.map((g) => ({ name: g.name, share: g.share, colour: genreColour(g.name), note: `${plural4(g.count, "movie")}${g.avg != null ? `, ${g.avg.toFixed(1)}\u2605` : ""}`, genre: true })),
-      ...rest > 5e-3 ? [{ name: "Other", share: rest, colour: OTHER, note: `${plural4(s2.genres.length - top.length, "more genre")}` }] : []
+      ...top.map((g) => ({ name: g.name, share: g.share, colour: genreColour(g.name), note: `${plural5(g.count, "movie")}${g.avg != null ? `, ${g.avg.toFixed(1)}\u2605` : ""}`, genre: true })),
+      ...rest > 5e-3 ? [{ name: "Other", share: rest, colour: OTHER, note: `${plural5(s2.genres.length - top.length, "more genre")}` }] : []
     ];
     const R = 42;
     const C = 2 * Math.PI * R;
@@ -23622,13 +25693,13 @@ Reply with JSON only: {"summary": "..."}`;
     if (!s2.ratedCount) return panel2("How you rate", `<p class="sub">Nothing rated ${s2.year != null ? `in ${s2.year}` : "yet"}. Give a watched movie some stars and this fills in.</p>`, { id: "st-ratings" });
     const cols = r.histogram.map((n2, i) => {
       const stars = (i + 1) / 2;
-      return { label: i % 2 ? String(stars) : `${Math.floor(stars) || ""}\xBD`, value: n2, tip: `${starText(stars)}: ${plural4(n2, "movie")}` };
+      return { label: i % 2 ? String(stars) : `${Math.floor(stars) || ""}\xBD`, value: n2, tip: `${starText(stars)}: ${plural5(n2, "movie")}` };
     });
     return panel2("How you rate", `
     ${columns(cols, { cls: "tight", label: `How often you give each rating, from half a star to 5 stars. Your average is ${r.avg.toFixed(2)}.` })}
     <p class="st-axis" aria-hidden="true">stars</p>
     <ul class="st-facts">
-      <li><span>Average</span><b>${r.avg.toFixed(2)}\u2605</b><i>over ${plural4(s2.ratedCount, "rating")}</i></li>
+      <li><span>Average</span><b>${r.avg.toFixed(2)}\u2605</b><i>over ${plural5(s2.ratedCount, "rating")}</i></li>
       ${r.kindest ? `<li><span>Kindest to</span><b>${esc(r.kindest.name)}</b><i>${r.kindest.avg.toFixed(1)}\u2605 over ${num3(r.kindest.rated)}</i></li>` : ""}
       ${r.toughest ? `<li><span>Toughest on</span><b>${esc(r.toughest.name)}</b><i>${r.toughest.avg.toFixed(1)}\u2605 over ${num3(r.toughest.rated)}</i></li>` : ""}
     </ul>`, { id: "st-ratings" });
@@ -23673,7 +25744,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function weekdayPanel(s2) {
     if (!s2.datedCount) return "";
-    const cols = s2.weekdays.map((d) => ({ label: d.name.slice(0, 3), value: d.count, tip: `${d.name}: ${plural4(d.count, "movie")} (${pct(d.count / s2.datedCount)})` }));
+    const cols = s2.weekdays.map((d) => ({ label: d.name.slice(0, 3), value: d.count, tip: `${d.name}: ${plural5(d.count, "movie")} (${pct(d.count / s2.datedCount)})` }));
     const weekend = s2.weekdays.slice(4).reduce((n2, d) => n2 + d.count, 0);
     return panel2("Days of the week", `${columns(cols, { label: "How many movies you logged on each day of the week." })}
     <p class="meta"><b>${pct(weekend / s2.datedCount)}</b> of your movies are logged Friday to Sunday.</p>`, { id: "st-weekdays" });
@@ -23683,7 +25754,7 @@ Reply with JSON only: {"summary": "..."}`;
     return panel2(
       "Age ratings",
       `
-    <div class="st-split" role="img" aria-label="${esc(s2.ages.map((a) => `${AGE_WORDS[a.name] || a.name}: ${pct(a.count / s2.count)}`).join(", "))}">${s2.ages.map((a) => `<i style="flex:${a.count};background:${AGE_COLOURS[a.name] || OTHER}" ${tip(`${AGE_WORDS[a.name] || a.name}: ${plural4(a.count, "movie")} (${pct(a.count / s2.count)})`)}></i>`).join("")}</div>
+    <div class="st-split" role="img" aria-label="${esc(s2.ages.map((a) => `${AGE_WORDS[a.name] || a.name}: ${pct(a.count / s2.count)}`).join(", "))}">${s2.ages.map((a) => `<i style="flex:${a.count};background:${AGE_COLOURS[a.name] || OTHER}" ${tip(`${AGE_WORDS[a.name] || a.name}: ${plural5(a.count, "movie")} (${pct(a.count / s2.count)})`)}></i>`).join("")}</div>
     <ul class="st-keys cols">${s2.ages.map((a) => `<li><i style="background:${AGE_COLOURS[a.name] || OTHER}"></i><span class="st-name">${esc(AGE_WORDS[a.name] || a.name)}</span><b>${pct(a.count / s2.count)}</b><span class="meta">${num3(a.count)}</span></li>`).join("")}</ul>`,
       { id: "st-ages" }
     );
@@ -23695,9 +25766,9 @@ Reply with JSON only: {"summary": "..."}`;
   function statsView(ctx2) {
     const { ui: ui3, state } = ctx2;
     const now = Date.now();
-    const years = statsYears(state.me.entries);
+    const years2 = statsYears(state.me.entries);
     const picked = ui3.stats?.year ?? null;
-    const year = years.includes(picked) ? picked : null;
+    const year = years2.includes(picked) ? picked : null;
     const unit = ui3.stats?.unit === "hours" ? "hours" : "count";
     const all = statsFor(ctx2, null, now);
     const head = `<a class="st-back" href="#taste"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Taste</a>
@@ -23713,7 +25784,7 @@ Reply with JSON only: {"summary": "..."}`;
     const noDates = !s2.datedCount;
     return `<section class="sec stats-page">${head}
     <p class="sub">Every number is worked out from your Watched list, on your device. Nothing extra is saved, and only you see this page.</p>
-    ${years.length ? `<div class="chips st-range" role="group" aria-label="Which time to show">${chip("all", "All time")}${years.map((y) => chip(y, String(y))).join("")}</div>` : ""}
+    ${years2.length ? `<div class="chips st-range" role="group" aria-label="Which time to show">${chip("all", "All time")}${years2.map((y) => chip(y, String(y))).join("")}</div>` : ""}
     ${tiles(s2)}
     ${headlines(s2)}
     <div class="st-grid">
@@ -23850,7 +25921,7 @@ Reply with JSON only: {"summary": "..."}`;
     return n2 ? `${n2}'s`.toUpperCase() : "MY";
   }
   var num4 = (n2) => Number(n2).toLocaleString("en-US");
-  var plural5 = (n2, word) => `${num4(n2)} ${word}${n2 === 1 ? "" : "s"}`;
+  var plural6 = (n2, word) => `${num4(n2)} ${word}${n2 === 1 ? "" : "s"}`;
   function pickPosters(entries, byId, { profile, year, ratings }) {
     const inYear = (at) => year == null || at >= new Date(year, 0, 1).getTime() && at < new Date(year + 1, 0, 1).getTime();
     const item = (id) => {
@@ -23901,19 +25972,19 @@ Reply with JSON only: {"summary": "..."}`;
     }
     const heads = new Map(statsHighlights(s2).map((h) => [h.key, h]));
     const SHORT = { director: "Top director", actor: "Top actor" };
-    const tile2 = (key, note) => {
+    const tile3 = (key, note) => {
       const h = heads.get(key);
       if (h) card2.tiles.push({ key, label: SHORT[key] || h.label, value: h.value, note: note ?? h.note });
     };
-    const who = (p) => `${plural5(p.count, "movie")}${ratings && p.avg != null ? ` \xB7 ${p.avg.toFixed(1)}\u2605` : ""}`;
-    if (on2("director") && heads.has("director")) tile2("director", who(s2.directors[0]));
-    if (on2("actor") && heads.has("actor")) tile2("actor", who(s2.actors[0]));
+    const who = (p) => `${plural6(p.count, "movie")}${ratings && p.avg != null ? ` \xB7 ${p.avg.toFixed(1)}\u2605` : ""}`;
+    if (on2("director") && heads.has("director")) tile3("director", who(s2.directors[0]));
+    if (on2("actor") && heads.has("actor")) tile3("actor", who(s2.actors[0]));
     if (on2("habits")) {
-      tile2("month");
-      tile2("streak", "in a row with a movie");
-      tile2("weekday", "when most movies get logged");
+      tile3("month");
+      tile3("streak", "in a row with a movie");
+      tile3("weekday", "when most movies get logged");
     }
-    if (ratings && s2.ratings.kindest) tile2("kind", `${s2.ratings.kindest.avg.toFixed(1)}\u2605 average`);
+    if (ratings && s2.ratings.kindest) tile3("kind", `${s2.ratings.kindest.avg.toFixed(1)}\u2605 average`);
     return card2;
   }
   function cardWords(card2) {
@@ -23944,8 +26015,8 @@ Reply with JSON only: {"summary": "..."}`;
   }
   function cardFor(ctx2, now = Date.now()) {
     const st = cardState(ctx2.ui, ctx2.state.me.profile);
-    const years = statsYears(ctx2.state.me.entries);
-    const year = years.includes(st.year) ? st.year : null;
+    const years2 = statsYears(ctx2.state.me.entries);
+    const year = years2.includes(st.year) ? st.year : null;
     const card2 = buildShareCard({
       entries: ctx2.state.me.entries,
       byId: ctx2.byId,
@@ -23956,7 +26027,7 @@ Reply with JSON only: {"summary": "..."}`;
       styleLabel: ctx2.taste?.style?.label || "",
       now
     });
-    return { st, years, year, card: card2, shape: CARD_SHAPES[st.shape], accent: ACCENT_COLOURS[st.accent] };
+    return { st, years: years2, year, card: card2, shape: CARD_SHAPES[st.shape], accent: ACCENT_COLOURS[st.accent] };
   }
   var canShare = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
   var canCopy = () => typeof navigator !== "undefined" && Boolean(navigator.clipboard?.write) && typeof ClipboardItem === "function";
@@ -23975,7 +26046,7 @@ Reply with JSON only: {"summary": "..."}`;
       <div class="taste-empty">${markeySays(`A card needs something to show off. Mark <b>${left} more movie${left === 1 ? "" : "s"}</b> as Watched and I'll make you one.`, "think", 56)}
       <a class="btn pri" href="#search">Find a movie</a></div></section>`;
     }
-    const { st, years, year, card: card2, shape } = cardFor(ctx2);
+    const { st, years: years2, year, card: card2, shape } = cardFor(ctx2);
     const seg = Object.values(CARD_SHAPES).map((s2) => `<button data-sc-shape="${s2.key}" aria-selected="${st.shape === s2.key}" aria-pressed="${st.shape === s2.key}" title="${esc(s2.note)}">${s2.label}</button>`).join("");
     const chip = (value, text2) => {
       const on2 = value === "all" ? year == null : year === value;
@@ -23994,8 +26065,8 @@ Reply with JSON only: {"summary": "..."}`;
         <div class="sc-group"><h3>Shape</h3>
           <div class="seg small" role="group" aria-label="The picture's shape">${seg}</div>
           <p class="meta">${esc(shape.note)} \xB7 ${shape.w} \xD7 ${shape.h}</p></div>
-        ${years.length ? `<div class="sc-group"><h3>Time</h3>
-          <div class="chips sc-years" role="group" aria-label="Which time the card covers">${chip("all", "All time")}${years.map((y) => chip(y, String(y))).join("")}</div></div>` : ""}
+        ${years2.length ? `<div class="sc-group"><h3>Time</h3>
+          <div class="chips sc-years" role="group" aria-label="Which time the card covers">${chip("all", "All time")}${years2.map((y) => chip(y, String(y))).join("")}</div></div>` : ""}
         <div class="sc-group"><h3><label for="sc-name">Name on the card</label></h3>
           <input id="sc-name" class="sc-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" placeholder="Leave empty for &quot;My&quot;" value="${esc(st.name)}">
           <p class="meta">Only what you type here is printed. Your account name and photo are never on the card.</p></div>
@@ -24766,9 +26837,9 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/app.js
-  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView };
+  var VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView };
   VIEWS.stats = statsView;
-  var NAV_TAB = { stats: "taste" };
+  var NAV_TAB = { stats: "taste", series: "library" };
   VIEWS.share = shareCardView;
   NAV_TAB.share = "taste";
   var store = createStore(chooseAdapter);
@@ -24974,7 +27045,7 @@ Reply with JSON only: {"summary": "..."}`;
       }
     }
     updateRails();
-    const key = `${ui2.tab}:${ui2.friend || ""}`;
+    const key = `${ui2.tab}:${ui2.friend || ""}:${ui2.tab === "series" ? ui2.series || "" : ""}`;
     if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
       view.classList.remove("enter");
       void view.offsetWidth;
@@ -25036,7 +27107,7 @@ Reply with JSON only: {"summary": "..."}`;
     }
   }
   function route() {
-    const h = location.hash.slice(1);
+    const h = location.hash.slice(1).split("/")[0];
     const before = ui2.tab;
     ui2.tab = Object.hasOwn(VIEWS, h) ? h : "home";
     if (ui2.tab !== before) {
@@ -25068,6 +27139,7 @@ Reply with JSON only: {"summary": "..."}`;
   bindSearchEvents({ ui: ui2, render, getCtx });
   bindChrome({ ui: ui2, toast });
   bindFriendsEvents({ ui: ui2, render });
+  bindSeries({ store, ui: ui2, render, toast, getCtx });
   bindSwipe({ store, ui: ui2, render, toast, getCtx });
   bindGame({ store, ui: ui2, render, toast, getCtx });
   bindLetterboxd({ store, ui: ui2, render, toast, getCtx });

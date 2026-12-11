@@ -17,6 +17,7 @@ import { peopleIndex, isShort, isGem } from "../logic/filter.js";
 import { decadeOf } from "../logic/catalog.js";
 import { vsFriendsText, endsAround } from "../logic/sheet-text.js";
 import { CATALOG } from "../data/movies.js";
+import { seriesStrip } from "./series.js";
 
 // Each catalog movie's place in the fame order: what "hidden gem" is measured with,
 // the same way Home and Search do it.
@@ -139,6 +140,7 @@ function movieView(ctx, m) {
       <span class="meta rv-count${review.length >= 3600 ? " near" : ""}" id="rv-count">${review.length} / 4000</span></div>
     </div>` : ""}
 
+    ${seriesStrip(ctx, id)}
     ${watchBlock(ctx, m)}
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}
     ${triggersBlock(ctx, id)}

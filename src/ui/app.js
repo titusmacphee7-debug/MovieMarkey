@@ -38,6 +38,8 @@ import { bindNights } from "./nights.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { seriesView } from "./views/series.js";
+import { bindSeries } from "./series-events.js";
 import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
@@ -48,9 +50,10 @@ import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
 
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, game: gameView };
+// series isn't in the tab bar: it opens from Library, Home's "Finish the series" row and a movie's page.
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
-const NAV_TAB = { stats: "taste" };
+const NAV_TAB = { stats: "taste", series: "library" }; // Series lives under Library
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
 
@@ -219,7 +222,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "series" ? ui.series || "" : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -286,7 +289,7 @@ function watchPosters() {
 
 // ---- routing ------------------------------------------------------------
 function route() {
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split("/")[0]; // "#series/the-matrix" is the series tab (ui/series-events.js reads the rest)
   const before = ui.tab;
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
   // A new tab starts at its top.
@@ -322,6 +325,7 @@ bindNights({ store, ui, render, toast, getCtx });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
