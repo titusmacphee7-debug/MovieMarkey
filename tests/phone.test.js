@@ -9,6 +9,9 @@ import { readFile } from "node:fs/promises";
 import { JSDOM, VirtualConsole } from "jsdom";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Checks again every 50ms for up to 3 seconds. A fixed wait fails at random on a busy
+// GitHub runner (this one did on PR 63); waiting for the thing itself doesn't.
+const until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(50); return ok(); };
 
 function fakeClaude() {
   const entries = { "heat-1995": { s: "watched", r: 4, at: 2 }, "up-2009": { s: "watched", r: 3, at: 2 }, "alien-1979": { s: "watched", r: 5, at: 2 } };
@@ -89,9 +92,9 @@ test("Closing with ✕ uses up the spare place, so the next Back goes to the las
   doc.querySelector('[data-action="settings-open"]').click();
   await wait(60);
   assert.ok(doc.querySelector("#sheet .side"), "Settings is open");
+  assert.ok(await until(() => window.history.state?.mmPanel), "Settings has its spare place too");
   window.history.back();
-  await wait(400);
-  assert.equal(panel(doc), null, "Back closed Settings");
+  assert.ok(await until(() => panel(doc) === null), "Back closed Settings");
   assert.equal(window.location.hash, "#search");
   assert.deepEqual(errors, []);
   window.close();
