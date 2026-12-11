@@ -449,6 +449,24 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .tn-meta{margin:0 0 14px;color:var(--muted)}
 .tn-meta .fit{margin-right:8px}
 .tn-none{padding-top:14px}
+.lib-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:14px}
+.lib-find{flex:0 1 380px;margin:0}
+.lib-find.search.small{margin-bottom:0}
+.lib-chips{padding:0;flex:1 1 auto}
+.lib-chips .chip{flex:none}
+.lib-n{margin-left:6px;opacity:.7;font-weight:400}
+.lib-count{margin:6px 0 10px}
+.ci{margin-top:16px;padding:16px clamp(14px,2vw,24px) 18px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:16px;background:var(--surface)}
+.ci-h{margin:0;font:900 clamp(22px,2vw,30px)/1 var(--disp);text-transform:uppercase}
+.ci-sub{margin:6px 0 0}
+.ci-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.ci-card{display:flex;gap:12px;align-items:flex-start;min-width:0}
+.ci-card .poster{flex:none;width:76px}
+.ci-txt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.ci-t{font-size:16px;line-height:1.2;overflow-wrap:anywhere}
+.ci-card .star{width:32px;height:38px;font-size:28px}
+.ci-card .star-n{display:none}
+.ci-no{min-height:36px;padding:4px 12px;margin-top:4px}
 .rvd svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .lib-empty{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;padding:24px 0}
 .lib-empty .says,.lib-empty .bubble{margin-bottom:0}
@@ -460,6 +478,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
   .lbar .ftools{margin-left:0;flex:1}
   .lbar .ftools select{margin-left:auto}
   .tn-open{flex:1 1 100%}
+  .lib-find{flex:1 1 100%}
+  .lib-chips{flex:1 1 100%;margin:0 calc(-1 * var(--g));padding:0 var(--g)}
   .tn-chips{flex-wrap:wrap}
   .tn-pick{align-items:flex-start}
   .tn-pick .poster{width:104px}
@@ -14871,25 +14891,25 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     if (browseCache.has(ctx2)) return browseCache.get(ctx2);
     const guess = (m) => ctx2.guessFor(m.id) ?? -1;
     const unseen = ctx2.movies.filter((m) => ctx2.state.me.entries[m.id]?.s !== "watched");
-    const newest = unseen.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || guess(b) - guess(a)).slice(0, ROW);
+    const newest2 = unseen.slice().sort((a, b) => (b.year || 0) - (a.year || 0) || guess(b) - guess(a)).slice(0, ROW);
     const byGenre = new Map(genresShown(ctx2).map((g) => [g, []]));
     for (const m of unseen) for (const g of m.genres) byGenre.get(g)?.push(m);
-    const used = new Set(newest.map((m) => m.id));
+    const used = new Set(newest2.map((m) => m.id));
     const genres = [...byGenre].map(([g, list2]) => {
       const items = list2.sort((a, b) => guess(b) - guess(a) || (b.year || 0) - (a.year || 0)).filter((m) => !used.has(m.id)).slice(0, ROW);
       if (items.length >= MIN_ROW) items.forEach((m) => used.add(m.id));
       return { genre: g, total: list2.length, items };
     }).filter((r) => r.items.length >= MIN_ROW);
-    const out = { newest, genres };
+    const out = { newest: newest2, genres };
     browseCache.set(ctx2, out);
     return out;
   }
   function browse(ctx2) {
-    const { newest, genres } = browseRows(ctx2);
-    const guessing = ctx2.guessFor(newest[0]?.id) != null || genres.some((r) => ctx2.guessFor(r.items[0]?.id) != null);
+    const { newest: newest2, genres } = browseRows(ctx2);
+    const guessing = ctx2.guessFor(newest2[0]?.id) != null || genres.some((r) => ctx2.guessFor(r.items[0]?.id) != null);
     const shown2 = ctx2.ui.browseAll ? genres : genres.slice(0, FIRST_ROWS);
     const parts = [];
-    if (newest.length) parts.push(shelf({ id: "srow-new", title: "Newest", cards: newest.map((m) => searchCard(ctx2, m)) }));
+    if (newest2.length) parts.push(shelf({ id: "srow-new", title: "Newest", cards: newest2.map((m) => searchCard(ctx2, m)) }));
     shown2.forEach((r, i) => parts.push(shelf({
       id: `srow-g${i}`,
       title: guessing ? `${esc(r.genre)} <em>for you</em>` : esc(r.genre),
@@ -15063,8 +15083,91 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
     return { movie: pool[at].movie, score: pool[at].score, from, at, total: pool.length };
   }
 
+  // src/logic/library.js
+  var SORTS2 = {
+    watched: {
+      recent: "Recently watched",
+      oldest: "First watched",
+      rating: "Your rating: high to low",
+      "rating-low": "Your rating: low to high",
+      title: "Title (A to Z)",
+      year: "Newest release",
+      short: "Shortest first"
+    },
+    want: {
+      recent: "Recently Marked",
+      oldest: "Marked longest ago",
+      guess: "Markey's guess",
+      title: "Title (A to Z)",
+      year: "Newest release",
+      short: "Shortest first"
+    }
+  };
+  var sortFor = (tab, chosen) => Object.hasOwn(SORTS2[tab] || {}, chosen) ? chosen : "recent";
+  var titleKey2 = (title) => String(title || "").replace(/^(the|an|a)\s+(?=\S)/i, "").toLowerCase();
+  var byTitle = (a, b) => titleKey2(a.movie.title).localeCompare(titleKey2(b.movie.title)) || a.movie.title.localeCompare(b.movie.title);
+  var newest = (a, b) => (b.e.at || 0) - (a.e.at || 0);
+  var mins = (x) => Number.isFinite(x.movie.runtime) && x.movie.runtime > 0 ? x.movie.runtime : Infinity;
+  function sortList(list2, sort, guessFor = () => null) {
+    const g = (x) => guessFor(x.movie.id) ?? -1;
+    const by = {
+      recent: (a, b) => newest(a, b) || byTitle(a, b),
+      oldest: (a, b) => newest(b, a) || byTitle(a, b),
+      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0) || newest(a, b) || byTitle(a, b),
+      // Unrated movies go last here too, not first.
+      "rating-low": (a, b) => (a.e.r || 9) - (b.e.r || 9) || newest(a, b) || byTitle(a, b),
+      title: byTitle,
+      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0) || byTitle(a, b),
+      short: (a, b) => mins(a) - mins(b) || byTitle(a, b),
+      guess: (a, b) => g(b) - g(a) || newest(a, b) || byTitle(a, b)
+    };
+    return list2.slice().sort(by[sort] || by.recent);
+  }
+  var LOVED = 4.5;
+  var FILTERS = {
+    all: { label: "All", test: () => true },
+    loved: { label: "Loved", test: (x) => (x.e.r || 0) >= LOVED },
+    reviewed: { label: "Reviewed", test: (x, { reviews }) => Boolean(reviews?.[x.movie.id]) },
+    unrated: { label: "Not rated yet", test: (x) => !x.e.r },
+    year: { label: "This year", test: (x, { now }) => Boolean(x.e.at) && new Date(x.e.at).getFullYear() === new Date(now).getFullYear() }
+  };
+  function filterCounts(list2, opts) {
+    const out = {};
+    for (const [k, f] of Object.entries(FILTERS)) out[k] = list2.filter((x) => f.test(x, opts)).length;
+    return out;
+  }
+  var applyFilter = (list2, filter, opts) => FILTERS[filter] && filter !== "all" ? list2.filter((x) => FILTERS[filter].test(x, opts)) : list2;
+  var plain = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  function findIn(list2, q2) {
+    const words = plain(q2).split(/\s+/).filter(Boolean);
+    if (!words.length) return list2;
+    return list2.filter((x) => {
+      const hay = plain([x.movie.title, x.movie.director, ...x.movie.cast || []].join(" "));
+      return words.every((w) => hay.includes(w));
+    });
+  }
+  var hoursOf = (list2) => Math.round(list2.reduce((n, x) => n + (Number.isFinite(x.movie.runtime) ? x.movie.runtime : 0), 0) / 60);
+  var CHECKIN_AFTER = 21 * 24 * 60 * 60 * 1e3;
+  var CHECKIN_MAX = 3;
+  function checkIns(list2, { now, skipped = {} }) {
+    return list2.filter((x) => x.e.s === "want" && x.e.at > 0 && now - x.e.at >= CHECKIN_AFTER && !skipped[x.movie.id]).sort((a, b) => a.e.at - b.e.at || byTitle(a, b)).slice(0, CHECKIN_MAX);
+  }
+  function agoText(at, now) {
+    const days = Math.floor((now - at) / 864e5);
+    if (days >= 365) return "over a year ago";
+    if (days >= 60) return `${Math.floor(days / 30)} months ago`;
+    const weeks = Math.max(1, Math.floor(days / 7));
+    return `${weeks} week${weeks === 1 ? "" : "s"} ago`;
+  }
+  function lengthText(runtime) {
+    if (!Number.isFinite(runtime) || runtime <= 0) return "";
+    const h = Math.floor(runtime / 60);
+    const m = Math.round(runtime % 60);
+    return [h ? `${h}h` : "", m ? `${m}m` : ""].filter(Boolean).join(" ");
+  }
+
   // src/ui/tonight.js
-  var tonightButton = (ui3) => `<button class="btn pri tn-open" data-action="tonight" aria-expanded="${Boolean(ui3.tonight)}">Pick for tonight</button>`;
+  var tonightButton = (ui3) => `<button class="btn pri tn-open" id="tn-open" data-action="tonight" aria-expanded="${Boolean(ui3.tonight)}">Pick for tonight</button>`;
   function tonightView(ctx2) {
     const t = ctx2.ui.tonight;
     if (!t) return "";
@@ -15082,12 +15185,12 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       <div class="tn-txt">
         <p class="eyebrow">${markey("happy", 22)}<span>${esc(where)}</span></p>
         <h2 class="tn-t">${esc(m.title)}</h2>
-        <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, m.runtime ? `${m.runtime} min` : "", m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
+        <p class="tn-meta">${g != null ? fit(g) : ""}<span>${[m.year, lengthText(m.runtime), m.genres.join(", ")].filter(Boolean).map(esc).join(" \xB7 ")}</span></p>
         <div class="btns">
           <button class="btn pri" data-open="${esc(m.id)}">Let's watch this</button>
           ${pick.total > 1 ? `<button class="btn" data-action="tonight-next">Not this one</button>` : ""}
         </div>
-        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}</p>` : ""}
+        ${pick.total > 1 ? `<p class="meta">Pick ${pick.at + 1} of ${pick.total}${pick.at === 0 && t.skip > 0 ? ". That was all of them, so this is your best pick again." : ""}</p>` : ""}
       </div>
     </div>`;
     }
@@ -15102,48 +15205,80 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
   }
 
   // src/ui/views/library.js
-  var SORTS2 = { recent: "Recently added", rating: "Your rating", title: "Title", year: "Year" };
-  var libKey = (ui3) => `${ui3.lib}|${ui3.sort}`;
+  var FIND_FROM = 12;
+  var plural2 = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  var libKey = (ui3) => `${ui3.lib}|${sortFor(ui3.lib, ui3.sorts?.[ui3.lib])}|${ui3.lib === "watched" ? ui3.libFilter : "all"}|${(ui3.libQ || "").trim().toLowerCase()}`;
   function caption2(ctx2, m, tab) {
     const rest = `<span>${[m.year, m.director && m.director !== "Unknown" ? m.director : ""].filter(Boolean).map(esc).join(" \xB7 ")}</span>`;
     if (tab === "watched") return ctx2.state.myReviews[m.id] ? `<b class="fit rvd">${ICONS.pen}<span class="sr">Reviewed </span></b>${rest}` : rest;
     const g = ctx2.guessFor(m.id);
     return g != null ? `${fit(g)} ${rest}` : rest;
   }
+  function checkInView(ctx2, asks, now) {
+    if (!asks.length) return "";
+    return `<section class="ci" aria-labelledby="ci-h">
+    <h2 id="ci-h" class="ci-h">Did you watch it?</h2>
+    <p class="meta ci-sub">You Marked ${asks.length === 1 ? "this one" : "these"} a while ago. Tap a star if you've seen it.</p>
+    <div class="ci-list">${asks.map(({ movie: m, e }) => `<div class="ci-card" role="group" aria-label="${esc(m.title)}">
+      ${poster(m, { size: "sm" })}
+      <div class="ci-txt">
+        <b class="ci-t">${esc(m.title)}</b>
+        <span class="meta">Marked ${esc(agoText(e.at, now))}</span>
+        ${starInput(0, m.id)}
+        <button class="btn ghost ci-no" data-ci-skip="${esc(m.id)}" aria-label="Not yet: ${esc(m.title)}">Not yet</button>
+      </div>
+    </div>`).join("")}</div>
+  </section>`;
+  }
   function libraryView(ctx2) {
     const { ui: ui3, state, taste } = ctx2;
-    const tab = ui3.lib;
-    const list2 = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
-    const by = {
-      recent: (a, b) => (b.e.at || 0) - (a.e.at || 0),
-      rating: (a, b) => (b.e.r || 0) - (a.e.r || 0),
-      title: (a, b) => a.movie.title.localeCompare(b.movie.title),
-      year: (a, b) => (b.movie.year || 0) - (a.movie.year || 0)
-    };
-    const sort = !Object.hasOwn(by, ui3.sort) || tab === "want" && ui3.sort === "rating" ? "recent" : ui3.sort;
-    list2.sort(by[sort]);
+    const tab = ui3.lib === "want" ? "want" : "watched";
+    const now = Date.now();
+    const all = Object.entries(state.me.entries).filter(([, e]) => e.s === tab).map(([id, e]) => ({ movie: ctx2.byId.get(id), e })).filter((x) => x.movie);
+    const opts = { reviews: state.myReviews, now };
+    const counts = tab === "watched" ? filterCounts(all, opts) : {};
+    const filter = tab === "watched" && Object.hasOwn(FILTERS, ui3.libFilter) && counts[ui3.libFilter] ? ui3.libFilter : "all";
+    const q2 = (ui3.libQ || "").trim();
+    const tools = all.length >= FIND_FROM || Boolean(q2);
+    const list2 = sortList(findIn(applyFilter(all, filter, opts), tools ? q2 : ""), sortFor(tab, ui3.sorts?.[tab]), ctx2.guessFor);
+    const sort = sortFor(tab, ui3.sorts?.[tab]);
+    const narrowed = list2.length !== all.length;
     const shown2 = ui3.libMore?.key === libKey(ui3) ? ui3.libMore.shown : PAGE;
     const page = list2.slice(0, shown2);
     const left = list2.length - page.length;
     const badge = (m) => tab === "watched" ? ctx2.badge(m.id) : "";
+    const stats = tab === "watched" ? [taste.hours ? `${plural2(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average \u2605 ${taste.avg.toFixed(1)}` : ""] : [hoursOf(all) ? `About ${plural2(hoursOf(all), "hour")} to watch` : ""];
+    const meta = stats.filter(Boolean).join(" \xB7 ");
     const empty = tab === "watched" ? `Nothing here yet. Open any movie and tap <b>Watched</b>.` : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
+    const name = tab === "watched" ? "Watched" : "Marked";
+    const chips2 = Object.entries(FILTERS).filter(([k]) => k === "all" || counts[k]);
+    const asks = tab === "want" && !q2 ? checkIns(all, { now, skipped: ui3.ciSkip }) : [];
+    const body = list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : all.length ? `<div class="lib-empty">${markeySays(q2 ? `No movie in your ${name} list matches \u201C${esc(q2)}\u201D.` : "Nothing fits that filter.", "sleepy", 64)}<button class="btn pri" data-lib-reset>Show all ${all.length}</button></div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`;
     return `<section class="lbar">
     <h1 class="lib-t">Library</h1>
     <div class="seg" role="tablist" aria-label="Your lists">
-      <button role="tab" aria-selected="${tab === "watched"}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
-      <button role="tab" aria-selected="${tab === "want"}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
+      <button role="tab" id="lib-tab-watched" aria-controls="lib-panel" aria-selected="${tab === "watched"}" tabindex="${tab === "watched" ? 0 : -1}" data-lib="watched">Watched <b>${taste.watchedCount}</b></button>
+      <button role="tab" id="lib-tab-want" aria-controls="lib-panel" aria-selected="${tab === "want"}" tabindex="${tab === "want" ? 0 : -1}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
     </div>
-    ${list2.length ? `<div class="ftools">
-      ${tab === "watched" && taste.hours ? `<span class="meta">${taste.hours} hours watched</span>` : ""}
-      <label class="sr" for="sort">Sort</label>
-      <select id="sort">${Object.entries(SORTS2).filter(([k]) => !(tab === "want" && k === "rating")).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
+    ${all.length ? `<div class="ftools">
+      ${meta ? `<span class="meta">${meta}</span>` : ""}
+      <label class="sr" for="lib-sort">Sort your ${name} list</label>
+      <select id="lib-sort">${Object.entries(SORTS2[tab]).map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
     ${tonightButton(ui3)}
   </section>
   ${tonightView(ctx2)}
-  <section class="sec lib">
-    ${list2.length ? `<div class="grid cards">${page.map((x) => card(ctx2, x.movie, caption2(ctx2, x.movie, tab), { badge: badge(x.movie) })).join("")}</div>` : `<div class="lib-empty">${markeySays(empty, "sleepy", 64)}<a class="btn pri" href="#search">Find a movie</a></div>`}
-    ${left > 0 ? `<div class="btns center"><button class="btn" data-action="lib-more">Show more (${left} left)</button></div>` : ""}
+  ${tools ? `<div class="lib-tools">
+    <label class="search small lib-find" for="lib-q"><span class="sr">Find in your ${name} list</span>
+      <input id="lib-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Find in ${name}: title, director or actor" value="${esc(ui3.libQ || "")}"></label>
+    ${chips2.length > 1 ? `<div class="chips lib-chips" role="group" aria-label="Filter your Watched list">${chips2.map(([k, f]) => `<button class="chip${k === filter ? " on" : ""}" data-libf="${k}" aria-pressed="${k === filter}">${f.label}${k === "all" ? "" : ` <span class="lib-n">${counts[k]}</span>`}</button>`).join("")}</div>` : ""}
+  </div>` : ""}
+  ${checkInView(ctx2, asks, now)}
+  <section class="sec lib" id="lib-panel" role="tabpanel" aria-labelledby="lib-tab-${tab}">
+    ${all.length ? `<p class="meta lib-count" role="status">${narrowed ? `${list2.length} of ${plural2(all.length, "movie")}` : left > 0 ? `Showing ${page.length} of ${all.length} movies` : plural2(all.length, "movie")}</p>` : ""}
+    ${body}
+    ${left > 0 ? `<div class="btns center"><button class="btn" id="lib-more" data-action="lib-more">Show ${Math.min(PAGE, left)} more (${left} left)</button></div>` : ""}
+    ${page.length > PAGE ? `<div class="btns center"><button class="btn ghost" data-lib-top>Back to top</button></div>` : ""}
   </section>`;
   }
 
@@ -15927,10 +16062,6 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
       }
     });
     document.addEventListener("change", (ev) => {
-      if (ev.target.id === "sort") {
-        ui3.sort = ev.target.value;
-        render2();
-      }
       if (ev.target.id === "search-sort") {
         ui3.searchSort = ev.target.value;
         render2();
@@ -16378,6 +16509,80 @@ Reply with JSON only: {"summary": "..."}`;
   </section>`;
   }
 
+  // src/ui/library-events.js
+  var afterDraw = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
+  function bindLibrary({ ui: ui3, render: render2 }) {
+    const onLibrary = () => ui3.tab === "library";
+    const covered = () => Boolean(ui3.sheet || ui3.privacy || ui3.starter || ui3.settings || ui3.profileEdit || ui3.signIn);
+    let timer = null;
+    document.addEventListener("input", (ev) => {
+      if (ev.target.id !== "lib-q") return;
+      ui3.libQ = ev.target.value;
+      clearTimeout(timer);
+      timer = setTimeout(render2, ui3.libQ ? 90 : 0);
+    });
+    document.addEventListener("change", (ev) => {
+      if (ev.target.id !== "lib-sort") return;
+      ui3.sorts = { ...ui3.sorts, [ui3.lib]: ev.target.value };
+      render2();
+    });
+    document.addEventListener("click", (ev) => {
+      if (!onLibrary()) return;
+      const t = ev.target.closest("[data-libf],[data-ci-skip],[data-lib-reset],[data-lib-top],#lib-more");
+      if (!t) return;
+      if (t.dataset.libf !== void 0) {
+        ui3.libFilter = t.dataset.libf;
+        render2();
+        return;
+      }
+      if (t.dataset.ciSkip !== void 0) {
+        ui3.ciSkip = { ...ui3.ciSkip, [t.dataset.ciSkip]: true };
+        render2();
+        return;
+      }
+      if (t.dataset.libReset !== void 0) {
+        ui3.libQ = "";
+        ui3.libFilter = "all";
+        render2();
+        afterDraw(() => document.getElementById("lib-q")?.focus());
+        return;
+      }
+      if (t.dataset.libTop !== void 0) {
+        window.scrollTo(0, 0);
+        document.querySelector('#view [role="tab"][aria-selected="true"]')?.focus({ preventScroll: true });
+        return;
+      }
+      if (t.id === "lib-more") {
+        const before = document.querySelectorAll("#lib-panel .grid.cards .card").length;
+        afterDraw(() => document.querySelectorAll("#lib-panel .grid.cards .card .poster")[before]?.focus({ preventScroll: true }));
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (!onLibrary() || covered()) return;
+      const tab = ev.target.closest?.('.lbar [role="tab"]');
+      if (tab && (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === "Home" || ev.key === "End")) {
+        ev.preventDefault();
+        ui3.lib = ev.key === "Home" ? "watched" : ev.key === "End" ? "want" : ui3.lib === "watched" ? "want" : "watched";
+        render2();
+        afterDraw(() => document.getElementById(`lib-tab-${ui3.lib}`)?.focus());
+        return;
+      }
+      if (ev.key !== "Escape") return;
+      if (ev.target.id === "lib-q" && ui3.libQ) {
+        ev.preventDefault();
+        ui3.libQ = "";
+        ev.target.value = "";
+        render2();
+        return;
+      }
+      if (ui3.tonight) {
+        ui3.tonight = null;
+        render2();
+        afterDraw(() => document.getElementById("tn-open")?.focus());
+      }
+    });
+  }
+
   // src/logic/qr.js
   var MAX_VERSION = 9;
   var ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22];
@@ -16610,7 +16815,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
 
   // src/ui/views/achievements.js
-  var FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
+  var FILTERS2 = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
   function tile(a, { isMe, pinned, earnedAt }) {
     const done = earnedAt != null || a.done;
     return `<li class="ach ${a.tier} ${done ? "done" : "locked"}">
@@ -16640,7 +16845,7 @@ Reply with JSON only: {"summary": "..."}`;
     ${latestId ? `<p class="meta ach-latest">Latest: <b>${esc(byAchievementId.get(latestId).name)}</b>, earned ${esc(timeAgo(latestAt))}</p>` : ""}
     ${pins.length ? `<ul class="ach-list pins">${pins.map((a) => tile({ ...a, done: true }, opts(a))).join("")}</ul>` : isMe && earnedCount ? `<p class="meta">Pin up to 3 earned achievements to show them at the top of your profile.</p>` : ""}
     ${next.length ? `<h4>Up next</h4><ul class="ach-list">${next.map((a) => tile(a, opts(a))).join("")}</ul>` : ""}
-    ${evaluated ? `<div class="seg small">${FILTERS.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
+    ${evaluated ? `<div class="seg small">${FILTERS2.map(([k, label]) => `<button data-action="ach-filter" data-id="${k}" aria-selected="${filter === k}">${label}</button>`).join("")}</div>` : ""}
     ${GROUPS.map(([g, label, icon]) => {
       const items = shown2.filter((a) => a.group === g);
       if (!items.length) return "";
@@ -16740,11 +16945,11 @@ Reply with JSON only: {"summary": "..."}`;
 
   // src/ui/views/recap.js
   var halves = (n) => `${Math.floor(n) || ""}${n % 1 ? "\xBD" : ""}`;
-  var plural2 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
+  var plural3 = (n, word) => `${n.toLocaleString("en-US")} ${word}${n === 1 ? "" : "s"}`;
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   function countCard(r) {
     const facts = [
-      r.hours ? plural2(r.hours, "hour") : "",
+      r.hours ? plural3(r.hours, "hour") : "",
       r.avg != null ? `${r.avg.toFixed(1)}\u2605 average` : ""
     ].filter(Boolean);
     return `<div class="recap-card recap-count">
@@ -16772,7 +16977,7 @@ Reply with JSON only: {"summary": "..."}`;
     <div class="recap-col"><span class="recap-k">Highest rated</span>
       <b class="recap-title">${esc(m.title)}</b>
       <span class="recap-stars">${esc(starText(r.highest.rating))}</span>
-      ${more > 0 ? `<span class="recap-s">and ${plural2(more, "more movie")} you rated this high</span>` : ""}</div>
+      ${more > 0 ? `<span class="recap-s">and ${plural3(more, "more movie")} you rated this high</span>` : ""}</div>
   </div>`;
   }
   function vsCard(ctx2, r) {
@@ -16804,7 +17009,7 @@ Reply with JSON only: {"summary": "..."}`;
       return `<div class="recap recap-wait" id="recap">
       ${head}
       <div class="recap-nudge">${markey("think", 52)}
-        <div class="recap-col"><p class="recap-say">${r.count ? `You've watched ${plural2(r.count, "movie")} this year. <b>${r.needed} more</b> and your recap lights up.` : `Mark <b>${r.min} movies</b> as Watched this year and your recap lights up.`}</p>
+        <div class="recap-col"><p class="recap-say">${r.count ? `You've watched ${plural3(r.count, "movie")} this year. <b>${r.needed} more</b> and your recap lights up.` : `Mark <b>${r.min} movies</b> as Watched this year and your recap lights up.`}</p>
           <span class="recap-meter" role="img" aria-label="${r.count} of ${r.min} movies"><span style="width:${Math.round(r.count / r.min * 100)}%"></span></span></div>
       </div>
     </div>`;
@@ -17760,7 +17965,14 @@ Reply with JSON only: {"summary": "..."}`;
     inviteHidden: false,
     // Friends: "Not now" on the "<name> invited you" card
     lib: "watched",
-    sort: "recent",
+    sorts: { watched: "recent", want: "recent" },
+    // Library: each list keeps its own order (logic/library.js)
+    libQ: "",
+    // Library: the find box
+    libFilter: "all",
+    // Library: the quick filter on Watched (All, Loved, Reviewed...)
+    ciSkip: {},
+    // Library: "Not yet" on a "Did you watch it?" check-in, until the page closes
     tonight: null,
     // Library's "Pick for tonight": { time, skip } while open (ui/tonight.js)
     libMore: null,
@@ -18002,6 +18214,7 @@ Reply with JSON only: {"summary": "..."}`;
   }
   applyMotion();
   var markey2 = createMarkeyActions({ store, ui: ui2, render });
+  bindLibrary({ ui: ui2, render });
   bindEvents({ store, ui: ui2, render, toast, markey: markey2, getCtx });
   bindRails();
   bindBillboard(ui2);
