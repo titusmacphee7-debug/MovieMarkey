@@ -100,7 +100,31 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hero-art{width:clamp(190px,16vw,290px)}
 .hero-art .poster{width:100%;border-radius:12px;box-shadow:0 30px 70px #000c,0 0 0 1px #ffffff1f;transform:rotate(1.5deg)}
 .hero-art .poster:hover{transform:rotate(0) scale(1.02)}
+/* The billboard (Home): Markey's top picks stacked in one spot. Only the pick that's "on"
+   shows; a new one fades in over the old one, which stays put underneath until it's covered
+   (ui/billboard.js moves it along). All the picks share one grid cell, so the box is as tall
+   as the tallest of them and the rows below never jump when it changes.
+   The text sits at the bottom of that box, so the buttons stay in the same place from pick
+   to pick: a tap aimed at "Mark it" never lands on something else. */
+.billboard{position:relative;display:grid;margin:-4px calc(-1 * var(--g)) 0;touch-action:pan-y pinch-zoom} /* touch-action: a sideways swipe changes the pick instead of going back a page */
+.billboard>.bb-slide{grid-area:1/1;margin:0;align-items:stretch;opacity:0;visibility:hidden;transition:opacity 0s .7s,visibility 0s .7s}
+.billboard>.bb-slide.on{z-index:1;opacity:1;visibility:visible;transition:opacity .7s ease}
+.bb-slide .hero-in{align-items:end;padding-bottom:calc(clamp(36px,6vh,64px) + 30px)}
+.bb-slide .hero-art{align-self:center}
+.bb-dots{position:absolute;z-index:2;left:calc(var(--g) - 10px);bottom:clamp(14px,2.6vh,28px);display:flex}
+.bb-dot{display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+.bb-dot::before{content:"";width:8px;height:8px;border-radius:999px;background:#ffffff59;transition:width .25s ease,background .25s}
+.bb-dot:hover::before{background:#ffffffb3}
+.bb-dot.on{width:42px}
+.bb-dot.on::before{width:22px;background:var(--gold)}
 @media (max-width:759px){
+  /* Phones: the poster stays at the top with the dots right under it (where a thumb finds
+     them without scrolling), and the words and buttons sit at the bottom. */
+  .billboard{--bbp:min(44vw,190px)} /* the poster's width: a little smaller than a lone hero's, so the buttons fit on the first screen */
+  .bb-slide .hero-in{grid-template-rows:auto 1fr;gap:0;padding-bottom:28px}
+  .bb-slide .hero-art{align-self:start;width:var(--bbp)}
+  .bb-slide .hero-txt{align-self:end;padding-top:46px}
+  .bb-dots{left:0;right:0;bottom:auto;top:calc(22px + var(--bbp) * 1.5 + 8px);justify-content:center}
   .hero{min-height:0}
   .hero-in{grid-template-columns:1fr;text-align:center;justify-items:center;gap:18px;padding-top:22px;padding-bottom:28px}
   .hero-art{order:-1}
@@ -294,6 +318,17 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .sheet.themed .btn.pri{background:var(--mm-accent);border-color:var(--mm-accent);color:var(--mm-on)}
 .sheet.themed .btn.pri:hover{filter:brightness(1.08)}
 .sheet.themed .x{background:color-mix(in oklab,var(--mm-glow) 60%,#0000)}
+/* More like this: a Home-style row inside the movie sheet. Inside it, --g is the sheet's own
+   padding, so the row runs to the sheet's edges; --scw is the poster width (smaller than Home's).
+   If you do this: delete the --g line
+   Then this happens: the row uses the page's gutter (up to 64px) and pokes out of the sheet. */
+.sheet .shelf{--g:18px;--scw:clamp(104px,27vw,128px);border-top:1px solid var(--line);margin-top:16px;padding-top:2px}
+.sheet .shelf-h h3{font:800 24px/1.05 var(--disp);letter-spacing:.005em;margin:18px 0 0}
+.sheet .shelf .card{--cw:var(--scw)}
+.sheet .shelf .rail .row{padding-bottom:4px}
+.sheet .rail-btn{height:calc(var(--scw) * 1.5)}
+.sheet .rail-btn.prev{background:linear-gradient(90deg,var(--mm-bg,var(--surface)),transparent)}
+.sheet .rail-btn.next{background:linear-gradient(270deg,var(--mm-bg,var(--surface)),transparent)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in oklab,var(--c) 70%,#000);color:#fff;white-space:nowrap}
 .tag.mood{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500}
@@ -456,6 +491,68 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .hint-card b{color:var(--accent)}
 .fav4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}
 .taste-page .stats .stat b{color:var(--accent)}
+/* Your year at the movies: the recap card at the top of your Taste tab (ui/views/recap.js).
+   A marquee sign: a row of bulbs top and bottom, one huge gold number, four cards.
+   Built to fit one phone screen so a single screenshot catches all of it.
+   Every class starts with "recap": nothing else uses that name, so nothing collides.
+
+   If you do this: make the posters or the big number taller on phones
+   Then this happens: the card grows past one screen and a screenshot cuts the bottom off. */
+.recap{position:relative;margin:4px 0 8px;border-radius:20px;overflow:hidden;border:1px solid #7d1224;background:radial-gradient(90% 70% at 0% 0%,#6a1028 0%,transparent 60%),radial-gradient(70% 80% at 100% 100%,#40101f 0%,transparent 65%),#12070c;box-shadow:0 16px 44px #0009}
+.recap::before,.recap::after{content:"";display:block;height:14px;background:radial-gradient(circle,#ffe7a3 0 2.8px,#ffd23f55 3.8px,transparent 5px) 0 50%/20px 14px repeat-x,#7d1224}
+.recap-h{padding:14px clamp(14px,3vw,36px) 0}
+.recap-eyebrow{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.recap-t{margin:0;font:900 clamp(38px,6.2vw,84px)/.88 var(--disp);text-transform:uppercase;letter-spacing:.005em;text-shadow:0 4px 24px #0008}
+.recap-t b{color:var(--gold);text-shadow:0 0 26px #ffd23f73}
+.recap-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px clamp(12px,3vw,36px) 2px}
+.recap-card{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#1f1119d9;border:1px solid #ffffff1f;border-radius:16px;padding:12px 14px;container-type:inline-size}
+.recap-col{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1}
+.recap-k{font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.recap-s{font-size:13.5px;line-height:1.35;color:var(--muted)}
+.recap-big{font:900 clamp(64px,13vw,150px)/.8 var(--disp);color:var(--gold);text-shadow:0 0 36px #ffd23f4d;margin-bottom:6px}
+.recap-count .recap-col{flex:none}
+.recap-genre{background:linear-gradient(155deg,color-mix(in oklab,var(--gc) 88%,#000),color-mix(in oklab,var(--gc) 32%,#12070c));border-color:#ffffff33}
+.recap-genre .recap-k,.recap-genre .recap-s{color:#ffffffd9}
+/* The genre name always fits on one line: --n is how many letters it has. */
+.recap-word{font:900 min(88px,calc(100cqw / (var(--n,8) * .54)))/.95 var(--disp);text-transform:uppercase;white-space:nowrap;text-shadow:0 3px 14px #0007}
+.recap-best,.recap-vs{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}
+.recap-poster{flex:none;width:64px}
+.recap-poster .poster{width:100%;border-radius:8px}
+.recap-title{font:800 clamp(21px,2.6vw,34px)/1.02 var(--disp);text-transform:uppercase;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.recap-stars{font-size:22px;line-height:1.1;color:var(--gold);letter-spacing:.04em}
+.recap-duel{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 12px;margin:2px 0 4px}
+.recap-duel dt{max-width:11ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.recap-duel dd{margin:0;font-size:18px;line-height:1.25;color:var(--gold);letter-spacing:.04em;white-space:nowrap}
+.recap-gap{padding:2px 10px;border-radius:999px;background:var(--red);color:#fff;font-size:12.5px;font-weight:700}
+.recap-f{display:flex;align-items:center;gap:7px;margin:0;padding:8px clamp(14px,3vw,36px) 10px;font-size:12.5px;color:var(--muted)}
+.recap-f .markey{flex:none;width:16px;height:20px}
+.recap-f b{font:900 19px/1 var(--disp);letter-spacing:.01em;color:#fff7e6}
+.recap-f span{margin-left:auto;text-align:right}
+.recap-tip{margin:0 0 14px}
+.recap-wait{margin-bottom:18px}
+.recap-wait .recap-t{font-size:clamp(28px,4vw,44px)}
+.recap-nudge{display:flex;align-items:center;gap:14px;padding:12px clamp(14px,3vw,36px) 18px}
+.recap-nudge .markey{flex:none}
+.recap-say{margin:0 0 8px;font-size:16px}
+.recap-say b{color:var(--gold)}
+.recap-meter{display:block;width:100%;max-width:420px;height:10px;border-radius:99px;background:#ffffff1f;overflow:hidden}
+.recap-meter span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold))}
+@media (min-width:900px){
+  .recap-grid{gap:14px;padding-top:20px}
+  .recap-best,.recap-vs{grid-column:auto}
+  .recap-card{padding:20px 22px}
+  .recap-count{flex-direction:row;justify-content:flex-start;align-items:center;gap:22px}
+  .recap-big{margin:0}
+  .recap-count .recap-s{font-size:16px}
+  .recap-k{font-size:13px}
+  .recap-s{font-size:15px}
+  .recap-poster{width:108px}
+  .recap-poster .poster{border-radius:10px}
+  .recap-stars{font-size:28px}
+  .recap-duel dd{font-size:22px}
+  .recap-duel dt{font-size:12.5px}
+  .recap-f{padding-top:12px;padding-bottom:14px;font-size:13.5px}
+}
 /* Customize sheet */
 .pe h3,.pe .h3{display:block;margin:18px 0 6px}
 .swatches{display:flex;flex-wrap:wrap;gap:10px}

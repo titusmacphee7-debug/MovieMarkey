@@ -1,13 +1,15 @@
 // Home tab, laid out like a streaming site:
-//   the hero        Markey's #1 pick, big, with Mark it / More info / Not interested
+//   the billboard   Markey's top 5 picks, big, one at a time, each with Mark it / More info /
+//                   Not interested. It moves to the next every few seconds (ui/billboard.js).
 //   rows            Top picks, Up next, Because you loved X, Your friends loved, Your top <genre> picks
 //   onboarding      new people see a welcome and a one-tap "rate what you've seen" grid
-//                   instead of the hero. Picks show under it after 3 ratings, and it stays
-//                   up until 8 so each tap sharpens them (NOD-412)
-// The hero, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
+//                   instead of the billboard. Picks show under it after 3 ratings, and it
+//                   stays up until 8 so each tap sharpens them (NOD-412)
+// The billboard, rows and cards live in ui/shelves.js (Search uses them too). Rows scroll
 // sideways with arrows (ui/rails.js).
 import { esc, poster, reasonText, markeySays, ICONS } from "../dom.js";
-import { hero, shelf, card, fit } from "../shelves.js";
+import { billboard, shelf, card, fit } from "../shelves.js";
+import { BILLBOARD_PICKS, billboardSpot } from "../billboard.js";
 import { bestReason } from "../../logic/rows.js";
 import { QUICK_START_IDS, QUICK_RATINGS, QUICK_START_GOAL } from "../../data/movies.js";
 
@@ -28,9 +30,13 @@ export function homeView(ctx) {
   if (!me.welcomed) parts.push(welcome());
   if (rating) parts.push(quickStart(ctx, !me.welcomed));
 
-  const [top, ...rest] = ctx.recs;
-  if (ready && top) parts.push(hero(ctx, { movie: top.movie, score: top.score, why: why(top), recs: true }));
-  else if (!ready && ctx.recs.length && !enough) {
+  // The billboard takes the first 5 picks; the "Top picks" row carries on from the 6th,
+  // so no movie shows twice.
+  const top = ready ? ctx.recs.slice(0, BILLBOARD_PICKS) : [];
+  if (top.length) {
+    parts.push(billboard(ctx, top.map((r) => ({ movie: r.movie, score: r.score, why: why(r) })),
+      billboardSpot(ctx.ui.billboard, top.map((r) => r.movie.id))));
+  } else if (!ready && ctx.recs.length && !enough) {
     parts.push(`<section class="sec">${markeySays(taste.ratedCount ? "Here's my first guess. It gets sharper with every movie you rate." : "Here's a start from the genres you picked. Rate a few movies and I'll get sharper.", "happy", 44)}</section>`);
   }
   if (ready && !me.friendTipDone && !ctx.friends.length && ctx.state.mode === "shared") {
@@ -39,7 +45,7 @@ export function homeView(ctx) {
   }
   if (ctx.inbox.length) parts.push(inboxSection(ctx));
 
-  const picks = ready ? rest : ctx.recs;
+  const picks = ctx.recs.slice(top.length);
   if (picks.length) {
     // The same reason 5 times in a row says nothing, so after twice it shows Markey's guess instead.
     const said = new Map();

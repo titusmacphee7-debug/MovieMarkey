@@ -9,6 +9,7 @@ import { relationships } from "../logic/friends.js";
 import { isExcluded } from "../logic/exclude.js";
 import { achievementStats, evaluateAchievements } from "../logic/achievements.js";
 import { becauseRows, genreRows } from "../logic/rows.js";
+import { BILLBOARD_PICKS } from "./billboard.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 export const isCatalogMovie = (id) => catalogIds.has(id);
@@ -74,8 +75,8 @@ function work({ store, ui, profiles }) {
   // Your achievements, with progress on each (logic/achievements.js).
   const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends }));
 
-  // For you: 1 big pick at the top of Home (the hero) + a row of 14 more.
-  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, 15) : [];
+  // For you: 5 big picks at the top of Home (the billboard) + a row of 14 more.
+  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
 
   // Home's extra rows, worked out only when Home asks (the other tabs don't need them).
   // Each row skips movies already shown above it, so nothing repeats down the page.

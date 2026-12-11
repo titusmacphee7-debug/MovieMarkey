@@ -17,6 +17,7 @@ import { friendLinkFor } from "../v2/friend-link.js";
 import { resultsKey, PAGE } from "./views/search.js";
 import { scrollRail } from "./rails.js";
 import { QUICK_RATINGS, QUICK_START_GOAL } from "../data/movies.js";
+import { showPick } from "./billboard.js";
 
 const RESET_ADD = () => ({ loading: false, preview: null, manual: false, error: "", errors: [], dupe: null, genres: [], draft: null });
 const toggle = (list, v) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -33,6 +34,16 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   // Opening a movie: the sheet grows out of the poster you tapped.
   const open = (id, from) => {
     cancelClose();
+    // Opening a movie from inside another one (More like this): the new one starts at the top.
+    //
+    // If you do this: leave this out
+    // Then this happens: a redraw keeps scroll spots, so the new movie opens scrolled down
+    // to where the row was, and you never see its title.
+    const openNow = document.querySelector("#sheet .sheet");
+    if (openNow && ui.sheet && ui.sheet !== id) {
+      openNow.scrollTop = 0;
+      for (const row of openNow.querySelectorAll(".row")) row.scrollLeft = 0;
+    }
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
     Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
@@ -257,11 +268,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest(".side")) return; // the settings sidebar has its own handler
-    const t = ev.target.closest("[data-scroll],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
+    const t = ev.target.closest("[data-scroll],[data-bb],[data-addgenre],[data-quick],[data-open],[data-status],[data-rate],[data-action],[data-lib],[data-friend],[data-ftab],[data-sgenre],[data-era],[data-fgenre],[data-gmode],[data-fdecade],[data-fstatus],[data-fremove]");
     if (!t) return;
     const d = t.dataset;
 
     if (d.scroll !== undefined) { scrollRail(d.row, Number(d.scroll) || 1); return; }
+    if (d.bb !== undefined) { showPick(Number(d.bb)); return; } // a dot on Home's billboard
     if (d.addgenre !== undefined) {
       const g = ui.add.genres;
       ui.add = { ...ui.add, genres: g.includes(d.addgenre) ? g.filter((x) => x !== d.addgenre) : g.length < 3 ? [...g, d.addgenre] : g };

@@ -67,11 +67,12 @@ function posterBox(el) {
 
 // A poster drawn from the movie's genres: no images needed. With a real poster (v2),
 // the picture covers the drawing; the drawing stays underneath while it loads.
-export function poster(movie, { badge = "", size = "" } = {}) {
+//   later  true: the picture is fetched after the ones you can see (a billboard pick waiting its turn)
+export function poster(movie, { badge = "", size = "", later = false } = {}) {
   const path = posterPaths?.get(movie.id);
   if (posterPaths && path === undefined) wanted.set(movie.id, { id: movie.id, title: movie.title, year: movie.year });
   const src = posterUrl(movie.id, POSTER_SIZE[size] || "w342");
-  const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}" decoding="async">` : "";
+  const img = src ? `<img src="${src}" alt="" loading="${size === "feat" ? "eager" : "lazy"}"${later ? ` fetchpriority="low"` : ""} decoding="async">` : "";
   const arrived = img && loaded.has(src) ? " ploaded" : "";
   const h = hash(movie.id);
   const a = genreColour(movie.genres[0]);

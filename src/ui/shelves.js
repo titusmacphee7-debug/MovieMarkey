@@ -1,5 +1,6 @@
 // The streaming-site pieces Home and Search share: the big spotlight (hero), sideways rows
 // of posters (shelves) and the poster cards in them. One copy, so both tabs look the same.
+// Home stacks five heroes into its billboard (billboard, at the bottom of the hero).
 //
 // If you do this: copy these into a view and change the copy
 // Then this happens: Home and Search drift apart again, which is what this file fixed.
@@ -18,7 +19,8 @@ export function fit(score) {
 //   eyebrow  the small line above the title ("Markey's pick for you", "Top result")
 //   id       the title's id: must be unique on the page
 //   compact  a shorter version, for Search
-export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false }) {
+//   slide    a pick on Home's billboard: { on } (true for the one showing). See billboard().
+export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey's pick for you", id = "hero-title", compact = false, recs = false, slide = null }) {
   const bg = posterUrl(m.id, "w92"); // blurred beyond recognition, so the tiniest size does
   const a = genreColour(m.genres[0]);
   const b = genreColour(m.genres[1] || m.genres[0]);
@@ -29,7 +31,10 @@ export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey'
   const status = s === "want" ? `<span class="btn big pri done">${ICONS.check}<span>Marked</span></span>`
     : s === "watched" ? `<span class="btn big pri done">${ICONS.check}<span>Watched</span></span>`
     : `<button class="btn big pri" data-status="want" data-id="${esc(m.id)}">${ICONS.plus}<span>Mark it</span></button>`;
-  return `<section class="hero${compact ? " compact" : ""}"${recs ? " data-recs" : ""} aria-labelledby="${id}" style="--a:${a};--b:${b}">
+  // A billboard pick that isn't showing is "inert": it can't be tabbed to, tapped or read out.
+  const cls = `hero${compact ? " compact" : ""}${slide ? ` bb-slide${slide.on ? " on" : ""}` : ""}`;
+  const asSlide = slide ? ` role="group" aria-roledescription="slide" data-pick="${esc(m.id)}"${slide.on ? "" : " inert"}` : "";
+  return `<section class="${cls}"${recs ? " data-recs" : ""}${asSlide} aria-labelledby="${id}" style="--a:${a};--b:${b}">
     <div class="hero-bg" aria-hidden="true">${bg ? `<img src="${bg}" alt="" decoding="async">` : ""}</div>
     <div class="hero-in">
       <div class="hero-txt">
@@ -44,16 +49,40 @@ export function hero(ctx, { movie: m, score = null, why = "", eyebrow = "Markey'
           ${compact ? "" : `<button class="btn big ghost icon" data-action="hide" data-id="${esc(m.id)}" aria-label="Not interested in ${esc(m.title)}" title="Not interested">${ICONS.nope}</button>`}
         </div>
       </div>
-      <div class="hero-art">${poster(m, { size: "feat" })}</div>
+      <div class="hero-art">${poster(m, { size: "feat", later: Boolean(slide && !slide.on) })}</div>
     </div>
+  </section>`;
+}
+
+// Home's billboard: Markey's top picks stacked in one spot, one showing at a time, with a
+// dot for each. This only draws it; ui/billboard.js moves it along every few seconds.
+//   picks  [{ movie, score, why }], best first
+//   at     which one is showing (0 is the first)
+// Each pick is a whole hero with its OWN buttons, so Mark it, More info and Not interested
+// always act on the movie you're looking at.
+//
+// If you do this: draw one hero and swap the words inside it when the billboard moves
+// Then this happens: for a moment the title says one movie while the buttons still carry
+// the last one's id, and a quick tap Marks the wrong movie.
+export function billboard(ctx, picks, at = 0) {
+  if (!picks.length) return "";
+  if (picks.length === 1) return hero(ctx, { ...picks[0], recs: true });
+  const n = picks.length;
+  return `<section class="billboard" aria-roledescription="carousel" aria-label="Markey's top ${n} picks for you">
+    ${picks.map((p, i) => hero(ctx, { ...p, recs: true, id: `hero-title-${i}`, eyebrow: `Markey's #${i + 1} pick for you`, slide: { on: i === at } })).join("")}
+    <div class="bb-dots" role="group" aria-label="Choose a pick">${picks.map((p, i) =>
+      `<button class="bb-dot${i === at ? " on" : ""}" id="bb-dot-${i}" data-bb="${i}" aria-label="Pick ${i + 1} of ${n}: ${esc(p.movie.title)}"${i === at ? ` aria-current="true"` : ""}></button>`).join("")}</div>
   </section>`;
 }
 
 // A titled row of posters that scrolls sideways. id must be unique: it keeps the row's
 // scroll spot when the page redraws. more: an optional link or button beside the title.
-export function shelf({ id, title, more = "", cards, recs = false }) {
+// level: the title's heading level. 2 on a tab; 3 inside the movie sheet, where the
+// movie's own title is the 2.
+export function shelf({ id, title, more = "", cards, recs = false, level = 2 }) {
+  const h = level === 3 ? "h3" : "h2";
   return `<section class="shelf"${recs ? " data-recs" : ""} aria-labelledby="${id}-h">
-    <div class="shelf-h"><h2 id="${id}-h">${title}</h2>${more}</div>
+    <div class="shelf-h"><${h} id="${id}-h">${title}</${h}>${more}</div>
     <div class="rail" data-start>
       <button class="rail-btn prev" data-scroll="-1" data-row="${id}" tabindex="-1" aria-label="Scroll left">${ICONS.left}</button>
       <div class="row" id="${id}">${cards.join("")}</div>
