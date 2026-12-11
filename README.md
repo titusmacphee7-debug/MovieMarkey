@@ -8,7 +8,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **For you**: recommendations from your ratings and friends with similar taste (no AI)
 - **Ask Markey**: AI picks, heavily limited (see `src/logic/limits.js`)
 
-Live site: https://claude.ai/artifact/GFsWQJMMp46ejoaSUdCSBN
+Live site: https://moviemarkey.com
 
 ## Where everything lives
 
