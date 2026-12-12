@@ -11,6 +11,7 @@ export function privacyView(ui, web = false) {
     <ul class="plain">
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
+      <li>Your diary: the day you watched each movie (you can change it), and any rewatches you log, each with its day and stars</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
       ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
@@ -43,12 +44,12 @@ export function privacyView(ui, web = false) {
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings, what you've watched and your diary (the days you watched and rewatched). People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings, what you've watched and your diary (the days you watched and rewatched). Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>

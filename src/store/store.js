@@ -9,6 +9,10 @@ import { cleanWatch } from "../v2/tmdb.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateReply, validateDetails, validateNight, isSafeId, validRating, text as cleanText } from "../logic/validate.js";
 import { checkNight } from "../logic/nights.js";
 import { mergePending } from "./offline.js";
+import { rerate, forget, dayOf, setWatchDay, addRewatch, setWatchStars, removeRewatch, newRewatchId } from "../logic/diary.js";
+
+// The diary's changes (logic/diary.js), by name, for store.diaryEdit().
+const DIARY_EDITS = { day: setWatchDay, again: addRewatch, stars: setWatchStars, remove: removeRewatch };
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
 const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
@@ -273,7 +277,8 @@ export function createStore(chooseAdapter) {
       if (!s) delete entries[movieId];
       else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
       if (s === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
-      return changeMe({ entries });
+      const diary = s === "watched" ? state.me.diary : forget(state.me.diary, movieId); // no longer watched: no rewatches either
+      return changeMe(diary === state.me.diary ? { entries } : { entries, diary });
     },
 
     setRating(movieId, r) {
@@ -282,7 +287,26 @@ export function createStore(chooseAdapter) {
       const old = entries[movieId];
       entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
       if (old?.s === "want" || old?.l) entries[movieId].l = true;
-      return changeMe({ entries });
+      // A rewatched movie: the new rating is your newest watch's stars (logic/diary.js).
+      const diary = rerate(state.me.diary, entries[movieId], movieId, r);
+      return changeMe(diary === state.me.diary ? { entries } : { entries, diary });
+    },
+
+    // The diary (logic/diary.js): change a watch's day or stars, log or remove a rewatch.
+    // Returns "" when it's done, or what went wrong in plain words for the form to show.
+    //
+    // If you do this: allow diary changes in offline mode
+    // Then this happens: they look saved, but the offline copy only keeps marks (store/offline.js),
+    // so the rewatch is gone when the internet comes back.
+    diaryEdit(kind, args) {
+      if (state.mode === "offline") return "You're offline. Diary changes need the internet.";
+      if (!canChange()) return state.mode === "loading" ? "Still loading your movies. Try again in a moment." : "Changes can't be saved right now.";
+      const edit = DIARY_EDITS[kind];
+      const out = edit?.(state.me, args || {}, { today: dayOf(Date.now()), newId: newRewatchId() });
+      if (!out) return "That didn't work. Try again.";
+      if (out.error) return out.error;
+      changeMe({ entries: out.entries, diary: out.diary });
+      return "";
     },
 
     async setReview(movieId, text) {
