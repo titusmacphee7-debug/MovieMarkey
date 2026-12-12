@@ -847,7 +847,6 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 .rec-l{color:var(--muted)}
 .rec-m{padding:4px 0;min-height:0;font-size:inherit;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-n{color:var(--muted);white-space:nowrap}
-.hid-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 @media (max-width:600px){.lib-tools select{flex:1 1 40%;min-width:0}}
 
 /* Movie nights (ui/nights.js): the planner on a movie, and the list on the Friends tab */

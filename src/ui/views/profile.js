@@ -181,7 +181,6 @@ export function meView(ctx) {
   const { taste, state, ui } = ctx;
   const profile = state.me.profile;
   const now = Date.now();
-  const hiddenMovies = Object.keys(state.me.hidden).map((id) => ctx.byId.get(id)).filter(Boolean);
   const canAsk = taste.ratedCount >= 5;
   const control = !ui.aiReady ? "" : ui.summaryLoading
     ? `<p class="sub pulse">Claude is reading your ratings…</p>`
@@ -209,9 +208,5 @@ export function meView(ctx) {
       <p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>
       <button class="btn sm" data-action="starter-open">Start it</button>
     </div>`}
-    ${Object.keys(state.me.hidden).length ? `<div class="panel starter"><h3>Not interested</h3>
-      <p class="sub">${Object.keys(state.me.hidden).length} movie${Object.keys(state.me.hidden).length === 1 ? " is" : "s are"} hidden from your picks, and similar ones rank lower.</p>
-      ${hiddenMovies.length ? `<div class="hid-row">${hiddenMovies.slice(0, 8).map((m) => poster(m, { size: "xs", later: true })).join("")}${hiddenMovies.length > 8 ? `<span class="meta">and ${hiddenMovies.length - 8} more</span>` : ""}</div>` : ""}
-      <button class="btn sm" data-action="unhide-all">Show them all again</button></div>` : ""}
   </section>`;
 }

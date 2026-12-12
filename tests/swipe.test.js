@@ -21,7 +21,7 @@ const rankedFor = (entries, hidden = {}) => recommend({ myEntries: entries, movi
 test("swipe deck: one round of cards, no repeats, never a movie you've already decided on", () => {
   const entries = someEntries();
   const hidden = { [CATALOG[1].id]: 1 };
-  const deck = buildDeck({ ranked: rankedFor(entries, hidden), place });
+  const deck = buildDeck({ ranked: rankedFor(entries, hidden), place, hidden });
   assert.equal(deck.length, ROUND);
   assert.equal(new Set(deck.map((c) => c.movie.id)).size, ROUND, "no movie twice");
   for (const c of deck) {
