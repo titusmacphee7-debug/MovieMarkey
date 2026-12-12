@@ -202,15 +202,11 @@ export function meView(ctx) {
     ${taste.watchedCount >= STATS_MIN ? `<a class="st-promo" href="#stats"><b>See your stats</b><span>A calendar of your movie days, movies per month, genres over time, top directors and actors, and more.</span><i aria-hidden="true">›</i></a>` : ""}
     ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
-    <div class="panel starter">
+    ${state.me.starter ? "" : `<div class="panel starter">
       <h3>Your taste starter</h3>
-      ${state.me.starter?.love?.length || state.me.starter?.skip?.length
-        ? `<p class="sub">Loves: ${esc((state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((state.me.starter.skip || []).join(", ") || "none")}.
-           ${state.me.starter.era && state.me.starter.era !== "any" ? `Leans ${state.me.starter.era === "new" ? "newer" : "classic"}.` : ""}</p>
-           <p class="meta">This gives For You a head start and fades out as you rate more.</p>`
-        : `<p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>`}
-      <button class="btn sm" data-action="starter-open">${state.me.starter ? "Edit" : "Start it"}</button>
-    </div>
+      <p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>
+      <button class="btn sm" data-action="starter-open">Start it</button>
+    </div>`}
     ${Object.keys(state.me.hidden).length ? `<div class="panel starter"><h3>Not interested</h3>
       <p class="sub">${Object.keys(state.me.hidden).length} movie${Object.keys(state.me.hidden).length === 1 ? " is" : "s are"} hidden from your picks, and similar ones rank lower.</p>
       ${hiddenMovies.length ? `<div class="hid-row">${hiddenMovies.slice(0, 8).map((m) => poster(m, { size: "xs", later: true })).join("")}${hiddenMovies.length > 8 ? `<span class="meta">and ${hiddenMovies.length - 8} more</span>` : ""}</div>` : ""}

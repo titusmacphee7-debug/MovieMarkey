@@ -90,6 +90,8 @@ export function settingsView(ctx) {
       <button class="link" data-action="sound-test" ${prefs.muted ? "disabled" : ""}>Play a test sound</button>`)}
 
     ${section("picks", "Your picks", "For You, Up next and the quick start", `
+      ${row("Taste starter", ctx.state.me.starter ? `Loves: ${esc((ctx.state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((ctx.state.me.starter.skip || []).join(", ") || "none")}.` : "Tell Markey which genres you love or skip to get picks before you've rated much.",
+        `<button class="btn sm" data-action="starter-open">${ctx.state.me.starter ? "Edit my taste starter" : "Start my taste starter"}</button>`)}
       ${row("Exclude", "Never show these in For You, Up next, Ask Markey or the quick start.", `
         <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
         <datalist id="exclude-list"></datalist>
