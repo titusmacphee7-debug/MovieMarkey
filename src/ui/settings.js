@@ -9,6 +9,7 @@ import { getRecent } from "./recent-searches.js";
 import { themeBlock } from "./theme-picker.js";
 import { publicBlock } from "./public-profile.js"; // the public profile link (NOD-443)
 import { twoStepBlock } from "./two-step.js"; // two-step sign-in (2FA), NOD-459
+import { feedbackButton } from "./feedback.js"; // NOD-458
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
@@ -145,6 +146,11 @@ export function settingsView(ctx) {
            <div class="btns"><button class="btn sm danger-btn" data-action="delete-mine">Yes, delete everything</button><button class="btn sm" data-action="delete-cancel">Keep my data</button></div></div>`
         : `<button class="link" data-action="delete-ask">Delete my data</button>`}
       </div>
+      ${web ? `<div class="set-sub">
+        <h4>Tell us what you think</h4>
+        <p class="meta">Love something, hate something, wish for something? It goes straight to the MovieMarkey team.</p>
+        <div class="btns">${feedbackButton()}</div>
+      </div>` : ""}
       ${web ? `<div class="set-sub">
         <h4>About</h4>
         <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>

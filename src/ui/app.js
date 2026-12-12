@@ -52,6 +52,7 @@ import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
 import { bindLetterboxd } from "./letterboxd.js";
+import { bindFeedback } from "./feedback.js"; // "How's MovieMarkey treating you?" (NOD-458)
 import { bindHoverPreview } from "./hover-preview.js";
 import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
 import { bindTiers } from "./tiers-events.js";
@@ -395,6 +396,7 @@ bindPublicProfile({ store, ui, render, toast, getCtx });
 bindSignIn({ ui, render });
 bindTwoStep({ store, ui, render, toast });
 const syncTutorial = bindTutorial({ store, ui, render });
+bindFeedback({ store, ui, render }); // asks for feedback once someone has really used the site
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
