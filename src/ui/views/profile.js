@@ -110,7 +110,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
     directors: taste.directors.length > 0,
     actors: taste.actors.length > 0,
   };
-  const panel = (key, body) => (show(key) && enough[key] ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
+  const panel = (key, body) => (show(key) && enough[key] ? `<div class="panel"><h3>${key === "ratings" && isMe ? "How you rate" : sectionLabel(key)}</h3>${body}</div>` : "");
   const panels = [
     panel("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
     panel("ratings", histogram(taste.histogram)

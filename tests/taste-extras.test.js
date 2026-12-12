@@ -155,7 +155,7 @@ test("Taste page: with one movie, no placeholder cards and no one-bar charts, an
 test("Taste page: with 30 movies the charts are back", async () => {
   const { window, doc } = await page("#taste", entries());
   const heads = [...doc.querySelectorAll(".panel h3")].map((h) => h.textContent);
-  for (const h of ["Top genres", "How they rate", "Favourite decades"]) assert.ok(heads.includes(h), h);
+  for (const h of ["Top genres", "How you rate", "Favourite decades"]) assert.ok(heads.includes(h), h);
   assert.equal(doc.querySelectorAll(".top").length, 1);
   window.close();
 });
