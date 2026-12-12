@@ -229,6 +229,27 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail(error);
     },
 
+    // ---- reactions (migration 0012) ----
+    // The database only hands over reactions I made or that were made on my updates.
+    watchReactions(cb) {
+      live(supabase, "reactions", "reactions", null, async () => {
+        const { data, error } = await allRows(() => supabase.from("reactions").select("from_id, to_id, movie_id, target, kind, at"), "at");
+        if (!error) cb((data || []).map((r) => ({ from: r.from_id, to: r.to_id, movieId: r.movie_id, target: r.target, kind: r.kind, at: r.at })));
+      });
+    },
+    // One reaction per update: a new emoji replaces the old one (same row, new kind).
+    async react(id, r) {
+      const { error } = await supabase.from("reactions").upsert(
+        { from_id: id, to_id: r.to, movie_id: r.movieId, target: r.target, kind: r.kind, at: r.at },
+        { onConflict: "from_id,to_id,movie_id,target" });
+      fail(error);
+    },
+    async unreact(id, r) {
+      const { error } = await supabase.from("reactions").delete()
+        .eq("from_id", id).eq("to_id", r.to).eq("movie_id", r.movieId).eq("target", r.target);
+      fail(error);
+    },
+
     watchMovies(cb) {
       live(supabase, "movies", "movies", null, async () => {
         const { data, error } = await allRows(() => supabase.from("movies").select("id, doc"), "id");
@@ -391,6 +412,9 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail((await supabase.from("movie_nights").delete().eq("host_id", id)).error);
       // My lists (their movies go with them).
       fail((await supabase.from("lists").delete().eq("owner_id", id)).error);
+      // Reactions I left, and the ones friends left on my updates.
+      fail((await supabase.from("reactions").delete().eq("from_id", id)).error);
+      fail((await supabase.from("reactions").delete().eq("to_id", id)).error);
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
       for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
       links = [];
@@ -450,6 +474,15 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         part("movieNoteReplies", async () =>
           (await rows(() => supabase.from("rec_replies").select("id, rec_id, from_id, text, at"), "id"))
             .map((r) => ({ onSentMovie: r.rec_id, from: r.from_id, text: r.text, at: r.at }))),
+        // Reactions: the ones you left on friends' updates, and the ones friends left on yours.
+        part("reactions", async () => {
+          const all = await rows(() => supabase.from("reactions").select("from_id, to_id, movie_id, target, kind, at"), "at");
+          const row = (r, who) => ({ [who]: who === "to" ? r.to_id : r.from_id, movieId: r.movie_id, on: r.target === "review" ? "review" : "watched or marked", reaction: r.kind, at: r.at });
+          return {
+            iLeft: all.filter((r) => r.from_id === id).map((r) => row(r, "to")),
+            onMyUpdates: all.filter((r) => r.to_id === id).map((r) => row(r, "from")),
+          };
+        }),
         // Movie nights I host (with who I invited and their answers), nights I'm invited
         // to (with my answer), and everything I wrote in a night's chat.
         part("movieNights", async () => {

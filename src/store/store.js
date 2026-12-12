@@ -10,6 +10,7 @@ import { validatePerson, validateMovie, validateReview, validateRec, validateRep
 import { checkNight } from "../logic/nights.js";
 import { validateList, checkName, cleanName, listsOf, MAX_LISTS, MAX_MOVIES } from "../logic/lists.js";
 import { mergePending } from "./offline.js";
+import { validateReaction, kindOf, tapResult, myReaction } from "../logic/reactions.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
 const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
@@ -40,6 +41,8 @@ export function createStore(chooseAdapter) {
     lists: [],          // custom lists: mine and my friends' (v2 only, logic/lists.js)
     listsOn: false,     // can lists be made here? (only where the database has them)
     listsReady: false,  // have the lists arrived yet? (so a list page can say "loading")
+    reactions: [],      // 🍿😂😱 I left on friends' updates, and ones left on mine (v2 only)
+    canReact: false,    // reactions work here (v2 website only)
   };
   const listeners = new Set();
   // rev goes up with every change, so the screens can skip re-working-out things that
@@ -266,6 +269,14 @@ export function createStore(chooseAdapter) {
           emit();
         }, () => { state.listsReady = true; emit(); });
       }
+      // Reactions (v2 only): the database hands over mine and the ones on my updates.
+      if (adapter.watchReactions) {
+        state.canReact = true;
+        adapter.watchReactions((rows) => {
+          state.reactions = rows.map(validateReaction).filter(Boolean);
+          emit();
+        });
+      }
       if (adapter.watchNights) {
         state.nightsOn = true;
         adapter.watchNights((rows) => {
@@ -348,6 +359,33 @@ export function createStore(chooseAdapter) {
         emit();
         return true;
       } catch (e) { problem(e); return false; }
+    },
+
+    // ---- reactions (v2) ----
+    // Tap an emoji on a friend's update: adds it, swaps it for another, or (same emoji
+    // again) takes it away. Shown at once; put back as it was if the database says no.
+    //
+    // If you do this: send a refused reaction through problem()
+    // Then this happens: one reaction the database turned down (say the friend just took
+    // that movie off) stops the whole site saving. A reaction failing only says so itself.
+    async react(owner, movieId, target, kind) {
+      if (!canChange() || !state.canReact || !adapter.react || !kindOf(kind) || !["mark", "review"].includes(target)) return false;
+      if (!isSafeId(movieId) || !owner || owner === state.meId || !state.people.has(owner)) return false;
+      const before = state.reactions;
+      const current = myReaction(before, state.meId, owner, movieId, target);
+      const what = tapResult(current, kind);
+      const r = { from: state.meId, to: owner, movieId, target, kind, at: Date.now() };
+      const others = before.filter((x) => x !== current);
+      state.reactions = what === "remove" ? others : [...others, r];
+      emit();
+      try {
+        await retryOnce(() => (what === "remove" ? adapter.unreact(state.meId, r) : adapter.react(state.meId, r)));
+        return what;
+      } catch {
+        state.reactions = before;
+        emit();
+        return false;
+      }
     },
 
     // ---- movie nights (v2) ----
@@ -533,6 +571,7 @@ export function createStore(chooseAdapter) {
       state.myReviews = {};
       state.nights = [];
       state.lists = state.lists.filter((l) => l.owner !== state.meId);
+      state.reactions = [];
       emit();
       return true;
     },

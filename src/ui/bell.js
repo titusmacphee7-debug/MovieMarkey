@@ -32,7 +32,7 @@ export function forgetBell() {
 
 // ---- one line ---------------------------------------------------------------------
 // Where a line takes you:
-//   a movie     (sent, watched, review, or a reply whose thread has left Home)
+//   a movie     (sent, watched, review, reaction, or a reply whose thread has left Home)
 //   Home        a reply whose thread is on Home, so you can answer it
 //   Friends     requests, a new friend's page, movie nights
 function lineView(ctx, item, isNew) {
@@ -41,7 +41,7 @@ function lineView(ctx, item, isNew) {
   const w = lineWords(item, name, m?.title);
   const key = esc(item.key);
   const onHome = item.kind === "reply" && (ctx.notes.some((t) => t.rec.id === item.recId) || ctx.inbox.some((r) => r.id === item.recId));
-  const opensMovie = m && (["sent", "watched", "review"].includes(item.kind) || (item.kind === "reply" && !onHome));
+  const opensMovie = m && (["sent", "watched", "review", "reaction"].includes(item.kind) || (item.kind === "reply" && !onHome));
 
   const stars = item.rating && (item.kind === "watched" || item.kind === "review") ? ` <span class="bell-stars" aria-label="${esc(item.rating)} stars">${starText(item.rating)}</span>` : "";
   const words = `${w.who ? `<b>${esc(w.who)}</b> ` : ""}${esc(w.did)}${w.title ? ` <b>${esc(w.title)}</b>` : ""}${esc(w.tail)}${item.kind === "watched" && stars ? ` and gave it${stars}` : ""}`;
@@ -123,6 +123,7 @@ export function bindBell({ store, ui, render, getCtx }) {
     const built = buildInbox({
       meId: state.meId, me: state.me, rel: ctx.rel, people: state.people,
       mySent: state.mySent, replies: state.replies, nights: state.nights,
+      reactions: state.reactions, myReviews: state.myReviews,
       knows: (id) => ctx.byId.has(id) && !ctx.isExcluded(ctx.byId.get(id)),
       memory, firstRun,
     });
