@@ -28,6 +28,7 @@ export function privacyView(ui, web = false) {
       ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
       ${web ? "<li>Challenges: what counts (a genre, decade or series), how many movies, the first and last day and the name, which friends you invited and whether they joined, and each person's count and when they finished</li>" : ""}
       ${web ? "<li>Your public profile link, only if you turn it on: the name at the end of the link, and a copy of what it shows (your favourite four, top 3 genres, equipped badges, accent colour and how many movies you've watched). Turning it off deletes it.</li>" : ""}
+      ${web ? "<li>Feedback you send the MovieMarkey team, only if you send it: your stars for MovieMarkey, what you wrote, and when. Only the team reads it, to decide what to build or fix next.</li>" : ""}
       ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
@@ -39,6 +40,7 @@ export function privacyView(ui, web = false) {
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
       <li>Which notifications in the bell you've already seen, and who you've sent a friend request to (so the bell can tell you when they accept). ${web ? "Signing out forgets it." : "It stays in this browser."}</li>
       ${web ? "<li>A copy of your own movies, ratings, reviews and settings, and posters you've seen, so the app opens with no internet. Marks made offline wait here until you're back online. Signing out forgets it.</li>" : ""}
+      ${web ? "<li>Whether we've asked you for feedback, and if you said Not now or Don't ask again, so we don't keep asking.</li>" : ""}
       <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
       <li>Tier lists you make: each list's name and which of your watched movies you put in which row. They stay in this browser and are never sent to us. Deleting a list, deleting your data${web ? " or signing out" : ""} erases them.</li>
     </ul>
