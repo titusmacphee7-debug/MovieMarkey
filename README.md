@@ -6,6 +6,7 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Mark it**: save a movie for later (your **Marked** list)
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
 - **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
+- **Challenges**: goals with a deadline, like 10 Horror movies in October, alone or against friends, with a leaderboard. Movies count when you mark them Watched. Finishing one earns a badge.
 - **Swipe mode**: one poster at a time. Right to Mark it, left for Not interested, up if you've seen it (then the stars), down to skip. Arrow keys on a computer.
 - **Guess the movie**: one mystery movie a day, the same for everyone. Six guesses, a new clue after every miss, a streak kept in your browser (no AI)
 - **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
@@ -54,6 +55,7 @@ src/
     share-card.js         what goes on the share card: the switches, and only the parts that are on (math only, saves nothing)
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    challenges.js         challenges: what counts, each person's count, the leaderboard, quick starts, the checks before saving
     inbox.js              the notification bell: one list of what friends did that involves you, and what counts as new
     person.js             actor and director pages: who is in the catalog, "7 of 12 seen", your average for them, who they work with
     swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
@@ -92,6 +94,8 @@ src/
                           drags), tiers-state.js (kept in this browser only), tiers-picture.js (save as picture),
                           logic/tiers.js (the rules) and styles/tiers.css
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    views/challenges.js   the Challenges page (#challenges) and the short list on Friends. With challenges.js
+                          (taps, the form, sending your count) and styles/challenges.css
     bell.js               the notification bell in the header: the list, its buttons, and the "read" note kept on this device
     series.js             franchise tracker pieces on other screens: Home's row, the strip on a movie's page, Library's button
     series-events.js      the Series page's clicks, its find box, and reading #series/<id> from the address
@@ -135,6 +139,7 @@ tests/
   v2.test.js              v2 server logic, TMDB, import and the Supabase adapter, with fakes
   sql.test.js             v2 database rules in a real Postgres, as three different people
   nights.test.js          movie nights: the checks, saving, and the planner and list on the page
+  challenges.test.js      challenges: the counting, the leaderboard, saving, Copy my data, badges and the page
   franchises.test.js      the franchise tracker: every series checked against the catalog, the math, and the real page
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording

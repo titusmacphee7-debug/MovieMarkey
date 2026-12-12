@@ -11,11 +11,14 @@
 // stays full). Counting fresh on every draw can never be wrong.
 import { esc, poster, starText, avatar, markeySays, ICONS } from "../dom.js";
 import { runtimeText, fit } from "../shelves.js";
-import { seriesData, bar, seriesHref } from "../series.js";
+import { seriesData, bar, seriesHref, hasMarked } from "../series.js";
 import { franchiseById, seriesProgress, seriesTotals, findSeries, friendProgress, lengthOf, ORDERS } from "../../logic/franchises.js";
+import { seriesBadgeId } from "../../logic/series-badges.js";
+import { byAchievementId } from "../../logic/achievements.js";
 
 export const FRESH_PAGE = 24; // unstarted series shown before "Show more"
-const FILTERS = { all: "All", going: "In progress", done: "Finished", fresh: "Not started" };
+// "watched" and "marked" are what the Library's Series button opens (NOD-452).
+const FILTERS = { all: "All", watched: "Watched", marked: "Marked", going: "In progress", done: "Finished", fresh: "Not started" };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const years = (p) => (p.from && p.to ? (p.from === p.to ? `${p.from}` : `${p.from} to ${p.to}`) : "");
 
@@ -39,7 +42,7 @@ function fan(p) {
 }
 
 function tile(p) {
-  const state = p.done ? `<span class="sr-tag done">${ICONS.check}Finished</span>`
+  const state = p.done ? `<span class="sr-tag done"><span class="sr-star" aria-hidden="true">★</span>Finished</span>`
     : p.started ? `<span class="sr-tag">${p.left} to go</span>` : "";
   const line = p.done ? (p.avg != null ? `Your average ★ ${p.avg.toFixed(1)}` : "All watched")
     : p.next ? `${p.started ? "Next" : "Starts with"}: ${p.next.movie.title}` : "";
@@ -71,7 +74,8 @@ function listView(ctx) {
   const t = seriesTotals(data);
   const q = (ui.seriesQ || "").trim();
   const filter = FILTERS[ui.seriesFilter] ? ui.seriesFilter : "all";
-  const pick = (key) => (filter === "all" || filter === key ? findSeries(data[key], q) : []);
+  const keep = (key) => filter === "all" || filter === key || filter === "marked" || (filter === "watched" && key !== "fresh");
+  const pick = (key) => (keep(key) ? findSeries(filter === "marked" ? data[key].filter(hasMarked) : data[key], q) : []);
   const going = pick("going");
   const done = pick("done");
   const freshAll = pick("fresh");
@@ -79,7 +83,7 @@ function listView(ctx) {
   const shown = q ? freshAll.length : Math.max(FRESH_PAGE, ui.seriesShown || 0);
   const fresh = freshAll.slice(0, shown);
   const none = !going.length && !done.length && !freshAll.length;
-  const counts = { all: t.series, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
+  const counts = { all: t.series, watched: t.going + t.done, marked: data.all.filter(hasMarked).length, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
   const lead = t.going || t.done
     ? `You've watched <b>${t.seen}</b> of the ${t.movies.toLocaleString("en-US")} movies in them${t.done ? `, and finished <b>${t.done}</b> of the series` : ""}.`
     : `Watch a movie from any of these and its series shows up under “Keep going”, with a bar that fills as you go.`;
@@ -98,7 +102,7 @@ function listView(ctx) {
     ${q || filter !== "all" ? `<div class="btns"><button class="btn" data-series="clear">Show every series</button></div>` : ""}</section>` : ""}
   ${group("sr-going", "Keep going", "Series you've started. The one you watched from last comes first.", going)}
   ${group("sr-done", "Finished", "Every movie watched. Nice work.", done)}
-  ${group("sr-fresh", going.length || done.length ? "Start a series" : "Every series", "The best-known ones come first.", fresh,
+  ${group("sr-fresh", going.length || done.length || filter === "marked" ? "Start a series" : "Every series", "The best-known ones come first.", fresh,
     freshAll.length > fresh.length ? `<div class="btns sr-more"><button class="btn" id="sr-more" data-series="more">Show ${Math.min(FRESH_PAGE, freshAll.length - fresh.length)} more</button><span class="meta">Showing ${fresh.length} of ${freshAll.length}</span></div>` : "")}`;
 }
 
@@ -138,6 +142,34 @@ function movieRow(ctx, p, x) {
   </li>`;
 }
 
+// "Mark series watched": asks first (it can mark 25 movies in one tap), then offers Undo.
+// The clicks are in ui/series-events.js.
+function markSeries(ctx, p) {
+  const undo = ctx.ui.seriesUndo;
+  if (undo?.id === p.id) {
+    return `<div class="sr-ask" id="sr-undo-line" role="status"><span>Marked ${plural(undo.ids.length, "movie")} as watched.</span>
+      <button class="btn sm" id="sr-undo" data-series="watch-undo" data-id="${esc(p.id)}">${ICONS.left}<span>Undo</span></button></div>`;
+  }
+  if (ctx.ui.seriesConfirm !== p.id || !p.left) return "";
+  return `<div class="sr-ask" id="sr-ask" role="group" aria-labelledby="sr-ask-q">
+    <span id="sr-ask-q">Mark ${p.left === p.total ? `all ${p.total}` : `the ${p.left} you haven't seen`} as watched?${p.seen ? ` The ${p.seen} you've already watched keep their stars.` : ""}</span>
+    <button class="btn sm pri" id="sr-ask-yes" data-series="watch-all" data-id="${esc(p.id)}">${ICONS.check}<span>Yes, mark ${p.left === 1 ? "it" : "them"}</span></button>
+    <button class="btn sm ghost" id="sr-ask-no" data-series="watch-cancel">Cancel</button>
+  </div>`;
+}
+
+// A finished series: your goofy badge for it, and a button to equip it on your Taste page.
+function goldBadge(ctx, p) {
+  if (!p.done) return "";
+  const id = seriesBadgeId(p.id);
+  const a = byAchievementId.get(id);
+  if (!a || !(id in (ctx.state.me.badges || {}))) return "";
+  const on = (ctx.state.me.profile?.showcase || []).includes(id);
+  return `<div class="sr-badge" id="sr-badge"><span class="sr-badge-star" aria-hidden="true">★</span>
+    <span><span class="meta">Your badge</span><b>${esc(a.name)}</b></span>
+    <button class="btn sm${on ? " on" : ""}" data-action="badge-equip" data-id="${esc(id)}" aria-pressed="${on}">${on ? "Equipped" : "Equip"}</button></div>`;
+}
+
 const ordinal = (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"}`;
 
 // Friends who've watched any of it: "Sam 6 of 8". Watched lists are part of the taste
@@ -168,7 +200,7 @@ function oneSeries(ctx, f) {
     <div class="sr-hero-art" aria-hidden="true" inert>${p.items.slice(0, 3).reverse().map((x) => poster(x.movie, { size: "feat" })).join("")}</div>
     <div class="sr-hero-txt">
       <p class="eyebrow"><a href="#series">Series</a><span aria-hidden="true">›</span><span>${esc(p.name)}</span></p>
-      <h1 id="sr-h" class="hero-t ${p.name.length > 22 ? "m" : ""}">${esc(p.name)}</h1>
+      <h1 id="sr-h" class="hero-t ${p.name.length > 22 ? "m" : ""}">${p.done ? `<span class="sr-gold" role="img" aria-label="Gold star: series finished">★</span>` : ""}${esc(p.name)}</h1>
       <p class="hero-meta"><span>${facts.map(esc).join(" · ")}</span></p>
       <div class="sr-prog">
         <div class="sr-prog-h"><b>${p.done ? `${ICONS.check} ` : ""}${headline}</b><span>${p.pct}%</span></div>
@@ -180,7 +212,10 @@ function oneSeries(ctx, f) {
         ${p.next ? `<button class="btn big pri" data-open="${esc(p.next.movie.id)}">${ICONS.play}<span>${p.started ? "Up next" : "Start with"}: ${esc(p.next.movie.title)}</span></button>` : ""}
         <a class="btn big glass" id="sr-marathon" href="#marathon/series/${encodeURIComponent(p.id)}">${ICONS.calendar}<span>Plan a marathon</span></a>
         ${toMark ? `<button class="btn big glass" id="sr-mark-rest" data-series="mark-rest" data-id="${esc(p.id)}">${ICONS.plus}<span>Mark ${toMark === p.total ? `all ${toMark}` : `the other ${toMark}`}</span></button>` : ""}
+        ${p.left && ctx.ui.seriesConfirm !== p.id ? `<button class="btn big glass" id="sr-watch-all" data-series="watch-ask" data-id="${esc(p.id)}">${ICONS.check}<span>Mark series watched</span></button>` : ""}
       </div>
+      ${markSeries(ctx, p)}
+      ${goldBadge(ctx, p)}
       ${friendsLine(ctx, p)}
     </div>
   </section>

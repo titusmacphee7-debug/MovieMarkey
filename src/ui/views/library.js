@@ -14,12 +14,16 @@ import { esc, markeySays, poster, starInput, ICONS } from "../dom.js";
 import { card, fit } from "../shelves.js";
 import { PAGE } from "./search.js"; // one page size, so Library and Search feel the same
 import { tiersLink } from "./tiers.js"; // "Tier list": rank your watched movies S to D (#tiers)
+import { diaryLink } from "./diary.js"; // the diary: every watch by month, rewatches too (#diary)
 import { seriesButton } from "../series.js"; // the way into the Series page (ui/views/series.js)
 import { tonightButton, tonightView } from "../tonight.js"; // "Pick for tonight" (ui/tonight.js)
 import { SORTS, filtersFor, sortFor, sortList, filterCounts, applyFilter, findIn, hoursOf, checkIns, agoText,
   genreCounts, byGenre, surprise, needStars, dateText, lengthText } from "../../logic/library.js";
 
 const FIND_FROM = 12; // the find box and filters show once a list has this many movies
+// The tab drawn last time, so the phone's Series button only slides when you switch tabs,
+// not on every redraw (typing in the find box, sorting).
+let drawnTab = null;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // What you're looking at: the list, its order, the filter and the find text.
@@ -98,12 +102,6 @@ export function libraryView(ctx) {
   // Every card in Marked would say "Marked", so only Watched gets a badge (your stars).
   const badge = (m) => (tab === "watched" ? ctx.badge(m.id) : "");
 
-  // The numbers beside Sort: hours and your average on Watched, hours waiting on Marked.
-  const stats = tab === "watched"
-    ? [taste.hours ? `${plural(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average ★ ${taste.avg.toFixed(1)}` : ""]
-    : [hoursOf(all) ? `About ${plural(hoursOf(all), "hour")} to watch` : ""];
-  const meta = stats.filter(Boolean).join(" · ");
-
   const empty = tab === "watched"
     ? `Nothing here yet. Open any movie and tap <b>Watched</b>.`
     : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
@@ -124,6 +122,8 @@ export function libraryView(ctx) {
         <div class="grid cards lib-start">${starters.map((r) => card(ctx, r.movie, `<span>${esc(String(r.movie.year || ""))}</span>`, { quick: "mark" })).join("")}</div>` : ""}`;
   const hrs = narrowed ? hoursOf(list) : 0;
 
+  const slid = drawnTab !== null && drawnTab !== tab;
+  drawnTab = tab;
   return `<section class="lbar">
     <h1 class="lib-t">Library</h1>
     <div class="seg" role="tablist" aria-label="Your lists">
@@ -131,13 +131,13 @@ export function libraryView(ctx) {
       <button role="tab" id="lib-tab-want" aria-controls="lib-panel" aria-selected="${tab === "want"}" tabindex="${tab === "want" ? 0 : -1}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
     </div>
     ${all.length ? `<div class="ftools">
-      ${meta ? `<span class="meta">${meta}</span>` : ""}
       <label class="sr" for="lib-sort">Sort your ${name} list</label>
       <select id="lib-sort">${Object.entries(SORTS[tab])
         .map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>
     </div>` : ""}
+    ${tab === "watched" && all.length ? diaryLink() : ""}
     ${tab === "watched" && all.length >= 3 ? tiersLink("btn") : ""}
-    ${seriesButton(ctx)}
+    ${seriesButton(ctx, tab, slid)}
     ${tonightButton(ui)}
   </section>
   ${tonightView(ctx)}

@@ -15,10 +15,10 @@
 // So both pieces only ever show equipped badges that are also earned.
 import { esc, timeAgo, ICONS } from "../dom.js";
 import { ACHIEVEMENTS, GROUPS, byAchievementId, upNext } from "../../logic/achievements.js";
+import { badgeArt } from "../badge-art.js";
 
 export const EQUIP_MAX = 3;
 const FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
-const ICON = Object.fromEntries(GROUPS.map(([g, , icon]) => [g, icon]));
 const TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond" };
 
 // Equipped badges that are really earned, in the order they were equipped.
@@ -26,7 +26,8 @@ export function equippedBadges(showcase = [], earned = {}) {
   return showcase.map((id) => byAchievementId.get(id)).filter((a) => a && a.id in earned).slice(0, EQUIP_MAX);
 }
 
-const medal = (a) => `<span class="bdg-medal" aria-hidden="true"><span>${ICON[a.group] || "★"}</span></span>`;
+// The badge picture: a metal pin for its tier with its own icon (see ui/badge-art.js).
+const medal = (a) => `<span class="bdg-medal" aria-hidden="true">${badgeArt(a)}</span>`;
 
 // ---- the row on a Taste page ----
 // earned: { id: when }. showcase: equipped ids. earnedCount: how many they've earned.

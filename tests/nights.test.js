@@ -241,8 +241,12 @@ const soon = () => Date.now() + 5 * HOUR;
 
 test("nights on the page: the planner on a movie, and the calendar button on a card", () => {
   const closed = nightBlock(ctxWith(), HEAT.id);
-  assert.match(closed, /data-night-plan="heat-1995"/);
-  assert.match(closed, /Plan a movie night/);
+  assert.match(closed, /data-night-ask="heat-1995"/);
+  assert.match(closed, /Start a movie night/);
+  assert.equal(closed.includes("data-night-plan"), false, "one tap only asks");
+  const ask = nightBlock(ctxWith({ ui: { nightAsk: HEAT.id } }), HEAT.id);
+  assert.match(ask, /data-night-plan="heat-1995"/);
+  assert.match(ask, /data-night-act="ask-cancel"/);
   const open = nightBlock(ctxWith({ ui: { night: { id: HEAT.id, when: "2026-12-12T20:00", note: "Snacks", invite: [SAM], error: "" } }, names: { [SAM]: "Sam" } }), HEAT.id);
   assert.match(open, /type="datetime-local"[^>]*value="2026-12-12T20:00"/);
   assert.match(open, /data-night-invite="[^"]+" checked/);

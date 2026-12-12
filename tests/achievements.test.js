@@ -13,7 +13,9 @@ const day = (n, hour = 20) => new Date(2026, 11, 9 - n, hour).getTime();
 const W = (r = null, at = NOW, extra = {}) => ({ s: "watched", r, at, ...extra });
 
 test("achievements: 200+ of them, unique safe ids, every group shown, every genre covered", () => {
-  assert.ok(ACHIEVEMENTS.length >= 200 && ACHIEVEMENTS.length <= 260, `${ACHIEVEMENTS.length}`);
+  // Series badges (one per series, tests/series-badges.test.js) are counted on their own.
+  const core = ACHIEVEMENTS.filter((a) => a.group !== "series");
+  assert.ok(core.length >= 200 && core.length <= 260, `${core.length}`);
   const ids = ACHIEVEMENTS.map((a) => a.id);
   assert.equal(new Set(ids).size, ids.length);
   for (const id of ids) assert.match(id, /^[a-z0-9][a-z0-9-]{0,59}$/);

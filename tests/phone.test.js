@@ -103,8 +103,9 @@ test("Closing with ✕ uses up the spare place, so the next Back goes to the las
 test("Search on a phone: no giant Top result, the best match is the first card", async () => {
   const { window, doc, errors } = await page({ phone: true });
   window.location.hash = "#search";
-  await wait(120);
+  await until(() => doc.querySelector("#q"));
   await type(window, doc.querySelector("#q"), "Alien");
+  await until(() => doc.querySelector("#view .results .grid.cards .card [data-open]"));
   assert.equal(doc.querySelector("#view .hero.compact"), null, "no spotlight on a phone");
   const first = doc.querySelector("#view .results .grid.cards .card [data-open]");
   assert.equal(first?.dataset.open, "alien-1979", "the best match leads the grid, so it isn't lost");

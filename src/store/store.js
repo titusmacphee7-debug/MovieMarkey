@@ -8,7 +8,14 @@ import { validateTriggers } from "../v2/triggers.js";
 import { cleanWatch } from "../v2/tmdb.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateReply, validateDetails, validateNight, isSafeId, validRating, text as cleanText } from "../logic/validate.js";
 import { checkNight } from "../logic/nights.js";
+import { validateList, checkName, cleanName, listsOf, MAX_LISTS, MAX_MOVIES } from "../logic/lists.js";
+import { checkChallenge, validateChallenge, NAME_MAX } from "../logic/challenges.js";
 import { mergePending } from "./offline.js";
+import { validateReaction, kindOf, tapResult, myReaction } from "../logic/reactions.js";
+import { rerate, forget, dayOf, setWatchDay, addRewatch, setWatchStars, removeRewatch, newRewatchId } from "../logic/diary.js";
+
+// The diary's changes (logic/diary.js), by name, for store.diaryEdit().
+const DIARY_EDITS = { day: setWatchDay, again: addRewatch, stars: setWatchStars, remove: removeRewatch };
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
 const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
@@ -36,6 +43,13 @@ export function createStore(chooseAdapter) {
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
     nights: [],         // movie nights I host or am invited to (v2 only)
     nightsOn: false,    // can movie nights be planned here? (only where the database has them)
+    lists: [],          // custom lists: mine and my friends' (v2 only, logic/lists.js)
+    listsOn: false,     // can lists be made here? (only where the database has them)
+    listsReady: false,  // have the lists arrived yet? (so a list page can say "loading")
+    reactions: [],      // 🍿😂😱 I left on friends' updates, and ones left on mine (v2 only)
+    canReact: false,    // reactions work here (v2 website only)
+    challenges: [],     // challenges I'm in or invited to (v2 only, logic/challenges.js)
+    challengesOn: false, // can challenges be used here? (only once the database has them, 0013)
   };
   const listeners = new Set();
   // rev goes up with every change, so the screens can skip re-working-out things that
@@ -254,10 +268,33 @@ export function createStore(chooseAdapter) {
         }
         emit();
       });
+      if (adapter.watchLists) {
+        state.listsOn = true;
+        adapter.watchLists((rows) => {
+          state.lists = rows.map(({ id, data }) => validateList(data, id)).filter(Boolean);
+          state.listsReady = true;
+          emit();
+        }, () => { state.listsReady = true; emit(); });
+      }
+      // Reactions (v2 only): the database hands over mine and the ones on my updates.
+      if (adapter.watchReactions) {
+        state.canReact = true;
+        adapter.watchReactions((rows) => {
+          state.reactions = rows.map(validateReaction).filter(Boolean);
+          emit();
+        });
+      }
       if (adapter.watchNights) {
         state.nightsOn = true;
         adapter.watchNights((rows) => {
           state.nights = rows.map(({ id, data }) => validateNight(data, id)).filter(Boolean);
+          emit();
+        });
+      }
+      if (adapter.watchChallenges) {
+        adapter.watchChallenges((rows) => {
+          state.challengesOn = Boolean(rows);
+          state.challenges = (rows || []).map(({ id, data }) => validateChallenge(data, id)).filter(Boolean);
           emit();
         });
       }
@@ -273,7 +310,8 @@ export function createStore(chooseAdapter) {
       if (!s) delete entries[movieId];
       else entries[movieId] = { s, r: s === "watched" ? old?.r ?? null : null, at: Date.now() };
       if (s === "watched" && (old?.s === "want" || old?.l)) entries[movieId].l = true;
-      return changeMe({ entries });
+      const diary = s === "watched" ? state.me.diary : forget(state.me.diary, movieId); // no longer watched: no rewatches either
+      return changeMe(diary === state.me.diary ? { entries } : { entries, diary });
     },
 
     setRating(movieId, r) {
@@ -282,7 +320,26 @@ export function createStore(chooseAdapter) {
       const old = entries[movieId];
       entries[movieId] = { s: "watched", r, at: old?.s === "watched" ? old.at : Date.now() };
       if (old?.s === "want" || old?.l) entries[movieId].l = true;
-      return changeMe({ entries });
+      // A rewatched movie: the new rating is your newest watch's stars (logic/diary.js).
+      const diary = rerate(state.me.diary, entries[movieId], movieId, r);
+      return changeMe(diary === state.me.diary ? { entries } : { entries, diary });
+    },
+
+    // The diary (logic/diary.js): change a watch's day or stars, log or remove a rewatch.
+    // Returns "" when it's done, or what went wrong in plain words for the form to show.
+    //
+    // If you do this: allow diary changes in offline mode
+    // Then this happens: they look saved, but the offline copy only keeps marks (store/offline.js),
+    // so the rewatch is gone when the internet comes back.
+    diaryEdit(kind, args) {
+      if (state.mode === "offline") return "You're offline. Diary changes need the internet.";
+      if (!canChange()) return state.mode === "loading" ? "Still loading your movies. Try again in a moment." : "Changes can't be saved right now.";
+      const edit = DIARY_EDITS[kind];
+      const out = edit?.(state.me, args || {}, { today: dayOf(Date.now()), newId: newRewatchId() });
+      if (!out) return "That didn't work. Try again.";
+      if (out.error) return out.error;
+      changeMe({ entries: out.entries, diary: out.diary });
+      return "";
     },
 
     async setReview(movieId, text) {
@@ -338,6 +395,33 @@ export function createStore(chooseAdapter) {
       } catch (e) { problem(e); return false; }
     },
 
+    // ---- reactions (v2) ----
+    // Tap an emoji on a friend's update: adds it, swaps it for another, or (same emoji
+    // again) takes it away. Shown at once; put back as it was if the database says no.
+    //
+    // If you do this: send a refused reaction through problem()
+    // Then this happens: one reaction the database turned down (say the friend just took
+    // that movie off) stops the whole site saving. A reaction failing only says so itself.
+    async react(owner, movieId, target, kind) {
+      if (!canChange() || !state.canReact || !adapter.react || !kindOf(kind) || !["mark", "review"].includes(target)) return false;
+      if (!isSafeId(movieId) || !owner || owner === state.meId || !state.people.has(owner)) return false;
+      const before = state.reactions;
+      const current = myReaction(before, state.meId, owner, movieId, target);
+      const what = tapResult(current, kind);
+      const r = { from: state.meId, to: owner, movieId, target, kind, at: Date.now() };
+      const others = before.filter((x) => x !== current);
+      state.reactions = what === "remove" ? others : [...others, r];
+      emit();
+      try {
+        await retryOnce(() => (what === "remove" ? adapter.unreact(state.meId, r) : adapter.react(state.meId, r)));
+        return what;
+      } catch {
+        state.reactions = before;
+        emit();
+        return false;
+      }
+    },
+
     // ---- movie nights (v2) ----
     // Plan one: a movie, a time, a note and the friends to invite. Returns "" when it's
     // saved, or what went wrong in plain words.
@@ -391,6 +475,139 @@ export function createStore(chooseAdapter) {
       emit();
       try { await retryOnce(() => adapter.unsayInNight(state.meId, commentId)); return true; }
       catch (e) { state.nights = before; problem(e); return false; }
+    },
+
+    // ---- custom lists (v2) ----
+    // Each returns "" when it's saved, or what went wrong in plain words (setInList and
+    // deleteList return true or false). Changes show straight away and are put back if
+    // the save fails.
+    async createList(name, firstMovie = "") {
+      if (!canChange() || !state.listsOn || state.mode !== "shared") return { error: "Lists can't be saved right now." };
+      const mine = listsOf(state.lists, state.meId);
+      const wrong = checkName(name, mine);
+      if (wrong) return { error: wrong };
+      if (mine.length >= MAX_LISTS) return { error: `You can have up to ${MAX_LISTS} lists. Delete one to make room.` };
+      const movies = isSafeId(firstMovie) ? [firstMovie] : [];
+      const list = { id: crypto.randomUUID(), owner: state.meId, name: cleanName(name), at: Date.now(), movies: movies.map((id) => ({ id, at: Date.now() })) };
+      const before = state.lists;
+      state.lists = [...before, list];
+      emit();
+      try {
+        await retryOnce(() => adapter.makeList(state.meId, { id: list.id, name: list.name, movies }));
+        return { id: list.id, error: "" };
+      } catch (e) {
+        state.lists = before;
+        emit();
+        if (e?.code === "duplicate") return { error: `You already have a list called “${list.name}”.` };
+        problem(e);
+        return { error: "That list didn't save. Check your connection and try again." };
+      }
+    },
+    async renameList(listId, name) {
+      const list = state.lists.find((l) => l.id === listId && l.owner === state.meId);
+      if (!canChange() || !list) return "That list can't be renamed right now.";
+      const wrong = checkName(name, listsOf(state.lists, state.meId), listId);
+      if (wrong) return wrong;
+      const clean = cleanName(name);
+      if (clean === list.name) return "";
+      const before = state.lists;
+      state.lists = before.map((l) => (l.id === listId ? { ...l, name: clean } : l));
+      emit();
+      try { await retryOnce(() => adapter.renameList(state.meId, listId, clean)); return ""; }
+      catch (e) {
+        state.lists = before;
+        emit();
+        if (e?.code === "duplicate") return `You already have a list called “${clean}”.`;
+        problem(e);
+        return "That name didn't save. Check your connection and try again.";
+      }
+    },
+    async deleteList(listId) {
+      if (!canChange() || !state.lists.some((l) => l.id === listId && l.owner === state.meId)) return false;
+      const before = state.lists;
+      state.lists = before.filter((l) => l.id !== listId);
+      emit();
+      try { await retryOnce(() => adapter.deleteList(state.meId, listId)); return true; }
+      catch (e) { state.lists = before; problem(e); return false; }
+    },
+    // Put a movie on one of my lists (on = true) or take it off.
+    async setInList(listId, movieId, on) {
+      const list = state.lists.find((l) => l.id === listId && l.owner === state.meId);
+      if (!canChange() || !list || !isSafeId(movieId)) return false;
+      const has = list.movies.some((m) => m.id === movieId);
+      if (has === Boolean(on)) return true;
+      if (on && list.movies.length >= MAX_MOVIES) return false;
+      const before = state.lists;
+      state.lists = before.map((l) => (l.id !== listId ? l
+        : { ...l, movies: on ? [...l.movies, { id: movieId, at: Date.now() }] : l.movies.filter((m) => m.id !== movieId) }));
+      emit();
+      try {
+        await retryOnce(() => (on ? adapter.addToList(state.meId, listId, movieId) : adapter.removeFromList(state.meId, listId, movieId)));
+        return true;
+      } catch (e) { state.lists = before; problem(e); return false; }
+    },
+    // ---- challenges (v2) ----
+    // Start one: what counts, how many, the first and last day, and which friends to
+    // invite. Returns "" when it's saved, or what went wrong in plain words.
+    //
+    // If you do this: send a refused challenge to problem() like other saves
+    // Then this happens: one refused challenge (a friend who just unfriended you) switches
+    // off ALL saving for the visit, because problem() reads a refusal as "you can't write".
+    async startChallenge({ kind, target, goal, start, end, name, invite }) {
+      if (!canChange() || !state.challengesOn) return "Challenges can't be saved right now.";
+      const friends = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
+      const list = [...new Set(invite || [])];
+      const cleanName = cleanText(String(name || ""), NAME_MAX).trim();
+      const wrong = checkChallenge({ kind, target, goal, start, end, invite: list, friends, name: cleanName });
+      if (wrong) return wrong;
+      const c = { id: crypto.randomUUID(), name: cleanName, kind, target: kind === "any" ? "" : target, goal, start, end, invite: list };
+      try {
+        await retryOnce(() => adapter.startChallenge(state.meId, c));
+        return "";
+      } catch (e) {
+        if (e?.code === "invalid_argument") return "That challenge couldn't be saved. Check everyone you picked is still your friend, or delete an old challenge first.";
+        return "That challenge didn't save. Check your connection and try again.";
+      }
+    },
+    async joinChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId)) return false;
+      const before = state.challenges;
+      // Shown straight away; put back if the save fails.
+      state.challenges = before.map((c) => (c.id !== challengeId ? c : { ...c, members: c.members.map((m) => (m.person === state.meId ? { ...m, status: "joined" } : m)) }));
+      emit();
+      try { await retryOnce(() => adapter.joinChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    // Saying no to an invite, or leaving one you joined. The host deletes instead.
+    async leaveChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId && c.host !== state.meId)) return false;
+      const before = state.challenges;
+      state.challenges = before.filter((c) => c.id !== challengeId);
+      emit();
+      try { await retryOnce(() => adapter.leaveChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    async deleteChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId && c.host === state.meId)) return false;
+      const before = state.challenges;
+      state.challenges = before.filter((c) => c.id !== challengeId);
+      emit();
+      try { await retryOnce(() => adapter.deleteChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    // My count in a challenge, so people who can't see my movies (a friend's friend in the
+    // same challenge) still see where I am. ui/challenges.js calls this when it changes.
+    async reportChallenge(challengeId, { progress, finishedAt }) {
+      const c = state.challenges.find((x) => x.id === challengeId);
+      const mine = c?.members.find((m) => m.person === state.meId);
+      if (!canChange() || mine?.status !== "joined" || !Number.isInteger(progress) || progress < 0) return false;
+      const p = Math.min(progress, 100);
+      const at = typeof finishedAt === "number" && finishedAt > 0 ? finishedAt : null;
+      try { await adapter.reportChallenge(state.meId, challengeId, { progress: p, finishedAt: at }); }
+      catch { return false; }
+      state.challenges = state.challenges.map((x) => (x.id !== challengeId ? x : { ...x, members: x.members.map((m) => (m.person === state.meId ? { ...m, progress: p, finishedAt: at } : m)) }));
+      emit();
+      return true;
     },
 
     async addMovie(raw) {
@@ -450,6 +667,9 @@ export function createStore(chooseAdapter) {
       state.me = emptyMe();
       state.myReviews = {};
       state.nights = [];
+      state.lists = state.lists.filter((l) => l.owner !== state.meId);
+      state.reactions = [];
+      state.challenges = [];
       emit();
       return true;
     },
@@ -466,6 +686,21 @@ export function createStore(chooseAdapter) {
       } catch {
         return { ...base, couldNotRead: ["everything except me and reviews"] };
       }
+    },
+
+    // The public profile link (NOD-443), website only. readPublic: your row or null.
+    // savePublic / removePublic answer { ok, code }; code "taken" = someone has that handle.
+    async readPublic() {
+      if (!adapter?.readPublic || !state.meId) return null;
+      return adapter.readPublic(state.meId);
+    },
+    async savePublic(row) {
+      if (!canChange() || !adapter?.savePublic) return { ok: false, code: "unavailable" };
+      try { await adapter.savePublic(state.meId, row); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+    async removePublic() {
+      if (!canChange() || !adapter?.deletePublic) return { ok: false, code: "unavailable" };
+      try { await adapter.deletePublic(state.meId); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
     },
 
     // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).

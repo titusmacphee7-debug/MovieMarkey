@@ -165,7 +165,7 @@ test("accepting a request can't swap who sent it (no forced friendships)", async
 
 test("signed-out visitors can't read or write anything", async () => {
   const db = await setup();
-  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments"]) {
+  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments", "lists", "list_movies", "challenges", "challenge_members", "reactions", "public_profiles"]) {
     await fails(as(db, null, `select * from ${table}`, [], "anon"));
   }
   await fails(as(db, null, "insert into movies (id, doc) values ('x-2000', '{}')", [], "anon"));
@@ -182,8 +182,11 @@ test("the helper checks can't be called directly to snoop", async () => {
   await fails(as(db, STRANGER, "select private.has_watched($1, 'nope-2022')", [SAM], "anon"));
   await fails(as(db, STRANGER, "select private.handle_new_user()"));
   // Nothing helper-like is left in the public schema, which is what the web API exposes.
+  // The one function there on purpose: public_profile, the public profile link's only way
+  // in (0014). It answers one handle with the safe fields, nothing else.
+  const ON_PURPOSE = new Set(["public_profile"]);
   const { rows } = await db.query("select proname from pg_proc join pg_namespace n on n.oid = pronamespace where nspname = 'public'");
-  assert.deepEqual(rows, []);
+  assert.deepEqual(rows.filter((r) => !ON_PURPOSE.has(r.proname)), []);
 });
 
 test("people can only change the parts of their profile the site edits", async () => {
@@ -310,4 +313,279 @@ test("movie nights: only the host cancels, and the guest list and chat go with i
   assert.equal((await as(db, TITUS, "delete from movie_nights where id = $1", [NIGHT])).affectedRows, 1);
   assert.equal((await db.query("select 1 from movie_night_invites")).rows.length, 0);
   assert.equal((await db.query("select 1 from movie_night_comments")).rows.length, 0);
+});
+
+// ---- custom lists (0011_lists.sql) ------------------------------------------
+const LIST = "00000000-0000-0000-0000-0000000001a1";
+// Titus and Sam are friends; Titus makes "Best heists" with Heat on it.
+async function withList() {
+  const db = await setup();
+  await db.query("insert into friendships values ($1, $2, 'accepted')", [TITUS, SAM]);
+  await as(db, TITUS, "insert into lists (id, owner_id, name) values ($1, $2, 'Best heists')", [LIST, TITUS]);
+  await as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'heat-1995')", [LIST]);
+  return db;
+}
+
+test("lists: the owner and their friends see a list and its movies; a stranger sees nothing", async () => {
+  const db = await withList();
+  for (const who of [TITUS, SAM]) {
+    assert.deepEqual((await as(db, who, "select name from lists")).rows, [{ name: "Best heists" }]);
+    assert.deepEqual((await as(db, who, "select movie_id from list_movies")).rows, [{ movie_id: "heat-1995" }]);
+  }
+  assert.equal((await as(db, STRANGER, "select id from lists")).rows.length, 0);
+  assert.equal((await as(db, STRANGER, "select 1 from list_movies")).rows.length, 0);
+  // Unfriending takes the lists away straight away.
+  await db.query("delete from friendships");
+  assert.equal((await as(db, SAM, "select id from lists")).rows.length, 0);
+  assert.equal((await as(db, SAM, "select 1 from list_movies")).rows.length, 0);
+});
+
+test("lists: a friend can look but can't add, take off, rename or delete", async () => {
+  const db = await withList();
+  await fails(as(db, SAM, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]));
+  await fails(as(db, STRANGER, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]));
+  assert.equal((await as(db, SAM, "delete from list_movies where list_id = $1", [LIST])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "update lists set name = 'Hacked' where id = $1", [LIST])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from lists where id = $1", [LIST])).affectedRows, 0);
+  // Nobody makes a list in someone else's name, and the owner can't hand one over.
+  await fails(as(db, SAM, "insert into lists (owner_id, name) values ($1, 'Fake')", [TITUS]));
+  await fails(as(db, TITUS, "update lists set owner_id = $1 where id = $2", [SAM, LIST]));
+  await fails(as(db, TITUS, "update list_movies set movie_id = 'up-2009' where list_id = $1", [LIST]));
+  assert.deepEqual((await db.query("select name, owner_id from lists")).rows, [{ name: "Best heists", owner_id: TITUS }]);
+});
+
+test("lists: the owner renames, takes movies off and deletes; the movies go with the list", async () => {
+  const db = await withList();
+  assert.equal((await as(db, TITUS, "update lists set name = 'Heists' where id = $1", [LIST])).affectedRows, 1);
+  await as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]);
+  assert.equal((await as(db, TITUS, "delete from list_movies where list_id = $1 and movie_id = 'nope-2022'", [LIST])).affectedRows, 1);
+  assert.equal((await as(db, TITUS, "delete from lists where id = $1", [LIST])).affectedRows, 1);
+  assert.equal((await db.query("select 1 from list_movies")).rows.length, 0);
+});
+
+test("lists: bad names, bad movie ids, doubles and too many are refused", async () => {
+  const db = await withList();
+  for (const name of ["", "   ", " Padded ", "x".repeat(61)]) {
+    await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, $2)", [TITUS, name]));
+  }
+  await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, 'best HEISTS')", [TITUS]));
+  await as(db, SAM, "insert into lists (owner_id, name) values ($1, 'Best heists')", [SAM]); // a different person may use the same name
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, '../evil')", [LIST]));
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'heat-1995')", [LIST]));
+  await db.query("insert into lists (owner_id, name) select $1, 'L' || g from generate_series(2, 100) g", [TITUS]);
+  await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, 'One too many')", [TITUS]));
+  await db.query("insert into list_movies (list_id, movie_id) select $1, 'm-' || g from generate_series(2, 500) g", [LIST]);
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'up-2009')", [LIST]));
+});
+
+test("lists: deleting the person deletes their lists", async () => {
+  const db = await withList();
+  await db.query("delete from people where id = $1", [TITUS]);
+  assert.equal((await db.query("select 1 from lists")).rows.length, 0);
+  assert.equal((await db.query("select 1 from list_movies")).rows.length, 0);
+});
+
+// ---- the diary (0010_diary.sql): rewatches live in your own record --------------------
+const DIARY = { "heat-1995": { r1: 5, again: [{ id: "k3j9x2ab", d: "2026-12-11", r: 4.5 }, { id: "q8w7e6r5", d: "2026-12-12", r: null }] } };
+
+test("diary: you save rewatches in your own record, and friends read them like your other movies", async () => {
+  const db = await setup();
+  await as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: { "heat-1995": { s: "watched", r: 4.5, at: 1 } }, diary: DIARY }]);
+  const { rows } = await db.query("select doc -> 'diary' as diary from people where id = $1", [TITUS]);
+  assert.deepEqual(rows[0].diary, DIARY);
+  // Sam isn't Titus's friend yet: no diary. The stranger never sees it.
+  assert.equal((await as(db, SAM, "select doc from people where id = $1", [TITUS])).rows.length, 0);
+  await db.query("insert into friendships (requester, addressee, status) values ($1, $2, 'accepted')", [TITUS, SAM]);
+  assert.deepEqual((await as(db, SAM, "select doc -> 'diary' as diary from people where id = $1", [TITUS])).rows[0].diary, DIARY);
+  assert.equal((await as(db, STRANGER, "select doc from people where id = $1", [TITUS])).rows.length, 0);
+  // Nobody but Titus can change it, friend or not.
+  const r = await as(db, SAM, "update people set doc = jsonb_set(doc, '{diary}', '{}') where id = $1", [TITUS]);
+  assert.equal(r.affectedRows, 0);
+});
+
+test("diary: the database refuses a diary with junk in it", async () => {
+  const db = await setup();
+  const save = (diary) => as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: {}, diary }]);
+  const many = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`m-${i}`, { again: [{ id: "abcd", d: "2026-01-01" }] }]));
+  const tooOften = Array.from({ length: 101 }, (_, i) => ({ id: `id${String(i).padStart(3, "0")}`, d: "2026-01-01" }));
+  for (const bad of [
+    [],                                                        // a list, not movies
+    "a diary",
+    { "heat-1995": { again: [] } },                            // a movie with no rewatches
+    { "heat-1995": { again: "often" } },
+    { "heat-1995": { again: [{ id: "<b>", d: "2026-01-01" }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "yesterday" }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "2026-01-01", r: 9 }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "2026-01-01", r: "five" }] } },
+    { "heat-1995": { r1: "five", again: [{ id: "abcd", d: "2026-01-01" }] } },
+    { "<script>": { again: [{ id: "abcd", d: "2026-01-01" }] } },
+    { "heat-1995": { again: tooOften } },
+    many,
+  ]) await fails(save(bad));
+  // A record with no diary at all, and a normal one, are fine.
+  await as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: {} }]);
+  await save(DIARY);
+});
+
+// ---- challenges (0013_challenges.sql) -------------------------------------------
+const CHAL = "22222222-2222-2222-2222-222222222222";
+// Titus is friends with Sam and Ana. He starts "10 Horror movies" this month, joins it
+// himself and invites Sam.
+async function withChallenge() {
+  const db = await setup();
+  await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, $2)", [FOURTH, { full_name: "Ana" }]);
+  await db.query("insert into friendships values ($1, $2, 'accepted'), ($1, $3, 'accepted')", [TITUS, SAM, FOURTH]);
+  await as(db, TITUS, "insert into challenges (id, host_id, kind, target, goal, starts_on, ends_on) values ($1, $2, 'genre', 'Horror', 10, current_date, current_date + 30)", [CHAL, TITUS]);
+  await as(db, TITUS, "insert into challenge_members (challenge_id, person_id, status) values ($1, $2, 'joined'), ($1, $3, 'invited')", [CHAL, TITUS, SAM]);
+  return db;
+}
+
+test("challenges: only the host and the people in it can see it or its leaderboard", async () => {
+  const db = await withChallenge();
+  for (const who of [TITUS, SAM]) {
+    assert.equal((await as(db, who, "select id from challenges")).rows.length, 1);
+    assert.equal((await as(db, who, "select person_id from challenge_members")).rows.length, 2);
+  }
+  // Ana is Titus's friend but wasn't invited; the stranger is nobody's friend.
+  for (const who of [FOURTH, STRANGER]) {
+    assert.equal((await as(db, who, "select id from challenges")).rows.length, 0);
+    assert.equal((await as(db, who, "select person_id from challenge_members")).rows.length, 0);
+  }
+});
+
+test("challenges: only the host invites, only friends, and everyone starts on 0", async () => {
+  const db = await withChallenge();
+  await fails(as(db, TITUS, "insert into challenge_members (challenge_id, person_id) values ($1, $2)", [CHAL, STRANGER]));
+  // Sam is in it but isn't the host, so he can't invite (or add himself to someone else's).
+  await fails(as(db, SAM, "insert into challenge_members (challenge_id, person_id) values ($1, $2)", [CHAL, FOURTH]));
+  await fails(as(db, STRANGER, "insert into challenge_members (challenge_id, person_id, status) values ($1, $2, 'joined')", [CHAL, STRANGER]));
+  // An invite can't arrive already joined, or with a head start.
+  await fails(as(db, TITUS, "insert into challenge_members (challenge_id, person_id, status) values ($1, $2, 'joined')", [CHAL, FOURTH]));
+  await fails(as(db, TITUS, "insert into challenge_members (challenge_id, person_id, progress) values ($1, $2, 9)", [CHAL, FOURTH]));
+  await as(db, TITUS, "insert into challenge_members (challenge_id, person_id) values ($1, $2)", [CHAL, FOURTH]);
+  assert.equal((await as(db, FOURTH, "select id from challenges")).rows.length, 1);
+});
+
+test("challenges: you can't start one as someone else, already over, too long, or with junk in it", async () => {
+  const db = await withChallenge();
+  const add = (who, cols, vals, params = []) => as(db, who, `insert into challenges (host_id, ${cols}) values ($1, ${vals})`, [who, ...params]);
+  await fails(as(db, TITUS, "insert into challenges (host_id, kind, goal, starts_on, ends_on) values ($1, 'any', 5, current_date, current_date + 5)", [SAM]));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'any', 5, current_date - 40, current_date - 10"));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'any', 5, current_date, current_date + 400"));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'any', 5, current_date, current_date - 1"));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'any', 101, current_date, current_date + 5"));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'any', 0, current_date, current_date + 5"));
+  await fails(add(TITUS, "kind, goal, starts_on, ends_on", "'money', 5, current_date, current_date + 5"));
+  await fails(add(TITUS, "kind, target, goal, starts_on, ends_on", "'genre', '', 5, current_date, current_date + 5"), "a genre challenge needs its genre");
+  await fails(add(TITUS, "kind, target, goal, starts_on, ends_on", "'genre', '<script>', 5, current_date, current_date + 5"));
+  await fails(add(TITUS, "kind, name, goal, starts_on, ends_on", "'any', $2, 5, current_date, current_date + 5", ["x".repeat(61)]));
+  await add(TITUS, "kind, goal, starts_on, ends_on", "'any', 5, current_date - 10, current_date + 5"); // a month that began last week is fine
+});
+
+test("challenges: you change only your own answer and count, never the challenge or anyone else's", async () => {
+  const db = await withChallenge();
+  await as(db, SAM, "update challenge_members set status = 'joined', progress = 3 where challenge_id = $1 and person_id = $2", [CHAL, SAM]);
+  assert.deepEqual((await db.query("select status, progress from challenge_members where person_id = $1", [SAM])).rows[0], { status: "joined", progress: 3 });
+  // Titus can't touch Sam's count (nothing changes), and nobody can go past 100 or below 0.
+  assert.equal((await as(db, TITUS, "update challenge_members set progress = 0 where person_id = $1", [SAM])).affectedRows, 0);
+  await fails(as(db, SAM, "update challenge_members set progress = 101 where person_id = $1", [SAM]));
+  await fails(as(db, SAM, "update challenge_members set progress = -1 where person_id = $1", [SAM]));
+  // Sam can't move his row to someone else, or edit the challenge itself (not even the host can).
+  await fails(as(db, SAM, "update challenge_members set person_id = $1 where person_id = $2", [STRANGER, SAM]));
+  await fails(as(db, SAM, "update challenges set goal = 1 where id = $1", [CHAL]));
+  await fails(as(db, TITUS, "update challenges set goal = 1 where id = $1", [CHAL]));
+});
+
+test("challenges: people leave on their own; only the host deletes it, and everyone's place goes with it", async () => {
+  const db = await withChallenge();
+  assert.equal((await as(db, SAM, "delete from challenges where id = $1", [CHAL])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from challenge_members where person_id = $1", [TITUS])).affectedRows, 0);
+  await as(db, SAM, "delete from challenge_members where challenge_id = $1 and person_id = $2", [CHAL, SAM]);
+  assert.equal((await as(db, SAM, "select id from challenges")).rows.length, 0);
+  assert.equal((await as(db, TITUS, "delete from challenges where id = $1", [CHAL])).affectedRows, 1);
+  assert.equal((await db.query("select 1 from challenge_members")).rows.length, 0);
+});
+
+test("challenges: one person can host at most 50", async () => {
+  const db = await withChallenge();
+  await db.query("insert into challenges (host_id, kind, goal, starts_on, ends_on) select $1, 'any', 5, current_date, current_date + 5 from generate_series(1, 49)", [TITUS]);
+  await fails(as(db, TITUS, "insert into challenges (host_id, kind, goal, starts_on, ends_on) values ($1, 'any', 5, current_date, current_date + 5)", [TITUS]));
+  await as(db, SAM, "insert into challenges (host_id, kind, goal, starts_on, ends_on) values ($1, 'any', 5, current_date, current_date + 5)", [SAM]);
+});
+
+// ---- public profile link (0014_public_profile.sql, NOD-443) ----
+test("public profile: off until you turn it on, and only you can change yours", async () => {
+  const db = await setup();
+  const ask = (who, role, h = "titus-k") => as(db, who, "select public.public_profile($1) as p", [h], role);
+  // Nothing public yet: the link answers null, signed in or not.
+  assert.equal((await ask(null, "anon")).rows[0].p, null);
+  assert.equal((await ask(STRANGER)).rows[0].p, null);
+
+  const turnOn = "insert into public_profiles (owner_id, handle, favs, genres, badges, accent, watched) values ($1, $2, $3, $4, $5, 'teal', 12)";
+  const favs = JSON.stringify([{ id: "heat-1995", title: "Heat", year: 1995 }]);
+  // Nobody can turn it on for someone else.
+  await fails(as(db, SAM, turnOn, [TITUS, "titus-k", favs, ["Crime"], ["favs-1"]]));
+  await as(db, TITUS, turnOn, [TITUS, "titus-k", favs, ["Crime", "Drama"], ["favs-1"]]);
+  // Handles are unique, so Sam can't take Titus's.
+  await fails(as(db, SAM, turnOn, [SAM, "titus-k", "[]", [], []]));
+  // Sam can't change or delete Titus's.
+  assert.equal((await as(db, SAM, "update public_profiles set handle = 'stolen' where owner_id = $1", [TITUS])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from public_profiles where owner_id = $1", [TITUS])).affectedRows, 0);
+  assert.equal((await db.query("select handle from public_profiles")).rows[0].handle, "titus-k");
+  // Nobody can move a row to another person.
+  await fails(as(db, TITUS, "update public_profiles set owner_id = $1", [SAM]));
+});
+
+test("public profile: strangers get exactly the safe fields, one handle at a time", async () => {
+  const db = await setup();
+  await db.query("insert into posters (movie_id, path) values ('heat-1995', '/heat.jpg')");
+  await db.query("update profiles set display_name = 'Titus Kenobi Smith' where id = $1", [TITUS]);
+  await as(db, TITUS, "insert into public_profiles (owner_id, handle, favs, genres, badges, accent, watched) values ($1, 'titus-k', $2, '{Crime}', '{favs-1}', 'teal', 12)",
+    [TITUS, JSON.stringify([{ id: "heat-1995", title: "Heat", year: 1995 }, { id: "nope-2022", title: "Nope", year: null }])]);
+
+  // A signed-out visitor with the link (any capitals or spaces) gets the page.
+  const p = (await as(db, null, "select public.public_profile(' Titus-K ') as p", [], "anon")).rows[0].p;
+  assert.deepEqual(p, {
+    handle: "titus-k", name: "Titus", accent: "teal", watched: 12, genres: ["Crime"], badges: ["favs-1"],
+    favs: [{ id: "heat-1995", title: "Heat", year: 1995, poster: "/heat.jpg" }, { id: "nope-2022", title: "Nope", year: null, poster: null }],
+  });
+  // First name only: never the full name, photo, email, ratings or reviews.
+  assert.doesNotMatch(JSON.stringify(p), /Kenobi|Smith|avatar|email|That diner scene|"r"/);
+
+  // Nobody can list the table: not signed-out visitors, not other people.
+  await fails(as(db, null, "select handle from public_profiles", [], "anon"));
+  assert.equal((await as(db, STRANGER, "select handle from public_profiles")).rows.length, 0);
+  assert.equal((await as(db, TITUS, "select handle from public_profiles")).rows.length, 1);
+  // Signed-out visitors can't read anyone's record or reviews either.
+  await fails(as(db, null, "select doc from people", [], "anon"));
+  await fails(as(db, null, "select text from reviews", [], "anon"));
+
+  // Turning it off deletes the row, and the link stops working.
+  await as(db, TITUS, "delete from public_profiles where owner_id = $1", [TITUS]);
+  assert.equal((await as(db, null, "select public.public_profile('titus-k') as p", [], "anon")).rows[0].p, null);
+});
+
+test("public profile: the database refuses anything but the safe shape", async () => {
+  const db = await setup();
+  const put = (favs, genres = [], badges = [], handle = "titus-k") =>
+    as(db, TITUS, "insert into public_profiles (owner_id, handle, favs, genres, badges) values ($1, $2, $3, $4, $5)", [TITUS, handle, JSON.stringify(favs), genres, badges]);
+  const fav = (n) => ({ id: `m-${n}`, title: `Movie ${n}`, year: 2000 });
+  // A review (or anything else) slipped into a favourite is refused.
+  await fails(put([{ ...fav(1), review: "SPOILER ending" }]));
+  await fails(put([{ id: "heat-1995", title: "Heat" }]));
+  await fails(put([fav(1), fav(2), fav(3), fav(4), fav(5)]));
+  await fails(put([{ ...fav(1), title: "" }]));
+  await fails(put([{ ...fav(1), id: "<script>" }]));
+  await fails(put([{ ...fav(1), year: "1995" }]));
+  await fails(put({ not: "a list" }));
+  // Genres must be MovieMarkey's own (up to 3); badges look like badge ids (up to 3).
+  await fails(put([], ["Crime", "My phone number is 555"]));
+  await fails(put([], ["Crime", "Drama", "War", "Horror"]));
+  await fails(put([], [], ["a", "b", "c", "d"]));
+  await fails(put([], [], ["Not A Badge!"]));
+  // Handles: 3 to 30 lower-case letters, numbers and dashes.
+  for (const bad of ["ab", "Titus", "-titus", "titus-", "ti tus", "x".repeat(31)]) await fails(put([], [], [], bad));
+  // The good shape goes in.
+  await put([fav(1), fav(2), fav(3), fav(4)], ["Crime", "Drama", "Sci-Fi"], ["favs-1", "streak-2", "bio-1"]);
+  assert.equal((await db.query("select count(*)::int as n from public_profiles")).rows[0].n, 1);
 });

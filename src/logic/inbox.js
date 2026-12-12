@@ -12,6 +12,7 @@
 //   chat       someone wrote in a movie night's chat
 //   soon       a movie night you're part of starts within a day
 //   review     a friend reviewed a movie you've ALSO watched
+//   reaction   friends reacted 🍿😂😱 to your rating, mark or review (one line per update)
 //
 // What you've already looked at ("read") is remembered on this device only, in a small
 // note called `memory` below. It never goes to the database.
@@ -22,6 +23,7 @@
 import { friendView } from "./privacy.js";
 import { upcomingNights } from "./nights.js";
 import { recOwnId } from "./notes.js";
+import { reactionsToMe, bellGroups, targetWords } from "./reactions.js";
 
 const DAY = 86400000;
 export const INBOX_MAX = 40;        // most lines the bell ever shows
@@ -69,12 +71,14 @@ function trim(map) {
 //   mySent    movies I sent (website only)
 //   replies   Map: sent movie's own id -> replies, oldest first (website only)
 //   nights    movie nights I'm part of (website only)
+//   reactions reactions I left and ones left on my updates (website only)
+//   myReviews my own reviews (a reaction to a review I deleted doesn't count)
 //   knows     (movieId) => true when that movie can be shown
 //   memory    what this device remembers (cleanMemory)
 //   firstRun  true the first time the bell runs on this device
 // Returns { items, memory, changed }: the lines newest first, the memory to keep, and
 // whether the memory is different from the one handed in.
-export function buildInbox({ meId, me, rel, people, mySent = [], replies = new Map(), nights = [], knows = () => true, memory, firstRun = false, now = Date.now() }) {
+export function buildInbox({ meId, me, rel, people, mySent = [], replies = new Map(), nights = [], reactions = [], myReviews = {}, knows = () => true, memory, firstRun = false, now = Date.now() }) {
   const mem = cleanMemory(memory);
   const next = { since: mem.since || now, read: { ...mem.read }, first: { ...mem.first }, asked: mem.asked };
   let changed = !mem.since;
@@ -191,6 +195,16 @@ export function buildInbox({ meId, me, rel, people, mySent = [], replies = new M
     }
   }
 
+  // ---- reactions to my updates ----------------------------------------------------
+  // One line per update, led by the newest reaction. Its key holds who and when, so a new
+  // reaction to the same update shows as new again.
+  const toMe = reactionsToMe({ reactions, meId, friendIds, myEntries: entries, myReviews });
+  for (const g of bellGroups(toMe, { now, days: KEEP_DAYS })) {
+    if (!knows(g.movieId)) continue;
+    const r = g.latest;
+    add({ key: `react:${g.movieId}:${g.target}:${r.from}:${r.kind}:${r.at}`, kind: "reaction", who: r.from, movieId: g.movieId, at: r.at, emoji: g.kinds, others: g.others, onWhat: targetWords(g.target, entries[g.movieId]) });
+  }
+
   items.sort((a, b) => b.at - a.at || (a.key < b.key ? -1 : 1));
   const trimmedRead = trim(next.read);
   const trimmedFirst = trim(next.first);
@@ -238,6 +252,10 @@ export function lineWords(item, name, title) {
     case "chat": return { who: name, did: "wrote in the night for", title: t, tail: "" };
     case "soon": return { who: "", did: item.started ? "Your movie night is on now:" : "Your movie night starts soon:", title: t, tail: "" };
     case "review": return { who: name, did: "reviewed", title: t, tail: ", which you've watched too" };
+    case "reaction": {
+      const others = item.others > 0 ? `and ${item.others} ${item.others === 1 ? "other" : "others"} ` : "";
+      return { who: name, did: `${others}reacted ${item.emoji || ""} to ${item.onWhat || "your update on"}`.replace(/\s+/g, " "), title: t, tail: "" };
+    }
     default: return { who: name, did: "", title: "", tail: "" };
   }
 }

@@ -36,17 +36,19 @@ const result = await build({
 // "</script" inside the code would end the <script> tag early, so it's escaped.
 const js = result.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
 
-const css = (await Promise.all(["src/styles/base.css", "src/styles/components.css", "src/styles/sheet.css", "src/styles/person.css", "src/styles/series.css", "src/styles/marathon.css", "src/styles/swipe.css", "src/styles/game.css", "src/styles/letterboxd.css", "src/styles/hover-preview.css", "src/styles/tiers.css", "src/styles/bracket.css", "src/styles/settings.css", "src/styles/themes.css", "src/styles/bell.css"].map((f) => readFile(f, "utf8")))).join("\n");
+const css = (await Promise.all(["src/styles/base.css", "src/styles/components.css", "src/styles/sheet.css", "src/styles/person.css", "src/styles/series.css", "src/styles/marathon.css", "src/styles/swipe.css", "src/styles/game.css", "src/styles/letterboxd.css", "src/styles/hover-preview.css", "src/styles/tiers.css", "src/styles/bracket.css", "src/styles/settings.css", "src/styles/themes.css", "src/styles/bell.css", "src/styles/lists.css", "src/styles/reactions.css", "src/styles/challenges.css"].map((f) => readFile(f, "utf8")))).join("\n");
 
 // The Stats page's own styles (ui/views/stats.js), kept in their own file and added after the rest.
 const statsCss = await readFile("src/styles/stats.css", "utf8");
 // The Share card page's own styles (ui/views/share-card.js), same idea.
 const shareCardCss = await readFile("src/styles/share-card.css", "utf8");
+// The Diary's own styles (ui/views/diary.js, #diary), same idea.
+const diaryCss = await readFile("src/styles/diary.css", "utf8");
 
 let html = await readFile("src/index.html", "utf8");
 if (!html.includes("<!--SHARE-->")) throw new Error("src/index.html lost its <!--SHARE--> line (tab icon and link preview)");
 html = html
-  .replace("<!--CSS-->", () => `<style>\n${css}\n${statsCss}\n${shareCardCss}</style>`)
+  .replace("<!--CSS-->", () => `<style>\n${css}\n${statsCss}\n${shareCardCss}\n${diaryCss}</style>`)
   .replace("<!--JS-->", () => `<script>\n${js}</script>`)
   // Tab icon and link preview: the website only. See src/share.js.
   .replace(/<!--SHARE-->\r?\n?/, () => (V2 ? `${shareTags()}\n` : ""))
@@ -78,4 +80,16 @@ if (V2) {
   const sw = (await readFile("site/sw.js", "utf8")).replace("__VERSION__", version);
   await writeFile(`${out}/sw.js`, sw);
   console.log(`Built ${out}/sw.js (version ${version})`);
+
+  // The public profile page (NOD-443): moviemarkey.com/u.html#<handle>, its own small page
+  // with its own small code (src/public/), so a stranger's phone doesn't load the whole app.
+  const pub = await build({ entryPoints: ["src/public/u.js"], bundle: true, format: "iife", target: "es2020", write: false, legalComments: "none", minify: true });
+  const pubJs = pub.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+  const pubCss = await readFile("src/styles/public-profile.css", "utf8");
+  const pubHtml = (await readFile("src/public/u.html", "utf8"))
+    .replace("<!--CSS-->", () => `<style>\n${pubCss}</style>`)
+    .replace("<!--JS-->", () => `<script>\n${pubJs}</script>`)
+    .replace("<!--MARKEY-->", () => markey("happy", 24));
+  await writeFile(`${out}/u.html`, pubHtml);
+  console.log(`Built ${out}/u.html (${Math.round(pubHtml.length / 1024)} KB)`);
 }

@@ -11,16 +11,21 @@ export function privacyView(ui, web = false) {
     <ul class="plain">
       <li>Movies you mark Watched or Marked, and when</li>
       <li>Your ratings and reviews</li>
+      <li>Your diary: the day you watched each movie (you can change it), and any rewatches you log, each with its day and stars</li>
       <li>Who you've added as a friend or ignored, recommendations you send, and which ones you dismissed</li>
       ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
+      ${web ? "<li>Reactions: the 🍿, 😂 or 😱 you tap on a friend's rating, mark or review (which movie, which emoji, when), and the ones friends tap on yours. Only you and that friend see a reaction, and either of you can take it away.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
       <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, the badges you've earned (and when), and the up to 3 you've equipped</li>
       ${web ? "<li>Your taste summary from the old MovieMarkey, if you brought your data over</li>" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
-      <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
+      <li>Which tips you've closed, and whether you skipped the quick start${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
+      ${web ? "<li>Your lists: each list's name, when you made it, and which movies are on it (with when each was added)</li>" : ""}
       ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
+      ${web ? "<li>Challenges: what counts (a genre, decade or series), how many movies, the first and last day and the name, which friends you invited and whether they joined, and each person's count and when they finished</li>" : ""}
+      ${web ? "<li>Your public profile link, only if you turn it on: the name at the end of the link, and a copy of what it shows (your favourite four, top 3 genres, equipped badges, accent colour and how many movies you've watched). Turning it off deletes it.</li>" : ""}
       ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
@@ -43,12 +48,15 @@ export function privacyView(ui, web = false) {
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings, what you've watched and your diary (the days you watched and rewatched). People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
+      <li>Your lists show to your friends, and to nobody else.</li>
+      <li>Your public profile link is off unless you turn it on. Then anyone with the link, even without an account, sees your first name, favourite four, top 3 genres, equipped badges and how many movies you've watched. Never your ratings, reviews, Library, friends, full name, photo or email. Nobody can list or search public profiles.</li>
       <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
+      <li>A challenge and its leaderboard show only to its host and the friends invited to it. Your count there comes from the movies you mark Watched while it runs. Leaving one takes you off its leaderboard, and the host can delete it for everyone.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings, what you've watched and your diary (the days you watched and rewatched). Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>

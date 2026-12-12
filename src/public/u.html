@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A movie taste on MovieMarkey</title>
+<!--
+  The public profile page (NOD-443): moviemarkey.com/u.html#<handle>.
+  build.mjs fills in the CSS and the code (src/public/u.js). Anyone can open it, signed in
+  or not. It only shows what the person turned on in Settings → Privacy.
+
+  Link previews (iMessage, Discord...) read THIS file, before any code runs, and the
+  handle after # never reaches them. So the preview is the same for every profile.
+  If you do this: put someone's name in these tags with code
+  Then this happens: nothing. Chat apps don't run code; they'd still show these words.
+-->
+<meta name="description" content="Their favourite four, top genres and badges. Track your own movies and swap picks with friends on MovieMarkey.">
+<!-- Link-only: search engines are asked not to list public profiles. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e8343e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="profile">
+<meta property="og:site_name" content="MovieMarkey">
+<meta property="og:title" content="See my movie taste on MovieMarkey">
+<meta property="og:description" content="My favourite four, top genres and badges. What's yours?">
+<meta property="og:image" content="https://moviemarkey.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Markey, a smiling red bookmark, beside the name MovieMarkey on a dark cinema background">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="See my movie taste on MovieMarkey">
+<meta name="twitter:description" content="My favourite four, top genres and badges. What's yours?">
+<meta name="twitter:image" content="https://moviemarkey.com/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://image.tmdb.org">
+<!--CSS-->
+</head>
+<body>
+<a class="skip" href="#pp">Skip to the profile</a>
+<header class="pp-top">
+  <a class="pp-brand" href="./"><!--MARKEY--><span>MovieMarkey</span></a>
+  <a class="pp-btn pri" href="./">Make your own</a>
+</header>
+<main id="pp" class="pp" tabindex="-1" aria-live="polite">
+  <div class="pp-skel" aria-busy="true"><p class="sr">Loading this profile…</p><i class="pp-skel-h"></i><i class="pp-skel-t"></i><span><i></i><i></i><i></i><i></i></span></div>
+</main>
+<noscript><p class="pp-note">This page needs JavaScript to show the profile.</p></noscript>
+<footer class="pp-foot">
+  <p>Only what this person chose to share is shown. Their ratings and reviews stay private.</p>
+  <p><a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a> · Posters from TMDB</p>
+</footer>
+<!--JS-->
+</body>
+</html>

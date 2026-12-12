@@ -1,0 +1,268 @@
+// Custom lists (NOD-393): the thinking (logic/lists.js), saving through the Supabase
+// adapter with a pretend database, what the page draws, and the privacy texts.
+// The database rules themselves (friends see, strangers don't) are in tests/sql.test.js.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { validateList, checkName, cleanName, listsOf, listsWith, listSummary, listFromHash, NAME_MAX } from "../src/logic/lists.js";
+import { createSupabaseAdapter } from "../src/store/adapters/supabase.js";
+import { createStore } from "../src/store/store.js";
+import { listBlock, listsShelf } from "../src/ui/lists.js";
+import { listView } from "../src/ui/views/list.js";
+import { privacyView } from "../src/ui/privacy.js";
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (check, ms = 3000) => { const end = Date.now() + ms; while (!check() && Date.now() < end) await wait(20); };
+const ME = "00000000-0000-0000-0000-00000000000a";
+const SAM = "00000000-0000-0000-0000-00000000000b";
+const ANA = "00000000-0000-0000-0000-00000000000c";
+const ATTACK = `<img src=x onerror="window.__pwned=1"><script>window.__pwned=1</script>`;
+
+const list = (over = {}) => ({ id: "l1", owner: ME, name: "Best heists", at: 10, movies: [], ...over });
+
+// ---- the thinking ---------------------------------------------------------------
+test("lists: names are tidied, checked and can't be used twice by the same person", () => {
+  assert.equal(cleanName("  Best    heists \n"), "Best heists");
+  assert.equal(cleanName("x".repeat(80)).length, NAME_MAX);
+  const mine = [list(), list({ id: "l2", name: "Comfort movies" })];
+  assert.equal(checkName("Halloween night", mine), "");
+  assert.match(checkName("   ", mine), /Give your list a name/);
+  assert.match(checkName("x".repeat(NAME_MAX + 1), mine), /60 characters/);
+  assert.match(checkName("best HEISTS", mine), /already have a list called “best HEISTS”/);
+  assert.equal(checkName("Best Heists", mine, "l1"), "", "renaming a list to itself (new capitals) is fine");
+});
+
+test("lists: the checker drops junk and refuses a list with no owner or name", () => {
+  const l = validateList({
+    owner: SAM, name: `  ${"y".repeat(90)}  `, at: 5,
+    movies: [{ id: "up-2009", at: 30 }, { id: "heat-1995", at: 20 }, { id: "heat-1995", at: 40 }, { id: "../evil", at: 1 }, { id: "__proto__", at: 1 }, null, { id: "nope-2022", at: "soon" }],
+  }, "l9");
+  assert.equal(l.name.length, NAME_MAX);
+  assert.deepEqual(l.movies.map((m) => m.id), ["nope-2022", "heat-1995", "up-2009"], "oldest first, each once, bad ids dropped");
+  assert.equal(validateList({ owner: SAM, name: "   " }, "l9"), null);
+  assert.equal(validateList({ owner: "../x", name: "A" }, "l9"), null);
+  assert.equal(validateList({ owner: SAM, name: "A" }, "__proto__"), null);
+});
+
+test("lists: whose lists, which hold a movie, what a card shows, and the address", () => {
+  const all = [
+    list({ id: "old", at: 1, movies: [{ id: "heat-1995", at: 2 }] }),
+    list({ id: "new", name: "Zzz", at: 50, movies: [] }),
+    list({ id: "busy", name: "Busy", at: 3, movies: [{ id: "up-2009", at: 90 }] }),
+    list({ id: "sams", owner: SAM, at: 99, movies: [{ id: "heat-1995", at: 99 }] }),
+  ];
+  assert.deepEqual(listsOf(all, ME).map((l) => l.id), ["busy", "new", "old"], "the one changed most recently first");
+  assert.deepEqual([...listsWith(all, ME, "heat-1995")], ["old"], "Sam's list doesn't count as mine");
+  const byId = new Map([["heat-1995", { id: "heat-1995", title: "Heat", runtime: 170 }], ["up-2009", { id: "up-2009", title: "Up", runtime: 96 }]]);
+  const s = listSummary(list({ movies: [{ id: "heat-1995", at: 1 }, { id: "gone-1900", at: 2 }, { id: "up-2009", at: 3 }] }), byId, { "up-2009": { s: "watched" } });
+  assert.deepEqual({ count: s.count, seen: s.seen, minutes: s.minutes, covers: s.covers.map((m) => m.id) }, { count: 2, seen: 1, minutes: 266, covers: ["up-2009", "heat-1995"] });
+  assert.equal(listFromHash("#list/abc-123"), "abc-123");
+  assert.equal(listFromHash("#list/../evil"), null);
+  assert.equal(listFromHash("#taste"), null);
+});
+
+// ---- saving, with a pretend Supabase ----------------------------------------------
+// Tables in memory, with real inserts and deletes so a saved list can be read back.
+// Like the real tables, a new row gets its time from the database. (It has no rules of
+// its own; those are tested in sql.test.js.)
+function fakeSupabase(tables, userId = ME) {
+  const writes = [];
+  const from = (table) => {
+    const q = { filters: [], op: "select", payload: null };
+    const match = (r) => q.filters.every(([k, v]) => (Array.isArray(v) ? v.includes(r[k]) : r[k] === v));
+    const run = () => {
+      const list = (tables[table] ||= []);
+      if (q.op === "select") return { data: list.filter(match), error: null };
+      writes.push({ table, op: q.op, payload: q.payload, filters: q.filters });
+      const now = new Date().toISOString();
+      if (q.op === "insert") list.push(...[].concat(q.payload).map((r) => ({ ...(table === "lists" ? { created_at: now } : table === "list_movies" ? { added_at: now } : {}), ...r })));
+      if (q.op === "update") for (const r of list.filter(match)) Object.assign(r, q.payload);
+      if (q.op === "delete") {
+        tables[table] = list.filter((r) => !match(r));
+        if (table === "lists") { const left = new Set(tables.lists.map((l) => l.id)); tables.list_movies = (tables.list_movies || []).filter((m) => left.has(m.list_id)); }
+      }
+      return { data: null, error: null };
+    };
+    const api = {
+      select: () => api, order: () => api, range: () => api,
+      eq: (k, v) => { q.filters.push([k, v]); return api; },
+      in: (k, v) => { q.filters.push([k, v]); return api; },
+      insert: (p) => { q.op = "insert"; q.payload = p; return api; },
+      update: (p) => { q.op = "update"; q.payload = p; return api; },
+      upsert: (p) => { q.op = "insert"; q.payload = p; return api; },
+      delete: () => { q.op = "delete"; return api; },
+      maybeSingle: async () => ({ data: (tables[table] || []).filter(match)[0] ?? null, error: null }),
+      then: (ok, bad) => Promise.resolve(run()).then(ok, bad),
+    };
+    return api;
+  };
+  return {
+    tables, writes, from,
+    auth: { getUser: async () => ({ data: { user: { id: userId, email: "me@example.com", identities: [] } }, error: null }) },
+    functions: { invoke: async () => ({ data: { count: 0 }, error: null }) },
+    channel: () => ({ on() { return this; }, subscribe() { return this; } }),
+  };
+}
+
+const at = (ms) => new Date(ms).toISOString();
+async function started(extra = {}) {
+  const sb = fakeSupabase({
+    people: [{ id: ME, doc: { joinedAt: 1 } }, { id: SAM, doc: { joinedAt: 1 } }],
+    profiles: [{ id: ME, display_name: "Titus" }],
+    friendships: [{ requester: ME, addressee: SAM, status: "accepted" }],
+    ...extra,
+  });
+  const store = createStore(async () => createSupabaseAdapter(sb));
+  await store.start();
+  await until(() => store.state.listsReady);
+  return { sb, store };
+}
+
+test("lists: making one saves the list, then its first movie, and it reads back", async () => {
+  const { sb, store } = await started();
+  assert.equal(store.state.listsOn, true);
+  const { id, error } = await store.createList("  Best   heists ", "heat-1995");
+  assert.equal(error, "");
+  const saved = sb.writes.filter((w) => w.table.startsWith("list"));
+  assert.deepEqual(saved.map((w) => [w.table, w.op]), [["lists", "insert"], ["list_movies", "insert"]]);
+  assert.deepEqual(saved[0].payload, { id, owner_id: ME, name: "Best heists" });
+  await wait(250);
+  const l = store.state.lists.find((x) => x.id === id);
+  assert.deepEqual(l.movies.map((m) => m.id), ["heat-1995"]);
+  assert.match((await store.createList("BEST HEISTS")).error, /already have a list/);
+  assert.match((await store.createList("   ")).error, /Give your list a name/);
+  assert.equal(sb.writes.filter((w) => w.table === "lists").length, 1, "nothing sent for the bad names");
+});
+
+test("lists: adding, taking off, renaming and deleting my own; a friend's is look-only", async () => {
+  const { sb, store } = await started({
+    lists: [{ id: "mine", owner_id: ME, name: "Comfort", created_at: at(1000) }, { id: "sams", owner_id: SAM, name: "Sam's picks", created_at: at(2000) }],
+    list_movies: [{ list_id: "sams", movie_id: "up-2009", added_at: at(3000) }],
+  });
+  assert.equal(store.state.lists.length, 2);
+  assert.equal(await store.setInList("mine", "heat-1995", true), true);
+  assert.equal(await store.setInList("mine", "heat-1995", true), true, "already on it: nothing more to do");
+  assert.equal(sb.tables.list_movies.filter((m) => m.list_id === "mine").length, 1);
+  assert.equal(await store.setInList("mine", "../evil", true), false);
+  assert.equal(await store.setInList("mine", "heat-1995", false), true);
+  assert.equal(sb.tables.list_movies.some((m) => m.list_id === "mine"), false);
+
+  assert.equal(await store.renameList("mine", "Comfort movies"), "");
+  assert.equal(sb.tables.lists.find((l) => l.id === "mine").name, "Comfort movies");
+
+  // Sam's list: the page doesn't even ask.
+  const before = sb.writes.length;
+  assert.equal(await store.setInList("sams", "heat-1995", true), false);
+  assert.notEqual(await store.renameList("sams", "Hacked"), "");
+  assert.equal(await store.deleteList("sams"), false);
+  assert.equal(sb.writes.length, before, "nothing was sent for Sam's list");
+
+  assert.equal(await store.deleteList("mine"), true);
+  assert.deepEqual(sb.tables.lists.map((l) => l.id), ["sams"]);
+});
+
+test("lists: a save that fails is put back on screen", async () => {
+  const { sb, store } = await started({ lists: [{ id: "mine", owner_id: ME, name: "Comfort", created_at: at(1000) }] });
+  const real = sb.from;
+  sb.from = (table) => (table === "list_movies" ? { insert: () => Promise.resolve({ error: { code: "XX000", message: "down" } }) } : real(table));
+  assert.equal(await store.setInList("mine", "heat-1995", true), false);
+  assert.equal(store.state.lists[0].movies.length, 0, "the movie isn't shown as added");
+  assert.match(store.state.note, /didn't save/);
+});
+
+test("lists: Copy my data has my lists only, and Delete my data erases them", async () => {
+  const { sb, store } = await started({
+    lists: [{ id: "mine", owner_id: ME, name: "Comfort", created_at: at(1000) }, { id: "sams", owner_id: SAM, name: "Sam's secret list", created_at: at(2000) }],
+    list_movies: [{ list_id: "mine", movie_id: "up-2009", added_at: at(4000) }, { list_id: "mine", movie_id: "heat-1995", added_at: at(3000) }, { list_id: "sams", movie_id: "nope-2022", added_at: at(5000) }],
+  });
+  const out = (await store.exportMine()).lists;
+  assert.deepEqual(out, [{ id: "mine", name: "Comfort", madeAt: at(1000), movies: [{ movieId: "heat-1995", addedAt: at(3000) }, { movieId: "up-2009", addedAt: at(4000) }] }]);
+  assert.equal(JSON.stringify(out).includes("Sam's secret list"), false);
+  assert.equal(await store.deleteMine(), true);
+  assert.deepEqual(sb.tables.lists.map((l) => l.id), ["sams"], "mine is gone, Sam's stays");
+  assert.deepEqual(sb.tables.list_movies.map((m) => m.list_id), ["sams"]);
+});
+
+// ---- what the page draws --------------------------------------------------------
+const HEAT = { id: "heat-1995", title: "Heat", year: 1995, runtime: 170, genres: ["Crime"], director: "Michael Mann" };
+const UP = { id: "up-2009", title: "Up", year: 2009, runtime: 96, genres: ["Animation"], director: "Pete Docter" };
+function ctxWith({ lists = [], ui = {}, names = {}, listsOn = true, mode = "shared", listsReady = true, entries = {} } = {}) {
+  const nameOf = (id) => names[id] || "Someone";
+  return {
+    state: { listsOn, listsReady, mode, meId: ME, lists, me: { entries } },
+    ui: { listNew: null, listEdit: null, listDelete: null, listQ: "", listSort: "added", list: null, ...ui },
+    friends: [{ id: SAM }],
+    byId: new Map([[HEAT.id, HEAT], [UP.id, UP]]),
+    movies: [HEAT, UP],
+    nameOf,
+    profileOf: (id) => ({ name: nameOf(id), avatarUrl: "" }),
+  };
+}
+
+test("lists on a movie: tick a list, start one, and nothing at all where lists don't exist", () => {
+  const two = [list({ movies: [{ id: HEAT.id, at: 1 }] }), list({ id: "l2", name: "Comfort", at: 5 })];
+  const block = listBlock(ctxWith({ lists: two }), HEAT.id);
+  assert.match(block, /data-list-act="toggle" data-list="l1"[^>]*aria-pressed="true"/);
+  assert.match(block, /data-list-act="toggle" data-list="l2"[^>]*aria-pressed="false"/);
+  assert.match(block, /On 1 of 2/);
+  assert.match(block, /data-list-act="new-open" data-from="heat-1995"/);
+  const first = listBlock(ctxWith(), HEAT.id);
+  assert.match(first, /Start a list with this/);
+  const typing = listBlock(ctxWith({ ui: { listNew: { from: HEAT.id, name: "Heists", error: "You already have a list called “Heists”.", saving: false } } }), HEAT.id);
+  assert.match(typing, /aria-invalid="true"/);
+  assert.match(typing, /role="alert"/);
+  assert.equal(listBlock(ctxWith({ listsOn: false }), HEAT.id), "", "the old Claude version has no lists");
+  assert.equal(listBlock(ctxWith({ mode: "offline" }), HEAT.id), "", "offline: lists need the internet");
+});
+
+test("list cards: mine on Taste (with an empty state), a friend's only when they have some, attack text stays text", () => {
+  const empty = listsShelf(ctxWith(), ME, { isMe: true });
+  assert.match(empty, /Your lists/);
+  assert.match(empty, /Add movies from any movie's page/);
+  assert.match(empty, /data-list-act="new-open" data-from="shelf"/);
+  assert.equal(listsShelf(ctxWith(), SAM, { name: "Sam" }), "", "a friend with no lists: no empty heading");
+
+  const sams = listsShelf(ctxWith({ lists: [list({ id: "s1", owner: SAM, name: ATTACK, movies: [{ id: HEAT.id, at: 1 }, { id: UP.id, at: 2 }] })], entries: { [UP.id]: { s: "watched" } } }), SAM, { name: ATTACK });
+  assert.match(sams, /href="#list\/s1"/);
+  assert.match(sams, /2 movies · you've seen 1/);
+  assert.equal(sams.includes("<img src=x"), false);
+  assert.equal(sams.includes("<script>"), false);
+});
+
+test("the list page: mine can be renamed, deleted and filled; a friend's is look-only", () => {
+  const mine = list({ id: "l1", movies: [{ id: HEAT.id, at: 1 }] });
+  const page = listView(ctxWith({ lists: [mine], ui: { list: "l1", listQ: "up" } }));
+  assert.match(page, /Your list/);
+  assert.match(page, /data-list-act="rename"/);
+  assert.match(page, /data-list-act="delete"/);
+  assert.match(page, /data-list-act="remove" data-list="l1" data-movie="heat-1995" aria-label="Take Heat off this list"/);
+  assert.match(page, /data-list-act="add" data-list="l1" data-movie="up-2009"/, "the find box offers Up");
+  assert.match(page, /2h 50m back to back|170/);
+
+  const asking = listView(ctxWith({ lists: [mine], ui: { list: "l1", listDelete: "l1" } }));
+  assert.match(asking, /Yes, delete it/);
+
+  const sams = list({ id: "s1", owner: SAM, name: "Sam's picks", movies: [{ id: HEAT.id, at: 1 }, { id: UP.id, at: 2 }] });
+  const theirs = listView(ctxWith({ lists: [sams], ui: { list: "s1" }, names: { [SAM]: "Sam" }, entries: { [HEAT.id]: { s: "watched" } } }));
+  assert.match(theirs, /Sam's list/);
+  assert.match(theirs, /you've seen 1 of 2/);
+  assert.match(theirs, /Seen/);
+  for (const act of ["rename", "delete", "remove", "add"]) assert.equal(theirs.includes(`data-list-act="${act}"`), false, `no ${act} on a friend's list`);
+  assert.equal(theirs.includes("lst-find"), false, "no find box");
+});
+
+test("the list page: loading, gone and empty each say so", () => {
+  assert.match(listView(ctxWith({ listsReady: false, ui: { list: "l1" } })), /Loading the list/);
+  assert.match(listView(ctxWith({ ui: { list: "nope" } })), /isn't here/);
+  assert.match(listView(ctxWith({ mode: "offline", ui: { list: "l1" } })), /need the internet/);
+  assert.match(listView(ctxWith({ lists: [list()], ui: { list: "l1" } })), /Nothing on this list yet/);
+  assert.match(listView(ctxWith({ lists: [list({ owner: SAM })], ui: { list: "l1" }, names: { [SAM]: "Sam" } })), /Sam hasn't added any movies yet/);
+});
+
+test("lists: What we store and the Privacy Policy both list them", async () => {
+  const panel = privacyView({}, true);
+  for (const words of ["Your lists: each list's name", "Your lists show to your friends"]) assert.ok(panel.includes(words), words);
+  assert.equal(privacyView({}, false).includes("Your lists"), false, "the old Claude version has no lists");
+  const policy = await readFile(new URL("../site/privacy.html", import.meta.url), "utf8");
+  for (const words of ["<td>Your lists</td>", "which movies are on it", "your lists, and recent activity", "reviews, lists, friends"]) assert.ok(policy.includes(words), words);
+});

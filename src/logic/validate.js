@@ -151,7 +151,7 @@ export function validateProfile(raw) {
 function validateBadges(raw) {
   const out = Object.create(null);
   if (!raw || typeof raw !== "object") return out;
-  for (const [id, at] of Object.entries(raw).slice(0, 500)) if (BADGE_ID.test(id)) out[id] = time(at);
+  for (const [id, at] of Object.entries(raw).slice(0, 1000)) if (BADGE_ID.test(id)) out[id] = time(at);
   return out;
 }
 
@@ -178,11 +178,54 @@ export function validatePerson(raw) {
     ignored: idList(r.ignored, 500),
     welcomed: r.welcomed === true,
     friendTipDone: r.friendTipDone === true,
+    blankCanvas: r.blankCanvas === true, // chose to skip the quick start
     joinedAt: time(r.joinedAt),
     profile: validateProfile(r.profile),
     badges: validateBadges(r.badges),
     badgesSince: time(r.badgesSince), // 0 until achievements were first checked for you
+    diary: validateDiary(r.diary),
   };
+}
+
+// ---- the diary (logic/diary.js) ---------------------------------------------
+// A calendar day, written "2026-12-11". Only real days from 1888 (the first film) to 2100.
+const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
+export function isDay(v) {
+  const m = typeof v === "string" && DAY.exec(v);
+  if (!m) return false;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  if (y < 1888 || y > 2100 || mo < 1 || mo > 12 || d < 1) return false;
+  return d <= new Date(Date.UTC(y, mo, 0)).getUTCDate(); // no 31st of April
+}
+// Rewatches: { movieId: { r1, again: [{ id, d, r }] } }. Only movies you've watched more
+// than once are in it. r1 is the stars your first watch had when you logged the first
+// rewatch; each rewatch keeps its own stars (or null). The first watch's DAY isn't here:
+// it's the movie's own `at` in entries, so the rest of the app (Stats, Library's order)
+// sees the same date.
+//
+// If you do this: raise DIARY_MOVIES or AGAIN_MAX here
+// Then this happens: the database refuses the save (supabase/migrations/0010_diary.sql
+// holds the same limits), so raise them there too, in a new migration.
+export const DIARY_MOVIES = 1000;
+export const AGAIN_MAX = 100;
+const AGAIN_ID = /^[a-z0-9]{4,16}$/;
+export function validateDiary(raw) {
+  const out = Object.create(null);
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+  let n = 0;
+  for (const [movieId, rec] of Object.entries(raw)) {
+    if (n >= DIARY_MOVIES) break;
+    if (!isSafeId(movieId) || !rec || typeof rec !== "object" || !Array.isArray(rec.again)) continue;
+    const ids = new Set();
+    const again = rec.again
+      .filter((a) => a && AGAIN_ID.test(a.id) && isDay(a.d) && !ids.has(a.id) && ids.add(a.id))
+      .slice(0, AGAIN_MAX)
+      .map((a) => ({ id: a.id, d: a.d, r: validRating(a.r) ? a.r : null }));
+    if (!again.length) continue;
+    out[movieId] = { r1: validRating(rec.r1) ? rec.r1 : null, again };
+    n += 1;
+  }
+  return out;
 }
 
 export function validateReview(raw) {

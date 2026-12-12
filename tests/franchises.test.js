@@ -300,6 +300,50 @@ test("page: one series shows every movie in order, up next, and Mark the rest sa
   } finally { window.close(); }
 });
 
+test("page: Mark series watched asks first, throws the WATCHED SERIES party, gold-stars it, and Undo puts it all back", async () => {
+  const SHREK = franchiseById("shrek");
+  const start = { ...SOME, [SHREK.movies[0]]: { s: "watched", r: 5, at: 50 }, [SHREK.movies[1]]: { s: "want", r: null, at: 60 } };
+  const { window, doc, errors, saved } = await page(start, "#series/shrek");
+  try {
+    doc.querySelector("#sr-watch-all").click();
+    assert.ok(await until(() => doc.querySelector("#sr-ask")), "it asks first");
+    assert.match(doc.querySelector("#sr-ask").textContent, new RegExp(`the ${SHREK.movies.length - 1} you haven't seen`));
+    doc.querySelector("#sr-ask-no").click();
+    assert.ok(await until(() => !doc.querySelector("#sr-ask")), "Cancel closes the question");
+    assert.equal(doc.querySelector(".sr-hero.done"), null, "and marks nothing");
+
+    doc.querySelector("#sr-watch-all").click();
+    assert.ok(await until(() => doc.querySelector("#sr-ask-yes")));
+    doc.querySelector("#sr-ask-yes").click();
+    assert.ok(await until(() => doc.querySelector(".sp-card")), "the WATCHED SERIES party pops up");
+    assert.match(doc.querySelector(".sp-card").textContent, /Watched series/i);
+    assert.match(doc.querySelector(".sp-card").textContent, /Reviewer of Ogre Layers/);
+    assert.ok(doc.querySelector(".sr-hero.done .sr-gold"), "the series gets its gold star");
+    assert.ok(await until(() => /Reviewer of Ogre Layers/.test(doc.querySelector("#sr-badge")?.textContent)), "the badge shows on the series");
+    await wait(900);
+    const after = saved.at(-1);
+    assert.equal(after.entries[SHREK.movies[0]].r, 5, "already-watched movies keep their stars");
+    assert.equal(after.entries[SHREK.movies[1]].l, true, "a Marked movie counts as watched from your list");
+    assert.ok(SHREK.movies.every((id) => after.entries[id].s === "watched"));
+    assert.ok("series-shrek" in after.badges, "the badge is saved");
+
+    // Equip it straight from the party.
+    doc.querySelector("#sp-equip").click();
+    assert.ok(await until(() => !doc.querySelector(".sp")), "the party closes");
+    assert.ok(await until(() => doc.querySelector('#sr-badge [aria-pressed="true"]')), "and the badge is equipped");
+
+    doc.querySelector("#sr-undo").click();
+    assert.ok(await until(() => !doc.querySelector(".sr-hero.done")), "Undo un-finishes the series");
+    await wait(900);
+    const back = saved.at(-1);
+    assert.equal(back.entries[SHREK.movies[1]].s, "want", "the Marked one is Marked again");
+    assert.equal(back.entries[SHREK.movies[2]], undefined, "the rest are off your lists again");
+    assert.ok(!("series-shrek" in back.badges), "no free badge from Mark then Undo");
+    assert.ok(!(back.profile?.showcase || []).includes("series-shrek"), "and it's taken off");
+    assert.deepEqual(errors, []);
+  } finally { window.close(); }
+});
+
 test("page: story order reorders the list, and an unknown series says so", async () => {
   const { window, doc, errors } = await page(SOME, "#series/star-wars");
   try {
@@ -315,6 +359,36 @@ test("page: story order reorders the list, and an unknown series says so", async
     assert.ok(await until(() => /don't know that series/.test(doc.querySelector("#view").textContent)));
     await go(window, "#series");
     assert.ok(await until(() => doc.querySelector(".sr-head")), "back to the list");
+    assert.deepEqual(errors, []);
+  } finally { window.close(); }
+});
+
+test("page: Library's Series button follows Watched | Marked and opens the matching series", async () => {
+  const JW = franchiseById("john-wick");
+  const entries = { ...SOME, [JW.movies[0]]: { s: "want", at: 50 }, [MATRIX.movies[3]]: { s: "want", at: 60 } };
+  const { window, doc, errors } = await page(entries, "#library");
+  try {
+    assert.ok(await until(() => doc.querySelector("#sr-open")));
+    let b = doc.querySelector("#sr-open");
+    assert.ok(b.classList.contains("sr-on-watched") && !b.classList.contains("sr-slide"), "starts under Watched, no slide on arrival");
+    assert.equal(b.dataset.v, "watched");
+    assert.equal(b.querySelector("b").textContent, "3", "Matrix and Back to the Future going, Kill Bill done");
+
+    doc.querySelector("#lib-tab-want").click();
+    assert.ok(await until(() => doc.querySelector("#sr-open.sr-on-marked")));
+    b = doc.querySelector("#sr-open");
+    assert.ok(b.classList.contains("sr-slide"), "switching tabs slides it across");
+    assert.equal(b.dataset.v, "marked");
+    assert.equal(b.querySelector("b").textContent, "2", "John Wick and The Matrix have a Marked movie");
+
+    b.click();
+    assert.ok(await until(() => doc.querySelector(".sr-head")));
+    assert.equal(doc.querySelector("#sr-f-marked").getAttribute("aria-pressed"), "true");
+    const shown = [...doc.querySelectorAll(".sr-tile .sr-name")].map((n) => n.textContent).sort();
+    assert.deepEqual(shown, ["John Wick", "The Matrix"]);
+
+    doc.querySelector("#sr-f-watched").click();
+    assert.ok(await until(() => doc.querySelectorAll(".sr-tile").length === 3), "Watched shows started and finished series");
     assert.deepEqual(errors, []);
   } finally { window.close(); }
 });
