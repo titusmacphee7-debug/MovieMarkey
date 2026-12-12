@@ -23,7 +23,7 @@
    rating you're about to give. Phones have no pointer, so this is skipped there. */
 @media (hover:hover){
   .sheet .stars:has(.star:hover) .star{background:none;color:var(--gold)}
-  .sheet .stars .star:hover ~ .star{color:#4f3240}
+  .sheet .stars .star:hover ~ .star{color:var(--t-dim,#4f3240)}
   .sheet .star{transition:transform .12s}
   .sheet .star:hover{transform:scale(1.12)}
 }

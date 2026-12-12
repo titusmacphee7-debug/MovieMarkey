@@ -7,6 +7,7 @@ import { auth } from "../store/auth.js";
 import { parseV1Export } from "../v2/import-v1.js";
 import { clearRecent } from "./recent-searches.js";
 import { forgetBell } from "./bell.js";
+import { bindThemePicker } from "./theme-picker.js";
 
 export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   const patchSettings = (patch) => did(store.patchMe({ settings: { ...store.state.me.settings, ...patch } }));
@@ -169,6 +170,8 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
     if (label) label.textContent = `${ev.target.value}%`;
     setPrefs({ volume: Number(ev.target.value) / 100 });
   });
+
+  bindThemePicker({ toast });
 
   return { prefs: getPrefs };
 }

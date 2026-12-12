@@ -18,6 +18,7 @@ import { GENRES, didYouMean } from "../../logic/catalog.js";
 import { filterMovies, matches, peopleIndex, decadesIn, activeCount, runtimeText, typedFilter, waysOut, SORTS, EXTRAS, LENGTH_EXTRAS, EMPTY_FILTERS } from "../../logic/filter.js";
 import { CATALOG } from "../../data/movies.js";
 import { findPeople } from "../../logic/people-search.js";
+import { hasPage, personHash } from "../../logic/person.js";
 import { findDuplicate } from "../../logic/movie-check.js";
 import { hero, shelf, card, fit } from "../shelves.js";
 import { recentRow } from "../recent-searches.js";
@@ -189,8 +190,9 @@ function peopleRows(ctx, q) {
     if (!mine.length) return "";
     return shelf({
       id: `srow-p${i}`,
-      title: `Movies ${p.role === "director" ? "by" : "with"} <em>${esc(p.name)}</em>`,
-      more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num(mine.length)}</button>` : "",
+      title: `Movies ${p.role === "director" ? "by" : "with"} ${hasPage(ctx.movies, p.name) ? `<a class="seed" href="${personHash(p.name)}" title="See ${esc(p.name)}'s page"><em>${esc(p.name)}</em></a>` : `<em>${esc(p.name)}</em>`}`,
+      more: mine.length > PEOPLE_ROW ? `<button class="more link" data-fperson="${esc(p.name)}">See all ${num(mine.length)}</button>`
+        : hasPage(ctx.movies, p.name) ? `<a class="more link" href="${personHash(p.name)}">Their page</a>` : "",
       cards: mine.slice(0, PEOPLE_ROW).map((m) => searchCard(ctx, m)),
     });
   }).join("");

@@ -55,7 +55,7 @@ test("runtime reads as hours and minutes", () => {
   assert.equal(runtimeText(45), "45m");
 });
 
-test("the movie page: runtime, tab name, and links from genre and director into Search", async () => {
+test("the movie page: runtime, tab name, the director's page, and the genre link into Search", async () => {
   const { window, doc, errors } = await page();
   doc.querySelector(`[data-open="${DARK_KNIGHT}"]`).click();
   await wait(50);
@@ -73,10 +73,10 @@ test("the movie page: runtime, tab name, and links from genre and director into 
   director.click();
   await wait(80);
   assert.equal(doc.querySelector("#sheet .sheet"), null, "the movie closes");
-  assert.equal(window.location.hash, "#search");
+  assert.equal(window.location.hash, "#person/christopher-nolan", "a name opens that person's page");
   assert.ok(!doc.title.includes("Dark Knight"), "the tab stops showing the movie's name");
   assert.match(doc.querySelector("#view").textContent, /Christopher Nolan/);
-  assert.ok(doc.querySelector(`#view [data-open="memento-2000"], #view [data-open="inception-2010"]`), "Search shows his movies");
+  assert.ok(doc.querySelector(`#view [data-open="memento-2000"]`) && doc.querySelector(`#view [data-open="inception-2010"]`), "the page shows his movies");
 
   doc.querySelector(`#view [data-open]`).click();
   await wait(50);

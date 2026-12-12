@@ -12,6 +12,7 @@ import { becauseRows, genreRows, directorRow, moreRows } from "../logic/rows.js"
 import { BILLBOARD_PICKS } from "./billboard.js";
 import { pickRows, watchedRows } from "../logic/home-extra.js";
 import { noteThreads, recOwnId } from "../logic/notes.js";
+import { allSeries, finishRow } from "../logic/franchises.js";
 
 const catalogIds = new Set(CATALOG.map((m) => m.id));
 // A movie's place in the catalog, 0 = best known. The Hidden gems row uses it (logic/rows.js).
@@ -99,6 +100,9 @@ function work({ store, ui, profiles }) {
   const buildHomeRows = () => {
     if (taste.ratedCount < 3) return { because: [], friendsLoved: [], genres: [], more: [], yours: [] };
     const used = new Set(recs.map((r) => r.movie.id));
+    // "Finish the series" (ui/series.js) gets first choice of the next movie in each series
+    // you've started, so the rows below don't show those posters a second time.
+    for (const x of finishRow({ going: allSeries({ entries: state.me.entries, byId, skip: (m) => isExcluded(m, settings) }).going, hidden: state.me.hidden })) used.add(x.movie.id);
     const loved = Object.entries(state.me.entries)
       .filter(([, e]) => e.s === "watched" && e.r)
       .map(([id, e]) => ({ movie: byId.get(id), rating: e.r, at: e.at }))
