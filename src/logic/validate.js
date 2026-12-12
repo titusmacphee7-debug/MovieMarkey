@@ -179,6 +179,7 @@ export function validatePerson(raw) {
     welcomed: r.welcomed === true,
     friendTipDone: r.friendTipDone === true,
     blankCanvas: r.blankCanvas === true, // chose to skip the quick start
+    toured: r.toured === true, // finished Markey's tutorial (ui/tutorial.js)
     joinedAt: time(r.joinedAt),
     profile: validateProfile(r.profile),
     badges: validateBadges(r.badges),
