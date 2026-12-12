@@ -7,6 +7,7 @@ import { getPrefs, START_TABS } from "./prefs.js";
 import { TMDB_CREDIT } from "../v2/tmdb.js";
 import { getRecent } from "./recent-searches.js";
 import { themeBlock } from "./theme-picker.js";
+import { publicBlock } from "./public-profile.js"; // the public profile link (NOD-443)
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
@@ -112,7 +113,8 @@ export function settingsView(ctx) {
         <div class="seg small" role="group" aria-label="Who sees your taste profile">
           <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
           <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
-        </div>`)}`)}
+        </div>`)}
+      ${web ? publicBlock(ctx) : ""}`)}
 
     ${web ? section("tv", "Watch on your TV", "Roku", tvBlock(ui)) : ""}
 

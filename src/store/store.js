@@ -468,6 +468,21 @@ export function createStore(chooseAdapter) {
       }
     },
 
+    // The public profile link (NOD-443), website only. readPublic: your row or null.
+    // savePublic / removePublic answer { ok, code }; code "taken" = someone has that handle.
+    async readPublic() {
+      if (!adapter?.readPublic || !state.meId) return null;
+      return adapter.readPublic(state.meId);
+    },
+    async savePublic(row) {
+      if (!canChange() || !adapter?.savePublic) return { ok: false, code: "unavailable" };
+      try { await adapter.savePublic(state.meId, row); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+    async removePublic() {
+      if (!canChange() || !adapter?.deletePublic) return { ok: false, code: "unavailable" };
+      try { await adapter.deletePublic(state.meId); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+
     // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).
     // Anything you've already done here wins over the old copy.
     async importV1({ me, reviews }) {

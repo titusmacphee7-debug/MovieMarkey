@@ -182,8 +182,11 @@ test("the helper checks can't be called directly to snoop", async () => {
   await fails(as(db, STRANGER, "select private.has_watched($1, 'nope-2022')", [SAM], "anon"));
   await fails(as(db, STRANGER, "select private.handle_new_user()"));
   // Nothing helper-like is left in the public schema, which is what the web API exposes.
+  // The one function there on purpose: public_profile, the public profile link's only way
+  // in (0014). It answers one handle with the safe fields, nothing else.
+  const ON_PURPOSE = new Set(["public_profile"]);
   const { rows } = await db.query("select proname from pg_proc join pg_namespace n on n.oid = pronamespace where nspname = 'public'");
-  assert.deepEqual(rows, []);
+  assert.deepEqual(rows.filter((r) => !ON_PURPOSE.has(r.proname)), []);
 });
 
 test("people can only change the parts of their profile the site edits", async () => {
@@ -310,4 +313,81 @@ test("movie nights: only the host cancels, and the guest list and chat go with i
   assert.equal((await as(db, TITUS, "delete from movie_nights where id = $1", [NIGHT])).affectedRows, 1);
   assert.equal((await db.query("select 1 from movie_night_invites")).rows.length, 0);
   assert.equal((await db.query("select 1 from movie_night_comments")).rows.length, 0);
+});
+
+// ---- public profile link (0014_public_profile.sql, NOD-443) ----
+test("public profile: off until you turn it on, and only you can change yours", async () => {
+  const db = await setup();
+  const ask = (who, role, h = "titus-k") => as(db, who, "select public.public_profile($1) as p", [h], role);
+  // Nothing public yet: the link answers null, signed in or not.
+  assert.equal((await ask(null, "anon")).rows[0].p, null);
+  assert.equal((await ask(STRANGER)).rows[0].p, null);
+
+  const turnOn = "insert into public_profiles (owner_id, handle, favs, genres, badges, accent, watched) values ($1, $2, $3, $4, $5, 'teal', 12)";
+  const favs = JSON.stringify([{ id: "heat-1995", title: "Heat", year: 1995 }]);
+  // Nobody can turn it on for someone else.
+  await fails(as(db, SAM, turnOn, [TITUS, "titus-k", favs, ["Crime"], ["favs-1"]]));
+  await as(db, TITUS, turnOn, [TITUS, "titus-k", favs, ["Crime", "Drama"], ["favs-1"]]);
+  // Handles are unique, so Sam can't take Titus's.
+  await fails(as(db, SAM, turnOn, [SAM, "titus-k", "[]", [], []]));
+  // Sam can't change or delete Titus's.
+  assert.equal((await as(db, SAM, "update public_profiles set handle = 'stolen' where owner_id = $1", [TITUS])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from public_profiles where owner_id = $1", [TITUS])).affectedRows, 0);
+  assert.equal((await db.query("select handle from public_profiles")).rows[0].handle, "titus-k");
+  // Nobody can move a row to another person.
+  await fails(as(db, TITUS, "update public_profiles set owner_id = $1", [SAM]));
+});
+
+test("public profile: strangers get exactly the safe fields, one handle at a time", async () => {
+  const db = await setup();
+  await db.query("insert into posters (movie_id, path) values ('heat-1995', '/heat.jpg')");
+  await db.query("update profiles set display_name = 'Titus Kenobi Smith' where id = $1", [TITUS]);
+  await as(db, TITUS, "insert into public_profiles (owner_id, handle, favs, genres, badges, accent, watched) values ($1, 'titus-k', $2, '{Crime}', '{favs-1}', 'teal', 12)",
+    [TITUS, JSON.stringify([{ id: "heat-1995", title: "Heat", year: 1995 }, { id: "nope-2022", title: "Nope", year: null }])]);
+
+  // A signed-out visitor with the link (any capitals or spaces) gets the page.
+  const p = (await as(db, null, "select public.public_profile(' Titus-K ') as p", [], "anon")).rows[0].p;
+  assert.deepEqual(p, {
+    handle: "titus-k", name: "Titus", accent: "teal", watched: 12, genres: ["Crime"], badges: ["favs-1"],
+    favs: [{ id: "heat-1995", title: "Heat", year: 1995, poster: "/heat.jpg" }, { id: "nope-2022", title: "Nope", year: null, poster: null }],
+  });
+  // First name only: never the full name, photo, email, ratings or reviews.
+  assert.doesNotMatch(JSON.stringify(p), /Kenobi|Smith|avatar|email|That diner scene|"r"/);
+
+  // Nobody can list the table: not signed-out visitors, not other people.
+  await fails(as(db, null, "select handle from public_profiles", [], "anon"));
+  assert.equal((await as(db, STRANGER, "select handle from public_profiles")).rows.length, 0);
+  assert.equal((await as(db, TITUS, "select handle from public_profiles")).rows.length, 1);
+  // Signed-out visitors can't read anyone's record or reviews either.
+  await fails(as(db, null, "select doc from people", [], "anon"));
+  await fails(as(db, null, "select text from reviews", [], "anon"));
+
+  // Turning it off deletes the row, and the link stops working.
+  await as(db, TITUS, "delete from public_profiles where owner_id = $1", [TITUS]);
+  assert.equal((await as(db, null, "select public.public_profile('titus-k') as p", [], "anon")).rows[0].p, null);
+});
+
+test("public profile: the database refuses anything but the safe shape", async () => {
+  const db = await setup();
+  const put = (favs, genres = [], badges = [], handle = "titus-k") =>
+    as(db, TITUS, "insert into public_profiles (owner_id, handle, favs, genres, badges) values ($1, $2, $3, $4, $5)", [TITUS, handle, JSON.stringify(favs), genres, badges]);
+  const fav = (n) => ({ id: `m-${n}`, title: `Movie ${n}`, year: 2000 });
+  // A review (or anything else) slipped into a favourite is refused.
+  await fails(put([{ ...fav(1), review: "SPOILER ending" }]));
+  await fails(put([{ id: "heat-1995", title: "Heat" }]));
+  await fails(put([fav(1), fav(2), fav(3), fav(4), fav(5)]));
+  await fails(put([{ ...fav(1), title: "" }]));
+  await fails(put([{ ...fav(1), id: "<script>" }]));
+  await fails(put([{ ...fav(1), year: "1995" }]));
+  await fails(put({ not: "a list" }));
+  // Genres must be MovieMarkey's own (up to 3); badges look like badge ids (up to 3).
+  await fails(put([], ["Crime", "My phone number is 555"]));
+  await fails(put([], ["Crime", "Drama", "War", "Horror"]));
+  await fails(put([], [], ["a", "b", "c", "d"]));
+  await fails(put([], [], ["Not A Badge!"]));
+  // Handles: 3 to 30 lower-case letters, numbers and dashes.
+  for (const bad of ["ab", "Titus", "-titus", "titus-", "ti tus", "x".repeat(31)]) await fails(put([], [], [], bad));
+  // The good shape goes in.
+  await put([fav(1), fav(2), fav(3), fav(4)], ["Crime", "Drama", "Sci-Fi"], ["favs-1", "streak-2", "bio-1"]);
+  assert.equal((await db.query("select count(*)::int as n from public_profiles")).rows[0].n, 1);
 });

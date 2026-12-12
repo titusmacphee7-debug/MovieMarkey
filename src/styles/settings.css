@@ -73,3 +73,20 @@
   .set-sec{padding:18px 16px;border-radius:14px;scroll-margin-top:136px}
   .side .set-sec h3{font-size:23px}
 }
+
+/* Privacy → Public profile link (ui/public-profile.js, NOD-443) */
+.pub h4{margin:0 0 4px}
+.pub .tgl .meta{display:block;margin-top:2px}
+.pub-link{display:grid;gap:10px;margin:10px 0}
+.pub-link input,.pub-handle input{width:100%;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px/1 "DM Sans",system-ui,sans-serif}
+.pub-link input{color:var(--gold);text-overflow:ellipsis}
+.pub-edit{display:grid;gap:8px;margin:10px 0;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.pub-edit label{font-weight:700}
+.pub-edit p{margin:0}
+.pub-handle{display:flex;align-items:center;gap:8px}
+.pub-handle input[aria-invalid="true"]{border-color:var(--red)}
+.pub-what{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;padding:14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+@media (min-width:560px){.pub-what{grid-template-columns:1fr 1fr}}
+.pub-what ul{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.pub-what li::before{content:"✓";display:inline-block;width:1.4em;color:var(--gold);font-weight:700}
+.pub-what ul.no li::before{content:"✕";color:var(--muted)}
