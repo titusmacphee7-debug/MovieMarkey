@@ -25,7 +25,13 @@ export const GROUPS = [
   ["social", "Friends and profile", "🤝"],
   ["challenges", "Challenges", "🏆"],
   ["series", "Series finished", "🏆"],
+  ["original", "Certified Original", "🎟️"],
 ];
+
+// Certified Original: the first this-many people to join. The database works out your place
+// (migration 0017) and the page only ever hears "your place, or nothing".
+// To change who gets it, change this number (and the 100 in the migration).
+export const ORIGINAL_LIMIT = 100;
 
 const defs = [];
 // goals: [[goal, name], ...] from easiest to hardest. Tier colour follows position.
@@ -137,6 +143,11 @@ ladder("challenges", "challenges-won", (s) => s.challengesWon, "wins", [[1, "Fro
 // ---- Series finished: one goofy badge per series (logic/series-badges.js) ----
 defs.push(...seriesAchievements());
 
+// ---- Certified Original: one special badge, not a ladder, in its own red frame ----
+// Hidden from everyone who isn't one (the badge case skips it until it's earned).
+defs.push({ id: "certified-original", group: "original", name: "Certified Original", desc: `One of the first ${ORIGINAL_LIMIT} people to join MovieMarkey`,
+  goal: 1, metric: (s) => (s.originalNo >= 1 && s.originalNo <= ORIGINAL_LIMIT ? 1 : 0), unit: "", tier: "original", icon: "original", special: true });
+
 export const ACHIEVEMENTS = Object.freeze(defs);
 export const ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));
 export const byAchievementId = new Map(defs.map((d) => [d.id, d]));
@@ -150,7 +161,7 @@ const dayKey = (at) => {
 
 // me: your validated record. reviews: number written. friends: [{ id, entries, match }].
 // challenges: { done, won } from logic/challenges.js challengeStats (0 where there are none).
-export function achievementStats(me, moviesById, { reviews = 0, friends = [], challenges = {}, now = Date.now() } = {}) {
+export function achievementStats(me, moviesById, { reviews = 0, friends = [], challenges = {}, originalNo = null, now = Date.now() } = {}) {
   const entries = Object.entries(me?.entries || {});
   const watched = entries.filter(([, e]) => e?.s === "watched").map(([id, e]) => ({ id, e, m: moviesById.get(id) }));
   const known = watched.filter((x) => x.m);
@@ -214,6 +225,7 @@ export function achievementStats(me, moviesById, { reviews = 0, friends = [], ch
     challengesDone: challenges.done || 0,
     challengesWon: challenges.won || 0,
     series: seriesCounts(me?.entries || {}),
+    originalNo: Number(originalNo) || 0,
   };
 }
 

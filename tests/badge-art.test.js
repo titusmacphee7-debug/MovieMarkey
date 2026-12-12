@@ -48,3 +48,13 @@ test("each tier has its own frame and the icon is drawn in that tier's metal", (
 test("icon gradients use userSpaceOnUse so straight lines still show", () => {
   for (const t of TIERS) assert.match(badgeDefs(), new RegExp(`id="bm-i-${t}" gradientUnits="userSpaceOnUse"`));
 });
+
+test("Certified Original has its own red pin with a gold rim, never the ladder metals", () => {
+  const svg = badgeArt({ tier: "original", icon: "original", id: "certified-original" });
+  assert.match(svg, /class="bm bm-original"/);
+  assert.match(svg, /fill="url\(#bm-red\)"/);
+  assert.match(svg, /data-icon="original"/);
+  assert.match(badgeDefs(), /id="bm-i-original" gradientUnits="userSpaceOnUse"/);
+  assert.match(badgeDefs(), /id="bm-red"/);
+  assert.doesNotMatch(badgeArt({ tier: "gold", icon: "hours" }), /bm-red/);
+});

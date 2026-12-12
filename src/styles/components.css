@@ -802,7 +802,7 @@ kbd{display:inline-grid;place-items:center;min-width:34px;height:30px;padding:0 
 .ach-total{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}
 .ach-total span{display:block;height:100%;background:linear-gradient(90deg,var(--accent,var(--red)),var(--gold))}
 /* Badges: medals share one look in the shelf and the case. --m is the tier's metal. */
-.ach.bronze,.bdg.bronze{--m:#c8834d}.ach.silver,.bdg.silver{--m:#c9ced6}.ach.gold,.bdg.gold{--m:#f5b83d}.ach.platinum,.bdg.platinum{--m:#8fe3e0}.ach.diamond,.bdg.diamond{--m:linear-gradient(135deg,#9bd2ff,#e5b3ff)}
+.ach.bronze,.bdg.bronze{--m:#c8834d}.ach.silver,.bdg.silver{--m:#c9ced6}.ach.gold,.bdg.gold{--m:#f5b83d}.ach.platinum,.bdg.platinum{--m:#8fe3e0}.ach.diamond,.bdg.diamond{--m:linear-gradient(135deg,#9bd2ff,#e5b3ff)}.ach.original,.bdg.original{--m:#e0313f}
 .bdg-medal{flex:none;display:block;width:44px;height:44px;filter:drop-shadow(0 2px 3px #000a)}
 .bdg-medal .bm{display:block;width:100%;height:100%;overflow:visible}
 .ach.locked .bdg-medal{filter:grayscale(1);opacity:.35}

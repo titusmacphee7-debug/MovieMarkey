@@ -183,8 +183,9 @@ test("the helper checks can't be called directly to snoop", async () => {
   await fails(as(db, STRANGER, "select private.handle_new_user()"));
   // Nothing helper-like is left in the public schema, which is what the web API exposes.
   // The one function there on purpose: public_profile, the public profile link's only way
-  // in (0014). It answers one handle with the safe fields, nothing else.
-  const ON_PURPOSE = new Set(["public_profile"]);
+  // in (0014). It answers one handle with the safe fields, nothing else. And
+  // my_original_number (0017): your own place among the first 100 members, nothing else.
+  const ON_PURPOSE = new Set(["public_profile", "my_original_number"]);
   const { rows } = await db.query("select proname from pg_proc join pg_namespace n on n.oid = pronamespace where nspname = 'public'");
   assert.deepEqual(rows.filter((r) => !ON_PURPOSE.has(r.proname)), []);
 });
@@ -588,4 +589,29 @@ test("public profile: the database refuses anything but the safe shape", async (
   // The good shape goes in.
   await put([fav(1), fav(2), fav(3), fav(4)], ["Crime", "Drama", "Sci-Fi"], ["favs-1", "streak-2", "bio-1"]);
   assert.equal((await db.query("select count(*)::int as n from public_profiles")).rows[0].n, 1);
+});
+
+// ---- Certified Original (0017_certified_original.sql) ----
+test("certified original: you hear only your own place, and only if you're in the first 100", async () => {
+  const db = await setup();
+  const ask = (who, role) => as(db, who, "select public.my_original_number() as n", [], role);
+  // Make the join order clear: Titus first, then Sam, then the stranger.
+  await db.query("update profiles set created_at = now() - interval '3 days' where id = $1", [TITUS]);
+  await db.query("update profiles set created_at = now() - interval '2 days' where id = $1", [SAM]);
+  await db.query("update profiles set created_at = now() - interval '1 day' where id = $1", [STRANGER]);
+  assert.equal((await ask(TITUS)).rows[0].n, 1);
+  assert.equal((await ask(SAM)).rows[0].n, 2);
+  // One number each, never a list and never a count of accounts.
+  assert.equal((await ask(TITUS)).rows.length, 1);
+  // Signed out: not allowed at all.
+  await fails(ask(null, "anon"));
+  // Number 101 gets nothing back (null), so the badge never appears.
+  for (let i = 0; i < 100; i++) {
+    const id = `00000000-0000-0000-0000-${String(1000 + i).padStart(12, "0")}`;
+    await db.query("insert into auth.users (id, raw_user_meta_data) values ($1, '{}')", [id]);
+  }
+  await db.query("update profiles set created_at = now() - interval '1 hour' where id <> $1 and id <> $2 and id <> $3", [TITUS, SAM, STRANGER]);
+  await db.query("update profiles set created_at = now() where id = $1", [STRANGER]); // now 103rd
+  assert.equal((await ask(TITUS)).rows[0].n, 1);
+  assert.equal((await ask(STRANGER)).rows[0].n, null);
 });

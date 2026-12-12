@@ -20,6 +20,8 @@
 // browser draws nothing at all. That's why the icon gradients use userSpaceOnUse.
 
 export const TIERS = ["bronze", "silver", "gold", "platinum", "diamond"];
+// One more frame that isn't on the ladder: the red enamel pin of a Certified Original.
+export const ORIGINAL = "original";
 
 // Light, middle, dark, middle again: the shine runs top-left to bottom-right.
 const METALS = {
@@ -28,6 +30,7 @@ const METALS = {
   gold: ["#fff3c2", "#f5b83d", "#9a5f0c", "#ffd76e"],
   platinum: ["#effffe", "#8fe3e0", "#2f7d7a", "#c8f5f3"],
   diamond: ["#f2f9ff", "#9bd2ff", "#a07cff", "#f0c4ff"],
+  original: ["#fff3c2", "#f5b83d", "#9a5f0c", "#ffd76e"], // the gold rim
 };
 
 const r1 = (n) => Math.round(n * 10) / 10;
@@ -50,7 +53,7 @@ const polyN = (n, R, cx = 32, cy = 32, turn = -90 + 180 / n) =>
 // ---- gradients, added to the page once ----
 export const DEFS_ID = "badge-art-defs";
 export function badgeDefs() {
-  const grads = TIERS.map((t) => {
+  const grads = [...TIERS, ORIGINAL].map((t) => {
     const [a, b, c, d] = METALS[t];
     const stops = `<stop offset="0" stop-color="${a}"/><stop offset=".45" stop-color="${b}"/><stop offset=".8" stop-color="${c}"/><stop offset="1" stop-color="${d}"/>`;
     return `<linearGradient id="bm-${t}" x1="0" y1="0" x2="1" y2="1">${stops}</linearGradient>
@@ -58,6 +61,7 @@ export function badgeDefs() {
   }).join("");
   return `<svg id="${DEFS_ID}" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden"><defs>${grads}
     <radialGradient id="bm-enamel" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#2c2a30"/><stop offset="1" stop-color="#08080a"/></radialGradient>
+    <radialGradient id="bm-red" cx=".5" cy=".35" r=".75"><stop offset="0" stop-color="#ff4a57"/><stop offset=".55" stop-color="#e0313f"/><stop offset="1" stop-color="#7d0f1a"/></radialGradient>
     <linearGradient id="bm-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>
   </defs></svg>`;
 }
@@ -70,7 +74,7 @@ export function ensureBadgeDefs(doc = typeof document !== "undefined" ? document
 
 // ---- frames (64 x 64, the icon sits in the middle 22 x 22) ----
 const RIM = 'fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"';
-const ENAMEL = (shape) => shape.replace("/>", ' fill="url(#bm-enamel)"/>');
+const ENAMEL = (shape, fill = "bm-enamel") => shape.replace("/>", ` fill="url(#${fill})"/>`);
 
 // Each frame: the metal shape (drawn twice: metal, then a shine on top) and the enamel well.
 const FRAMES = {
@@ -106,6 +110,13 @@ const FRAMES = {
     well: `<circle cx="32" cy="32" r="19.5"/>`,
     extra: `<circle cx="32" cy="32" r="21.6" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
       <polygon points="${starPoints(8, 29, 24.5, 32, 32, -90)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".6"/>`,
+  }),
+  // Certified Original: a gold scalloped rim around red enamel, with a thin inner ring.
+  original: () => ({
+    metal: `<polygon points="${starPoints(20, 30.5, 27.6)}"/><circle cx="32" cy="32" r="26"/>`,
+    well: `<circle cx="32" cy="32" r="21"/>`,
+    extra: `<circle cx="32" cy="32" r="23.4" fill="none" stroke="#000" stroke-opacity=".3" stroke-width=".8"/>
+      <circle cx="32" cy="32" r="19" fill="none" stroke="#ffd76e" stroke-opacity=".55" stroke-width=".6" stroke-dasharray="1.2 1.6"/>`,
   }),
   diamond: () => {
     const outer = polyN(8, 30), inner = polyN(8, 22.5);
@@ -180,6 +191,8 @@ export const ICONS = {
   match: `<circle cx="9" cy="12" r="6.3"/><circle cx="15" cy="12" r="6.3"/>`,
   bio: `<path d="M3.5 4.5h17v11.5H10L5 20v-4H3.5z"/><path d="M7.5 8.5h9M7.5 12h6"/>`,
   favs: `<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>`,
+  // a ticket stub with OG on it (Certified Original)
+  original: `<path d="M2 6.5h20v3.6a2.2 2.2 0 0 0 0 4.4v3H2v-3a2.2 2.2 0 0 0 0-4.4z"/><text x="12" y="15.2" text-anchor="middle" font-size="7.6" font-weight="900" stroke="none" fill="url(#I)">OG</text>`,
   showcase: `<path d="M7 3.5h10V9a5 5 0 0 1-10 0zM7 5.5H4V7a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5"/>`,
 };
 ICONS.trophy = ICONS.showcase;
@@ -207,7 +220,7 @@ function decadeMark(id) {
 
 // The whole badge as an <svg>. a: { tier, id?, icon? }.
 export function badgeArt(a = {}) {
-  const tier = TIERS.includes(a.tier) ? a.tier : "bronze";
+  const tier = TIERS.includes(a.tier) || a.tier === ORIGINAL ? a.tier : "bronze";
   const key = iconKey(a);
   const { metal, well, extra } = FRAMES[tier]();
   const art = key === "decade" ? decadeMark(a.id) : null;
@@ -215,7 +228,7 @@ export function badgeArt(a = {}) {
   ensureBadgeDefs();
   return `<svg class="bm bm-${tier}" viewBox="0 0 64 64" aria-hidden="true" focusable="false" data-icon="${art ? "decade" : ICONS[key] ? key : "star"}">
     <g fill="url(#bm-${tier})">${metal}</g><g fill="url(#bm-shine)">${metal}</g><g ${RIM}>${metal}</g>
-    ${ENAMEL(well)}${extra}
+    ${ENAMEL(well, tier === ORIGINAL ? "bm-red" : "bm-enamel")}${extra}
     <g transform="translate(20 20)" fill="none" stroke="url(#bm-i-${tier})" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui,sans-serif">${icon}</g>
   </svg>`;
 }

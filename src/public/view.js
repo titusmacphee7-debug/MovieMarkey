@@ -14,7 +14,7 @@ export const ACCENT_COLOURS = {
   teal: "#2bc4c4", blue: "#4f8cff", purple: "#9b6bff", pink: "#ff5fa2",
 };
 const GROUP_ICON = Object.fromEntries(GROUPS.map(([g, , icon]) => [g, icon]));
-const TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond" };
+const TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond", original: "Original" };
 
 const posterSrc = (path, size = "w342") => (path ? `https://image.tmdb.org/t/p/${size}${path}` : "");
 const possessive = (name) => `${name}'s`; // "Titus's", "James's": one rule, never a stray apostrophe

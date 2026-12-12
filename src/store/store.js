@@ -48,6 +48,7 @@ export function createStore(chooseAdapter) {
     listsReady: false,  // have the lists arrived yet? (so a list page can say "loading")
     reactions: [],      // 🍿😂😱 I left on friends' updates, and ones left on mine (v2 only)
     canReact: false,    // reactions work here (v2 website only)
+    originalNo: null,   // my place among the first 100 members, 1..100 (v2 only; Certified Original)
     challenges: [],     // challenges I'm in or invited to (v2 only, logic/challenges.js)
     challengesOn: false, // can challenges be used here? (only once the database has them, 0013)
   };
@@ -236,6 +237,8 @@ export function createStore(chooseAdapter) {
       const slow = setTimeout(() => {
         if (state.mode === "loading") { state.note = "Can't reach your saved movies yet. Still trying."; emit(); }
       }, 10000);
+      // Certified Original: asked once. If it can't be reached, you simply don't have it yet.
+      adapter.originalNumber?.().then((n) => { if (n && n !== state.originalNo) { state.originalNo = n; emit(); } }, () => {});
       adapter.watchPeople((rows, meta) => { if (meta.confirmed) clearTimeout(slow); onPeople(rows, meta); }, () => {
         clearTimeout(slow);
         state.note = "Saved movies couldn't load. Reload the page to try again.";
