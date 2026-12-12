@@ -151,7 +151,7 @@ export function validateProfile(raw) {
 function validateBadges(raw) {
   const out = Object.create(null);
   if (!raw || typeof raw !== "object") return out;
-  for (const [id, at] of Object.entries(raw).slice(0, 500)) if (BADGE_ID.test(id)) out[id] = time(at);
+  for (const [id, at] of Object.entries(raw).slice(0, 1000)) if (BADGE_ID.test(id)) out[id] = time(at);
   return out;
 }
 
