@@ -80,4 +80,16 @@ if (V2) {
   const sw = (await readFile("site/sw.js", "utf8")).replace("__VERSION__", version);
   await writeFile(`${out}/sw.js`, sw);
   console.log(`Built ${out}/sw.js (version ${version})`);
+
+  // The public profile page (NOD-443): moviemarkey.com/u.html#<handle>, its own small page
+  // with its own small code (src/public/), so a stranger's phone doesn't load the whole app.
+  const pub = await build({ entryPoints: ["src/public/u.js"], bundle: true, format: "iife", target: "es2020", write: false, legalComments: "none", minify: true });
+  const pubJs = pub.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+  const pubCss = await readFile("src/styles/public-profile.css", "utf8");
+  const pubHtml = (await readFile("src/public/u.html", "utf8"))
+    .replace("<!--CSS-->", () => `<style>\n${pubCss}</style>`)
+    .replace("<!--JS-->", () => `<script>\n${pubJs}</script>`)
+    .replace("<!--MARKEY-->", () => markey("happy", 24));
+  await writeFile(`${out}/u.html`, pubHtml);
+  console.log(`Built ${out}/u.html (${Math.round(pubHtml.length / 1024)} KB)`);
 }

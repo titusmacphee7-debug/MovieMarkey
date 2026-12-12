@@ -3,5 +3,5 @@ supabase/functions/_shared/
 .env
 .env.*
 !.env.example
-public/
+/public/
 dist/

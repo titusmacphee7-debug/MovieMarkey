@@ -13,6 +13,7 @@
 // If you do this: trust the `friends` list saved inside a person's record
 // Then this happens: a friend who removed you still looks like a friend, because only
 // the friendships table is real.
+import { publicLink } from "../../logic/public-profile.js";
 const toRows = (data, idKey, map) => (data || []).map((r) => ({ id: r[idKey], data: map(r) }));
 
 // Supabase errors -> the codes the store understands.
@@ -458,6 +459,25 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       return data?.doc ?? null;
     },
 
+    // ---- public profile link (migration 0014, NOD-443) ----
+    // Your own row only (the database shows nobody else theirs). null = the link is off.
+    async readPublic(id) {
+      const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched").eq("owner_id", id).maybeSingle();
+      fail(error);
+      return data ?? null;
+    },
+    // Turn it on, or update the copy strangers see. A handle someone else has is "taken".
+    async savePublic(id, row) {
+      const { error } = await supabase.from("public_profiles")
+        .upsert({ owner_id: id, handle: row.handle, favs: row.favs, genres: row.genres, badges: row.badges, accent: row.accent, watched: row.watched }, { onConflict: "owner_id" });
+      if (error?.code === "23505") throw { code: "taken" };
+      fail(error);
+    },
+    // Turn it off: the row is deleted, so the link stops working at once.
+    async deletePublic(id) {
+      fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error);
+    },
+
     // Your sign-in account itself is deleted separately (Supabase auth), which also
     // cascades to everything here.
     async deleteAllMine(id) {
@@ -481,6 +501,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         const { error } = await supabase.from(table).delete().eq(col, id);
         if (!noTable(error)) fail(error);
       }
+      fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error); // the public link stops working
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
       for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
       links = [];
@@ -600,6 +621,12 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
             })),
             myPlaces: mine.map((m) => ({ challenge: m.challenge_id, status: m.status, count: m.progress, finishedAt: m.finished_at ?? null })),
           };
+      }
+        // The public profile link, if it's on: the handle and the copy strangers see.
+        part("publicProfile", async () => {
+          const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched, updated_at").eq("owner_id", id).maybeSingle();
+          if (error) throw error;
+          return data ? { on: true, link: publicLink(data.handle), ...data } : { on: false };
         }),
         part("moviesAdded", async () =>
           (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),

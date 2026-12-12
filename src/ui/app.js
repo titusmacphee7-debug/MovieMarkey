@@ -67,6 +67,7 @@ import { bindLists } from "./lists.js";
 import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' updates
 import { diaryView } from "./views/diary.js"; // the diary (#diary, NOD-392), opened from Library
 import { bindDiary } from "./diary-events.js";
+import { bindPublicProfile } from "./public-profile.js"; // Settings → Privacy → Public profile link (NOD-443)
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
@@ -387,6 +388,7 @@ bindShareCard({ ui, render, toast, getCtx });
 bindReactions({ store, toast });
 bindDiary({ store, ui, render, toast, getCtx });
 bindChallenges({ store, ui, render, toast, getCtx });
+bindPublicProfile({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
