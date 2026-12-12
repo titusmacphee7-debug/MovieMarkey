@@ -140,6 +140,9 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "welcome-done": () => did(store.patchMe({ welcomed: true })),
     // ---- the quick start (one-tap ratings for new people) ----
+    "blank-ask": () => { ui.blankAsk = true; render(); },
+    "blank-no": () => { ui.blankAsk = false; render(); },
+    "blank-yes": () => { ui.blankAsk = false; ui.quick = false; if (did(store.patchMe({ blankCanvas: true, welcomed: true }), "Blank canvas. Your Library starts empty.")) window.scrollTo(0, 0); render(); },
     "quick-more": () => { ui.quickShown += 12; render(); },
     "quick-done": () => { ui.quick = false; window.scrollTo(0, 0); render(); },
     "friend-tip-done": () => did(store.patchMe({ friendTipDone: true })),

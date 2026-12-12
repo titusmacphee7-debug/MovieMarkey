@@ -287,6 +287,8 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 @media (hover:hover){.rbtn:hover{color:var(--ink);border-color:var(--muted)}.rbtn.on.like:hover,.rbtn.on.nope:hover{color:#1b0b10}.rbtn.on.love:hover{color:#fff}}
 .quick .sub svg{width:16px;height:16px;vertical-align:-3px;color:var(--gold)}
 .quick .btns{margin-top:18px}
+.quick .rm-confirm{margin:14px 0;padding:12px 14px;border:1px solid var(--line,#444);border-radius:10px;background:rgba(255,255,255,.04)}
+.quick .rm-confirm p{margin:0 0 10px}
 .meter{height:10px;border-radius:5px;background:var(--raised);overflow:hidden;margin:10px 0 4px}
 .meter span{display:block;height:100%;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .4s}
 

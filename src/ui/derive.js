@@ -99,7 +99,8 @@ function work({ store, ui, profiles }) {
   const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends, challenges: challengeTotals }));
 
   // For you: 5 big picks at the top of Home (the billboard) + a row of 14 more.
-  const recs = taste.ratedCount || starter?.love?.length ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
+  // A blank-canvas person with no ratings gets well-known movies until they rate some.
+  const recs = taste.ratedCount || starter?.love?.length || state.me.blankCanvas ? diversify(unwatched, BILLBOARD_PICKS + 14) : [];
 
   // Home's extra rows, worked out only when Home asks (the other tabs don't need them).
   // Each row skips movies already shown above it, so nothing repeats down the page.
