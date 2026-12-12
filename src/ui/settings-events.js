@@ -29,6 +29,12 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   }
 
   const actions = {
+    // "Edit my taste starter": the same as ui/events.js's, which never sees taps inside this sidebar.
+    "starter-open": () => {
+      const cur = store.state.me.starter || {};
+      Object.assign(ui, { starter: { love: [...(cur.love || [])], skip: [...(cur.skip || [])], era: cur.era || "any" }, sheet: null, settings: false });
+      render();
+    },
     "tutorial-open": () => { Object.assign(ui, { tutorialAsk: true, settings: false, sheet: null }); render(); }, // Markey's tutorial again (ui/tutorial.js)
     // ---- v2 only ----
     // Recent searches live in this browser, not your account, so leaving forgets them:

@@ -101,3 +101,15 @@ test("tutorial: someone who's done it doesn't see it, but can replay it from Set
   assert.deepEqual(errors, []);
   window.close();
 });
+
+test("Settings: Edit my taste starter opens the starter (it used to do nothing from the sidebar)", async () => {
+  const { window, doc, errors } = await open({ me: { joinedAt: 1, toured: true, entries: {} } });
+  doc.querySelector(".gear").click();
+  await wait(50);
+  doc.querySelector('#sheet .side [data-action="starter-open"]').click();
+  await wait(50);
+  assert.equal(doc.querySelector("#sheet .side.set"), null, "Settings closed");
+  assert.ok(doc.querySelector('#sheet [data-action="starter-save"], #sheet .starter'), "the taste starter is open");
+  assert.deepEqual(errors, []);
+  window.close();
+});
