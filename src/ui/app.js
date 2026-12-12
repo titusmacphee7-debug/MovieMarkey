@@ -148,9 +148,6 @@ const ui = {
   signIn: false,      // v2: not signed in, so show the sign-in screen
   signingIn: false,
   signInError: "",
-  importText: "",     // v2: Import from v1
-  importPreview: null,
-  importError: "",
 };
 
 // ---- friends' names: looked up from sign-in each time, never saved --------
