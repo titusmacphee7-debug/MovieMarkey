@@ -83,7 +83,7 @@ function work({ store, ui, profiles }) {
   }) : [];
 
   const starter = state.me.starter;
-  const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden };
+  const base = { myEntries: state.me.entries, friends, movies: allowed, inbox, starter, hidden: state.me.hidden, reviews: state.myReviews };
   const unwatched = recommend({ ...base, limit: 1e6 });
   const upNext = recommend({ ...base, from: "want", limit: 1e6 });
   const guesses = new Map([...unwatched, ...upNext].map((r) => [r.movie.id, r.score]));
