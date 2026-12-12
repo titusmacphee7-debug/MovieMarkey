@@ -381,3 +381,45 @@ test("lists: deleting the person deletes their lists", async () => {
   assert.equal((await db.query("select 1 from lists")).rows.length, 0);
   assert.equal((await db.query("select 1 from list_movies")).rows.length, 0);
 });
+
+// ---- the diary (0010_diary.sql): rewatches live in your own record --------------------
+const DIARY = { "heat-1995": { r1: 5, again: [{ id: "k3j9x2ab", d: "2026-12-11", r: 4.5 }, { id: "q8w7e6r5", d: "2026-12-12", r: null }] } };
+
+test("diary: you save rewatches in your own record, and friends read them like your other movies", async () => {
+  const db = await setup();
+  await as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: { "heat-1995": { s: "watched", r: 4.5, at: 1 } }, diary: DIARY }]);
+  const { rows } = await db.query("select doc -> 'diary' as diary from people where id = $1", [TITUS]);
+  assert.deepEqual(rows[0].diary, DIARY);
+  // Sam isn't Titus's friend yet: no diary. The stranger never sees it.
+  assert.equal((await as(db, SAM, "select doc from people where id = $1", [TITUS])).rows.length, 0);
+  await db.query("insert into friendships (requester, addressee, status) values ($1, $2, 'accepted')", [TITUS, SAM]);
+  assert.deepEqual((await as(db, SAM, "select doc -> 'diary' as diary from people where id = $1", [TITUS])).rows[0].diary, DIARY);
+  assert.equal((await as(db, STRANGER, "select doc from people where id = $1", [TITUS])).rows.length, 0);
+  // Nobody but Titus can change it, friend or not.
+  const r = await as(db, SAM, "update people set doc = jsonb_set(doc, '{diary}', '{}') where id = $1", [TITUS]);
+  assert.equal(r.affectedRows, 0);
+});
+
+test("diary: the database refuses a diary with junk in it", async () => {
+  const db = await setup();
+  const save = (diary) => as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: {}, diary }]);
+  const many = Object.fromEntries(Array.from({ length: 1001 }, (_, i) => [`m-${i}`, { again: [{ id: "abcd", d: "2026-01-01" }] }]));
+  const tooOften = Array.from({ length: 101 }, (_, i) => ({ id: `id${String(i).padStart(3, "0")}`, d: "2026-01-01" }));
+  for (const bad of [
+    [],                                                        // a list, not movies
+    "a diary",
+    { "heat-1995": { again: [] } },                            // a movie with no rewatches
+    { "heat-1995": { again: "often" } },
+    { "heat-1995": { again: [{ id: "<b>", d: "2026-01-01" }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "yesterday" }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "2026-01-01", r: 9 }] } },
+    { "heat-1995": { again: [{ id: "abcd", d: "2026-01-01", r: "five" }] } },
+    { "heat-1995": { r1: "five", again: [{ id: "abcd", d: "2026-01-01" }] } },
+    { "<script>": { again: [{ id: "abcd", d: "2026-01-01" }] } },
+    { "heat-1995": { again: tooOften } },
+    many,
+  ]) await fails(save(bad));
+  // A record with no diary at all, and a normal one, are fine.
+  await as(db, TITUS, "update people set doc = $2 where id = $1", [TITUS, { entries: {} }]);
+  await save(DIARY);
+});

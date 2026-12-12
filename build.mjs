@@ -42,11 +42,13 @@ const css = (await Promise.all(["src/styles/base.css", "src/styles/components.cs
 const statsCss = await readFile("src/styles/stats.css", "utf8");
 // The Share card page's own styles (ui/views/share-card.js), same idea.
 const shareCardCss = await readFile("src/styles/share-card.css", "utf8");
+// The Diary's own styles (ui/views/diary.js, #diary), same idea.
+const diaryCss = await readFile("src/styles/diary.css", "utf8");
 
 let html = await readFile("src/index.html", "utf8");
 if (!html.includes("<!--SHARE-->")) throw new Error("src/index.html lost its <!--SHARE--> line (tab icon and link preview)");
 html = html
-  .replace("<!--CSS-->", () => `<style>\n${css}\n${statsCss}\n${shareCardCss}</style>`)
+  .replace("<!--CSS-->", () => `<style>\n${css}\n${statsCss}\n${shareCardCss}\n${diaryCss}</style>`)
   .replace("<!--JS-->", () => `<script>\n${js}</script>`)
   // Tab icon and link preview: the website only. See src/share.js.
   .replace(/<!--SHARE-->\r?\n?/, () => (V2 ? `${shareTags()}\n` : ""))

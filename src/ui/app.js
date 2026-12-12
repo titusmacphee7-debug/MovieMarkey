@@ -63,6 +63,8 @@ import { bindShareCard } from "./share-card-events.js";
 import { listView } from "./views/list.js"; // one custom list (#list/<id>), NOD-393
 import { bindLists } from "./lists.js";
 import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' updates
+import { diaryView } from "./views/diary.js"; // the diary (#diary, NOD-392), opened from Library
+import { bindDiary } from "./diary-events.js";
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
@@ -74,6 +76,8 @@ NAV_TAB.share = "taste";
 NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
 VIEWS.list = listView; // a custom list: your lists live on Taste
 NAV_TAB.list = "taste";
+VIEWS.diary = diaryView; // #diary: every watch by month, rewatches too. Lives under Library
+NAV_TAB.diary = "library";
 
 const store = createStore(chooseAdapter);
 
@@ -373,6 +377,7 @@ bindTiers({ ui, render, toast, getCtx });
 bindStats({ ui, render });
 bindShareCard({ ui, render, toast, getCtx });
 bindReactions({ store, toast });
+bindDiary({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
