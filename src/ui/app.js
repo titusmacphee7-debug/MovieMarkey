@@ -27,7 +27,7 @@ import { badgeCaseView } from "./views/achievements.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
 import { applyMotion, applyTheme, motionOff, getPrefs } from "./prefs.js";
-import { signInView } from "./signin.js";
+import { signInView, signInAction } from "./signin.js";
 import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
 import { bindBillboard } from "./billboard.js";
@@ -202,7 +202,9 @@ function draw() {
   if (document.title !== pageTitle(ui)) document.title = pageTitle(ui); // the browser tab's name follows the tab you're on
   if (ui.signIn) {
     document.body.classList.add("signed-out");
-    replaceKeeping($("#view"), signInView(ui));
+    const act = $("#view .si-act"); // already showing: swap only the button, so the poster wall keeps drifting
+    if (act) act.innerHTML = signInAction(ui);
+    else replaceKeeping($("#view"), signInView(ui));
     return;
   }
   const ctx = getCtx();

@@ -50,12 +50,61 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
 @media (hover:none){.po{display:none}}
 /* v2 sign-in screen */
 body.signed-out .tabs,body.signed-out .gear{display:none}
-.signin{display:grid;place-items:center;min-height:70vh}
-.signin-card{max-width:380px;text-align:center;display:grid;justify-items:center;gap:12px}
-.signin-card h1{font:900 40px/1 var(--disp);text-transform:uppercase;margin:0}
-.signin-points{list-style:none;margin:2px 0 6px;padding:0;display:grid;gap:8px;text-align:left;font-size:15px}
-.signin-points li{display:flex;gap:10px;align-items:flex-start}
-.signin-points svg{flex:none;width:20px;height:20px;margin-top:2px;stroke:var(--gold)}
+/* Sign-in as a title screen: a tilted wall of posters drifts behind a dark vignette (z-index -1 keeps it
+   under the header and footer), and a showcase flips through what the site does every 4.5s.
+   Only transform and opacity move, so phones stay smooth. Reduce animations = still wall, features as a list. */
+.signin{display:grid;place-items:center;min-height:calc(100vh - 140px);min-height:calc(100svh - 140px);padding:28px 0 36px}
+.si-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.si-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 38% 60% at 50% 50%,color-mix(in srgb,var(--bg) 70%,transparent),transparent 100%),radial-gradient(ellipse 85% 85% at 50% 50%,transparent 45%,var(--bg) 100%),linear-gradient(180deg,color-mix(in srgb,var(--bg) 35%,transparent),color-mix(in srgb,var(--bg) 20%,transparent) 50%,var(--bg))}
+.si-wall{position:absolute;left:-25%;right:-25%;top:-40%;bottom:-40%;display:flex;gap:16px;opacity:.9;transform:rotate(-14deg) scale(1.05);animation:si-pan 46s ease-in-out infinite alternate}
+.si-col{flex:1;display:flex;flex-direction:column;animation:si-up 70s linear infinite;will-change:transform}
+.si-col:nth-child(even){animation-name:si-down;animation-duration:84s}
+.si-col img{display:block;width:100%;aspect-ratio:2/3;margin-bottom:16px;border-radius:8px;object-fit:cover;background:var(--raised);box-shadow:0 10px 24px #0008}
+@keyframes si-up{to{transform:translateY(-50%)}}
+@keyframes si-down{from{transform:translateY(-50%)}to{transform:none}}
+@keyframes si-pan{from{transform:rotate(-14deg) scale(1.05) translateX(-2%)}to{transform:rotate(-11deg) scale(1.15) translateX(2%)}}
+.signin-card{position:relative;width:min(440px,100%);text-align:center;display:grid;justify-items:center;gap:12px;padding:28px clamp(18px,5vw,36px) 24px;border-radius:18px;background:color-mix(in srgb,var(--bg) 82%,transparent);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 30px 80px #000a}
+.signin-card h1{font:900 48px/1 var(--disp);text-transform:uppercase;margin:0;color:var(--red);letter-spacing:.01em;text-shadow:0 2px 0 #0008}
+.signin-card .sub{margin:0;color:var(--ink)}
+.si-show{width:100%;margin:4px 0 6px}
+.si-slides{list-style:none;margin:0;padding:0;display:grid}
+.si-slide{grid-area:1/1;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-align:left;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--surface) 92%,transparent);border:1px solid var(--line);opacity:0;box-shadow:0 10px 30px #0007;animation:si-slide calc(var(--n) * 4.5s) calc((var(--i) - var(--n)) * 4.5s) infinite}
+.si-slide b{display:block;font:800 22px/1.05 var(--disp);text-transform:uppercase;letter-spacing:.01em}
+.si-slide span{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:var(--muted)}
+@keyframes si-slide{0%{opacity:0;transform:translateY(10px)}3%,17%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-10px)}}
+.si-show:hover .si-slide,.si-show:hover .si-dots i{animation-play-state:paused}
+.si-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.si-dots i{width:6px;height:6px;border-radius:3px;background:var(--line);animation:si-dot calc(var(--n) * 4.5s) calc((var(--i) - var(--n)) * 4.5s) infinite}
+@keyframes si-dot{0%,19%{background:var(--gold);transform:scaleX(2.2)}20%,100%{background:var(--line);transform:none}}
+.si-vis{height:84px;display:grid;place-items:center;border-radius:10px;background:var(--raised);overflow:hidden}
+.si-vis img{display:block;border-radius:4px;object-fit:cover;background:var(--line)}
+.si-stars{display:flex}
+.si-stars svg{width:17px;height:17px}
+.si-trio{display:flex;gap:4px}.si-trio img{width:24px;aspect-ratio:2/3}.si-trio img:nth-child(2){width:30px}
+.si-swipe{position:relative}.si-swipe img{width:42px;aspect-ratio:2/3;transform:rotate(8deg)}
+.si-swipe span{position:absolute;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.si-swipe svg{width:14px;height:14px}.si-no{left:-26px;stroke:var(--red)}.si-yes{right:-26px;stroke:var(--gold)}
+.si-lock{position:relative;display:grid;gap:5px;width:60px}.si-lock i{height:6px;border-radius:3px;background:var(--line)}.si-lock i:nth-child(2){width:80%}
+.si-lock svg{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;stroke:var(--gold)}
+.si-badge svg{width:40px;height:40px;stroke:var(--gold)}
+.si-act{display:grid;justify-items:center;gap:8px;width:100%}
+.signin-card .btn.google{width:100%;justify-content:center;box-shadow:0 8px 24px #0006}
+.signin-card .meta{font-size:13px;color:var(--muted)}
+@media (max-width:560px){
+  .signin{padding:16px 0 24px}
+  .si-wall{left:-40%;right:-40%;gap:10px}.si-col img{margin-bottom:10px;border-radius:6px}
+  .si-col:nth-child(n+6){display:none}
+  .signin-card{gap:10px;padding:8px 4px;background:none;border:0;box-shadow:none}
+  .signin-card > .markey{width:52px;height:65px}
+  .signin-card h1{font-size:44px}
+  .signin-card .sub,.signin-card .meta{text-shadow:0 1px 6px #000}
+  .si-bg::after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 30%,transparent),color-mix(in srgb,var(--bg) 78%,transparent) 30%,color-mix(in srgb,var(--bg) 78%,transparent) 75%,var(--bg))}
+  .si-slide{grid-template-columns:72px 1fr;gap:12px;padding:10px}.si-vis{height:72px}
+  .si-slide b{font-size:19px}
+}
+/* Still version: the wall stops (global rules switch animations off) and every feature shows as a short list. */
+@media (prefers-reduced-motion:reduce){.si-slide{grid-area:auto;opacity:1;transform:none}.si-slides{gap:6px}.si-dots,.si-vis{display:none}.si-slide{grid-template-columns:1fr}}
+.calm .si-slide{grid-area:auto;opacity:1;transform:none;grid-template-columns:1fr}.calm .si-slides{gap:6px}.calm .si-dots,.calm .si-vis{display:none}
 .btn.big{padding:12px 20px;font-size:16px}
 .btn.google{display:inline-flex;align-items:center;gap:10px;background:#fff;border-color:#fff;color:#1f1f1f}
 .btn.google:hover{background:#f1f1f1}
