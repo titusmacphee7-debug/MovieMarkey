@@ -1,4 +1,4 @@
-// v2: signing in with Google (and later Microsoft), through Supabase.
+// v2: signing in with Google, Microsoft or email + password (store/auth-email.js), through Supabase.
 // The build uses this file in place of auth.js for the website (build.mjs).
 //
 // If you do this: switch flowType back to "implicit"
@@ -7,6 +7,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../v2/config.js";
 import { rememberFriend } from "../v2/friend-link.js";
+import { emailAuth } from "./auth-email.js";
+import { PROVIDER } from "../logic/sign-in.js";
 
 // This tab's storage, or null where the browser blocks it.
 export function tabStorage() {
@@ -17,22 +19,32 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { flowType: "pkce", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
-// Where Google sends you back: this page, keeping ?friend= if you came from a friend link.
-function backHere() {
+// Where Google, Microsoft or an email link sends you back: this page, keeping ?friend= if
+// you came from a friend link. A password reset link adds ?reset=1 (connect-v2.js reads it).
+function backHere({ reset = false } = {}) {
   const u = new URL(location.href);
   u.hash = "";
   u.searchParams.delete("code");
+  u.searchParams.delete("reset");
+  if (reset) u.searchParams.set("reset", "1");
   return u.toString();
 }
 
 export const auth = {
   available: true,
-  // provider: "google" (on) or "azure" (Microsoft: not switched on yet)
+  // provider: "google" or "microsoft" (Supabase calls Microsoft "azure", and only hands
+  // back the email if it's asked for it by scope).
   async signIn(provider = "google") {
     rememberFriend(location.href, tabStorage());
-    const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: backHere() } });
+    const name = PROVIDER[provider] || "google";
+    const options = { redirectTo: backHere(), ...(name === "azure" ? { scopes: "email" } : {}) };
+    const { error } = await supabase.auth.signInWithOAuth({ provider: name, options });
     if (error) throw error;
   },
+  // Email + password and 2FA codes.
+  email: emailAuth(supabase, { backHere }),
+  // Before leaving for an email link: keep ?friend= for after, like signIn does.
+  remember() { rememberFriend(location.href, tabStorage()); },
   async signOut() {
     await supabase.auth.signOut();
     location.reload();

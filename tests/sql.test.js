@@ -14,6 +14,7 @@ const STRANGER = "00000000-0000-0000-0000-00000000000c";
 const SUPABASE_STUB = `
   create schema auth;
   create table auth.users (id uuid primary key, raw_user_meta_data jsonb not null default '{}');
+  create table auth.mfa_factors (id uuid primary key default gen_random_uuid(), user_id uuid not null, status text not null); -- 2FA apps (0015)
   create role authenticated nologin;
   create role anon nologin;
   create function auth.uid() returns uuid language sql stable as
