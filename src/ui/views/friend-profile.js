@@ -47,7 +47,7 @@ export function friendProfile(ctx, f) {
       ${vsList(ctx, "Their favourites you haven't seen", vs.theirFaves, (x) => `they gave it ${starText(x.theirs)}`, "You've seen all their favourites.")}
     </div>
 
-    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {} })}
+    ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {}, friendId: id })}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">

@@ -5,7 +5,7 @@ import { privacyView } from "../src/ui/privacy.js";
 
 test("what we store: the website lists the taste page and nothing from Markey's AI", () => {
   const html = privacyView({}, true);
-  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "achievements you've earned", "Roku TVs you link", "name, photo and email", "taste summary from the old MovieMarkey", "Movie notes"]) {
+  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "badges you've earned", "you've equipped", "Roku TVs you link", "name, photo and email", "taste summary from the old MovieMarkey", "Movie notes"]) {
     assert.ok(html.includes(words), `the website panel should mention "${words}"`);
   }
   // Markey's AI is off on the website, so no new summary, picks or daily count is saved there.

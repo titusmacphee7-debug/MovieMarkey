@@ -16,8 +16,8 @@
 // the spare. So closing any other way steps off the spare place for you (history.back()).
 import { isPhone } from "./dom.js";
 
-// Any panel: a movie, Settings, What we store, the taste starter, Customize.
-export const panelOpen = (ui) => Boolean(ui.sheet || ui.privacy || ui.starter || ui.settings || ui.profileEdit);
+// Any panel: a movie, Settings, What we store, the taste starter, Customize, the badge case.
+export const panelOpen = (ui) => Boolean(ui.sheet || ui.privacy || ui.starter || ui.settings || ui.profileEdit || ui.badgeCase);
 
 const MARK = "mmPanel";
 const marked = () => { try { return Boolean(window.history.state?.[MARK]); } catch { return false; } };
