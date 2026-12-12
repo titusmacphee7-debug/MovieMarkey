@@ -40,6 +40,7 @@ export const WEIGHTS = {
   sentByFriend: 0.5,
   notInterested: -1.0,  // a hidden movie counts like a rating 1 star below your average...
   notInterestedWeight: 0.5, // ...but only half as much as a real rating
+  reviewedWeight: 1.5,  // a rated movie you also wrote a review for counts one and a half times (you cared enough to write)
   unknownFriend: 0.15,  // weight for a friend whose taste match we can't work out yet
   trustAfter: 5,        // shared ratings before a friend's match is half-trusted
 };
@@ -135,11 +136,13 @@ export function friendWeight(match) {
 
 // pool (optional): a Set of movie ids to guess for, whatever you've done with them. The group
 // picker (logic/group-pick.js) uses it to guess every person's stars for the same movies.
-export function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {}, pool = null }) {
+export function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {}, pool = null, reviews = {} }) {
   const byId = new Map(movies.map((m) => [m.id, m]));
   const mine = rated(myEntries)
     .map((x) => ({ ...x, movie: byId.get(x.movieId) }))
-    .filter((x) => x.movie);
+    .filter((x) => x.movie)
+    // Only "is there a review?" matters. The words are never read.
+    .map((x) => (reviews?.[x.movieId]?.text?.trim() ? { ...x, w: WEIGHTS.reviewedWeight } : x));
   const myAvg = baseline(mine.map((x) => x.rating));
   const dislikes = Object.keys(hidden || {})
     .map((id) => byId.get(id))
