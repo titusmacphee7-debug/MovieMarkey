@@ -97,7 +97,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     close,
     privacy: () => { Object.assign(ui, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true }); render(); },
     "settings-open": () => {
-      cancelClose(); Object.assign(ui, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true }); play("whoosh"); render(); },
+      cancelClose(); Object.assign(ui, { settings: true, setSection: "", sheet: null, privacy: false, starter: null, justOpened: true }); play("whoosh"); render(); },
     "dismiss-note": () => store.clearNote(),
     "save-review": async (d) => {
       const text = ui.drafts[d.id] ?? document.getElementById(`review-${d.id}`)?.value ?? "";

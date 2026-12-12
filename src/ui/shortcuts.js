@@ -8,6 +8,8 @@
 // Then this happens: writing a review with the letter "m" in it Marks the movie, and
 // typing "/" in any box throws you over to Search.
 
+import { getPrefs } from "./prefs.js";
+
 // True while the cursor is in something you type or pick in.
 export function isTyping(el) {
   return Boolean(el?.closest?.("input, textarea, select, [contenteditable]"));
@@ -18,6 +20,7 @@ export function isTyping(el) {
 // and a key that's held down only counts once.
 export function shortcutKey(ev) {
   if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return "";
+  if (!getPrefs().shortcuts) return ""; // turned off in Settings → Browsing
   const key = String(ev.key || "").toLowerCase();
   return key === "/" || key === "m" ? key : "";
 }

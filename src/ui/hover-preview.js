@@ -21,7 +21,7 @@
 import { esc, posterUrl, genreColour, starInput, ICONS } from "./dom.js";
 import { runtimeText } from "./shelves.js";
 import { nightQuick } from "./nights.js";
-import { motionOff } from "./prefs.js";
+import { motionOff, getPrefs } from "./prefs.js";
 import { panelOpen } from "./closing.js";
 import { youtubeId } from "../logic/validate.js";
 import { dwellFor, previewWidth, placePreview, friendAverage, friendsText, shortText } from "../logic/hover-preview.js";
@@ -112,7 +112,7 @@ export function bindHoverPreview({ store, ui, getCtx }) {
   const canHover = () => {
     try { return window.matchMedia("(hover:hover) and (pointer:fine)").matches && window.innerWidth >= 760; } catch { return false; }
   };
-  const allowed = () => canHover() && !panelOpen(ui) && !ui.signIn;
+  const allowed = () => canHover() && getPrefs().hoverPreview && !panelOpen(ui) && !ui.signIn; // can be turned off in Settings
   // The poster cards that get a preview: the ones in a tab's rows and grids. Posters inside
   // an open movie ("More like this") are left alone: the movie's page is already on top.
   const cardOf = (target) => {

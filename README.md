@@ -23,13 +23,14 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
-    themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
     stats.css             the Stats page only (charts, the calendar)
     person.css            an actor's or director's page only
     series.css            the franchise tracker only (Series page, series strip, Home row caption)
     swipe.css             swipe mode only (the card stack, stamps, round-up) and its banner on Home
     game.css              "Guess the movie", the daily game (every class starts with gm)
     letterboxd.css        the Import from Letterboxd screen only
+    settings.css          the Settings panel only: section list, section cards, phone chips
+    themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies

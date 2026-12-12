@@ -2,7 +2,10 @@
 //   the find box, the quick filters, Sort (each list remembers its own),
 //   "Not yet" on a check-in, "Back to top", arrow keys on Watched / Marked,
 //   Esc to close "Pick for tonight", and where the cursor lands after "Show more".
-// Nothing here is saved anywhere: it all lives in `ui` until you close the page.
+// Nothing here is saved anywhere, except the Sort you pick (on this device, if Settings
+// says to remember it). The rest lives in `ui` until you close the page.
+import { getPrefs, setPrefs } from "./prefs.js";
+
 // Runs after the next redraw (a redraw waits for the next frame, so this waits for two).
 const afterDraw = (fn) => requestAnimationFrame(() => requestAnimationFrame(fn));
 
@@ -24,6 +27,8 @@ export function bindLibrary({ ui, render }) {
     if (ev.target.id === "lib-genre") { ui.libGenre = ev.target.value; render(); return; }
     if (ev.target.id !== "lib-sort") return;
     ui.sorts = { ...ui.sorts, [ui.lib]: ev.target.value };
+    // Settings → Browsing → "Remember how I sort my Library": kept on this device.
+    if (getPrefs().rememberSort) setPrefs({ sorts: { watched: ui.sorts.watched, want: ui.sorts.want } });
     render();
   });
 

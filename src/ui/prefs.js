@@ -1,9 +1,30 @@
-// Settings kept on THIS device only: sound, motion and the theme (the look you picked). (Exclude lists and privacy are
-// saved to your account instead, in your record's `settings`.)
+// Settings kept on THIS device only: sound, motion, the theme (the look you picked), the tab
+// MovieMarkey opens on, poster previews, the billboard, keyboard shortcuts and how you sort
+// your Library. (Exclude lists and privacy are saved to your account instead, in your
+// record's `settings`.)
+//
+// If you do this: add a new setting to DEFAULTS but not to the cleaning below
+// Then this happens: it works until you reload, then quietly goes back to its default,
+// because only cleaned values are read back from storage.
 import { cleanTheme, themeById, DEFAULT_THEME } from "../logic/themes.js";
 
 const KEY = "moviemarkey:device";
-const DEFAULTS = { volume: 0.35, muted: false, reduceMotion: false, theme: DEFAULT_THEME };
+export const START_TABS = [["home", "Home"], ["search", "Search"], ["library", "Library"], ["friends", "Friends"], ["taste", "Taste"]];
+const DEFAULTS = {
+  volume: 0.35, muted: false, reduceMotion: false, theme: DEFAULT_THEME,
+  startTab: "home",       // the tab MovieMarkey opens on when the link has no #tab in it
+  hoverPreview: true,     // pointing at a poster on a computer grows it into a preview card
+  billboardAuto: true,    // the big billboard on Home moves to the next pick by itself
+  shortcuts: true,        // the keyboard shortcuts (/ , M and 1 to 5)
+  rememberSort: true,     // the Library keeps the order you picked after a reload
+  sorts: {},              // that order, per list ({ watched: "rating" }); only kept while rememberSort is on
+};
+const on = (v, d) => (typeof v === "boolean" ? v : d);
+const cleanSorts = (v) => {
+  const out = {};
+  if (v && typeof v === "object") for (const k of ["watched", "want"]) if (typeof v[k] === "string" && v[k].length < 20) out[k] = v[k];
+  return out;
+};
 
 let prefs = { ...DEFAULTS };
 try {
@@ -14,6 +35,12 @@ try {
       muted: saved.muted === true,
       reduceMotion: saved.reduceMotion === true,
       theme: cleanTheme(saved.theme),
+      startTab: START_TABS.some(([k]) => k === saved.startTab) ? saved.startTab : DEFAULTS.startTab,
+      hoverPreview: on(saved.hoverPreview, DEFAULTS.hoverPreview),
+      billboardAuto: on(saved.billboardAuto, DEFAULTS.billboardAuto),
+      shortcuts: on(saved.shortcuts, DEFAULTS.shortcuts),
+      rememberSort: on(saved.rememberSort, DEFAULTS.rememberSort),
+      sorts: saved.rememberSort === false ? {} : cleanSorts(saved.sorts),
     };
   }
 } catch { /* storage blocked: defaults */ }
