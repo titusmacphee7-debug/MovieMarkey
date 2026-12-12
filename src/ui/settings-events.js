@@ -29,6 +29,7 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
   }
 
   const actions = {
+    "tutorial-open": () => { Object.assign(ui, { tutorialAsk: true, settings: false, sheet: null }); render(); }, // Markey's tutorial again (ui/tutorial.js)
     // ---- v2 only ----
     // Recent searches live in this browser, not your account, so leaving forgets them:
     // the next person to sign in on this device shouldn't see what you searched.

@@ -20,7 +20,7 @@ export function privacyView(ui, web = false) {
       <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, the badges you've earned (and when), and the up to 3 you've equipped</li>
       ${web ? "" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
-      <li>Which tips you've closed, and whether you skipped the quick start${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
+      <li>Which tips you've closed, whether you finished Markey's tutorial, and whether you skipped the quick start${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
       ${web ? "<li>Your lists: each list's name, when you made it, and which movies are on it (with when each was added)</li>" : ""}
       ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
