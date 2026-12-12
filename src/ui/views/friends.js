@@ -16,6 +16,7 @@ import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
 import { nightsSection } from "../nights.js";
 import { groupSection } from "../group-pick.js";
+import { reactBar } from "../reactions.js";
 
 const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
@@ -227,10 +228,15 @@ function activity(ctx) {
     const extra = e.kind === "rated" ? ` <span class="gold">${esc(starText(e.rating))}</span>${mine?.s === "watched" && mine.r ? ` <span class="meta">(you: ${esc(starText(mine.r))})</span>` : ""}`
       : e.kind === "reviewed" && e.locked ? ` <span class="locked inline">${ICONS.lock}<span>watch it to read</span></span>` : "";
     const words = readable(e);
-    return `<li><button class="feed-i" data-open="${esc(m.id)}">
+    // Reactions: on the review line only when you can read it; on the rest, the mark itself.
+    const name = ctx.nameOf(e.who);
+    const bar = e.kind === "reviewed"
+      ? (words ? reactBar(ctx, { owner: e.who, movieId: m.id, target: "review", about: `${name}'s review of ${m.title}` }) : "")
+      : reactBar(ctx, { owner: e.who, movieId: m.id, target: "mark", about: `${name}'s ${e.kind === "rated" ? "rating" : e.kind === "marked" ? "mark" : "watch"} of ${m.title}` });
+    return `<li${bar ? ` class="has-rct"` : ""}><button class="feed-i" data-open="${esc(m.id)}">
       ${avatar(ctx.profileOf(e.who))}
       <span class="feed-t"><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}${words ? `<span class="feed-q">“${esc(words)}”</span>` : ""}</span>
-      <span class="meta">${esc(timeAgo(e.at))}</span></button></li>`;
+      <span class="meta">${esc(timeAgo(e.at))}</span></button>${bar}</li>`;
   }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>`
     : ctx.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;
 }

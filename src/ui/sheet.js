@@ -3,6 +3,7 @@
 // friends' reviews (through the privacy gate), More like this, and
 // recommending to a friend.
 import { esc, avatar, poster, posterUrl, starInput, starText, genreColour, timeAgo, runtimeText, ICONS } from "./dom.js";
+import { reactBar, reactedLine } from "./reactions.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
 import { tmdbPage, posterUrl as tmdbImage } from "../v2/tmdb.js";
@@ -114,6 +115,7 @@ function movieView(ctx, m) {
       <a class="btn ghost" href="${esc(whereToWatchUrl(m))}" target="_blank" rel="noopener noreferrer" ${state.watch?.get(id) ? `data-sheet="watch" title="See the list below"` : `title="Opens JustWatch in a new tab" aria-label="Where to watch (opens JustWatch in a new tab)"`}>${trailer ? "" : ICONS.play}<span>Where to watch</span><span class="ext" aria-hidden="true">${state.watch?.get(id) ? "↓" : "↗"}</span></a>
     </div>
     ${status && e.at ? `<p class="meta when">${status === "watched" ? "You watched this" : "Marked"} ${esc(whenText(e.at))}</p>` : ""}
+    ${status ? reactedLine(ctx, id) : ""}
     ${ends ? `<p class="meta when ends">Press play now and the credits roll around <b>${esc(ends)}</b></p>` : ""}
     <div class="sh-links">${status ? removeButton(ctx, id, e)
       : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>`
@@ -250,6 +252,16 @@ function tmdbLink(ctx, id) {
   return url ? `<a class="tmdb-link" href="${esc(url)}" target="_blank" rel="noopener" aria-label="See this movie on TMDB">${TMDB_LOGO}</a>` : "";
 }
 
+// Reactions under a friend's line: on their review when you can read it, otherwise on
+// their rating. A review you can't read yet never gets a button (ui/reactions.js).
+function friendBar(ctx, f, id, onReview) {
+  const name = ctx.nameOf(f.id);
+  const title = ctx.byId.get(id)?.title || "this movie";
+  return onReview
+    ? reactBar(ctx, { owner: f.id, movieId: id, target: "review", about: `${name}'s review of ${title}` })
+    : reactBar(ctx, { owner: f.id, movieId: id, target: "mark", about: `${name}'s ${ctx.state.people.get(f.id)?.doc?.entries?.[id]?.r ? "rating" : "watch"} of ${title}` });
+}
+
 function friendsBlock(ctx, id, myStatus) {
   const all = ctx.friends.map((f) => ({ f, e: ctx.state.people.get(f.id)?.doc?.entries?.[id], rv: ctx.state.people.get(f.id)?.reviews?.[id] }));
   // Friends with something written come first, then the highest ratings.
@@ -282,6 +294,7 @@ function friendsBlock(ctx, id, myStatus) {
       ${avatar(ctx.profileOf(f.id))}
       <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>${mine?.s === "watched" && mine.r && mine.r === e.r ? ` <span class="meta same">same as you</span>` : ""}${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
         ${rv?.text ? (unlocked ? reviewText(f, rv) : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>`) : ""}
+        ${friendBar(ctx, f, id, rv?.text && unlocked)}
       </div></li>`).join("")}</ul>
     ${!unlocked && myStatus !== "watched" && written ? `<p class="meta">${written === 1 ? "1 review is" : `${written} reviews are`} waiting for you. Reviews stay hidden until you've seen it, so nothing gets spoiled.</p>` : ""}
     ${wantLine}

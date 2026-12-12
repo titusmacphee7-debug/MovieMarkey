@@ -60,6 +60,7 @@ import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
+import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' updates
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
@@ -366,6 +367,7 @@ bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it 
 bindTiers({ ui, render, toast, getCtx });
 bindStats({ ui, render });
 bindShareCard({ ui, render, toast, getCtx });
+bindReactions({ store, toast });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
