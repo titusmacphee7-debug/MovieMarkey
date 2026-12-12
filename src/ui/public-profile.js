@@ -32,7 +32,7 @@ export function publicBlock(ctx) {
   const on = Boolean(pub.row);
   const link = on ? publicLink(pub.row.handle) : "";
   const status = !pub.ready ? "Checking…" : pub.broken ? "Public links aren't available right now. Try again later."
-    : on ? "On. Anyone with the link can see it, even without an account." : "Off. Only your friends see your taste.";
+    : on ? "On" : "Off";
   return `<div class="set-sub pub" id="pub">
     <h4>Public profile link</h4>
     <label class="tgl" for="set-public">

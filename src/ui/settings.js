@@ -56,18 +56,18 @@ export function settingsView(ctx) {
     </nav>
     <div class="set-body">
 
-    ${section("look", "Appearance", "on this device", `
+    ${section("look", "Appearance", "Appearance, Browsing and Sound stay on this device", `
       ${themeBlock(prefs.theme)}
-      <div class="set-rows">${toggle("set-motion", prefs.reduceMotion, "Reduce animations", "Turns off transitions, confetti and the billboard moving by itself")}</div>`)}
+      <div class="set-rows">${toggle("set-motion", prefs.reduceMotion, "Reduce animations")}</div>`)}
 
-    ${section("browse", "Browsing", "on this device", `
-      ${row("Open MovieMarkey on", "The tab you land on when you open the site.",
+    ${section("browse", "Browsing", "", `
+      ${row("Open MovieMarkey on", "",
         `<div class="seg small" role="group" aria-label="Open MovieMarkey on">${START_TABS.map(([k, v]) => `<button data-starttab="${k}" aria-selected="${prefs.startTab === k}">${v}</button>`).join("")}</div>`)}
       <div class="set-rows">
-        ${toggle("set-billboard", prefs.billboardAuto, "Billboard plays by itself", "The big pick on Home moves to the next one every few seconds")}
-        ${toggle("set-sort", prefs.rememberSort, "Remember how I sort my Library", "Keeps your Sort choice for next time")}
+        ${toggle("set-billboard", prefs.billboardAuto, "Billboard plays by itself")}
+        ${toggle("set-sort", prefs.rememberSort, "Remember how I sort my Library")}
         <div class="keys-only">
-          ${toggle("set-hover", prefs.hoverPreview, "Poster previews", "Point at a poster to see more about the movie")}
+          ${toggle("set-hover", prefs.hoverPreview, "Poster previews")}
           ${toggle("set-keys", prefs.shortcuts, "Keyboard shortcuts")}
         </div>
       </div>
@@ -81,7 +81,7 @@ export function settingsView(ctx) {
         </ul>
       </div>`)}
 
-    ${section("sound", "Sound", "on this device", `
+    ${section("sound", "Sound", "", `
       <div class="set-rows">
         ${toggle("set-muted", prefs.muted, "Mute all sounds")}
         <label class="range" for="set-volume"><span>Volume</span>
@@ -90,10 +90,10 @@ export function settingsView(ctx) {
       </div>
       <button class="link" data-action="sound-test" ${prefs.muted ? "disabled" : ""}>Play a test sound</button>`)}
 
-    ${section("picks", "Your picks", "For You, Up next and the quick start", `
-      ${row("Taste starter", ctx.state.me.starter ? `Loves: ${esc((ctx.state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((ctx.state.me.starter.skip || []).join(", ") || "none")}.` : "Tell Markey which genres you love or skip to get picks before you've rated much.",
+    ${section("picks", "Your picks", "", `
+      ${row("Taste starter", ctx.state.me.starter ? `Loves: ${esc((ctx.state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((ctx.state.me.starter.skip || []).join(", ") || "none")}.` : "",
         `<button class="btn sm" data-action="starter-open">${ctx.state.me.starter ? "Edit my taste starter" : "Start my taste starter"}</button>`)}
-      ${row("Exclude", "Never show these in For You, Up next, Ask Markey or the quick start.", `
+      ${row("Exclude", "", `
         <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
         <datalist id="exclude-list"></datalist>
         ${ui.excludeMiss ? `<p class="sub err">No actor, director, genre or movie called “${esc(ui.excludeMiss)}”. Pick one from the list.</p>` : ""}
@@ -102,16 +102,16 @@ export function settingsView(ctx) {
           ${ex.genres.map((g) => `<button class="chip on" data-unexclude="genres" data-v="${esc(g)}">${esc(g)} ✕</button>`).join("")}
           ${ex.movies.map((id) => `<button class="chip on" data-unexclude="movies" data-v="${esc(id)}">${esc(movieName(id))} ✕</button>`).join("")}
         </div>` : ""}`)}
-      ${row("Age rating", "Highest US age rating to show in your picks.",
+      ${row("Age rating", "",
         `<div class="seg small" role="group" aria-label="Highest age rating">${AGES.map(([k, v]) => `<button data-maxrating="${k}" aria-selected="${s.maxRating === k}">${v}</button>`).join("")}</div>`)}
       <div class="set-rows">
-        ${s.maxRating !== "any" ? toggle("set-unrated", s.hideUnrated, "Also hide unrated movies", "Many older and foreign films have no US rating") : ""}
+        ${s.maxRating !== "any" ? toggle("set-unrated", s.hideUnrated, "Also hide unrated movies") : ""}
         ${toggle("set-insearch", s.excludeInSearch, "Hide excluded movies from Search too")}
       </div>
-      <p class="meta set-foot">Detailed topic warnings (like violence or animal harm) aren't available yet. Age ratings are a guide, not a guarantee.</p>`)}
+      <p class="meta set-foot">Age ratings are a guide, not a guarantee.</p>`)}
 
     ${section("privacy", "Privacy", "", `
-      ${row("Who can see your taste profile", "Who can open your taste profile and movies. Reviews still only show to people who've watched that movie.", `
+      ${row("Who can see your taste profile", "Reviews only show to people who've watched that movie.", `
         <div class="seg small" role="group" aria-label="Who sees your taste profile">
           <button data-visibility="friends" aria-selected="${s.profileVisibility === "friends"}">Friends only</button>
           <button data-visibility="everyone" aria-selected="${s.profileVisibility === "everyone"}">${web ? "Everyone on MovieMarkey" : "Everyone on the page"}</button>
@@ -130,7 +130,6 @@ export function settingsView(ctx) {
       ${recent ? `<p class="meta">Your ${recent} recent search${recent === 1 ? " is" : "es are"} kept in this browser only. <button class="link" data-action="recent-clear">Forget ${recent === 1 ? "it" : "them"}</button></p>` : ""}
       <div class="set-sub">
         <h4>Import from Letterboxd</h4>
-        <p class="meta">Bring over the films you've watched, your ratings, reviews and watchlist. You check everything before it's saved.</p>
         <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
       </div>
       ${web ? `<div class="set-sub">${importBlock(ui)}</div>` : ""}`)}
@@ -147,7 +146,7 @@ export function settingsView(ctx) {
         <h4>About</h4>
         <p class="meta"><a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
         <div class="credit"><a href="https://www.themoviedb.org" target="_blank" rel="noopener" aria-label="TMDB">${TMDB_LOGO}</a>
-          <p class="meta">Posters and movie details from TMDB. ${esc(TMDB_CREDIT)}</p></div>
+          <p class="meta">${esc(TMDB_CREDIT)}</p></div>
       </div>` : ""}`)}
 
     </div>
@@ -158,20 +157,19 @@ export function settingsView(ctx) {
 // v2: bring your movies over from the Claude version (its Settings → Copy my data).
 function importBlock(ui) {
   const p = ui.importPreview;
-  return `<h4>Bring your v1 movies</h4>
-    <p class="meta">In the old MovieMarkey, open Settings and tap Copy my data. Paste it here.</p>
+  return `<details class="set-fold"${p || ui.importText || ui.importError ? " open" : ""}><summary>Bring your v1 movies</summary>
+    <p class="meta">Paste what you copied from the old MovieMarkey.</p>
     <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui.importText)}</textarea>
     ${ui.importError ? `<p class="err">${esc(ui.importError)}</p>` : ""}
     ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
       <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>`
-      : `<button class="btn sm" data-action="import-check">Check it</button>`}`;
+      : `<button class="btn sm" data-action="import-check">Check it</button>`}</details>`;
 }
 
 // v2: the Roku app. Download it, install it on the TV (roku.html explains), then type the
 // code the TV shows here. The TV can then see your picks and mark movies. See supabase/functions/tv.
 function tvBlock(ui) {
-  return `<p class="sub">See Markey's picks and your Up next on a Roku TV, and mark movies from the couch.</p>
-    <div class="btns">
+  return `<div class="btns">
       <a class="btn sm pri" href="roku/MovieMarkey-Roku.zip" download="MovieMarkey-Roku.zip">${ICONS.download}Download for Roku</a>
       <a class="btn sm" href="roku.html" target="_blank" rel="noopener">How to install it</a>
     </div>
@@ -180,7 +178,7 @@ function tvBlock(ui) {
       <input id="tv-code" value="${esc(ui.tvCode || "")}" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="tv-msg">
       <button class="btn sm" data-action="tv-link" ${ui.tvBusy ? "disabled" : ""}>${ui.tvBusy ? "Linking..." : "Link TV"}</button>
     </div>
-    <p id="tv-msg" class="${ui.tvErr ? "err" : "meta"}">${esc(ui.tvMsg || "Open MovieMarkey on the TV to see its code.")}</p>
+    <p id="tv-msg" class="${ui.tvErr ? "err" : "meta"}">${esc(ui.tvMsg || "The code is on your TV.")}</p>
     <button class="link" data-action="tv-unlink">Unlink all my TVs</button>`;
 }
 
