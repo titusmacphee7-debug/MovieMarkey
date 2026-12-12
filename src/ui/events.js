@@ -2,6 +2,7 @@
 // (data-open, data-status, data-action, ...); this file reads them and acts.
 import { watchPosters } from "./dom.js";
 import { loadLook } from "./look.js";
+import { onAwards } from "./awards.js";
 import { auth } from "../store/auth.js";
 import { checkMovie, findDuplicate } from "../logic/movie-check.js";
 import { isCatalogMovie } from "./derive.js";
@@ -525,4 +526,6 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   });
   bindSettingsEvents({ store, ui, render, toast, getCtx, did });
   bindSheetEvents({ ui, render, getCtx, toast, open, store, closeNow: () => { cancelClose(); reallyClose(); } });
+  // Cast awards arrived from Wikidata: redraw if that movie's page is still open.
+  onAwards((tmdbId) => { if (ui.sheet && store.state.tmdbIds?.get(ui.sheet) === tmdbId) render(); });
 }
