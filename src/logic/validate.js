@@ -178,6 +178,7 @@ export function validatePerson(raw) {
     ignored: idList(r.ignored, 500),
     welcomed: r.welcomed === true,
     friendTipDone: r.friendTipDone === true,
+    blankCanvas: r.blankCanvas === true, // chose to skip the quick start
     joinedAt: time(r.joinedAt),
     profile: validateProfile(r.profile),
     badges: validateBadges(r.badges),
