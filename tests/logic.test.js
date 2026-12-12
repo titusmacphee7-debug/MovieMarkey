@@ -157,13 +157,16 @@ test("actors: loving two Keanu movies boosts his others, with the reason", () =>
   assert.deepEqual(r.reasons[0], { type: "actor", actor: "Keanu Reeves" });
 });
 
-test("Not interested: hidden movies disappear and similar ones sink", () => {
+test("Not interested: hidden movies sink far down (not gone) and similar ones sink a little", () => {
   const mine = { "heat-1995": w(4), "up-2009": w(4), "alien-1979": w(4) };
   const before = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity });
   const hidden = { "the-babadook-2014": 1, "it-follows-2014": 1, "hereditary-2018": 1 };
   const after = recommend({ myEntries: mine, movies: CATALOG, limit: Infinity, hidden });
-  assert.ok(after.every((r) => !hidden[r.movie.id]));
   const rank = (list, id) => list.findIndex((r) => r.movie.id === id);
+  for (const id of Object.keys(hidden)) {
+    assert.ok(rank(after, id) >= 0, `${id} is still a candidate`);
+    assert.ok(rank(after, id) > after.length - 60, `${id} sank to the bottom`);
+  }
   assert.ok(rank(before, "halloween-1978") >= 0);
   assert.ok(rank(after, "halloween-1978") > rank(before, "halloween-1978")); // another horror movie sinks
 });

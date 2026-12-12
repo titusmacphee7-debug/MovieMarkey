@@ -100,7 +100,7 @@ Both are public (the website uses them too), so they're fine to copy from the re
 - [x] Markey's AI buttons hidden (they hide when no AI is available)
 - [x] Posters from TMDB on cards, the TMDB logo on each movie's card linking to its TMDB page,
       and the TMDB credit and logo in Settings → About
-- [x] "Bring your v1 movies" in Settings, using `src/v2/import-v1.js`
+- [x] "Bring your v1 movies" was in Settings; removed Dec 12 (only Titus used the old site)
 - [x] Privacy Policy and Terms pages (`site/`), run by NodeWell, North Carolina law
 - [x] GitHub Pages workflow: builds, tests, then publishes
 

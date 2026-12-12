@@ -127,3 +127,23 @@ test("the page: three one-tap ratings bring picks, and the quick start stays unt
   assert.deepEqual(errors, []);
   window.close();
 });
+
+test("quick start: no buttons under posters, they sit on the poster; a rated poster wears a badge", async () => {
+  const html = await readFile(new URL("../dist/index.html", import.meta.url), "utf8");
+  const vc = new VirtualConsole();
+  vc.on("jsdomError", () => {});
+  const { window } = new JSDOM(html, { url: "https://moviemarkey.test/", runScripts: "dangerously", pretendToBeVisual: true, virtualConsole: vc });
+  const doc = window.document;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(200);
+  doc.querySelector('[data-action="welcome-done"]').click();
+  await wait(50);
+  const card = doc.querySelector(".rate-card");
+  assert.ok(card.querySelector(".poster + .rbtns, .poster ~ .rbtns"), "buttons are in the card after the poster (CSS lays them over it)");
+  assert.equal(card.querySelectorAll(".rbtns button[aria-label]").length, 4, "heart, like, nope and exact stars all stay labelled buttons");
+  assert.equal(card.querySelector(".rmark"), null, "no badge before rating");
+  card.querySelector('[data-quick="love"]').click();
+  await wait(50);
+  assert.ok(doc.querySelector(".rate-card .rmark.love"), "badge after rating");
+  assert.ok(!doc.querySelector(".quick .sub").textContent.includes("Tap a poster for exact stars"));
+});

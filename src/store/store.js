@@ -703,26 +703,6 @@ export function createStore(chooseAdapter) {
       try { await adapter.deletePublic(state.meId); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
     },
 
-    // v2: bring in what v1's "Copy my data" gave (already checked by v2/import-v1.js).
-    // Anything you've already done here wins over the old copy.
-    async importV1({ me, reviews }) {
-      if (!canChange()) return { ok: false, reviews: 0 };
-      const entries = { ...me.entries, ...state.me.entries };
-      changeMe({
-        entries,
-        tasteSummary: state.me.tasteSummary || me.tasteSummary,
-        starter: state.me.starter || me.starter,
-      });
-      let saved = 0;
-      for (const { movieId, review } of reviews) {
-        if (state.myReviews[movieId]) continue;
-        state.myReviews = { ...state.myReviews, [movieId]: review };
-        try { await retryOnce(() => adapter.saveReview(state.meId, movieId, review)); saved += 1; } catch (e) { problem(e); break; }
-      }
-      emit();
-      return { ok: true, reviews: saved };
-    },
-
     // Import from Letterboxd (logic/letterboxd.js made the plan; this saves it).
     // The movies are one save. Reviews are saved one at a time, so `onProgress(done, total)`
     // lets the screen show how far along it is. Returns how many reviews were saved and

@@ -39,8 +39,10 @@ export const DECKS = {
 // If you do this: fill the For you deck with top picks only
 // Then this happens: you'd almost never see a movie you've already watched, so swiping up
 // (the thing that teaches Markey the most) would hardly ever happen.
-export function buildDeck({ ranked = [], place = () => 0, deck = "mix", genre = "", skipped = new Set(), personal = true, size = ROUND } = {}) {
-  let pool = genre ? ranked.filter((r) => r.movie.genres.includes(genre)) : ranked;
+export function buildDeck({ ranked = [], place = () => 0, deck = "mix", genre = "", skipped = new Set(), personal = true, size = ROUND, hidden = {} } = {}) {
+  // A Not interested movie still ranks (far down) for Home, but a card you swiped away never comes back.
+  const open = ranked.filter((r) => !hidden?.[r.movie.id]);
+  let pool = genre ? open.filter((r) => r.movie.genres.includes(genre)) : open;
   const fresh = pool.filter((r) => !skipped.has(r.movie.id));
   if (fresh.length) pool = fresh; // everything left was skipped: they come back round
   if (!pool.length) return [];

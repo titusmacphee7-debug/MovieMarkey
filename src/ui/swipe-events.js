@@ -60,6 +60,7 @@ export function bindSwipe({ store, ui, render, toast, getCtx }) {
       deck: s().kind,
       genre: s().genre,
       skipped,
+      hidden: ctx.state.me.hidden,
       personal: ctx.taste.ratedCount >= 3 || Boolean(ctx.starter?.love?.length),
     });
   }

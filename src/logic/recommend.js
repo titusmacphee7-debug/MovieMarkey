@@ -38,8 +38,9 @@ export const WEIGHTS = {
   proof: { genre: 1, genreMix: 1, director: 2, actor: 3, decade: 4, ageRating: 3 },
   social: 1.6,
   sentByFriend: 0.5,
-  notInterested: -1.0,  // a hidden movie counts like a rating 1 star below your average...
+  notInterested: -1.0,  // a Not interested movie counts like a rating 1 star below your average...
   notInterestedWeight: 0.5, // ...but only half as much as a real rating
+  notInterestedSink: 4, // and the movie itself loses this many stars of rank: it sinks far down, but stays in the list
   reviewedWeight: 1.5,  // a rated movie you also wrote a review for counts one and a half times (you cared enough to write)
   unknownFriend: 0.15,  // weight for a friend whose taste match we can't work out yet
   trustAfter: 5,        // shared ratings before a friend's match is half-trusted
@@ -177,7 +178,7 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
     if (pool) return pool.has(m.id);
     const s = myEntries?.[m.id]?.s;
     if (from === "want") return s === "want";
-    return s !== "watched" && s !== "want" && !hidden?.[m.id];
+    return s !== "watched" && s !== "want"; // Not interested movies stay in, ranked far down (see notInterestedSink)
   });
 
   const results = candidates.map((movie, index) => {
@@ -204,7 +205,8 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
     const social = den ? num / (den + 0.25) : 0;
     const sender = sentBy.get(movie.id);
     // rank: the real guess, used for the order. score: the guess that's shown, never above 5.
-    const rank = myAvg + content + fame + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0);
+    const rank = myAvg + content + fame + WEIGHTS.social * social + (sender ? WEIGHTS.sentByFriend : 0)
+      - (hidden?.[movie.id] ? WEIGHTS.notInterestedSink : 0);
 
     return { movie, score: shown(rank), rank, reasons: explain({ movie, loved, genreAff, sender, fan, starter }), index };
   });

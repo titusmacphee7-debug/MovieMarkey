@@ -324,9 +324,18 @@ body.signed-out .tabs,body.signed-out .gear{display:none}
 .steps span{color:var(--muted);font-size:15px}
 /* The quick start's one-tap ratings (NOD-412): three round buttons under each poster.
    Loved it lights red, Liked it gold, Not for me grey. 40px tall so thumbs hit them. */
-.rate-card{min-width:0}
-.rbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
-.rbtn{display:grid;place-items:center;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer;transition:transform .12s,background .15s,color .15s,border-color .15s}
+.rate-card{min-width:0;position:relative}
+.rbtns{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:34px 5px 5px;border-radius:0 0 10px 10px;background:linear-gradient(to top,color-mix(in oklab,var(--bg) 92%,#000) 10%,transparent);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .15s,transform .15s}
+.rate-card:hover .rbtns,.rate-card:focus-within .rbtns,.rate-card.shown .rbtns{opacity:1;transform:none;pointer-events:auto}
+.rbtn.stars{font-size:16px;line-height:1}
+.rate-card .rbtn{min-height:30px;min-width:0}.rate-card .rbtn svg{width:16px;height:16px}
+.rate-card:hover .pt,.rate-card:hover .pm,.rate-card:focus-within .pt,.rate-card:focus-within .pm,.rate-card.shown .pt,.rate-card.shown .pm{opacity:0}
+.rmark{position:absolute;top:6px;right:6px;z-index:2;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;pointer-events:none;box-shadow:0 2px 8px #0008}
+.rmark svg{width:15px;height:15px}
+.rmark.love{background:var(--red);color:#fff}.rmark.love svg{fill:currentColor}
+.rmark.like{background:var(--gold);color:#1b0b10}
+.rmark.nope{background:var(--muted);color:#1b0b10}
+.rbtn{display:grid;place-items:center;min-height:36px;border-radius:999px;border:1px solid var(--line);background:var(--raised);color:var(--muted);cursor:pointer;transition:transform .12s,background .15s,color .15s,border-color .15s}
 .rbtn svg{width:20px;height:20px}
 .rbtn:active{transform:scale(.9)}
 .rbtn.on.love{background:var(--red);border-color:var(--red);color:#fff}
@@ -868,7 +877,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 .unfriend .sub{margin:0}
 .fav-slot{aspect-ratio:2/3;width:100%;display:grid;place-items:center;background:none;border:2px dashed var(--line);border-radius:10px;color:var(--muted);font:800 30px/1 var(--disp);cursor:pointer;transition:border-color .15s,color .15s}
 .fav-slot:hover,.fav-slot:focus-visible{border-color:var(--accent,var(--gold));color:var(--accent,var(--gold))}
-.hcol.top span{background:var(--accent,var(--red))}
+.hcol.most span{background:var(--accent,var(--red))}
 .histo-top{margin:8px 0 0}
 .hidden-note{margin:4px 0 0}
 .taste-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0}
@@ -896,7 +905,6 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 .rec-l{color:var(--muted)}
 .rec-m{padding:4px 0;min-height:0;font-size:inherit;color:var(--ink);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rec-n{color:var(--muted);white-space:nowrap}
-.hid-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}
 @media (max-width:600px){.lib-tools select{flex:1 1 40%;min-width:0}}
 
 /* Movie nights (ui/nights.js): the planner on a movie, and the list on the Friends tab */

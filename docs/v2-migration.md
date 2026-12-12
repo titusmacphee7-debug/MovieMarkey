@@ -141,7 +141,6 @@ If you ever turn it on, never put an AI API key in the page: anyone can read the
 - `src/store/adapters/supabase.js`: the third adapter, tested with the v1 store.
 - `src/v2/markey-server.js` + `supabase/functions/markey`: AI on the server with server-side limits.
 - `src/v2/tmdb.js` + `supabase/functions/movies`: posters and details from TMDB.
-- `src/v2/import-v1.js`: reads Copy my data.
 
 Setup steps that need your accounts: `docs/v2-setup.md`.
 
@@ -153,7 +152,7 @@ Setup steps that need your accounts: `docs/v2-setup.md`.
 - [x] Server function for AI, with limits checked on the server (built and tested, but off: it needs a paid key)
 - [x] Privacy policy and Terms pages (`site/`)
 - [x] GitHub Pages serving the built site (free)
-- [x] Import from v1 (Settings → Bring your v1 movies)
+- [x] Import from v1 (removed Dec 12: only Titus used the old site)
 - [x] `npm test` green
 - [ ] Tell friends the new address (after the "Before friends join" list in `docs/v2-setup.md`)
 
