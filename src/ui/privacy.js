@@ -21,7 +21,9 @@ export function privacyView(ui, web = false) {
       ${web ? "" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed, whether you finished Markey's tutorial, and whether you skipped the quick start${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
-      ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
+      ${web ? "<li>Your name and email, and your photo if Google gives one, so friends know who you are and you can sign in. They come from Google or Microsoft, or from you if you made an account with your email</li>" : ""}
+      ${web ? "<li>If you sign in with your email: your password, only as a scrambled copy that can check it but never be read back</li>" : ""}
+      ${web ? "<li>If you turn on two-step sign-in (2FA): the secret your authenticator app uses to make its codes. Turning it off deletes it</li>" : ""}
       ${web ? "<li>Your lists: each list's name, when you made it, and which movies are on it (with when each was added)</li>" : ""}
       ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
       ${web ? "<li>Challenges: what counts (a genre, decade or series), how many movies, the first and last day and the name, which friends you invited and whether they joined, and each person's count and when they finished</li>" : ""}

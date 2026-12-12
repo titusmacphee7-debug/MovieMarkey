@@ -8,6 +8,7 @@ import { TMDB_CREDIT } from "../v2/tmdb.js";
 import { getRecent } from "./recent-searches.js";
 import { themeBlock } from "./theme-picker.js";
 import { publicBlock } from "./public-profile.js"; // the public profile link (NOD-443)
+import { twoStepBlock } from "./two-step.js"; // two-step sign-in (2FA), NOD-459
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
@@ -137,6 +138,7 @@ export function settingsView(ctx) {
 
     ${section("account", web ? "Account" : "Account and about", "", `
       ${web ? `<div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>` : ""}
+      ${web ? twoStepBlock(ctx.ui) : ""}
       <div class="set-danger">
       ${web ? webDelete(ui) : ui.confirmDelete
         ? `<div class="danger"><p><b>Delete everything?</b> Your movies, ratings, reviews, friends and settings${shared ? " are erased from this page for everyone" : " are erased from this device"}. This can't be undone. Copy your data first if you want a backup.</p>

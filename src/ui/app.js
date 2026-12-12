@@ -68,6 +68,8 @@ import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' upda
 import { diaryView } from "./views/diary.js"; // the diary (#diary, NOD-392), opened from Library
 import { bindDiary } from "./diary-events.js";
 import { bindPublicProfile } from "./public-profile.js"; // Settings → Privacy → Public profile link (NOD-443)
+import { bindSignIn } from "./signin-events.js"; // email + password and the 2FA code at sign-in (NOD-459)
+import { bindTwoStep } from "./two-step.js"; // Settings → Account → 2FA
 import { bindTutorial } from "./tutorial.js"; // Markey's tutorial: brand-new accounts start here (NOD-457)
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
@@ -201,7 +203,7 @@ function draw() {
   if (ui.signIn) {
     document.body.classList.add("signed-out");
     const act = $("#view .si-act"); // already showing: swap only the button, so the poster wall keeps drifting
-    if (act) act.innerHTML = signInAction(ui);
+    if (act) replaceKeeping(act, signInAction(ui)); // keeps your cursor in the email box
     else replaceKeeping($("#view"), signInView(ui));
     return;
   }
@@ -390,6 +392,8 @@ bindReactions({ store, toast });
 bindDiary({ store, ui, render, toast, getCtx });
 bindChallenges({ store, ui, render, toast, getCtx });
 bindPublicProfile({ store, ui, render, toast, getCtx });
+bindSignIn({ ui, render });
+bindTwoStep({ store, ui, render, toast });
 const syncTutorial = bindTutorial({ store, ui, render });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
@@ -404,6 +408,8 @@ window.addEventListener("online", () => { if (store.state.mode === "offline") se
 registerOffline(__V2__);
 store.start().catch((e) => {
   if (e?.code === "not_signed_in") { ui.signIn = true; render(); return; }
+  // Signed in, but 2FA's code or a new password (after a reset link) comes first (ui/signin-events.js).
+  if (e?.code === "needs_code" || e?.code === "new_password") { ui.signIn = true; ui.authStep = e.code === "needs_code" ? "code" : "new-password"; render(); return; }
   console.error(e);
   store.state.note = "MovieMarkey couldn't start. Reload the page.";
   render();
