@@ -165,7 +165,7 @@ test("accepting a request can't swap who sent it (no forced friendships)", async
 
 test("signed-out visitors can't read or write anything", async () => {
   const db = await setup();
-  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments"]) {
+  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments", "lists", "list_movies"]) {
     await fails(as(db, null, `select * from ${table}`, [], "anon"));
   }
   await fails(as(db, null, "insert into movies (id, doc) values ('x-2000', '{}')", [], "anon"));
@@ -310,4 +310,74 @@ test("movie nights: only the host cancels, and the guest list and chat go with i
   assert.equal((await as(db, TITUS, "delete from movie_nights where id = $1", [NIGHT])).affectedRows, 1);
   assert.equal((await db.query("select 1 from movie_night_invites")).rows.length, 0);
   assert.equal((await db.query("select 1 from movie_night_comments")).rows.length, 0);
+});
+
+// ---- custom lists (0011_lists.sql) ------------------------------------------
+const LIST = "00000000-0000-0000-0000-0000000001a1";
+// Titus and Sam are friends; Titus makes "Best heists" with Heat on it.
+async function withList() {
+  const db = await setup();
+  await db.query("insert into friendships values ($1, $2, 'accepted')", [TITUS, SAM]);
+  await as(db, TITUS, "insert into lists (id, owner_id, name) values ($1, $2, 'Best heists')", [LIST, TITUS]);
+  await as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'heat-1995')", [LIST]);
+  return db;
+}
+
+test("lists: the owner and their friends see a list and its movies; a stranger sees nothing", async () => {
+  const db = await withList();
+  for (const who of [TITUS, SAM]) {
+    assert.deepEqual((await as(db, who, "select name from lists")).rows, [{ name: "Best heists" }]);
+    assert.deepEqual((await as(db, who, "select movie_id from list_movies")).rows, [{ movie_id: "heat-1995" }]);
+  }
+  assert.equal((await as(db, STRANGER, "select id from lists")).rows.length, 0);
+  assert.equal((await as(db, STRANGER, "select 1 from list_movies")).rows.length, 0);
+  // Unfriending takes the lists away straight away.
+  await db.query("delete from friendships");
+  assert.equal((await as(db, SAM, "select id from lists")).rows.length, 0);
+  assert.equal((await as(db, SAM, "select 1 from list_movies")).rows.length, 0);
+});
+
+test("lists: a friend can look but can't add, take off, rename or delete", async () => {
+  const db = await withList();
+  await fails(as(db, SAM, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]));
+  await fails(as(db, STRANGER, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]));
+  assert.equal((await as(db, SAM, "delete from list_movies where list_id = $1", [LIST])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "update lists set name = 'Hacked' where id = $1", [LIST])).affectedRows, 0);
+  assert.equal((await as(db, SAM, "delete from lists where id = $1", [LIST])).affectedRows, 0);
+  // Nobody makes a list in someone else's name, and the owner can't hand one over.
+  await fails(as(db, SAM, "insert into lists (owner_id, name) values ($1, 'Fake')", [TITUS]));
+  await fails(as(db, TITUS, "update lists set owner_id = $1 where id = $2", [SAM, LIST]));
+  await fails(as(db, TITUS, "update list_movies set movie_id = 'up-2009' where list_id = $1", [LIST]));
+  assert.deepEqual((await db.query("select name, owner_id from lists")).rows, [{ name: "Best heists", owner_id: TITUS }]);
+});
+
+test("lists: the owner renames, takes movies off and deletes; the movies go with the list", async () => {
+  const db = await withList();
+  assert.equal((await as(db, TITUS, "update lists set name = 'Heists' where id = $1", [LIST])).affectedRows, 1);
+  await as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'nope-2022')", [LIST]);
+  assert.equal((await as(db, TITUS, "delete from list_movies where list_id = $1 and movie_id = 'nope-2022'", [LIST])).affectedRows, 1);
+  assert.equal((await as(db, TITUS, "delete from lists where id = $1", [LIST])).affectedRows, 1);
+  assert.equal((await db.query("select 1 from list_movies")).rows.length, 0);
+});
+
+test("lists: bad names, bad movie ids, doubles and too many are refused", async () => {
+  const db = await withList();
+  for (const name of ["", "   ", " Padded ", "x".repeat(61)]) {
+    await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, $2)", [TITUS, name]));
+  }
+  await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, 'best HEISTS')", [TITUS]));
+  await as(db, SAM, "insert into lists (owner_id, name) values ($1, 'Best heists')", [SAM]); // a different person may use the same name
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, '../evil')", [LIST]));
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'heat-1995')", [LIST]));
+  await db.query("insert into lists (owner_id, name) select $1, 'L' || g from generate_series(2, 100) g", [TITUS]);
+  await fails(as(db, TITUS, "insert into lists (owner_id, name) values ($1, 'One too many')", [TITUS]));
+  await db.query("insert into list_movies (list_id, movie_id) select $1, 'm-' || g from generate_series(2, 500) g", [LIST]);
+  await fails(as(db, TITUS, "insert into list_movies (list_id, movie_id) values ($1, 'up-2009')", [LIST]));
+});
+
+test("lists: deleting the person deletes their lists", async () => {
+  const db = await withList();
+  await db.query("delete from people where id = $1", [TITUS]);
+  assert.equal((await db.query("select 1 from lists")).rows.length, 0);
+  assert.equal((await db.query("select 1 from list_movies")).rows.length, 0);
 });

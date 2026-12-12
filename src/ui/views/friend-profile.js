@@ -5,6 +5,7 @@ import { friendView } from "../../logic/privacy.js";
 import { watchTogether, youVsThem, matchWord, bothWatched, onTheirList } from "../../logic/friends.js";
 import { tasteBlock, ACCENT_COLOURS } from "./profile.js";
 import { sortTheirMovies } from "../../logic/friend-lists.js";
+import { listsShelf } from "../lists.js"; // their custom lists (NOD-393)
 
 const PAGE = 60; // their movies shown before "Show more" (the same number as THEIR_PAGE in ui/friends-events.js)
 
@@ -48,6 +49,7 @@ export function friendProfile(ctx, f) {
     </div>
 
     ${tasteBlock(ctx, f.taste, { summary: person.doc.tasteSummary || "", profile, earned: person.doc.badges || {}, friendId: id })}
+    ${isFriend ? listsShelf(ctx, id, { name }) : ""}
 
     <div class="sec-h"><h3 class="h3">Their movies</h3></div>
     <div class="seg small">

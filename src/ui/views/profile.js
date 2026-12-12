@@ -12,6 +12,7 @@ import { GENRES } from "../../data/genres.js";
 import { lengthText, dateText } from "../../logic/library.js";
 import { nextMilestone, yearCompare, records, blindSpots } from "../../logic/taste-extras.js";
 import { STATS_MIN } from "../../logic/stats.js";
+import { listsShelf } from "../lists.js"; // "Your lists" (NOD-393)
 
 // The Share card button's icon (the page is views/share-card.js).
 const SHARE_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>`;
@@ -202,6 +203,7 @@ export function meView(ctx) {
     ${taste.watchedCount >= STATS_MIN ? `<a class="st-promo" href="#stats"><b>See your stats</b><span>A calendar of your movie days, movies per month, genres over time, top directors and actors, and more.</span><i aria-hidden="true">›</i></a>` : ""}
     ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
+    ${listsShelf(ctx, state.meId, { isMe: true })}
     <div class="panel starter">
       <h3>Your taste starter</h3>
       ${state.me.starter?.love?.length || state.me.starter?.skip?.length

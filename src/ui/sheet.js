@@ -13,6 +13,7 @@ import { triggersView } from "./triggers.js";
 import { shelf, card } from "./shelves.js";
 import { moreLikeThis } from "../logic/rows.js";
 import { nightBlock } from "./nights.js";
+import { listBlock } from "./lists.js";
 import { isShort, isGem } from "../logic/filter.js";
 import { hasPage } from "../logic/person.js";
 import { decadeOf } from "../logic/catalog.js";
@@ -132,6 +133,7 @@ function movieView(ctx, m) {
       <span class="meta rv-count${review.length >= 3600 ? " near" : ""}" id="rv-count">${review.length} / 4000</span></div>
     </div>` : ""}
 
+    ${listBlock(ctx, id)}
     ${seriesStrip(ctx, id)}
     ${watchBlock(ctx, m)}
     ${details || ctx.ui.aiReady ? `<div class="blk">${detailsBlock(ctx, id, details)}</div>` : ""}

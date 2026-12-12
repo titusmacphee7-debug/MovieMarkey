@@ -60,6 +60,8 @@ import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
+import { listView } from "./views/list.js"; // one custom list (#list/<id>), NOD-393
+import { bindLists } from "./lists.js";
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
@@ -69,6 +71,8 @@ const NAV_TAB = { stats: "taste", series: "library", marathon: "library" };
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
 NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
+VIEWS.list = listView; // a custom list: your lists live on Taste
+NAV_TAB.list = "taste";
 
 const store = createStore(chooseAdapter);
 
@@ -237,7 +241,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ui.tab === "series" ? ui.series || "" : ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ui.tab === "series" ? ui.series || "" : ui.tab === "list" ? ui.list : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -324,7 +328,7 @@ function route() {
   // If you do this: leave this out
   // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
   // down too, because the page never moved.
-  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore)) { toTop(); document.body.classList.remove("top-away"); }
+  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore) || ui.tab === "list") { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -358,6 +362,7 @@ bindBell({ store, ui, render, getCtx }); // the notification bell in the header 
 bindBracket({ store, ui, render, getCtx });
 bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
+bindLists({ store, ui, render, toast }); // the same, for which list the address names (ui/lists.js)
 bindMarathon({ ui, render, toast, getCtx }); // the same, for the marathon planner
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
