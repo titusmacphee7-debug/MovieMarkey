@@ -39,6 +39,17 @@ html{scrollbar-color:var(--t-edge,#6b4254) var(--bg);-webkit-tap-highlight-color
 /* Header: a red marquee band with a row of bulbs along the bottom */
 .top{position:sticky;top:0;z-index:20;background:var(--t-head,var(--red-d) linear-gradient(180deg,var(--red),var(--red-d)));padding-top:env(safe-area-inset-top,0px);box-shadow:0 2px 0 #0006}
 .top::after{content:"";display:block;height:10px;background:radial-gradient(circle,var(--t-bulb,#ffe7a3) 0 2.6px,var(--t-g-mid,#ffd23f55) 3.4px,transparent 4.5px) 0 50%/18px 10px repeat-x,var(--t-strip,#7d1224)}
+/* Lighting: one bulb on the strip (the 7th) is on its way out and flickers every 9 seconds.
+   A dark "dead bulb" sits on top of it, invisible until the flicker. Each theme swaps this
+   layer for its own light effect (styles/themes.css).
+   If you do this: animate width, left or background here
+   Then this happens: phones redraw the whole header every frame. Stick to opacity/transform/filter.
+   If you do this: make a flicker shorter than about 0.15 seconds or repeat it fast
+   Then this happens: it can strobe (more than 3 flashes a second), which is a seizure risk.
+   Reduce animations (.calm) and the device's reduce-motion setting switch it all off, and the
+   resting state is invisible, so "off" means a steady, normal strip. */
+.top::before{content:"";position:absolute;bottom:0;left:112px;width:10px;height:10px;pointer-events:none;opacity:0;background:radial-gradient(circle,#5a3d30 0 2.6px,var(--t-strip,#7d1224) 3.6px);border-radius:50%;animation:mm-bulb 9s linear infinite}
+@keyframes mm-bulb{0%,84%{opacity:0}85.5%{opacity:.85}87%{opacity:.25}89%{opacity:1}92.5%{opacity:1}94%,100%{opacity:0}}
 .top .in{display:flex;align-items:center;gap:12px;padding:6px max(var(--g),env(safe-area-inset-right,0px)) 6px max(var(--g),env(safe-area-inset-left,0px))}
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none}
 .brand span{font:900 28px/1 var(--disp);letter-spacing:.01em;color:var(--t-brand,#fff7e6);text-shadow:0 0 12px var(--t-g-glow,#ffd23f66)}
