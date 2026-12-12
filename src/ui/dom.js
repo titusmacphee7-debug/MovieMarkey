@@ -1,4 +1,5 @@
 // Small helpers every view uses: escaping text, posters, stars and icons.
+import { presetOf, avatarSvg } from "./avatars.js";
 
 // ALWAYS run text from the database, Claude or other people through esc()
 // before putting it in HTML. Otherwise a movie titled "<script>" could run code.
@@ -181,8 +182,28 @@ export function markeySays(text, mood = "happy", size = 64) {
 }
 
 // A profile photo, or the first letter of the name when there's no photo.
+// A friend's picture and name that open their profile (#friends/<id>). Anyone without a
+// page you can open (not a friend, profile not open to everyone) stays plain.
+// Use it only where it isn't already inside a button or a link: a link inside a
+// button is broken HTML, and the tap would open both.
+export function whoLink(ctx, id, inner) {
+  if (id && id === ctx.state.meId) return `<a class="who-link" href="#taste">${inner}</a>`;
+  return canOpen(ctx, id) ? `<a class="who-link" href="#friends/${encodeURIComponent(id)}">${inner}</a>` : inner;
+}
+
+// The same, for a picture or name that sits INSIDE a button (a line of Lately opens the
+// movie; its picture opens the person). ui/friends-events.js catches the tap first.
+export function whoTap(ctx, id, inner) {
+  return canOpen(ctx, id) ? `<span class="who-tap" data-who="${esc(id)}" title="Open profile">${inner}</span>` : inner;
+}
+
+const canOpen = (ctx, id) => Boolean(id) && id !== ctx.state.meId &&
+  ((ctx.friends || []).some((f) => f.id === id) || (ctx.publicPeople || []).some((f) => f.id === id));
+
 export function avatar(p, big = false) {
   const cls = big ? "av lg" : "av";
+  const drawn = presetOf(p.avatarUrl); // one of the drawn pictures (ui/avatars.js)
+  if (drawn) return avatarSvg(drawn, cls);
   return p.avatarUrl
     ? `<img class="${cls}" src="${esc(p.avatarUrl)}" alt="">`
     : `<span class="${cls} initial" aria-hidden="true">${esc((p.name || "?").trim().charAt(0).toUpperCase() || "?")}</span>`;

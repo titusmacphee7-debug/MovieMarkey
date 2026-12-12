@@ -1,13 +1,14 @@
-// Friends tab, built so adding someone takes as few taps as possible:
-//   invited card    opened someone's friend link? Their name and one Add button, at the top
-//   requests        Accept (or Accept all), straight away
-//   Pick for the group  tap who's watching, get movies for all of you (ui/group-pick.js)
-//   Lately          friends' activity
-//   your friends    with taste match
-//   add friends     a box to find people by name, the first few people, "Show all"
-//   invite          your friend link (v2) or how to invite (v1). At the top until you have
-//                   a friend, then at the bottom.
-import { esc, avatar, starText, timeAgo, ICONS } from "../dom.js";
+// Friends tab, laid out like a social app (NOD-461):
+//   you           your picture, name, friend count, Edit profile, your friend link and QR code
+//   invited card  opened someone's friend link? Their name and one Add button
+//   requests      Accept (or Accept all), straight away
+//   friends row   everyone's picture in a row you can swipe; tap one to open their profile
+//   movie nights, challenges, Pick for the group
+//   Lately        friends' activity
+//   find box      one box that searches your friends and people to add
+//   your friends  cards with taste match
+//   add friends   the first few people, "Show all"
+import { esc, avatar, starText, timeAgo, ICONS, whoTap } from "../dom.js";
 import { activityFeed, matchWord, watchTogether } from "../../logic/friends.js";
 import { friendView } from "../../logic/privacy.js";
 import { sortFriends, bestMatch, lastActive, feedOfKind, FEED_KINDS, snippet } from "../../logic/friend-lists.js";
@@ -21,6 +22,7 @@ import { challengesStrip } from "./challenges.js";
 
 const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
+const FRESH = 3 * 24 * 3600 * 1000; // active this recently: a gold ring round their picture
 
 export function friendsView(ctx) {
   const open = ctx.ui.friend && (ctx.friends.find((f) => f.id === ctx.ui.friend) || ctx.publicPeople.find((f) => f.id === ctx.ui.friend));
@@ -31,28 +33,76 @@ export function friendsView(ctx) {
   }
   const { rel } = ctx;
   const web = ctx.state.platform === "web";
-  const none = !ctx.friends.length;
   const waiting = rel.outgoing.filter(notOnCard(ctx));
   return `<section class="sec">
-    <div class="sec-h"><h2>Friends</h2>
-      <span class="sec-tools"><span class="count">${ctx.friends.length}</span>
-      ${web ? `${qrButton(ctx, "top", "btn sm")}<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>` : ""}</span></div>
+    <div class="sec-h"><h2>Friends</h2></div>
+    ${meCard(ctx, web)}
     ${qrCard(ctx, "top")}
     ${ctx.ui.friendLink ? `<input class="field" readonly value="${esc(ctx.ui.friendLink)}" aria-label="Your friend link">` : ""}
     ${invitedCard(ctx)}
     ${requests(ctx)}
+    ${friendsRow(ctx, web)}
     ${nightsSection(ctx)}
     ${challengesStrip(ctx)}
     ${groupSection(ctx)}
-    ${none ? invite(ctx) : ""}
     ${activity(ctx)}
-    ${none ? "" : yourFriends(ctx)}
+    ${findBox(ctx)}
+    ${yourFriends(ctx)}
     ${waiting.length ? `<h3 class="h3">Waiting for them to accept</h3><ul class="people">${waiting.map((id) => personRow(ctx, id, `
       <button class="btn sm" data-action="friend-remove" data-id="${esc(id)}">Cancel</button>`, "request sent")).join("")}</ul>` : ""}
     ${addFriends(ctx)}
-    ${none ? "" : invite(ctx)}
+    ${web ? "" : invite()}
   </section>`;
 }
+
+// You, at the top, the way a social app shows your own profile: picture, name, counts,
+// and the buttons to change it or bring people in. The friend link and QR code live here
+// only (they used to show twice: here and again in an Invite box at the bottom).
+function meCard(ctx, web) {
+  const me = ctx.profileOf(ctx.state.meId);
+  const named = me.name && me.name !== "Someone";
+  const watched = Object.values(ctx.state.me.entries || {}).filter((e) => e?.s === "watched").length;
+  const n = ctx.friends.length;
+  const edit = ctx.store?.canEditProfile?.();
+  return `<div class="fr-me">
+    ${edit ? `<button class="fr-me-pic" data-action="profile-edit" aria-label="Change your picture">${avatar({ ...me, name: named ? me.name : "You" }, true)}</button>` : avatar({ ...me, name: named ? me.name : "You" }, true)}
+    <div class="fr-me-t"><strong>${esc(named ? me.name : "You")}</strong>
+      <span class="fr-me-stats"><span><b>${n}</b> friend${n === 1 ? "" : "s"}</span><span><b>${watched}</b> watched</span></span></div>
+    <span class="btns fr-me-btns">
+      ${edit ? `<button class="btn sm" data-action="profile-edit">${ICONS.pen}<span>Edit profile</span></button>` : ""}
+      ${web ? `<button class="btn sm pri" data-action="copy-friend-link">${ICONS.plus}<span>${shareWord()} my friend link</span></button>${qrButton(ctx, "top", "btn sm")}` : ""}
+    </span>
+  </div>`;
+}
+
+// Every friend's picture in one row you can swipe, newest-active first. A gold ring means
+// they've been active in the last 3 days. One tap opens their profile.
+function friendsRow(ctx, web) {
+  if (!ctx.friends.length) {
+    return web ? `<p class="fr-none">No friends yet. Share your friend link, or show your QR code to someone next to you.</p>` : "";
+  }
+  const now = Date.now();
+  const list = sortFriends(ctx.friends, "active", ctx.nameOf);
+  return `<ul class="fr-row" aria-label="Your friends">${list.map((f) => {
+    const p = ctx.profileOf(f.id);
+    const fresh = now - (lastActive(f.entries) || 0) < FRESH;
+    return `<li><button class="fr-face${fresh ? " fr-fresh" : ""}" data-friend="${esc(f.id)}" aria-label="Open ${esc(p.name)}'s profile">
+      ${avatar(p, true)}<span>${esc(p.name.split(" ")[0])}</span></button></li>`;
+  }).join("")}</ul>`;
+}
+
+// One box for both: your friends and people you could add.
+function findBox(ctx) {
+  const others = ctx.rel.others.filter(notOnCard(ctx));
+  if (ctx.friends.length + others.length < 2) return "";
+  return `<label class="search small fr-find" for="people-q"><span class="sr">Find a friend or someone new</span>
+    <input id="people-q" type="search" autocomplete="off" placeholder="Find a friend or someone new" value="${esc(ctx.ui.peopleQ)}"></label>`;
+}
+
+const matches = (ctx, id) => {
+  const q = (ctx.ui.peopleQ || "").trim().toLowerCase();
+  return !q || ctx.nameOf(id).toLowerCase().includes(q);
+};
 
 const shareWord = () => (typeof navigator !== "undefined" && navigator.share ? "Share" : "Copy");
 
@@ -92,33 +142,25 @@ function requests(ctx) {
       <button class="btn sm" data-action="friend-ignore" data-id="${esc(id)}">Ignore</button>`, "wants to be friends")).join("")}</ul>`;
 }
 
-// Everyone you could add, with a box to find someone by name.
+// Everyone you could add. The find box above narrows this list and Your friends.
 function addFriends(ctx) {
   const others = ctx.rel.others.filter(notOnCard(ctx));
-  if (!others.length) return "";
-  const q = ctx.ui.peopleQ.trim().toLowerCase();
-  const found = q ? others.filter((id) => ctx.nameOf(id).toLowerCase().includes(q)) : others;
+  const q = ctx.ui.peopleQ.trim();
+  if (!others.length) return q && !ctx.friends.some((f) => matches(ctx, f.id)) ? noOne(q) : "";
+  const found = others.filter((id) => matches(ctx, id));
   const shown = q || ctx.ui.peopleAll ? found : found.slice(0, FIRST_PEOPLE);
+  if (!found.length) return ctx.friends.some((f) => matches(ctx, f.id)) ? "" : noOne(q);
   return `<h3 class="h3">Add friends</h3>
-    ${others.length > FIRST_PEOPLE ? `<label class="search small" for="people-q"><span class="sr">Find someone</span>
-      <input id="people-q" type="search" autocomplete="off" placeholder="Find someone by name" value="${esc(ctx.ui.peopleQ)}"></label>` : ""}
-    ${shown.length ? `<ul class="people">${shown.map((id) => personRow(ctx, id, `
+    <ul class="people">${shown.map((id) => personRow(ctx, id, `
       ${ctx.publicPeople.some((p) => p.id === id) ? `<button class="btn sm" data-friend="${esc(id)}">View</button>` : ""}
-      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, tasteHint(ctx, id))).join("")}</ul>`
-      : `<p class="empty">No one called “${esc(ctx.ui.peopleQ.trim())}” here yet. Send them your friend link instead.</p>`}
+      <button class="btn sm" data-action="friend-add" data-id="${esc(id)}">${ICONS.plus}<span>Add</span></button>`, tasteHint(ctx, id))).join("")}</ul>
     ${!q && found.length > shown.length ? `<button class="link" data-action="people-all">Show all ${found.length}</button>` : ""}`;
 }
 
-function invite(ctx) {
-  if (ctx.state.platform === "web") {
-    return `<div class="invite">
-      <h3>Invite people</h3>
-      <p class="sub">Send someone your friend link (Messages, Snapchat, anywhere). When they open it and sign in, your name is waiting at the top of their Friends tab with one <b>Add</b> button. Accept their request and you're friends.</p>
-      <span class="btns"><button class="btn pri" data-action="copy-friend-link">${shareWord()} my friend link</button>
-      ${qrButton(ctx, "invite", "btn")}</span>
-      ${qrCard(ctx, "invite")}
-    </div>`;
-  }
+const noOne = (q) => `<p class="empty">No one called “${esc(q)}” here yet. Send them your friend link instead.</p>`;
+
+// Only the Claude version (v1) needs this: the website's friend link sits in your card at the top.
+function invite() {
   return `<div class="invite">
       <h3>Invite people</h3>
       <p class="sub">Open the Share menu on this page and invite friends by email as <b>Editor</b>. Editor is the level that lets them save their own movies. They need a free Claude account to sign in. Once they're here, they show up under <b>Add friends</b>.</p>
@@ -127,8 +169,8 @@ function invite(ctx) {
 }
 
 // Your friend link as a QR code, for adding someone who is standing next to you.
-// There are two "QR code" buttons (top of the tab, and the Invite box). The code opens
-// under the one you pressed. ctx.ui.friendQr is { link, at } while it's open.
+// One "QR code" button, in your card at the top; the code opens under it.
+// ctx.ui.friendQr is { link, at } while it's open.
 //
 // If you do this: build the picture with an outside "QR maker" website instead of logic/qr.js
 // Then this happens: that website gets sent your friend link, which breaks the promise
@@ -167,8 +209,10 @@ function personRow(ctx, id, buttons, note) {
 const SORTS = [["match", "Best match"], ["name", "A to Z"], ["active", "Lately active"]];
 const SORT_FROM = 3; // friends before the order buttons show
 function yourFriends(ctx) {
+  if (!ctx.friends.length) return "";
   const how = SORTS.some(([k]) => k === ctx.ui.friendSort) ? ctx.ui.friendSort : "match";
-  const list = sortFriends(ctx.friends, how, ctx.nameOf);
+  const list = sortFriends(ctx.friends, how, ctx.nameOf).filter((f) => matches(ctx, f.id));
+  if (!list.length) return "";
   const best = bestMatch(ctx.friends);
   return `<div class="sec-h sub-h"><h3 class="h3">Your friends</h3>
     ${ctx.friends.length >= SORT_FROM ? `<div class="seg small fr-sort" role="group" aria-label="Order of your friends">${SORTS.map(([k, v]) => `<button data-fr-sort="${k}" aria-selected="${how === k}">${v}</button>`).join("")}</div>` : ""}</div>
@@ -184,13 +228,14 @@ function friendRow(ctx, f, best = false) {
     ? `<b class="match">${f.match.score}%</b>
       <span class="match-bar" aria-hidden="true"><span style="width:${f.match.score}%"></span></span>
       <span class="meta">${matchWord(f.match.score)} · ${f.match.shared} shared</span>`
-    : `<span class="meta">${f.match.shared} shared rating${f.match.shared === 1 ? "" : "s"}. Match shows at 3.</span>`;
+    : `<span class="meta">Match after 3 shared ratings${f.match.shared ? ` (${f.match.shared} so far)` : ""}</span>`;
   return `<li><button class="person" data-friend="${esc(f.id)}">
     ${avatar(p)}
     <span class="hit-b"><strong>${esc(p.name)}${best ? ` <span class="best-tag">Best match</span>` : ""}</strong>
       <span class="meta">${f.taste.watchedCount} watched${f.taste.genres[0] ? ` · loves ${esc(f.taste.genres[0].name)}` : ""}</span>
       ${more ? `<span class="meta fr-more">${esc(more)}</span>` : ""}</span>
     <span class="mcol">${match}</span>
+    <span class="fr-go" aria-hidden="true">›</span>
   </button></li>`;
 }
 
@@ -236,8 +281,8 @@ function activity(ctx) {
       ? (words ? reactBar(ctx, { owner: e.who, movieId: m.id, target: "review", about: `${name}'s review of ${m.title}` }) : "")
       : reactBar(ctx, { owner: e.who, movieId: m.id, target: "mark", about: `${name}'s ${e.kind === "rated" ? "rating" : e.kind === "marked" ? "mark" : "watch"} of ${m.title}` });
     return `<li${bar ? ` class="has-rct"` : ""}><button class="feed-i" data-open="${esc(m.id)}">
-      ${avatar(ctx.profileOf(e.who))}
-      <span class="feed-t"><b>${esc(ctx.nameOf(e.who))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}${words ? `<span class="feed-q">“${esc(words)}”</span>` : ""}</span>
+      ${whoTap(ctx, e.who, avatar(ctx.profileOf(e.who)))}
+      <span class="feed-t"><b>${whoTap(ctx, e.who, esc(ctx.nameOf(e.who)))}</b> ${VERBS[e.kind]} <b>${esc(m.title)}</b>${extra}${words ? `<span class="feed-q">“${esc(words)}”</span>` : ""}</span>
       <span class="meta">${esc(timeAgo(e.at))}</span></button>${bar}</li>`;
   }).join("")}</ul>${all.length > feed.length ? `<button class="link" data-action="feed-more">Show ${all.length - feed.length} more</button>`
     : ctx.ui.feedAll && all.length > FEED_FIRST ? `<button class="link" data-action="feed-less">Show fewer</button>` : ""}`;

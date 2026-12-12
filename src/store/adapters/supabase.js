@@ -713,6 +713,19 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     // In v2 the server writes details (supabase/functions/movies), so this does nothing.
     async saveDetails() {},
 
+    // Your name and picture, the only columns of profiles you may change besides who
+    // can see you (migration 0001 grants exactly those).
+    async saveProfile(id, { name, avatarUrl }) {
+      const { error } = await supabase.from("profiles").update({ display_name: name, avatar_url: avatarUrl || null }).eq("id", id);
+      fail(error);
+    },
+    async signInPhoto() {
+      const { data } = await supabase.auth.getUser();
+      const meta = data?.user?.user_metadata || {};
+      const url = meta.avatar_url || meta.picture || "";
+      return typeof url === "string" && url.startsWith("https://") ? url : "";
+    },
+
     async names(ids) {
       if (!ids.length) return {};
       const { data, error } = await supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids);

@@ -23,6 +23,7 @@ import { sheetView } from "./sheet.js";
 import { privacyView } from "./privacy.js";
 import { starterView } from "./starter.js";
 import { profileEditView } from "./profile-edit.js";
+import { bindMyProfile } from "./my-profile.js";
 import { badgeCaseView } from "./views/achievements.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
@@ -215,7 +216,8 @@ function draw() {
   // might not be my friends).
   const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
   const inChallenges = state.challenges.flatMap((c) => [c.host, ...c.members.map((m) => m.person)]); // the same for challenges
-  lookUpNames([...new Set([...state.people.keys(), ...inNights, ...inChallenges])].filter((id) => id !== state.meId));
+  // You too: your own name and picture head the Friends tab (NOD-461).
+  lookUpNames([...new Set([state.meId, ...state.people.keys(), ...inNights, ...inChallenges])].filter(Boolean));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading…" : "";
@@ -341,12 +343,19 @@ function route() {
   ui.tab = Object.hasOwn(VIEWS, h) ? h : "home";
   ui.routed = (ui.routed || 0) + 1; // how many pages deep you are: the person page's Back uses it
   if (ui.tab === "person") openPerson(ui, who);
+  // "#friends/<id>" opens that friend's profile, so any name or picture can link to it
+  // (whoLink in ui/dom.js). Plain "#friends" is the list.
+  if (ui.tab === "friends") {
+    const id = decodeURIComponent(who);
+    if ((ui.friend || "") !== id) Object.assign(ui, { friend: id || null, friendTab: "all", unfriend: null, theirShown: 0, theirSort: "recent" });
+    if (id) ui.sheet = null; // tapped a name on a movie's page: the page closes, the profile shows
+  }
   // A new tab starts at its top.
   //
   // If you do this: leave this out
   // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
   // down too, because the page never moved.
-  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore) || ui.tab === "list") { toTop(); document.body.classList.remove("top-away"); }
+  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore) || ui.tab === "list" || (ui.tab === "friends" && who)) { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -396,6 +405,7 @@ bindPublicProfile({ store, ui, render, toast, getCtx });
 bindSignIn({ ui, render });
 bindTwoStep({ store, ui, render, toast });
 const syncTutorial = bindTutorial({ store, ui, render });
+bindMyProfile({ store, ui, render, toast, profiles }); // your display name and picture (ui/my-profile.js)
 bindFeedback({ store, ui, render }); // asks for feedback once someone has really used the site
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the

@@ -37,7 +37,7 @@ export function groupSection(ctx) {
   }).join("");
   const head = `<div class="sec-h sub-h"><h3 class="h3" id="group-pick">Pick for the group</h3>
     ${picked.length ? `<button class="link" data-group-who="">Start over</button>` : ""}</div>
-    <p class="sub">Tap who's watching. Markey finds movies none of you have seen that suit everyone, so nobody gets stuck with one they'd hate.</p>
+    <p class="sub">Tap who's watching. Markey finds movies that suit all of you.</p>
     <div class="fchips gp-who" role="group" aria-label="Who's watching"><span class="chip on gp-chip gp-me">You</span>${chips}</div>`;
   if (!picked.length) return `<div class="gp">${head}</div>`;
 

@@ -13,6 +13,7 @@ import { checkChallenge, validateChallenge, NAME_MAX } from "../logic/challenges
 import { mergePending } from "./offline.js";
 import { validateReaction, kindOf, tapResult, myReaction } from "../logic/reactions.js";
 import { validFeedback } from "../logic/feedback.js";
+import { validProfileLook } from "../logic/profile-look.js";
 import { rerate, forget, dayOf, setWatchDay, addRewatch, setWatchStars, removeRewatch, newRewatchId } from "../logic/diary.js";
 
 // The diary's changes (logic/diary.js), by name, for store.diaryEdit().
@@ -705,6 +706,20 @@ export function createStore(chooseAdapter) {
     async removePublic() {
       if (!canChange() || !adapter?.deletePublic) return { ok: false, code: "unavailable" };
       try { await adapter.deletePublic(state.meId); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+
+    // Your display name and picture (NOD-461), website only: the profiles table that
+    // friends read your name from. Answers { ok, code }; code "invalid" = an empty name.
+    canEditProfile: () => Boolean(adapter?.saveProfile) && state.platform === "web",
+    async saveProfile(raw) {
+      const p = validProfileLook(raw);
+      if (!p) return { ok: false, code: "invalid" };
+      if (!canChange() || !adapter?.saveProfile) return { ok: false, code: "unavailable" };
+      try { await adapter.saveProfile(state.meId, p); return { ok: true, profile: p }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+    // The photo from the account you signed in with (Google), so you can go back to it.
+    async signInPhoto() {
+      try { return (await adapter?.signInPhoto?.()) || ""; } catch { return ""; }
     },
 
     // Feedback for the MovieMarkey team (NOD-458), website only. Answers { ok, code }:

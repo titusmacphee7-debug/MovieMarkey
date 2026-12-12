@@ -9,7 +9,7 @@
 // If you do this: put a reactBar inside a <button> (like Lately's .feed-i)
 // Then this happens: buttons inside a button are broken HTML; the browser moves them out
 // and taps open the movie instead. The bar always sits next to the line, never inside it.
-import { esc, avatar } from "./dom.js";
+import { esc, avatar, whoLink } from "./dom.js";
 import { KINDS, kindOf, canReact, myReaction, reactionsToMe, onMyMovie, targetWords } from "../logic/reactions.js";
 import { play } from "./sound.js";
 
@@ -48,7 +48,7 @@ export function reactedLine(ctx, movieId) {
   const groups = onMyMovie(mine, movieId);
   const line = (list, words) => {
     if (!list.length) return "";
-    const names = list.map((r) => `<span class="rct-who">${avatar(ctx.profileOf(r.from))}<span class="rct-e" aria-hidden="true">${kindOf(r.kind).emoji}</span><b>${esc(ctx.nameOf(r.from))}</b><span class="sr"> (${esc(kindOf(r.kind).label)})</span></span>`);
+    const names = list.map((r) => `<span class="rct-who">${whoLink(ctx, r.from, avatar(ctx.profileOf(r.from)))}<span class="rct-e" aria-hidden="true">${kindOf(r.kind).emoji}</span><b>${whoLink(ctx, r.from, esc(ctx.nameOf(r.from)))}</b><span class="sr"> (${esc(kindOf(r.kind).label)})</span></span>`);
     const shown = names.slice(0, 4).join("");
     const rest = names.length > 4 ? `<span class="meta"> and ${names.length - 4} more</span>` : "";
     return `<p class="rct-got">${shown}${rest}<span class="rct-on">reacted to ${esc(words)}</span></p>`;

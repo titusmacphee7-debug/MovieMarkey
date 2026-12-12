@@ -1,7 +1,9 @@
 // Customize your Taste page: a short line, a few paragraphs about you, your favourite four,
 // an accent colour and which sections friends see. Edits a draft; nothing saves until Save.
 // draft: { tagline, bio, favs: [ids], hide: [sections], accent, favQuery }
-import { esc, ICONS } from "./dom.js";
+import { esc, ICONS, avatar } from "./dom.js";
+import { AVATAR_KEYS, avatarUrlOf, avatarLabel, presetOf } from "./avatars.js";
+import { NAME_MAX } from "../logic/profile-look.js";
 import { ACCENTS, BIO_MAX, PROFILE_SECTIONS } from "../logic/validate.js";
 import { ACCENT_COLOURS, sectionLabel } from "./views/profile.js";
 
@@ -24,8 +26,9 @@ export function profileEditView(ctx, draft) {
   return `<div class="sheet-bg" data-action="close"></div>
   <article class="sheet pe" role="dialog" aria-modal="true" aria-labelledby="pe-title" style="--accent:${ACCENT_COLOURS[draft.accent]}">
     <button class="x" data-action="close" aria-label="Close">${ICONS.close}</button>
-    <h2 id="pe-title">Customize your taste page</h2>
+    <h2 id="pe-title">Edit your profile</h2>
     <p class="sub">Friends see this. So does everyone, if you've made your profile public in Settings.</p>
+    ${nameAndPicture(ctx, draft)}
 
     <label class="h3" for="pe-tagline">Your line</label>
     <input id="pe-tagline" maxlength="60" value="${esc(draft.tagline)}" placeholder="e.g. Horror at night, cartoons in the morning">
@@ -60,4 +63,25 @@ export function profileEditView(ctx, draft) {
     <div class="btns"><button class="btn pri" data-action="pe-save">Save</button>
       <button class="btn" data-action="close">Cancel</button></div>
   </article>`;
+}
+
+// Your display name and picture (NOD-461), website only. draft.name / draft.pic stay
+// undefined until you touch them, so Save only sends them when they changed.
+// draft.photo is the photo from your sign-in account, if it has one (ui/my-profile.js).
+function nameAndPicture(ctx, draft) {
+  if (!ctx.store.canEditProfile?.()) return "";
+  const mine = ctx.profileOf(ctx.state.meId);
+  const name = draft.name ?? (ctx.nameOf(ctx.state.meId) === "Someone" ? "" : mine.name);
+  const pic = draft.pic ?? mine.avatarUrl;
+  const photo = draft.photo || (!presetOf(mine.avatarUrl) && mine.avatarUrl) || "";
+  const choice = (url, label, inner) => `<button class="mp-pic${pic === url ? " on" : ""}" data-mp-pic="${esc(url)}" aria-pressed="${pic === url}" aria-label="${esc(label)}" title="${esc(label)}">${inner}</button>`;
+  return `<div class="mp-head">${avatar({ name: name || "?", avatarUrl: pic }, true)}
+      <div class="mp-name"><label class="h3" for="pe-name">Display name</label>
+      <input id="pe-name" maxlength="${NAME_MAX}" value="${esc(name)}" placeholder="What friends call you" autocomplete="nickname"></div></div>
+    <h3>Profile picture</h3>
+    <div class="mp-pics" role="group" aria-label="Profile picture">
+      ${choice("", "Just my initial", avatar({ name: name || "?", avatarUrl: "" }))}
+      ${photo ? choice(photo, "My sign-in photo", avatar({ name, avatarUrl: photo })) : ""}
+      ${AVATAR_KEYS.map((k) => choice(avatarUrlOf(k), avatarLabel(k), avatar({ name, avatarUrl: avatarUrlOf(k) }))).join("")}
+    </div>`;
 }

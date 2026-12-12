@@ -412,6 +412,12 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       ui.friend = d.friend || null;
       ui.friendTab = "all";
       ui.unfriend = null;
+      // The address follows, so Back returns to the list and the link can be reopened.
+      // pushState/replaceState change it without a hashchange, so app.js's route() doesn't run twice.
+      try {
+        if (ui.friend) history.pushState(null, "", `#friends/${encodeURIComponent(ui.friend)}`);
+        else if (location.hash.startsWith("#friends/")) history.replaceState(null, "", "#friends");
+      } catch { /* the address can't change here (some previews): the page still works */ }
       render();
       window.scrollTo(0, 0);
       play("click");
