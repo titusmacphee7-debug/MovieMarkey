@@ -819,7 +819,7 @@ button.bdg-pick:hover .bdg-medal,button.bdg-pick:focus-visible .bdg-medal{transf
 .unfriend .sub{margin:0}
 .fav-slot{aspect-ratio:2/3;width:100%;display:grid;place-items:center;background:none;border:2px dashed var(--line);border-radius:10px;color:var(--muted);font:800 30px/1 var(--disp);cursor:pointer;transition:border-color .15s,color .15s}
 .fav-slot:hover,.fav-slot:focus-visible{border-color:var(--accent,var(--gold));color:var(--accent,var(--gold))}
-.hcol.top span{background:var(--accent,var(--red))}
+.hcol.most span{background:var(--accent,var(--red))}
 .histo-top{margin:8px 0 0}
 .hidden-note{margin:4px 0 0}
 .taste-empty{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:12px 0}

@@ -57,7 +57,7 @@ function histogram(h) {
   const top = mostGiven(h);
   // role="img" makes a screen reader say the label once instead of reading ten empty bars.
   return `<div class="histo" role="img" aria-label="How often each rating is given, from half a star to 5 stars.${top ? ` Most given: ${top.rating} stars, ${top.count} time${top.count === 1 ? "" : "s"}.` : ""}">${h.map((n, i) => `
-    <span class="hcol${top && (i + 1) / 2 === top.rating ? " top" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${(n / most) * 100}%"></span></span>`).join("")}
+    <span class="hcol${top && (i + 1) / 2 === top.rating ? " most" : ""}" title="${(i + 1) / 2} stars: ${n}"><span style="height:${(n / most) * 100}%"></span></span>`).join("")}
   </div><div class="hax"><span>½★</span><span>5★</span></div>
   ${top ? `<p class="meta histo-top">Most given: <b class="gold">${esc(starText(top.rating))}</b> (${top.count} time${top.count === 1 ? "" : "s"})</p>` : ""}`;
 }
@@ -98,19 +98,31 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
   const show = (key) => !hide.has(key);
   // 1234 -> "1,234", so a big number is easy to read.
   const stat = (n, l) => `<div class="stat"><b>${typeof n === "number" ? n.toLocaleString("en-US") : n}</b><span>${l}</span></div>`;
-  const panel = (key, body) => (show(key) ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
+  // A section with too little behind it is left out, not shown as a placeholder or a one-bar chart.
+  // Minimums: genres, ratings and hours need 3 movies (3 rated for ratings); decades need 3 movies
+  // across 2+ decades; directors and actors only show once 2 movies share one.
+  const n = taste.watchedCount;
+  const enough = {
+    genres: n >= 3 && taste.genres.length > 0,
+    ratings: taste.ratedCount >= 3,
+    hours: n >= 3 && taste.hoursByGenre.length > 1,
+    decades: n >= 3 && taste.decades.length >= 2,
+    directors: taste.directors.length > 0,
+    actors: taste.actors.length > 0,
+  };
+  const panel = (key, body) => (show(key) && enough[key] ? `<div class="panel"><h3>${sectionLabel(key)}</h3>${body}</div>` : "");
   const panels = [
     panel("genres", bars(taste.genres, { colourOf: genreColour, link: goGenre })),
-    panel("ratings", (taste.ratedCount ? histogram(taste.histogram) : `<p class="sub">No ratings yet.</p>`)
+    panel("ratings", histogram(taste.histogram)
       + (isMe && unrated > 0 && taste.ratedCount ? `<p class="meta rate-rest">You've rated ${taste.ratedCount} of ${taste.watchedCount} watched.
         <button class="link" data-libgo data-filter="unrated">Rate the other ${unrated}</button></p>` : "")),
     panel("hours", bars(taste.hoursByGenre, { colourOf: genreColour, value: (g) => g.hours, label: (g) => `${g.hours} h` })),
     panel("decades", bars(taste.decades, { max: 4 })),
-    panel("directors", taste.directors.length ? bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage })
-      : `<p class="sub">Shows up once 2 movies by the same director are watched.</p>`),
-    panel("actors", taste.actors.length ? bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage })
-      : `<p class="sub">Shows up once 2 movies with the same actor are watched.</p>`),
+    panel("directors", bars(taste.directors, { max: 4, colourOf: () => "var(--gold)", link: goName, page: goPage })),
+    panel("actors", bars(taste.actors, { max: 5, colourOf: () => "var(--gold)", link: goName, page: goPage })),
   ].join("") + extraPanels;
+  // One short line, not one per section, while there's nothing to chart yet.
+  const thin = n > 0 && n < 3 && !panels ? `<p class="meta taste-thin">More charts appear here once you've watched 3 movies.</p>` : "";
 
   return `
     ${header(profile, taste)}
@@ -130,7 +142,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
       ${summary ? `<p class="summary">${esc(summary)}</p>` : ""}
       ${summaryControl}
     </div>` : ""}
-    ${panels ? `<div class="panels">${panels}</div>` : ""}
+    ${panels ? `<div class="panels">${panels}</div>` : thin}
     ${show("favourites") && taste.favourites.length ? `<div class="sub-h hr-h"><h3 class="h3">Highest rated</h3>${isMe && taste.ratedCount > taste.favourites.length ? `<button class="link" data-libgo data-sort="rating">See all ${taste.ratedCount} by rating</button>` : ""}</div>
       <div class="row">${taste.favourites.map((f) => {
         const m = ctx.byId.get(f.id);
@@ -159,7 +171,7 @@ function recordsPanel(ctx, now) {
     row("Newest", r.newest, (x) => String(x.movie.year)),
     row("First logged", r.first, (x) => dateText(x.e.at, now)),
   ].join("");
-  if (!rows) return "";
+  if (!rows || ctx.taste.watchedCount < 3) return "";
   return `<div class="panel"><h3>Your records</h3><ul class="recs">${rows}</ul>
     ${r.days >= 1 ? `<p class="meta">Played back to back, your movies would run for ${r.days} day${r.days === 1 ? "" : "s"}.</p>` : ""}
     <p class="meta">Only you see this panel.</p></div>`;

@@ -141,3 +141,21 @@ test("Library: an empty Marked list shows no errors and Marked has its own filte
   assert.deepEqual(errors, []);
   window.close();
 });
+
+test("Taste page: with one movie, no placeholder cards and no one-bar charts, and the rating bar is not the header", async () => {
+  const { window, doc, errors } = await page("#taste", { [WATCHED[0].id]: { s: "watched", r: 4, at: Date.now() } });
+  const text = doc.querySelector(".taste-page").textContent;
+  assert.doesNotMatch(text, /Shows up once|Favourite decades|Go-to directors|Favourite actors|Hours by genre|Your records|Most given/);
+  assert.equal(doc.querySelectorAll(".taste-thin").length, 1, "one short line stands in for all of it");
+  assert.equal(doc.querySelectorAll(".top").length, 1, "only the header is .top");
+  window.close();
+  assert.deepEqual(errors, []);
+});
+
+test("Taste page: with 30 movies the charts are back", async () => {
+  const { window, doc } = await page("#taste", entries());
+  const heads = [...doc.querySelectorAll(".panel h3")].map((h) => h.textContent);
+  for (const h of ["Top genres", "How they rate", "Favourite decades"]) assert.ok(heads.includes(h), h);
+  assert.equal(doc.querySelectorAll(".top").length, 1);
+  window.close();
+});
