@@ -119,6 +119,7 @@ const B = "00000000-0000-0000-0000-00000000000b";
 const SUPABASE_STUB = `
   create schema auth;
   create table auth.users (id uuid primary key, raw_user_meta_data jsonb not null default '{}');
+  create table auth.mfa_factors (user_id uuid, status text);
   create role authenticated nologin;
   create role anon nologin;
   create function auth.uid() returns uuid language sql stable as
