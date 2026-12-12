@@ -27,7 +27,7 @@ export function checkAchievements({ store, ctx, toast }) {
     pending = false;
     if (store.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh.length) return;
     const best = fresh[fresh.length - 1];
-    toast(fresh.length === 1 ? `Achievement unlocked: ${best.name}` : `${fresh.length} achievements unlocked, including ${best.name}`);
+    toast(fresh.length === 1 ? `Badge unlocked: ${best.name}` : `${fresh.length} badges unlocked, including ${best.name}`);
     play("mark");
     if (!motionOff()) popcorn();
   });

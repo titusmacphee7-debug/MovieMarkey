@@ -1,12 +1,12 @@
 // The parts of the page every tab shares: the browser tab's title, the "you're offline"
 // strip, Reload buttons, tapping the tab you're already on, the header that slides away
 // on phones, and "Skip to content" for keyboards.
-import { motionOff } from "./prefs.js";
+import { motionOff, getPrefs } from "./prefs.js";
 import { isTyping } from "./shortcuts.js";
 import { panelOpen } from "./closing.js";
 import { bindPanelFocus } from "./panel-focus.js";
 
-const TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", stats: "Stats" };
+const TAB_NAMES = { home: "Home", search: "Search", library: "Library", friends: "Friends", taste: "Taste", series: "Series", game: "Guess the movie", stats: "Stats", share: "Share card", tiers: "Tier list", marathon: "Plan a marathon" };
 
 // What the browser tab says: "Search · MovieMarkey". With several tabs open, or in your
 // history, you can tell which MovieMarkey page is which.
@@ -108,7 +108,7 @@ export function bindChrome({ ui, toast }) {
   // Then this happens: typing "2001" into Search throws you from tab to tab.
   document.addEventListener("keydown", (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat || ev.isComposing || isTyping(ev.target)) return;
-    if (ui.signIn || panelOpen(ui)) return;
+    if (ui.signIn || panelOpen(ui) || !getPrefs().shortcuts) return; // shortcuts can be turned off in Settings
     if (TAB_KEYS[ev.key]) { ev.preventDefault(); window.location.hash = `#${TAB_KEYS[ev.key]}`; }
     else if (ev.key === ",") { ev.preventDefault(); $(".gear")?.click(); }
   });

@@ -8,6 +8,7 @@ import { validateTriggers } from "../v2/triggers.js";
 import { cleanWatch } from "../v2/tmdb.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateReply, validateDetails, validateNight, isSafeId, validRating, text as cleanText } from "../logic/validate.js";
 import { checkNight } from "../logic/nights.js";
+import { mergePending } from "./offline.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
 const SAVE_DELAY = 500; // ms to wait so a burst of taps becomes one save
@@ -43,8 +44,18 @@ export function createStore(chooseAdapter) {
   // If you do this: change state somewhere without calling emit()
   // Then this happens: the screens keep showing the old data until something else changes.
   state.rev = 0;
-  const emit = () => { state.rev += 1; listeners.forEach((fn) => fn(state)); };
+  const emit = () => { state.rev += 1; listeners.forEach((fn) => fn(state)); copySoon(); };
   let adapter = null;
+
+  // ---- offline copy (v2 website, store/offline.js) ---------------------------
+  // A second after things settle, your movies are copied to this device so the app can
+  // open with no internet. Only the website's adapter has keepCopy; v1 never copies.
+  let copyTimer = null;
+  function copySoon() {
+    if (!adapter?.keepCopy || state.mode !== "shared") return;
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(() => adapter.keepCopy(state), 1000);
+  }
 
   // ---- saving my record: one write at a time, coalesced --------------------
   let dirty = false;
@@ -61,6 +72,7 @@ export function createStore(chooseAdapter) {
     dirty = false;
     try {
       await retryOnce(() => adapter.saveMe(state.meId, JSON.parse(JSON.stringify(state.me))));
+      adapter.clearPending?.(state.meId); // marks made offline are on the server now
       if (state.note.startsWith("A change didn't save")) state.note = "";
     } catch (e) {
       dirty = e?.code !== "invalid_argument"; // try again with the next change
@@ -83,6 +95,8 @@ export function createStore(chooseAdapter) {
       state.note = state.platform === "web"
         ? "MovieMarkey isn't letting you save right now. Sign out and back in, then try again."
         : "This page isn't letting you save. Ask the owner to share it with you as an Editor.";
+    } else if (state.mode === "offline") {
+      state.note = "You're offline, so that needs the internet. Marks still save, and send when you're back.";
     } else if (e?.code === "quota_exceeded") {
       state.note = "The site's storage is full, so that change wasn't saved.";
     } else {
@@ -179,6 +193,12 @@ export function createStore(chooseAdapter) {
     if (state.mode === "loading") {
       state.mode = adapter.kind;
       watchPerson(state.meId);
+      // Marks made while offline go on top of the record that just loaded, then save.
+      const pending = adapter.pendingFor?.(state.meId) || {};
+      if (iExist && Object.keys(pending).length) {
+        state.me = { ...state.me, entries: mergePending(state.me.entries, pending) };
+        scheduleSave();
+      }
       if (!iExist && state.canWrite && adapter.kind === "shared") {
         state.me = { ...state.me, joinedAt: Date.now() }; // join, so friends can see you
         scheduleSave();
@@ -426,6 +446,7 @@ export function createStore(chooseAdapter) {
       try {
         await retryOnce(() => adapter.deleteAllMine(state.meId));
       } catch (e) { problem(e); return false; }
+      adapter.forgetCopy?.();
       state.me = emptyMe();
       state.myReviews = {};
       state.nights = [];
@@ -511,6 +532,8 @@ export function createStore(chooseAdapter) {
     },
     askPosters: (asks) => askPosters(asks),
 
+    // Back online after a save failed: try it again now instead of waiting for the next tap.
+    retrySave() { if (dirty) scheduleSave(); },
     clearNote() { state.note = ""; emit(); },
   };
 }

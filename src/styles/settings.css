@@ -1,0 +1,75 @@
+/* ---------- Settings (ui/settings.js) ----------
+   A wide panel on a computer: the section list on the left, the sections as cards on the
+   right. On a phone: one column, with the section list as a row of chips under the title.
+   Every colour here is a theme variable, so all five themes restyle it.
+
+   If you do this: give .set-sec a background of var(--surface)
+   Then this happens: the cards melt into the panel and the sections look clumped again. */
+.side.set{width:min(920px,100%);padding:0 0 calc(28px + env(safe-area-inset-bottom,0px))}
+.set-top{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:76px;padding:10px max(24px,env(safe-area-inset-right,0px)) 8px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
+.set-top .says{margin:0}
+.set-top h2{margin:0}
+.set-top .x{position:static;margin:0;flex:none}
+.set-wrap{display:grid;grid-template-columns:184px minmax(0,1fr);gap:28px;padding:24px max(24px,env(safe-area-inset-right,0px)) 0 24px}
+
+/* The section list */
+.set-nav{position:sticky;top:100px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.set-nav button{display:block;text-align:left;min-height:42px;padding:10px 14px;border:0;border-radius:10px;background:none;color:var(--muted);font:600 15px/1.2 "DM Sans",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.set-nav button:hover{background:var(--raised);color:var(--ink)}
+.set-nav button[aria-current]{background:var(--raised);color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
+.set-nav button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* The sections */
+.set-body{display:grid;gap:20px;min-width:0}
+.set-sec{background:var(--raised);border:1px solid var(--line);border-radius:16px;padding:22px 24px;scroll-margin-top:96px}
+.set-sec header{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.side .set-sec h3{margin:0;font:700 26px/1 var(--disp);letter-spacing:.03em;text-transform:uppercase}
+.set-sec h3:focus{outline:none}
+.set-note{font-size:13px;color:var(--muted)}
+.set-sec h4{margin:0 0 4px;font-size:16px;font-weight:700}
+.set-sec .knob{background:var(--surface)}
+.set-sec .seg{background:var(--surface)}
+.set-sec .btns{margin-top:4px}
+
+/* Rows: room above and below, a thin line between neighbours */
+.set-row{display:grid;gap:3px;padding:14px 0}
+.set-row > .meta{margin-bottom:6px}
+.set-row input:not([type=checkbox]):not([type=range]){margin-top:4px}
+.set-row .fchips{margin-top:12px}
+.set-rows .tgl,.set-rows .range{min-height:60px;padding:10px 0}
+.set-rows .tgl .meta{margin-top:2px}
+.set-row + .set-row,.set-row + .set-rows,.set-rows + .set-row,.set-rows > * + *,.keys-only > * + *,.set-rows > .keys-only{border-top:1px solid var(--line)}
+.set-sec > header + .set-row,.set-sec > header + .set-rows > :first-child{padding-top:0}
+.set-sub{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.set-foot{margin:10px 0 0}
+.set-danger{margin-top:14px}
+
+/* The theme picker inside Appearance: its own heading becomes a small label */
+.set-sec #theme-title{margin:0 0 10px;font:700 16px/1.3 "DM Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.set-sec #theme-title .meta{display:none}
+
+/* On a computer the five looks sit in one row, so Appearance doesn't fill the whole screen */
+@media (min-width:760px){
+  .set-sec .themes{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .set-sec .theme:first-child{grid-column:auto}
+  .set-sec .theme-say{min-height:0}
+  .set-sec .theme-name small{display:none} /* no room beside the name in a row of five */
+}
+
+/* Keyboard and mouse only: phones have neither */
+.keys-help{margin-top:10px;padding:14px 16px;border-radius:12px;background:var(--surface)}
+.keys-help.off{display:none}
+@media (hover:none){.keys-only{display:none}}
+
+/* Phones and narrow windows: one column, section chips under the title */
+@media (max-width:759px){
+  .set-top{min-height:68px;padding:8px max(16px,env(safe-area-inset-right,0px)) 6px 16px}
+  .set-wrap{display:block;padding:0 max(14px,env(safe-area-inset-right,0px)) 0 14px}
+  .set-nav{top:68px;z-index:2;flex-direction:row;gap:8px;overflow-x:auto;margin:0 -14px 16px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);scrollbar-width:none}
+  .set-nav::-webkit-scrollbar{display:none}
+  .set-nav button{flex:none;min-height:38px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+  .set-nav button[aria-current]{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
+  .set-body{gap:14px}
+  .set-sec{padding:18px 16px;border-radius:14px;scroll-margin-top:136px}
+  .side .set-sec h3{font-size:23px}
+}

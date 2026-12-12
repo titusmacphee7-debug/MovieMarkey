@@ -86,7 +86,7 @@ function listView(ctx) {
   return `<section class="sr-head">
     <p class="eyebrow"><a href="#library">Library</a><span aria-hidden="true">›</span><span>Series</span></p>
     <h1 class="lib-t sr-t">Series</h1>
-    <p class="sub sr-lead">${t.series} movie series, each one checked by hand. ${lead}</p>
+    <p class="sub sr-lead">${t.series} movie series, each one checked by hand. ${lead} <a href="#marathon" id="sr-marathon-any">Plan a marathon</a></p>
     <div class="sr-tools">
       <label class="search small" for="sr-q"><span class="sr">Find a series</span>
         <input id="sr-q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Find a series or a movie in one" value="${esc(ui.seriesQ || "")}"></label>
@@ -178,6 +178,7 @@ function oneSeries(ctx, f) {
       ${stats ? `<ul class="sr-stats">${stats}</ul>` : ""}
       <div class="hero-btns">
         ${p.next ? `<button class="btn big pri" data-open="${esc(p.next.movie.id)}">${ICONS.play}<span>${p.started ? "Up next" : "Start with"}: ${esc(p.next.movie.title)}</span></button>` : ""}
+        <a class="btn big glass" id="sr-marathon" href="#marathon/series/${encodeURIComponent(p.id)}">${ICONS.calendar}<span>Plan a marathon</span></a>
         ${toMark ? `<button class="btn big glass" id="sr-mark-rest" data-series="mark-rest" data-id="${esc(p.id)}">${ICONS.plus}<span>Mark ${toMark === p.total ? `all ${toMark}` : `the other ${toMark}`}</span></button>` : ""}
       </div>
       ${friendsLine(ctx, p)}

@@ -23,9 +23,10 @@ import { sheetView } from "./sheet.js";
 import { privacyView } from "./privacy.js";
 import { starterView } from "./starter.js";
 import { profileEditView } from "./profile-edit.js";
+import { badgeCaseView } from "./views/achievements.js";
 import { checkAchievements } from "./achievement-sync.js";
 import { settingsView } from "./settings.js";
-import { applyMotion, applyTheme, motionOff } from "./prefs.js";
+import { applyMotion, applyTheme, motionOff, getPrefs } from "./prefs.js";
 import { signInView } from "./signin.js";
 import { usePosters, posterAsk, markey as markeyArt } from "./dom.js";
 import { bindRails, updateRails } from "./rails.js";
@@ -35,27 +36,40 @@ import { bindRecentSearches } from "./recent-searches.js";
 import { bindSearchEvents } from "./search-events.js";
 import { syncBack, panelOpen } from "./closing.js";
 import { bindNights } from "./nights.js";
+import { bindGroupPick } from "./group-pick.js";
 import { waitingOnMe } from "../logic/nights.js";
 import { bindChrome, pageTitle, toTop, toastTime } from "./chrome.js";
 import { bindFriendsEvents } from "./friends-events.js";
+import { bindBell } from "./bell.js";
 import { bindBracket } from "./bracket-events.js"; // the watchlist bracket: its own full-screen stage
 import { personView } from "./views/person.js";
 import { bindPerson, openPerson } from "./person-events.js";
 import { seriesView } from "./views/series.js";
 import { bindSeries } from "./series-events.js";
+import { marathonView } from "./views/marathon.js"; // the marathon planner (#marathon), opened from the Series pages
+import { bindMarathon } from "./marathon-events.js";
 import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
 import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
+import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
+import { bindTiers } from "./tiers-events.js";
+import { registerOffline } from "../store/offline.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
+import { shareCardView } from "./views/share-card.js";
+import { bindShareCard } from "./share-card-events.js";
 
-// series, game, person and stats aren't in the tab bar: they open from links on other screens.
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView };
+// series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
-// Pages that light up another tab in the tab bar: Stats lives under Taste, Series under Library.
-const NAV_TAB = { stats: "taste", series: "library" };
+// Pages that light up another tab in the tab bar: Stats lives under Taste, Series and Marathon under Library.
+const NAV_TAB = { stats: "taste", series: "library", marathon: "library" };
+VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
+NAV_TAB.share = "taste";
+NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
+
 const store = createStore(chooseAdapter);
 
 // Everything about the screen that isn't saved data.
@@ -73,9 +87,10 @@ const ui = {
   night: null,          // the movie night being planned: { id (movie), when, note, invite, saving, error } (ui/nights.js)
   nightCancel: null,    // Friends: the movie night whose "Cancel it?" question is showing
   nightDrafts: {},      // Friends: half-typed chat lines, by night
+  groupWho: [],         // Friends: who's picked in "Pick for the group" (ui/group-pick.js)
   inviteHidden: false,  // Friends: "Not now" on the "<name> invited you" card
   lib: "watched",
-  sorts: { watched: "recent", want: "recent" }, // Library: each list keeps its own order (logic/library.js)
+  sorts: { watched: "recent", want: "recent", ...getPrefs().sorts }, // Library: each list keeps its own order (logic/library.js)
   libQ: "",             // Library: the find box
   libFilter: "all",     // Library: the quick filter (All, Loved, Reviewed... / Great match, Under 2 hours...)
   libGenre: "",         // Library: the genre menu ("" = all genres)
@@ -103,6 +118,7 @@ const ui = {
   bbPaused: false, // Home: the billboard's pause button is pressed (ui/billboard.js)
   quickShown: 12,  // quick-start posters on screen ("Show more movies" adds 12)
   profileEdit: null, // your taste page being customized (ui/profile-edit.js)
+  badgeCase: null, // the badge case open over a Taste page: { who: "" for you, or a friend id }
   achFilter: "all", // achievements shown: all / earned / locked
   achOpen: new Set(), // achievement groups opened on the Taste page
   exportText: "",
@@ -155,7 +171,7 @@ function replaceKeeping(container, html) {
   const active = document.activeElement;
   const focusId = container.contains(active) ? active.id : null;
   const sel = focusId && typeof active.selectionStart === "number" ? [active.selectionStart, active.selectionEnd] : null;
-  const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .sheet")].map((el) => [el.id, el.scrollLeft, el.scrollTop]);
+  const scrolls = [...container.querySelectorAll(".row[id], .scroll[id], .side[id], .sheet")].map((el) => [el.id, el.scrollLeft, el.scrollTop]);
   container.innerHTML = html;
   for (const [id, left, top] of scrolls) {
     const el = id ? document.getElementById(id) : container.querySelector(".sheet");
@@ -176,7 +192,7 @@ function draw() {
     return;
   }
   const ctx = getCtx();
-  if (ctx.state.mode === "shared" && !postersAsked) { postersAsked = true; store.loadPosters(); }
+  if ((ctx.state.mode === "shared" || ctx.state.mode === "offline") && !postersAsked) { postersAsked = true; store.loadPosters(); }
   const { state } = ctx;
   // Names for friends, and for anyone in a movie night with me (a host's other guests
   // might not be my friends).
@@ -184,7 +200,7 @@ function draw() {
   lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
-  $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
+  $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading…" : "";
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
   $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
@@ -236,7 +252,7 @@ function draw() {
 
   let sheet = "";
   try {
-    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx, ui.profileEdit) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
+    sheet = ui.settings ? settingsView(ctx) : ui.privacy ? privacyView(ui, ctx.state.platform === "web") : ui.starter ? starterView(ui.starter) : ui.profileEdit ? profileEditView(ctx, ui.profileEdit) : ui.badgeCase ? badgeCaseView(ctx, ui.badgeCase) : ui.sheet ? sheetView(ctx, ui.sheet) : "";
   } catch (e) { console.error(e); ui.sheet = null; ui.settings = false; }
   const slot = $("#sheet");
   if (!ui.justOpened) slot.classList.remove("in"); // the open animation plays once, not on every redraw
@@ -287,7 +303,14 @@ function watchPosters() {
 }
 
 // ---- routing ------------------------------------------------------------
+let routed = false;
 function route() {
+  // The very first time, a link with no #tab opens the tab picked in Settings → Browsing.
+  // replaceState swaps the address without adding a Back step.
+  if (!routed && !location.hash && getPrefs().startTab !== "home") {
+    try { history.replaceState(null, "", `#${getPrefs().startTab}`); } catch { /* the address can't change: Home */ }
+  }
+  routed = true;
   // "#person/christopher-nolan": the part after the slash says whose page (ui/person-events.js).
   // "#series/the-matrix" is the series tab (ui/series-events.js reads the rest).
   const [h, who = ""] = location.hash.slice(1).split("/");
@@ -327,17 +350,22 @@ bindBillboard(ui);
 bindHome({ store, ui, render, toast });
 bindRecentSearches({ ui, render });
 bindNights({ store, ui, render, toast, getCtx });
+bindGroupPick({ ui, render });
 bindSearchEvents({ ui, render, getCtx });
 bindChrome({ ui, toast });
 bindFriendsEvents({ ui, render });
+bindBell({ store, ui, render, getCtx }); // the notification bell in the header (ui/bell.js)
 bindBracket({ store, ui, render, getCtx });
 bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
+bindMarathon({ ui, render, toast, getCtx }); // the same, for the marathon planner
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
 bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
+bindTiers({ ui, render, toast, getCtx });
 bindStats({ ui, render });
+bindShareCard({ ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
@@ -345,6 +373,10 @@ try { window.matchMedia("(max-width:759px)").addEventListener("change", () => re
 store.subscribe(render);
 route();
 aiAvailable().then((ok) => { ui.aiReady = ok; render(); }).catch(() => {});
+// Offline mode (store/offline.js): opened from the copy on this device? When the internet
+// comes back, load the page again so it connects for real and sends the offline marks.
+window.addEventListener("online", () => { if (store.state.mode === "offline") setTimeout(() => location.reload(), 800); else store.retrySave(); });
+registerOffline(__V2__);
 store.start().catch((e) => {
   if (e?.code === "not_signed_in") { ui.signIn = true; render(); return; }
   console.error(e);

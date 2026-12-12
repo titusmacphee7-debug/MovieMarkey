@@ -42,7 +42,8 @@ const type = async (window, el, text) => { el.focus(); el.value = text; el.dispa
 test("Search: an empty box shows Home-style rows, not every movie", async () => {
   const { window, doc, errors } = await page();
   window.location.hash = "#search";
-  await wait(120);
+  // Wait for Search to draw instead of guessing a time (slow test machines need longer).
+  for (let t = 0; t < 60 && !doc.querySelector("#view .grail [data-fgenre]"); t++) await wait(50);
   const posters = doc.querySelectorAll("#view .poster").length;
   assert.ok(posters > 20 && posters < 500, `an empty Search should draw a few rows, not the whole catalog (drew ${posters})`);
   assert.ok(doc.querySelector("#view .shelf .rail .row"), "browse rows use Home's shelves");

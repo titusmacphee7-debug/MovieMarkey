@@ -15,7 +15,7 @@ export function privacyView(ui, web = false) {
       ${web ? "<li>Movie notes: the short replies you write under a movie a friend sent you (or one you sent them). Only the two of you can read them, and you can delete yours.</li>" : ""}
       <li>Movies you marked Not interested</li>
       <li>Your settings: exclude lists, age-rating limit and who can see your profile</li>
-      <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, and the achievements you've earned, and when</li>
+      <li>Your taste page: what you write there, your favourite four, your accent colour, which sections you show, the badges you've earned (and when), and the up to 3 you've equipped</li>
       ${web ? "<li>Your taste summary from the old MovieMarkey, if you brought your data over</li>" : "<li>Your taste summary, if you ask Markey for one, and your saved Ask Markey picks</li>"}
       <li>Your taste starter (genres you love or skip), if you fill it in</li>
       <li>Which tips you've closed${web ? "" : ", and how many times you used Markey today (for the daily limit)"}</li>
@@ -28,8 +28,12 @@ export function privacyView(ui, web = false) {
     <h3>On this device only</h3>
     <ul class="plain">
       <li>Sound volume, mute, Reduce animations and the theme you picked</li>
+      <li>Your Browsing settings: which tab MovieMarkey opens on, whether the billboard plays by itself, poster previews, keyboard shortcuts, and how you sort your Library (if you asked it to remember)</li>
       <li>Your last 5 searches, so you can run them again. They stay in this browser, and Clear on the Search tab${web ? " or signing out" : ""} forgets them.</li>
+      <li>Which notifications in the bell you've already seen, and who you've sent a friend request to (so the bell can tell you when they accept). ${web ? "Signing out forgets it." : "It stays in this browser."}</li>
+      ${web ? "<li>A copy of your own movies, ratings, reviews and settings, and posters you've seen, so the app opens with no internet. Marks made offline wait here until you're back online. Signing out forgets it.</li>" : ""}
       <li>Guess the movie, the daily game: your guesses from the last 30 days, your streak and how many games you've won. They stay in this browser and are never sent to us.</li>
+      <li>Tier lists you make: each list's name and which of your watched movies you put in which row. They stay in this browser and are never sent to us. Deleting a list, deleting your data${web ? " or signing out" : ""} erases them.</li>
     </ul>
     <h3>Never saved</h3>
     <ul class="plain">
@@ -39,12 +43,12 @@ export function privacyView(ui, web = false) {
     </ul>
     <h3>Who sees what</h3>
     <ul class="plain">
-      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
+      ${web ? `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. People you're linked to by a request or a friend link see your name and photo.</li>
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
-      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your achievements, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
+      <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings and what you've watched. Everyone else on the page sees your name, so they can add you.</li>
       <li>Your reviews only show to friends who've watched that movie too. This stops spoilers. It runs in the page, so it isn't a lock against someone who digs into the raw data.</li>
       <li>When you tap a Markey button, the movies and ratings it needs are sent to Claude to answer.</li>
       <li>The page's owner can see everything stored here, like any website owner.</li>

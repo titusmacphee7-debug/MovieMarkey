@@ -54,7 +54,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     }
     const r = from?.getBoundingClientRect?.();
     ui.sheetOrigin = r ? { x: Math.round(((r.left + r.width / 2) / window.innerWidth) * 100), y: Math.round(((r.top + r.height / 2) / window.innerHeight) * 100) } : null;
-    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null });
+    Object.assign(ui, { sheet: id, privacy: false, starter: null, settings: false, detailsError: "", exportText: "", justOpened: true, triggers: null, profileEdit: null, badgeCase: null });
     // v2: overview and cast are already saved for every catalog movie, so just read them.
     if (store.state.platform === "web") {
       store.getDetails(id).then((d) => { if (d) render(); });
@@ -65,7 +65,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     render();
   };
   const reallyClose = () => {
-    Object.assign(ui, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null });
+    Object.assign(ui, { sheet: null, privacy: false, starter: null, settings: false, exportText: "", confirmDelete: false, excludeMiss: "", profileEdit: null, badgeCase: null });
     render();
   };
   // Closing plays a short slide-out first, unless animations are off.
@@ -97,7 +97,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     close,
     privacy: () => { Object.assign(ui, { privacy: true, sheet: null, starter: null, settings: false, justOpened: true }); render(); },
     "settings-open": () => {
-      cancelClose(); Object.assign(ui, { settings: true, sheet: null, privacy: false, starter: null, justOpened: true }); play("whoosh"); render(); },
+      cancelClose(); Object.assign(ui, { settings: true, setSection: "", sheet: null, privacy: false, starter: null, justOpened: true }); play("whoosh"); render(); },
     "dismiss-note": () => store.clearNote(),
     "save-review": async (d) => {
       const text = ui.drafts[d.id] ?? document.getElementById(`review-${d.id}`)?.value ?? "";
@@ -148,7 +148,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       cancelClose();
       Object.assign(ui, {
         profileEdit: { tagline: p.tagline, bio: p.bio, favs: [...p.favs], hide: [...p.hide], accent: p.accent, favQuery: "" },
-        sheet: null, starter: null, settings: false, privacy: false, justOpened: true,
+        sheet: null, starter: null, settings: false, privacy: false, badgeCase: null, justOpened: true,
       });
       render();
     },
@@ -176,12 +176,24 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       const profile = { ...store.state.me.profile, tagline: p.tagline, bio: p.bio, favs: p.favs, hide: p.hide, accent: p.accent };
       if (did(store.patchMe({ profile }), "Your taste page is updated")) { ui.profileEdit = null; render(); }
     },
-    "badge-pin": (d) => {
+    // Badges: open the badge case (yours, or a friend's when the button carries their id).
+    "badge-case": (d) => {
+      cancelClose();
+      const earnedAny = Object.keys(store.state.me.badges || {}).length > 0;
+      Object.assign(ui, {
+        badgeCase: { who: d.id || "" }, achFilter: !d.id && earnedAny ? "earned" : "all",
+        sheet: null, starter: null, settings: false, privacy: false, profileEdit: null, justOpened: true,
+      });
+      render();
+    },
+    // Equip or take off one of your earned badges (up to 3, saved as profile.showcase).
+    "badge-equip": (d) => {
       const profile = store.state.me.profile;
-      const pinned = profile.showcase.includes(d.id);
-      if (!pinned && profile.showcase.length >= 3) { toast("You can pin 3. Unpin one first."); return; }
-      const showcase = pinned ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
-      did(store.patchMe({ profile: { ...profile, showcase } }), pinned ? "Unpinned" : "Pinned to your profile");
+      const on = profile.showcase.includes(d.id);
+      if (!on && !(d.id in (store.state.me.badges || {}))) return;
+      if (!on && profile.showcase.length >= 3) { toast("All 3 slots are full. Take one off first."); return; }
+      const showcase = on ? profile.showcase.filter((x) => x !== d.id) : [...profile.showcase, d.id];
+      did(store.patchMe({ profile: { ...profile, showcase } }), on ? "Badge taken off" : "Badge equipped");
     },
     "ach-filter": (d) => { ui.achFilter = d.id; render(); },
     "ach-group": (d) => {
@@ -485,7 +497,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
   });
   // Keyboard shortcuts. ui/shortcuts.js decides which key presses count (none while typing).
   document.addEventListener("keydown", (ev) => {
-    const panel = ui.privacy || ui.starter || ui.settings || ui.profileEdit;
+    const panel = ui.privacy || ui.starter || ui.settings || ui.profileEdit || ui.badgeCase;
     if (ev.key === "Escape" && (ui.sheet || panel)) { close(); return; }
     const key = shortcutKey(ev);
     // "/" jumps to the search box. An open movie closes first; a panel like Settings

@@ -15,7 +15,7 @@
 // row of posters loses its scroll arrows and hover for a blink.
 // So a move only flips classes on what's already drawn, and saves the spot in ui.billboard
 // so the next real redraw shows the same pick.
-import { motionOff } from "./prefs.js";
+import { motionOff, getPrefs } from "./prefs.js";
 
 export const BILLBOARD_PICKS = 5;
 const EVERY = 8000; // how long each pick shows, in ms
@@ -43,7 +43,7 @@ const holds = (el, sel) => { try { return Boolean(el.querySelector(sel)); } catc
 const canHover = () => { try { return window.matchMedia("(hover:hover)").matches; } catch { return false; } };
 
 function waiting(bb) {
-  if (held || ui?.bbPaused || motionOff() || document.hidden) return true;
+  if (held || ui?.bbPaused || motionOff() || !getPrefs().billboardAuto || document.hidden) return true;
   if (document.body.classList.contains("no-scroll")) return true; // a movie or Settings is open on top
   if (canHover() && matches(bb, ":hover")) return true;           // phones have no "pointing at"
   if (holds(bb, ":focus-visible")) return true;                   // the keyboard is on it

@@ -133,7 +133,9 @@ export function friendWeight(match) {
   return (match.score / 100) ** 2 * (shared / (shared + WEIGHTS.trustAfter));
 }
 
-export function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {} }) {
+// pool (optional): a Set of movie ids to guess for, whatever you've done with them. The group
+// picker (logic/group-pick.js) uses it to guess every person's stars for the same movies.
+export function recommend({ myEntries, friends = [], movies, inbox = [], limit = 12, from = "unwatched", starter = null, hidden = {}, pool = null }) {
   const byId = new Map(movies.map((m) => [m.id, m]));
   const mine = rated(myEntries)
     .map((x) => ({ ...x, movie: byId.get(x.movieId) }))
@@ -169,6 +171,7 @@ export function recommend({ myEntries, friends = [], movies, inbox = [], limit =
   for (const r of inbox) if (!sentBy.has(r.movieId)) sentBy.set(r.movieId, r.from);
 
   const candidates = movies.filter((m) => {
+    if (pool) return pool.has(m.id);
     const s = myEntries?.[m.id]?.s;
     if (from === "want") return s === "want";
     return s !== "watched" && s !== "want" && !hidden?.[m.id];

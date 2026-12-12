@@ -124,7 +124,7 @@ ladder("social", "match", (s) => s.bestMatch, "% match", [[80, "Same Wavelength"
   (n) => `Reach a ${n}% taste match with a friend`);
 ladder("social", "bio", (s) => s.bio, "", [[1, "About Me"]], () => "Write something about yourself on your Taste page");
 ladder("social", "favs", (s) => s.favs, "favourites", [[4, "Favourite Four"]], () => "Pick your four favourite movies");
-ladder("social", "showcase", (s) => s.showcase, "pinned", [[1, "Show Off"]], () => "Pin an achievement to your profile");
+ladder("social", "showcase", (s) => s.showcase, "equipped", [[1, "Show Off"]], () => "Equip a badge on your Taste page");
 
 export const ACHIEVEMENTS = Object.freeze(defs);
 export const ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));

@@ -23,13 +23,15 @@ src/
     base.css              colours, fonts, header, tab bar, page layout
     components.css        posters, buttons, Markey's bubble, the movie sheet, taste charts
     sheet.css             the movie page only (where to watch, links, review box)
-    themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
-    stats.css             the Stats page only (charts, the calendar)
     person.css            an actor's or director's page only
     series.css            the franchise tracker only (Series page, series strip, Home row caption)
     swipe.css             swipe mode only (the card stack, stamps, round-up) and its banner on Home
     game.css              "Guess the movie", the daily game (every class starts with gm)
     letterboxd.css        the Import from Letterboxd screen only
+    settings.css          the Settings panel only: section list, section cards, phone chips
+    themes.css            the looks you can pick in Settings: each theme's colours, and the picker's cards
+    stats.css             the Stats page only (charts, the calendar)
+    share-card.css        the Share card page only (the preview, the switches)
   data/
     movies.js             the starter catalog (157 movies) + every wave
     cast.js               main cast for the starter movies
@@ -49,8 +51,10 @@ src/
     themes.js             the list of themes (Marquee, Midnight, Noir, Neon, Emerald City) and the preview colours
     friends.js            friend requests, Watch together, You vs them, activity feed
     stats.js              the Stats page's numbers: months, the calendar, genres over time, streaks, headlines (math only, saves nothing)
+    share-card.js         what goes on the share card: the switches, and only the parts that are on (math only, saves nothing)
     recap.js              "Your year at the movies": the year's numbers (math only, saves nothing)
     nights.js             movie nights: which ones to show, the checks before saving, how the time reads
+    inbox.js              the notification bell: one list of what friends did that involves you, and what counts as new
     person.js             actor and director pages: who is in the catalog, "7 of 12 seen", your average for them, who they work with
     swipe.js              swipe mode: which movies are in a round, when a drag counts, the round-up (math only)
     daily-game.js         "Guess the movie": which movie each day gets (date math), the six clues, what a guess shares, streaks, the share text
@@ -84,7 +88,11 @@ src/
     rails.js              the sideways rows on Home: arrows, no scrollbar
     billboard.js          Home's billboard: when the big pick moves to the next one, and when it waits
     recent-searches.js    your last 5 searches under the Search box, kept in this browser only
+    views/tiers.js        tier list maker (#tiers): rank watched movies S to D. With tiers-events.js (taps, keys,
+                          drags), tiers-state.js (kept in this browser only), tiers-picture.js (save as picture),
+                          logic/tiers.js (the rules) and styles/tiers.css
     nights.js             movie nights: the planner on a movie, the list and chat on Friends, the calendar button on cards
+    bell.js               the notification bell in the header: the list, its buttons, and the "read" note kept on this device
     series.js             franchise tracker pieces on other screens: Home's row, the strip on a movie's page, Library's button
     series-events.js      the Series page's clicks, its find box, and reading #series/<id> from the address
     swipe-events.js       swipe mode (#swipe): opening it, drags, arrow keys, saving, Undo. It draws itself, outside app.js
@@ -97,6 +105,8 @@ src/
     letterboxd.js         Import from Letterboxd: the full-screen steps (drop the file, check the preview, import, undo)
     views/                one file per tab: home, search, library, friends (+ friend-profile), profile (Taste)
                           stats.js: the Stats page (#stats, opened from Taste): your watching as charts; its taps are ui/stats-events.js
+                          share-card.js: the Share card page (#share, opened from Taste and Stats): a picture of your taste to save or send;
+                          painted by ui/share-card-draw.js, taps and saving in ui/share-card-events.js
                           person.js: an actor's or director's page (#person/christopher-nolan), opened by tapping a name
                           home.js: the billboard at the top (your top 5 picks, one at a time), then rows of posters
                           recap.js: the "Your year at the movies" card at the top of Taste
@@ -128,9 +138,11 @@ tests/
   franchises.test.js      the franchise tracker: every series checked against the catalog, the math, and the real page
   filter.test.js          the Search filters
   recent-searches.test.js recent searches: the list, the real page, and the privacy wording
+  tiers.test.js           tier list maker: the rules, the real page, and the privacy wording
   billboard.test.js       Home's billboard: five picks, when it moves, when it waits, with time faked
   friends.test.js         friend requests, Watch together, You vs them, activity feed
   stats.test.js           the Stats page: the math, and every chart on the real page
+  share-card.test.js      the share card: a switched-off part is nowhere in the picture, every shape fits, the real page
   recap.test.js           Your year at the movies: the math, and the card on the real page
   taste-extras.test.js    the Taste extras, and the shortcuts from Taste into the Library
   library.test.js         the Library tab: Home-style cards, 48 at a time, sorting

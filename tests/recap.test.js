@@ -140,6 +140,9 @@ async function openTaste(myIds) {
 
 test("the page: 10+ movies shows every card with real numbers, and a friend's name stays plain text", async () => {
   const { window, doc, errors } = await openTaste(YEAR_IDS);
+  // Friends' names load a moment after the page: wait for them instead of guessing a time
+  // (a slow test machine can take longer than the 400ms openTaste waits).
+  for (let t = 0; t < 60 && !doc.querySelector("#recap .recap-vs")?.textContent.includes("__pwned"); t++) await wait(50);
   const card = doc.querySelector("#recap");
   assert.ok(card, "the recap card should be on the Taste tab");
   assert.equal(card.querySelectorAll(".recap-card").length, 4);
