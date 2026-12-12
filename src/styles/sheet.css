@@ -83,3 +83,10 @@
 .sheet-over-poster{max-width:min(100%,520px);max-height:calc(100vh - 110px);border-radius:12px;box-shadow:0 20px 60px #000;cursor:zoom-out}
 @keyframes sheet-over-in{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.sheet .sh-bar-in{transition:none}.sheet-over{animation:none}}
+/* Cast awards (NOD-448): the acting awards a cast member won for this role, under their name. */
+.sheet .cast .cast-who{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.sheet .cast li.won>.meta{flex:0 0 auto;max-width:45%;text-align:right}
+.sheet .cast .cast-awards{display:flex;flex-wrap:wrap;gap:4px 6px}
+.sheet .cast .cast-award{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);font-size:.78rem;font-weight:700;line-height:1.4}
+.sheet .cast .cast-award svg{width:13px;height:13px;flex:none}
+.sheet .cast li.won{align-items:flex-start}
