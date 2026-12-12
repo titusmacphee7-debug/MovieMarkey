@@ -319,6 +319,36 @@ test("page: story order reorders the list, and an unknown series says so", async
   } finally { window.close(); }
 });
 
+test("page: Library's Series button follows Watched | Marked and opens the matching series", async () => {
+  const JW = franchiseById("john-wick");
+  const entries = { ...SOME, [JW.movies[0]]: { s: "want", at: 50 }, [MATRIX.movies[3]]: { s: "want", at: 60 } };
+  const { window, doc, errors } = await page(entries, "#library");
+  try {
+    assert.ok(await until(() => doc.querySelector("#sr-open")));
+    let b = doc.querySelector("#sr-open");
+    assert.ok(b.classList.contains("sr-on-watched") && !b.classList.contains("sr-slide"), "starts under Watched, no slide on arrival");
+    assert.equal(b.dataset.v, "watched");
+    assert.equal(b.querySelector("b").textContent, "3", "Matrix and Back to the Future going, Kill Bill done");
+
+    doc.querySelector("#lib-tab-want").click();
+    assert.ok(await until(() => doc.querySelector("#sr-open.sr-on-marked")));
+    b = doc.querySelector("#sr-open");
+    assert.ok(b.classList.contains("sr-slide"), "switching tabs slides it across");
+    assert.equal(b.dataset.v, "marked");
+    assert.equal(b.querySelector("b").textContent, "2", "John Wick and The Matrix have a Marked movie");
+
+    b.click();
+    assert.ok(await until(() => doc.querySelector(".sr-head")));
+    assert.equal(doc.querySelector("#sr-f-marked").getAttribute("aria-pressed"), "true");
+    const shown = [...doc.querySelectorAll(".sr-tile .sr-name")].map((n) => n.textContent).sort();
+    assert.deepEqual(shown, ["John Wick", "The Matrix"]);
+
+    doc.querySelector("#sr-f-watched").click();
+    assert.ok(await until(() => doc.querySelectorAll(".sr-tile").length === 3), "Watched shows started and finished series");
+    assert.deepEqual(errors, []);
+  } finally { window.close(); }
+});
+
 test("page: Home has the Finish the series row, with no poster twice, and Library has the way in", async () => {
   // Six series on the go. The billboard may take one or two of their next movies (it shows
   // your five best picks), and those are left out of the row so nothing shows twice.

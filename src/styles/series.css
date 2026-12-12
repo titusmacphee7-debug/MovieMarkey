@@ -149,5 +149,24 @@ button.sr-step:hover{border-color:var(--muted)}
   .sr-fan .poster:nth-last-child(3){left:46px}
   .sr-name{font-size:21px}
   .sr-open{flex:1}
+  /* The Library's Series button on phones (NOD-452): it sits under the chosen tab and steps
+     in a little, so the tab and the button make a staircase. Red (the theme's accent) under
+     Watched, gray under Marked. ".lbar >" order puts it straight under the switch without
+     moving it in the page, so keyboard order stays: switch, Series, the rest. */
+  .lbar>*{order:2}
+  .lbar>.seg{order:0}
+  .lbar>.sr-open{order:1;flex:0 0 calc(50% - 6px);margin:-8px calc(50% + 6px) 0 0;transition:transform .38s cubic-bezier(.2,.8,.2,1),background-color .38s,color .38s,border-color .38s}
+  .lbar>.sr-open.sr-on-watched{transform:translateX(var(--sr-step));background:var(--red);border-color:var(--red);color:#fff}
+  .lbar>.sr-open.sr-on-marked{transform:translateX(calc(100% + 12px - var(--sr-step)));background:var(--raised);border-color:var(--line);color:var(--muted)}
+  .lbar>.sr-open.sr-on-watched:hover{background:var(--red-d)}
+  .lbar>.sr-open.sr-on-marked:hover{color:var(--ink)}
+  .lbar>.sr-open.sr-on-marked b{background:var(--line);color:var(--ink)}
+  .lbar>.sr-open.sr-on-watched b{background:#fff;color:var(--red-d)}
+  /* Each draw is new HTML, so a switch plays the slide from the other side once. */
+  .lbar>.sr-open.sr-slide.sr-on-watched{animation:sr-to-watched .42s cubic-bezier(.2,.8,.2,1)}
+  .lbar>.sr-open.sr-slide.sr-on-marked{animation:sr-to-marked .42s cubic-bezier(.2,.8,.2,1)}
+  .lbar{--sr-step:28px}
 }
-@media (prefers-reduced-motion:reduce){.sr-tile,.sr-fan .poster,.sr-bar i{transition:none}}
+@keyframes sr-to-watched{from{transform:translateX(calc(100% + 12px - var(--sr-step)));background:var(--raised);color:var(--muted)}}
+@keyframes sr-to-marked{from{transform:translateX(var(--sr-step));background:var(--red);color:#fff}}
+@media (prefers-reduced-motion:reduce){.sr-tile,.sr-fan .poster,.sr-bar i,.lbar>.sr-open{transition:none;animation:none!important}}

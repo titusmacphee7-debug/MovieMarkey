@@ -11,11 +11,12 @@
 // stays full). Counting fresh on every draw can never be wrong.
 import { esc, poster, starText, avatar, markeySays, ICONS } from "../dom.js";
 import { runtimeText, fit } from "../shelves.js";
-import { seriesData, bar, seriesHref } from "../series.js";
+import { seriesData, bar, seriesHref, hasMarked } from "../series.js";
 import { franchiseById, seriesProgress, seriesTotals, findSeries, friendProgress, lengthOf, ORDERS } from "../../logic/franchises.js";
 
 export const FRESH_PAGE = 24; // unstarted series shown before "Show more"
-const FILTERS = { all: "All", going: "In progress", done: "Finished", fresh: "Not started" };
+// "watched" and "marked" are what the Library's Series button opens (NOD-452).
+const FILTERS = { all: "All", watched: "Watched", marked: "Marked", going: "In progress", done: "Finished", fresh: "Not started" };
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 const years = (p) => (p.from && p.to ? (p.from === p.to ? `${p.from}` : `${p.from} to ${p.to}`) : "");
 
@@ -71,7 +72,8 @@ function listView(ctx) {
   const t = seriesTotals(data);
   const q = (ui.seriesQ || "").trim();
   const filter = FILTERS[ui.seriesFilter] ? ui.seriesFilter : "all";
-  const pick = (key) => (filter === "all" || filter === key ? findSeries(data[key], q) : []);
+  const keep = (key) => filter === "all" || filter === key || filter === "marked" || (filter === "watched" && key !== "fresh");
+  const pick = (key) => (keep(key) ? findSeries(filter === "marked" ? data[key].filter(hasMarked) : data[key], q) : []);
   const going = pick("going");
   const done = pick("done");
   const freshAll = pick("fresh");
@@ -79,7 +81,7 @@ function listView(ctx) {
   const shown = q ? freshAll.length : Math.max(FRESH_PAGE, ui.seriesShown || 0);
   const fresh = freshAll.slice(0, shown);
   const none = !going.length && !done.length && !freshAll.length;
-  const counts = { all: t.series, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
+  const counts = { all: t.series, watched: t.going + t.done, marked: data.all.filter(hasMarked).length, going: t.going, done: t.done, fresh: t.series - t.going - t.done };
   const lead = t.going || t.done
     ? `You've watched <b>${t.seen}</b> of the ${t.movies.toLocaleString("en-US")} movies in them${t.done ? `, and finished <b>${t.done}</b> of the series` : ""}.`
     : `Watch a movie from any of these and its series shows up under “Keep going”, with a bar that fills as you go.`;
@@ -98,7 +100,7 @@ function listView(ctx) {
     ${q || filter !== "all" ? `<div class="btns"><button class="btn" data-series="clear">Show every series</button></div>` : ""}</section>` : ""}
   ${group("sr-going", "Keep going", "Series you've started. The one you watched from last comes first.", going)}
   ${group("sr-done", "Finished", "Every movie watched. Nice work.", done)}
-  ${group("sr-fresh", going.length || done.length ? "Start a series" : "Every series", "The best-known ones come first.", fresh,
+  ${group("sr-fresh", going.length || done.length || filter === "marked" ? "Start a series" : "Every series", "The best-known ones come first.", fresh,
     freshAll.length > fresh.length ? `<div class="btns sr-more"><button class="btn" id="sr-more" data-series="more">Show ${Math.min(FRESH_PAGE, freshAll.length - fresh.length)} more</button><span class="meta">Showing ${fresh.length} of ${freshAll.length}</span></div>` : "")}`;
 }
 
