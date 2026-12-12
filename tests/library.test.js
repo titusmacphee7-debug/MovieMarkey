@@ -65,7 +65,9 @@ test("Library: a library of 500 movies draws 48 Home-style cards, then Show more
     assert.match(c.querySelector(".pb")?.textContent || "", /★/, "your stars show on the poster");
     assert.ok(c.querySelector(".cap"), "a caption under the poster");
   }
-  // The movie you reviewed carries the pen.
+  // The movie you reviewed carries the pen. Reviews arrive in their own load, which a slow
+  // test machine (GitHub) can finish after page()'s fixed half second: give it up to 3 more.
+  for (let t = 0; t < 60 && !doc.querySelector("#view .cap .rvd"); t++) await wait(50);
   assert.equal(firstId(doc), REVIEWED, "newest first");
   assert.ok(cards(doc)[0].querySelector(".cap .rvd"), "a reviewed movie shows the pen");
   assert.equal(doc.querySelectorAll("#view .cap .rvd").length, 1, "only reviewed movies show it");

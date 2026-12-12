@@ -272,8 +272,10 @@ test("Swipe mode: tapping the poster opens the movie on top, and Marking it ther
   await key("ArrowRight");
   assert.equal(top(), a, "arrow keys leave the deck alone while a movie is open");
   doc.querySelector(`#sheet [data-status="want"][data-id="${a}"]`).click();
-  await wait(900);
-  assert.equal(saved.at(-1).entries[a].s, "want");
+  // The same slow-machine wait as `last` in the test above: a fixed wait failed on GitHub
+  // when an earlier save was still the newest one.
+  const newest = async (check) => { await wait(750); for (let t = 0; t < 60 && !(saved.at(-1) && check(saved.at(-1))); t++) await wait(50); return saved.at(-1); };
+  assert.equal((await newest((d) => d.entries?.[a]?.s === "want")).entries[a].s, "want");
   await key("Escape");
   assert.equal(doc.querySelector("#sheet .sheet"), null, "Esc closed the movie");
   assert.equal(open(), true, "and swipe mode is still there");
@@ -281,8 +283,7 @@ test("Swipe mode: tapping the poster opens the movie on top, and Marking it ther
   assert.match(doc.querySelector(".sw-count").textContent, /2\s*\/ 20/);
   await key("z");
   assert.equal(top(), a, "Undo brings it back");
-  await wait(750);
-  assert.equal(saved.at(-1).entries[a], undefined);
+  assert.equal((await newest((d) => !d.entries?.[a])).entries[a], undefined);
   assert.deepEqual(errors, []);
   window.close();
 });
