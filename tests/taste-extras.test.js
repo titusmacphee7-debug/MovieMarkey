@@ -147,7 +147,7 @@ test("Library: an empty Marked list shows no errors and Marked has its own filte
 test("Taste page: with one movie, no placeholder cards and no one-bar charts, and the rating bar is not the header", async () => {
   const { window, doc, errors } = await page("#taste", { [WATCHED[0].id]: { s: "watched", r: 4, at: Date.now() } });
   const text = doc.querySelector(".taste-page").textContent;
-  assert.doesNotMatch(text, /Shows up once|Favourite decades|Go-to directors|Favourite actors|Hours by genre|Your records|Most given/);
+  assert.doesNotMatch(text, /Shows up once|Favourite decades|Go-to directors|Favourite actors|Hours by genre|Your records|Most given|Earn a badge|Your lists/);
   assert.equal(doc.querySelectorAll(".taste-thin").length, 1, "one short line stands in for all of it");
   assert.equal(doc.querySelectorAll(".top").length, 1, "only the header is .top");
   window.close();

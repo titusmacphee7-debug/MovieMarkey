@@ -128,7 +128,7 @@ export function tasteBlock(ctx, taste, { summary = "", summaryControl = "", prof
   return `
     ${header(profile, taste)}
     ${favouriteFour(ctx, profile, isMe)}
-    ${show("achievements") ? badgeShelf({ earned, showcase: profile.showcase || [], isMe, friendId }) : ""}
+    ${show("achievements") && Object.keys(earned || {}).length ? badgeShelf({ earned, showcase: profile.showcase || [], isMe, friendId }) : ""}
     ${show("stats") ? `<div class="stats">
       ${stat(taste.watchedCount, "watched")}
       ${stat(taste.hours, "hours")}
@@ -215,7 +215,7 @@ export function meView(ctx) {
     ${taste.watchedCount >= STATS_MIN ? `<a class="st-promo" href="#stats"><b>See your stats</b><span>A calendar of your movie days, movies per month, genres over time, top directors and actors, and more.</span><i aria-hidden="true">›</i></a>` : ""}
     ${tasteBlock(ctx, taste, { summary: state.me.tasteSummary, summaryControl: control, profile, earned: state.me.badges, isMe: true,
       extraPanels: taste.watchedCount ? recordsPanel(ctx, now) + blindSpotsPanel(taste) : "" })}
-    ${listsShelf(ctx, state.meId, { isMe: true })}
+    ${taste.watchedCount >= 3 || ctx.state.lists?.some?.((l) => l.owner === state.meId) ? listsShelf(ctx, state.meId, { isMe: true }) : ""}
     ${state.me.starter ? "" : `<div class="panel starter">
       <h3>Your taste starter</h3>
       <p class="sub">Optional: tell Markey which genres you love or skip to get picks before you've rated much.</p>
