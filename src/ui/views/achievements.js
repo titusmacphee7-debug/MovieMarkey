@@ -19,7 +19,7 @@ import { badgeArt } from "../badge-art.js";
 
 export const EQUIP_MAX = 3;
 const FILTERS = [["all", "All"], ["earned", "Earned"], ["locked", "Not yet"]];
-const TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond" };
+const TIER_WORD = { bronze: "Bronze", silver: "Silver", gold: "Gold", platinum: "Platinum", diamond: "Diamond", original: "Original" };
 
 // Equipped badges that are really earned, in the order they were equipped.
 export function equippedBadges(showcase = [], earned = {}) {
@@ -94,10 +94,11 @@ export function badgeCaseView(ctx, { who = "" } = {}) {
   const earned = doc.badges || {};
   const showcase = doc.profile?.showcase || [];
   const name = isMe ? "" : ctx.profileOf?.(who)?.name || "Your friend";
-  const evaluated = isMe ? ctx.achievements : null;
+  // A special badge (Certified Original) stays out of sight until you have it.
+  const evaluated = isMe ? ctx.achievements.filter((a) => !a.special || a.done) : null;
   const list = evaluated || ACHIEVEMENTS.filter((a) => a.id in earned).map((a) => ({ ...a, done: true, value: null }));
   const earnedCount = evaluated ? evaluated.filter((a) => a.done).length : list.length;
-  const total = ACHIEVEMENTS.length;
+  const total = evaluated ? evaluated.length : ACHIEVEMENTS.length;
   const on = equippedBadges(showcase, earned);
   const filter = isMe ? ui.achFilter || "all" : "all";
   const shown = list.filter((a) => (filter === "earned" ? a.done : filter === "locked" ? !a.done : true));

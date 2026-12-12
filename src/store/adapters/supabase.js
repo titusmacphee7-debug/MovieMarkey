@@ -459,6 +459,14 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       return data?.doc ?? null;
     },
 
+    // ---- Certified Original (migration 0017) ----
+    // Your place among the first 100 people to join (1..100), or null. Only your own place.
+    async originalNumber() {
+      const { data, error } = await supabase.rpc("my_original_number");
+      fail(error);
+      return Number.isInteger(data) ? data : null;
+    },
+
     // ---- public profile link (migration 0014, NOD-443) ----
     // Your own row only (the database shows nobody else theirs). null = the link is off.
     async readPublic(id) {

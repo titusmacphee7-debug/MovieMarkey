@@ -96,7 +96,7 @@ function work({ store, ui, profiles }) {
   const challengeTotals = challengeStats(state.challenges || [], { meId: state.meId, entriesOf, byId });
 
   // Your achievements, with progress on each (logic/achievements.js).
-  const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends, challenges: challengeTotals }));
+  const achievements = evaluateAchievements(achievementStats(state.me, byId, { reviews: Object.keys(state.myReviews || {}).length, friends, challenges: challengeTotals, originalNo: state.originalNo }));
 
   // For you: 5 big picks at the top of Home (the billboard) + a row of 14 more.
   // A blank-canvas person with no ratings gets well-known movies until they rate some.

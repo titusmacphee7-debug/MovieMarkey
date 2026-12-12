@@ -115,3 +115,13 @@ test("watched from your list: kept only on watched movies", () => {
   assert.equal(validateEntries({ "heat-1995": { s: "watched", r: 4, at: 1, l: "yes" } })["heat-1995"].l, undefined);
   assert.equal(validateEntries({ "heat-1995": { s: "watched", r: 4, at: 1, l: true } })["heat-1995"].l, true);
 });
+
+test("Certified Original: only the first 100 members earn it, and nobody else", () => {
+  const find = (n) => evaluateAchievements(achievementStats({ entries: {} }, byId, { originalNo: n })).find((a) => a.id === "certified-original");
+  for (const n of [1, 7, 100]) assert.equal(find(n).done, true, `place ${n}`);
+  for (const n of [101, 5000, 0, null, undefined]) assert.equal(find(n).done, false, `place ${n}`);
+  const def = find(1);
+  assert.equal(def.tier, "original");
+  assert.equal(def.special, true);
+  assert.ok(GROUPS.some(([g]) => g === "original"));
+});
