@@ -66,7 +66,7 @@ shared genres                up to +2.5
 same decade                  +0.5
 ```
 
-Highest points first. Two rules keep the row honest: a movie has to share at least one genre, and at most 4 can come from the same director. Movies you marked Not interested, or that your exclude lists cover, never show. Your taste only settles ties.
+Highest points first. Two rules keep the row honest: a movie has to share at least one genre, and at most 4 can come from the same director. Movies your exclude lists cover never show. Movies you marked Not interested lose 4 stars of rank, so they sink to the bottom (they are not blocked), and similar ones rank a little lower. Your taste only settles ties.
 
 If you do this: raise `SAME_DIRECTOR_MAX` from 4 to 12 in `rows.js`
 Then this happens: The Dark Knight's row is all Christopher Nolan movies and nothing else.

@@ -224,7 +224,6 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       delete hidden[d.id];
       did(store.patchMe({ hidden }), "It can show up again");
     },
-    "unhide-all": () => did(store.patchMe({ hidden: {} }), "Hidden picks can show up again"),
     // Friend requests: adding someone who added you = accepting.
     "friend-add": (d, el) => {
       const me = store.state.me;

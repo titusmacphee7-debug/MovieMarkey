@@ -123,7 +123,7 @@ function movieView(ctx, m) {
     ${status ? reactedLine(ctx, id) : ""}
     ${ends ? `<p class="meta when ends">Press play now and the credits roll around <b>${esc(ends)}</b></p>` : ""}
     <div class="sh-links">${status ? ""
-      : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Hidden from your picks. Show it again</button>`
+      : ctx.state.me.hidden[id] ? `<button class="link" data-action="unhide" data-id="${esc(id)}">Marked Not interested. Undo</button>`
       : `<button class="link" data-action="hide" data-id="${esc(id)}">Not interested</button>`}</div>
 
     ${status === "watched" ? `<div class="blk">

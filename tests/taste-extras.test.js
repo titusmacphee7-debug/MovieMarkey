@@ -91,7 +91,7 @@ test("Taste page: progress line, records, and shortcuts into the Library", async
   assert.ok(recs.length >= 4, "the records panel lists longest, shortest, oldest, newest");
   assert.ok(recs[0].querySelector("[data-open]"), "a record opens its movie");
   assert.match(doc.querySelector(".rate-rest").textContent, /rated 26 of 30/);
-  assert.equal(doc.querySelectorAll(".hid-row .poster").length, 1, "Not interested shows what is hidden");
+  assert.equal(doc.querySelector(".hid-row"), null, "no Not interested panel on Taste any more");
 
   // Tap the top genre: the Library opens on Watched with only that genre.
   const go = doc.querySelector(".bl-go[data-genre]");
