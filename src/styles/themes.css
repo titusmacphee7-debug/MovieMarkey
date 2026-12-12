@@ -79,6 +79,36 @@
   --t-g-soft:#e8c4681f;--t-g-mid:#e8c46855;--t-g-glow:#e8c46880;
 }
 
+/* ---------- Lighting: one small light effect per look ----------
+   Each look swaps the header's .top::before layer (Marquee's flickering bulb, in base.css)
+   for its own. All of them live on the strip under the header, never behind text, run now
+   and then rather than all the time, and only move opacity, transform or filter (cheap on
+   phones). Reduce animations / the device's reduce-motion setting stop them all, and every
+   one rests invisible, so "off" is just the plain strip. Nothing flashes: lights glide.
+   If you do this: give a moving light a fixed width in % of the page
+   Then this happens: on a wide screen it becomes a slab of light. Keep widths in px. */
+:root[data-skin] .top::before{left:0;width:220px;height:3px;border-radius:0;opacity:0;animation:mm-sweep 10s ease-in-out infinite}
+/* A light that slides from off the left edge to off the right, then rests for the rest of the cycle. */
+@keyframes mm-sweep{0%{opacity:0;transform:translateX(-240px)}3%{opacity:1}24%{opacity:1}27%,100%{opacity:0;transform:translateX(100vw)}}
+
+/* Midnight: a thin streak of white-hot light runs along the red line every 10 seconds. */
+:root[data-skin=midnight] .top::before{height:2px;background:linear-gradient(90deg,transparent,#ff6a70 35%,#fff 50%,#ff6a70 65%,transparent);box-shadow:0 0 8px #e50914aa}
+
+/* Noir: the film strip advances four frames, like a projector pulling film through, then rests.
+   The moving layer is the same sprocket row as the strip, started 72px further left, so it
+   always covers the strip and lands exactly on it again (72 = 4 holes of 18px). */
+:root[data-skin=noir] .top::before{left:-72px;right:0;width:auto;height:12px;background:linear-gradient(90deg,transparent 0 5px,#e9e2d0 5px 13px,transparent 13px) 0 50%/18px 6px repeat-x,#000;opacity:1;animation:mm-film 12s cubic-bezier(.45,0,.3,1) infinite}
+@keyframes mm-film{0%{transform:none;filter:none}2%{filter:brightness(.8)}6%{transform:translateX(72px);filter:none}100%{transform:translateX(72px)}}
+
+/* Neon: the tube breathes slowly, and every 6 seconds a wave of hot light runs along it. */
+:root[data-skin=neon] .top::after{animation:mm-hum 5s ease-in-out infinite}
+@keyframes mm-hum{0%,100%{filter:none}50%{filter:brightness(1.3) saturate(1.15)}}
+:root[data-skin=neon] .top::before{width:180px;background:linear-gradient(90deg,transparent,#ff9bd8 30%,#fff 50%,#9ff6ff 70%,transparent);box-shadow:0 0 10px #fff,0 0 18px #41e8f5,0 0 30px #ff2fa6;border-radius:3px;animation-duration:6s;animation-timing-function:cubic-bezier(.5,.1,.5,.9)}
+
+/* Emerald City: a warm chase of light runs along the brass bulbs, like a picture palace
+   sign lighting up, every 11 seconds. It lights the bulbs it passes; it never covers them. */
+:root[data-skin=emerald] .top::before{width:150px;height:10px;background:radial-gradient(ellipse 50% 50% at 50% 50%,#ffe9a8 0,#e8c46866 45%,transparent 75%);mix-blend-mode:screen;animation-duration:11s}
+
 /* Every theme: asking the device for more contrast still brightens quiet text and lines. */
 @media (prefers-contrast:more){
   :root[data-skin]{--muted:var(--ink);--line:var(--t-edge)}
