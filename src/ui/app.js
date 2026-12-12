@@ -55,6 +55,7 @@ import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
 import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
 import { bindTiers } from "./tiers-events.js";
+import { registerOffline } from "../store/offline.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
@@ -191,7 +192,7 @@ function draw() {
     return;
   }
   const ctx = getCtx();
-  if (ctx.state.mode === "shared" && !postersAsked) { postersAsked = true; store.loadPosters(); }
+  if ((ctx.state.mode === "shared" || ctx.state.mode === "offline") && !postersAsked) { postersAsked = true; store.loadPosters(); }
   const { state } = ctx;
   // Names for friends, and for anyone in a movie night with me (a host's other guests
   // might not be my friends).
@@ -199,7 +200,7 @@ function draw() {
   lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
-  $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "loading" ? "Loading…" : "";
+  $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading…" : "";
   $("#note").hidden = !state.note;
   $("#note-text").textContent = state.note;
   $("#note-reload").hidden = !/reload/i.test(state.note); // when the fix is "reload", the button is right there
@@ -372,6 +373,10 @@ try { window.matchMedia("(max-width:759px)").addEventListener("change", () => re
 store.subscribe(render);
 route();
 aiAvailable().then((ok) => { ui.aiReady = ok; render(); }).catch(() => {});
+// Offline mode (store/offline.js): opened from the copy on this device? When the internet
+// comes back, load the page again so it connects for real and sends the offline marks.
+window.addEventListener("online", () => { if (store.state.mode === "offline") setTimeout(() => location.reload(), 800); else store.retrySave(); });
+registerOffline(__V2__);
 store.start().catch((e) => {
   if (e?.code === "not_signed_in") { ui.signIn = true; render(); return; }
   console.error(e);
