@@ -68,7 +68,7 @@ import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' upda
 import { diaryView } from "./views/diary.js"; // the diary (#diary, NOD-392), opened from Library
 import { bindDiary } from "./diary-events.js";
 import { bindPublicProfile } from "./public-profile.js"; // Settings → Privacy → Public profile link (NOD-443)
-import { bindSignIn } from "./signin-events.js"; // email + password and the 2FA code at sign-in (NOD-457)
+import { bindSignIn } from "./signin-events.js"; // email + password and the 2FA code at sign-in (NOD-459)
 import { bindTwoStep } from "./two-step.js"; // Settings → Account → 2FA
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.

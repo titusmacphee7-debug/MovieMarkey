@@ -1,4 +1,4 @@
--- Two-step sign-in (2FA) has to hold in the database, not only on the page (NOD-457).
+-- Two-step sign-in (2FA) has to hold in the database, not only on the page (NOD-459).
 --
 -- After a password (or Google/Microsoft) Supabase gives a "level 1" sign-in (aal1). Typing
 -- the code from your authenticator app lifts it to "level 2" (aal2). The page asks for the

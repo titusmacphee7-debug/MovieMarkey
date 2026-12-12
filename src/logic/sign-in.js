@@ -1,4 +1,4 @@
-// The rules for the sign-in choices (NOD-351, NOD-457): which buttons show, what a good
+// The rules for the sign-in choices (NOD-351, NOD-459): which buttons show, what a good
 // email, password and 2FA code look like, and plain-words messages for what went wrong.
 // No page or network here, so the tests can check every rule.
 //

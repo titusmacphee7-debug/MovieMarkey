@@ -1,4 +1,4 @@
-// More ways to sign in (NOD-351, NOD-457): the choices on the sign-in screen, the email
+// More ways to sign in (NOD-351, NOD-459): the choices on the sign-in screen, the email
 // steps, 2FA in Settings, and the email/2FA calls to Supabase (with a pretend Supabase).
 // The database side of 2FA is in tests/two-step-sql.test.js.
 import test from "node:test";

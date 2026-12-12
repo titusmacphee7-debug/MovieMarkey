@@ -8,7 +8,7 @@ import { TMDB_CREDIT } from "../v2/tmdb.js";
 import { getRecent } from "./recent-searches.js";
 import { themeBlock } from "./theme-picker.js";
 import { publicBlock } from "./public-profile.js"; // the public profile link (NOD-443)
-import { twoStepBlock } from "./two-step.js"; // two-step sign-in (2FA), NOD-457
+import { twoStepBlock } from "./two-step.js"; // two-step sign-in (2FA), NOD-459
 import TMDB_LOGO from "../assets/tmdb-logo.svg";
 
 const AGES = [["any", "Any"], ["G", "G"], ["PG", "PG"], ["PG-13", "PG-13"], ["R", "R"]];
