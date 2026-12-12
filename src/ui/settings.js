@@ -131,8 +131,7 @@ export function settingsView(ctx) {
       <div class="set-sub">
         <h4>Import from Letterboxd</h4>
         <div class="btns"><button class="btn sm" id="lb-open" data-lb="open">${ICONS.download}Import from Letterboxd</button></div>
-      </div>
-      ${web ? `<div class="set-sub">${importBlock(ui)}</div>` : ""}`)}
+      </div>`)}
 
     ${section("account", web ? "Account" : "Account and about", "", `
       ${web ? `<div class="btns"><button class="btn sm" data-action="sign-out">Sign out</button></div>` : ""}
@@ -152,18 +151,6 @@ export function settingsView(ctx) {
     </div>
     </div>
   </aside>`;
-}
-
-// v2: bring your movies over from the Claude version (its Settings → Copy my data).
-function importBlock(ui) {
-  const p = ui.importPreview;
-  return `<details class="set-fold"${p || ui.importText || ui.importError ? " open" : ""}><summary>Bring your v1 movies</summary>
-    <p class="meta">Paste what you copied from the old MovieMarkey.</p>
-    <textarea id="import-text" rows="4" aria-label="Paste your v1 data" placeholder="Paste here">${esc(ui.importText)}</textarea>
-    ${ui.importError ? `<p class="err">${esc(ui.importError)}</p>` : ""}
-    ${p ? `<p><b>Ready:</b> ${p.counts.movies} movie${p.counts.movies === 1 ? "" : "s"} and ${p.counts.reviews} review${p.counts.reviews === 1 ? "" : "s"}. Anything you've already done here stays as it is.</p>
-      <div class="btns"><button class="btn sm pri" data-action="import-go">Bring them over</button><button class="btn sm" data-action="import-cancel">Cancel</button></div>`
-      : `<button class="btn sm" data-action="import-check">Check it</button>`}</details>`;
 }
 
 // v2: the Roku app. Download it, install it on the TV (roku.html explains), then type the

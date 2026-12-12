@@ -4,7 +4,6 @@ import { peopleIndex } from "../logic/filter.js";
 import { getPrefs, setPrefs, motionOff } from "./prefs.js";
 import { play } from "./sound.js";
 import { auth } from "../store/auth.js";
-import { parseV1Export } from "../v2/import-v1.js";
 import { clearRecent } from "./recent-searches.js";
 import { forgetBell } from "./bell.js";
 import { bindThemePicker } from "./theme-picker.js";
@@ -38,23 +37,6 @@ export function bindSettingsEvents({ store, ui, render, toast, getCtx, did }) {
       ui.confirmDelete = false;
       try { await auth.deleteAccount(); clearRecent(); forgetBell(); forgetTiers(); forgetCopy(); location.reload(); }
       catch { toast("Your account wasn't deleted. Try again."); render(); }
-    },
-    "import-check": () => {
-      ui.importText = document.querySelector("#import-text")?.value || "";
-      try { ui.importPreview = parseV1Export(ui.importText); ui.importError = ""; }
-      catch (e) { ui.importPreview = null; ui.importError = e.message; }
-      render();
-    },
-    "import-cancel": () => { Object.assign(ui, { importText: "", importPreview: null, importError: "" }); render(); },
-    "import-go": async () => {
-      const p = ui.importPreview;
-      if (!p) return;
-      const out = await store.importV1(p);
-      if (!did(out.ok)) return;
-      Object.assign(ui, { importText: "", importPreview: null, importError: "" });
-      toast(`Brought over ${p.counts.movies} movies and ${out.reviews} reviews`);
-      play("mark");
-      render();
     },
 
     // The TV app: link a TV by the code it shows, or unlink every TV.

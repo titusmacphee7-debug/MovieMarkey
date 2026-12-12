@@ -5,11 +5,10 @@ import { privacyView } from "../src/ui/privacy.js";
 
 test("what we store: the website lists the taste page and nothing from Markey's AI", () => {
   const html = privacyView({}, true);
-  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "badges you've earned", "you've equipped", "Roku TVs you link", "name, photo and email", "taste summary from the old MovieMarkey", "Movie notes"]) {
+  for (const words of ["taste page", "favourite four", "accent colour", "which sections you show", "badges you've earned", "you've equipped", "Roku TVs you link", "name, photo and email", "Movie notes"]) {
     assert.ok(html.includes(words), `the website panel should mention "${words}"`);
   }
   // Markey's AI is off on the website, so no new summary, picks or daily count is saved there.
-  // A summary only gets there when someone imports their old data (src/v2/import-v1.js).
   for (const words of ["if you ask Markey", "Ask Markey picks", "used Markey today"]) {
     assert.ok(!html.includes(words), `the website panel should not mention "${words}"`);
   }

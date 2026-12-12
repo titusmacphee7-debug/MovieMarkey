@@ -3,7 +3,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handleMarkey, fromRow } from "../src/v2/markey-server.js";
 import { fromTmdbMovie, fromTmdbSearch, posterUrl, cleanPosterAsks, pickPoster, pickMatch, candidates, fillFromTmdb, tmdbPage, sameDirector, shortOverview, pickTrailer } from "../src/v2/tmdb.js";
-import { parseV1Export } from "../src/v2/import-v1.js";
 import { createSupabaseAdapter, friendLists, friendChanges } from "../src/store/adapters/supabase.js";
 import { createStore } from "../src/store/store.js";
 
@@ -67,18 +66,6 @@ test("tmdb: odd poster paths and junk answers are refused", () => {
   assert.equal(posterUrl("/ok.jpg", "w9999"), null);
   assert.equal(fromTmdbMovie("nope"), null);
   assert.deepEqual(fromTmdbSearch({ results: [{ id: "1", title: "x" }, { id: 2, title: "Dune", release_date: "2021-09-15" }] }), [{ tmdbId: 2, title: "Dune", year: 2021, posterPath: null }]);
-});
-
-test("import from v1: movies and reviews come over, junk and usage don't", () => {
-  const text = JSON.stringify({
-    me: { entries: { "heat-1995": { s: "watched", r: 5, at: 1 }, "__proto__": { s: "want" } }, ai: { used: 6 }, tasteSummary: "Crime fan" },
-    reviews: { "heat-1995": { text: "Great", at: 1 }, "bad id!": { text: "x" } },
-  });
-  const out = parseV1Export(text);
-  assert.deepEqual(out.counts, { movies: 1, reviews: 1 });
-  assert.equal(out.me.ai, undefined);
-  assert.throws(() => parseV1Export("not json"), /doesn't look like/);
-  assert.throws(() => parseV1Export(""), /Paste/);
 });
 
 // A pretend Supabase client: enough of the query builder for the adapter.
@@ -253,20 +240,6 @@ test("posters: looked up once, only after the shared list loads, and never twice
   const calls = sb.writes.filter((w) => w.fn === "movies");
   assert.equal(calls.length, 1);                                        // known ones are never asked again
   assert.deepEqual(calls[0].body.posters.map((a) => a.id), ["up-2009"]);
-});
-
-test("import from v1 into the store: old movies come in, newer ones here win", async () => {
-  const sb = fakeSupabase({ people: [{ id: ME, doc: { joinedAt: 1, entries: { "up-2009": { s: "watched", r: 5, at: 9 } } } }] }, { userId: ME });
-  const store = createStore(async () => createSupabaseAdapter(sb));
-  await store.start();
-  await wait(250);
-  const parsed = parseV1Export(JSON.stringify({ me: { entries: { "up-2009": { s: "want", at: 1 }, "heat-1995": { s: "watched", r: 4.5, at: 2 } } }, reviews: { "heat-1995": { text: "Diner scene!", at: 3 } } }));
-  const out = await store.importV1(parsed);
-  assert.equal(out.reviews, 1);
-  assert.equal(store.state.me.entries["up-2009"].s, "watched");        // kept what was already here
-  assert.equal(store.state.me.entries["heat-1995"].r, 4.5);
-  await wait(700);
-  assert.ok(sb.writes.some((w) => w.table === "reviews" && w.payload?.text === "Diner scene!"));
 });
 
 test("catalog fill: matches the right movie, allowing a year off for release dates", () => {
