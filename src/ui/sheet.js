@@ -2,7 +2,7 @@
 // Status (Watched / Mark it), rating, review, details, where to watch,
 // friends' reviews (through the privacy gate), More like this, and
 // recommending to a friend.
-import { esc, avatar, poster, posterUrl, starInput, starText, genreColour, timeAgo, runtimeText, ICONS } from "./dom.js";
+import { esc, avatar, poster, posterUrl, starInput, starText, genreColour, timeAgo, runtimeText, ICONS, whoLink } from "./dom.js";
 import { reactBar, reactedLine } from "./reactions.js";
 import { canReadReview } from "../logic/privacy.js";
 import { whereToWatchUrl } from "../logic/links.js";
@@ -57,7 +57,7 @@ function sentLine(ctx, id) {
     .sort((a, b) => (b.r.at || 0) - (a.r.at || 0));
   if (!sent.length) return "";
   const { f, r } = sent[0];
-  return `<p class="guess sent">${avatar(ctx.profileOf(f.id))}<span><b>${esc(ctx.nameOf(f.id))}</b> sent you this${r.note ? `: “${esc(r.note)}”` : ""}${sent.length > 1 ? ` <span class="meta">and ${sent.length - 1} more ${sent.length === 2 ? "friend" : "friends"} did too</span>` : ""}</span></p>`;
+  return `<p class="guess sent">${whoLink(ctx, f.id, avatar(ctx.profileOf(f.id)))}<span><b>${whoLink(ctx, f.id, esc(ctx.nameOf(f.id)))}</b> sent you this${r.note ? `: “${esc(r.note)}”` : ""}${sent.length > 1 ? ` <span class="meta">and ${sent.length - 1} more ${sent.length === 2 ? "friend" : "friends"} did too</span>` : ""}</span></p>`;
 }
 
 export function sheetView(ctx, id) {
@@ -299,13 +299,13 @@ function friendsBlock(ctx, id, myStatus) {
   const written = seen.filter((x) => x.rv?.text).length;
   const names = want.map((x) => ctx.nameOf(x.f.id));
   const wantLine = names.length
-    ? `<p class="also">${want.slice(0, 5).map((x) => avatar(ctx.profileOf(x.f.id))).join("")}<span>${esc(names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more want` : names.length === 2 ? `${names.join(" and ")} want` : `${names[0]} wants`)} to watch this too</span></p>`
+    ? `<p class="also">${want.slice(0, 5).map((x) => whoLink(ctx, x.f.id, avatar(ctx.profileOf(x.f.id)))).join("")}<span>${esc(names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more want` : names.length === 2 ? `${names.join(" and ")} want` : `${names[0]} wants`)} to watch this too</span></p>`
     : "";
   if (!seen.length) return `<div class="blk"><h3>Friends</h3>${wantLine}</div>`;
   return `<div class="blk"><h3>Friends who've seen it <span class="h-n">${seen.length}</span></h3>
     <ul class="reviews">${seen.map(({ f, e, rv }) => `<li>
-      ${avatar(ctx.profileOf(f.id))}
-      <div class="rv"><strong>${esc(ctx.nameOf(f.id))}</strong> <span class="gold">${esc(starText(e.r))}</span>${mine?.s === "watched" && mine.r && mine.r === e.r ? ` <span class="meta same">same as you</span>` : ""}${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
+      ${whoLink(ctx, f.id, avatar(ctx.profileOf(f.id)))}
+      <div class="rv"><strong>${whoLink(ctx, f.id, esc(ctx.nameOf(f.id)))}</strong> <span class="gold">${esc(starText(e.r))}</span>${mine?.s === "watched" && mine.r && mine.r === e.r ? ` <span class="meta same">same as you</span>` : ""}${rv?.text && rv.at ? ` <span class="meta rv-when">${esc(timeAgo(rv.at))}</span>` : ""}
         ${rv?.text ? (unlocked ? reviewText(f, rv) : `<p class="locked">${ICONS.lock}<span>Mark it Watched to read this review</span></p>`) : ""}
         ${friendBar(ctx, f, id, rv?.text && unlocked)}
       </div></li>`).join("")}</ul>

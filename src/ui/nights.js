@@ -7,7 +7,7 @@
 //
 // Everything here uses its own data-night-* attributes and its own listeners, so the big
 // events file (ui/events.js) doesn't need to know movie nights exist.
-import { esc, avatar, poster, ICONS } from "./dom.js";
+import { esc, avatar, poster, ICONS, whoLink } from "./dom.js";
 import { upcomingNights, defaultNightTime, fromLocalInput, toLocalInput, whenText, checkNight, MAX_GUESTS, NOTE_MAX, COMMENT_MAX } from "../logic/nights.js";
 import { play } from "./sound.js";
 
@@ -77,7 +77,7 @@ function nightCard(ctx, n) {
   const title = m ? esc(m.title) : "A movie";
   const guests = n.invites.map((i) => {
     const you = i.person === ctx.state.meId;
-    return `<li class="guest ${i.reply}">${avatar(ctx.profileOf(i.person))}<span><b>${you ? "You" : esc(ctx.nameOf(i.person))}</b> <span class="meta">${you && i.reply === "invited" ? "haven't answered" : REPLY_WORD[i.reply]}</span></span></li>`;
+    return `<li class="guest ${i.reply}">${whoLink(ctx, i.person, avatar(ctx.profileOf(i.person)))}<span><b>${you ? "You" : whoLink(ctx, i.person, esc(ctx.nameOf(i.person)))}</b> <span class="meta">${you && i.reply === "invited" ? "haven't answered" : REPLY_WORD[i.reply]}</span></span></li>`;
   }).join("");
   const answer = n.hosting ? `<button class="btn sm" data-night-act="cancel" data-night="${id}">Cancel this night</button>`
     : `<button class="btn sm${n.myReply === "going" ? " pri" : ""}" data-night-act="reply" data-reply="going" data-night="${id}" aria-pressed="${n.myReply === "going"}">${n.myReply === "going" ? "✓ Going" : "Going"}</button>
@@ -90,7 +90,7 @@ function nightCard(ctx, n) {
       <strong class="night-t">${title}</strong>
       <span class="meta">${n.hosting ? "You're hosting" : `${esc(ctx.nameOf(n.host))} invited you`} · ${n.going.length} going${m?.runtime ? ` · ${m.runtime} min` : ""}</span>
       ${n.note ? `<p class="night-note">“${esc(n.note)}”</p>` : ""}
-      <ul class="guests"><li class="guest going">${avatar(ctx.profileOf(n.host))}<span><b>${n.hosting ? "You" : esc(ctx.nameOf(n.host))}</b> <span class="meta">hosting</span></span></li>${guests}</ul>
+      <ul class="guests"><li class="guest going">${whoLink(ctx, n.host, avatar(ctx.profileOf(n.host)))}<span><b>${n.hosting ? "You" : whoLink(ctx, n.host, esc(ctx.nameOf(n.host)))}</b> <span class="meta">hosting</span></span></li>${guests}</ul>
       ${confirm ? `<div class="btns"><span class="sub">Cancel it for everyone? The chat goes too.</span>
           <button class="btn sm danger-btn" data-night-act="cancel-yes" data-night="${id}">Yes, cancel it</button>
           <button class="btn sm" data-night-act="cancel-no">Keep it</button></div>`

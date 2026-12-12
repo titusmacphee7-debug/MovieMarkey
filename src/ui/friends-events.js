@@ -8,6 +8,16 @@ import { panelOpen } from "./closing.js";
 export const THEIR_PAGE = 60; // a friend's movies shown before "Show more"
 
 export function bindFriendsEvents({ ui, render }) {
+  // A friend's picture or name inside a button (whoTap in ui/dom.js) opens their profile.
+  // Caught in the capture phase so the button around it (open the movie) never sees the tap.
+  document.addEventListener("click", (ev) => {
+    const t = ev.target.closest?.("[data-who]");
+    if (!t) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    window.location.hash = `#friends/${encodeURIComponent(t.dataset.who)}`;
+  }, true);
+
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest?.("[data-fr-sort],[data-fr-feed],[data-fr-msort],[data-fr-more],[data-friend],[data-ftab]");
     if (!t) return;

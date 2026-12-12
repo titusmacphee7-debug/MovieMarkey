@@ -79,23 +79,18 @@ function friendsDoc(friendQr, platform = "web") {
   return new JSDOM(friendsView(ctx)).window.document;
 }
 
-test("Friends: the QR code is hidden until you ask, then opens under the button you pressed", () => {
+test("Friends: one QR button, in your card at the top; the code opens under it", () => {
   const closed = friendsDoc(null);
   assert.equal(closed.querySelector(".qr"), null);
   const buttons = [...closed.querySelectorAll('[data-action="friend-qr"]')];
   assert.deepEqual(buttons.map((b) => [b.dataset.at, b.textContent, b.getAttribute("aria-expanded")]),
-    [["top", "Show QR code", "false"], ["invite", "Show QR code", "false"]]);
+    [["top", "Show QR code", "false"]], "no second copy lower down (Titus's phone showed two)");
+  assert.equal(closed.querySelectorAll('[data-action="copy-friend-link"]').length, 1, "one friend link button too");
 
   const top = friendsDoc({ link: LINK, at: "top" });
-  assert.equal(top.querySelectorAll(".qr").length, 1, "one code, not one per button");
-  assert.equal(top.querySelector(".invite .qr"), null);
+  assert.equal(top.querySelectorAll(".qr").length, 1, "one code");
   assert.equal(top.querySelector('[data-at="top"]').textContent, "Hide QR code");
-  assert.equal(top.querySelector('[data-at="invite"]').textContent, "Show QR code");
   assert.equal(top.querySelector(".qr").outerHTML.includes(qrSvg(LINK).match(/d="([^"]+)"/)[1]), true, "it is the code of my own friend link");
-
-  const invite = friendsDoc({ link: LINK, at: "invite" });
-  assert.equal(invite.querySelectorAll(".qr").length, 1);
-  assert.ok(invite.querySelector(".invite .qr"));
 });
 
 test("Friends: no QR button on the Claude version, which has no friend links", () => {
