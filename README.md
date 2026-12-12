@@ -7,6 +7,17 @@ Track movies, rate and review them, build a taste profile, share with friends, a
 - **Friends**: see each other's taste. Reviews unlock only once you've watched that movie too.
 - **Movie nights**: pick a movie and a time, invite friends, and chat about the night. Only the host and the invited see it.
 - **Challenges**: goals with a deadline, like 10 Horror movies in October, alone or against friends, with a leaderboard. Movies count when you mark them Watched. Finishing one earns a badge.
+- **Movie diary**: every watch by month, with rewatches and the date you can change (`#diary`)
+- **Custom lists**: your own named lists, like "Halloween night". Friends can see them.
+- **Reactions**: tap 🍿 😂 or 😱 on a friend's rating. Only friends can react.
+- **Movie notes**: reply under a movie a friend sent you (instead of messages)
+- **Public profile link**: off by default. Turning it on gives a link (`u.html#handle`) that shows your favourite four, top genres and badges to anyone. First name only, never reviews.
+- **Badges**: drawn metal pins in five tiers. Equip your favourites on Taste. Finishing a whole series gives a goofy badge and a gold star (**Mark series watched**).
+- **More pages**: Stats (`#stats`), Share card (`#share`), Tier list maker (`#tiers`), Watchlist bracket, Marathon planner (`#marathon`), Series tracker (`#series`), Actor and director pages (`#person/...`), Pick for tonight, Pick for the group, Year recap.
+- **Cast awards**: wins like "Oscar · Best Supporting Actor" under Key cast, looked up in the browser from Wikidata (free, nothing about you is sent)
+- **Themes**: five looks in Settings (Marquee, Midnight, Noir, Neon, Emerald City), each with one small light effect on the header
+- **Offline mode**: the installed app opens with no internet and syncs your changes when it's back
+- **Notification bell** in the header, **keyboard shortcuts**, hover preview on posters, **Roku TV app** (`roku/`)
 - **Swipe mode**: one poster at a time. Right to Mark it, left for Not interested, up if you've seen it (then the stars), down to skip. Arrow keys on a computer.
 - **Guess the movie**: one mystery movie a day, the same for everyone. Six guesses, a new clue after every miss, a streak kept in your browser (no AI)
 - **Import from Letterboxd**: drop in your Letterboxd export and bring over what you've watched, your ratings, reviews and watchlist. The file never leaves your device.
@@ -162,6 +173,22 @@ docs/
 .github/                  tests run on every push; Dependabot watches for updates
 build.mjs                 joins src/ into one page: dist/index.html
 ```
+
+## How it's built and published
+
+- `npm run build:v2` joins `src/` into the website. The built files (`dist/`) are NOT saved in git: GitHub builds them fresh every time.
+- Branch -> pull request -> GitHub runs the full tests -> Titus merges -> `.github/workflows/pages.yml` runs the tests again and publishes to https://moviemarkey.com (GitHub Pages).
+- The publish only runs when `src/`, `site/`, `roku/`, the build files or `pages.yml` change. A README-only change publishes nothing, which is correct.
+- Server functions (`supabase/functions/`: `movies`, `tv`, `catalog-fill`, `catalog-import`, `markey`) and database changes are NOT deployed by GitHub. They go live through the Supabase connector, only with Titus's yes. After changing shared logic: `npm run v2:shared` first.
+
+## Database (supabase/migrations)
+
+0001-0007 the base (people, reviews, friends, triggers, TV links). Added later, all with row-level security:
+0008 movie note replies, 0009 movie nights (3 tables), 0010 diary (no table, uses your own record), 0011 custom lists (2 tables), 0012 reactions, 0013 challenges (2 tables), 0014 public profiles (opt-in, safe fields only).
+
+## Outside services
+
+Supabase (free), TMDB (free, credit required), Wikidata (cast awards, free, no key), JustWatch data via TMDB (where to watch).
 
 ## Commands
 
