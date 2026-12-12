@@ -49,18 +49,21 @@ import { gameView } from "./views/game.js"; // "Guess the movie", the daily game
 import { bindGame } from "./game-events.js";
 import { bindLetterboxd } from "./letterboxd.js";
 import { bindHoverPreview } from "./hover-preview.js";
+import { tiersView } from "./views/tiers.js"; // the tier list maker (#tiers)
+import { bindTiers } from "./tiers-events.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
 
 // series, game, person and stats aren't in the tab bar: they open from links on other screens.
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView };
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
 // Pages that light up another tab in the tab bar: Stats lives under Taste, Series under Library.
 const NAV_TAB = { stats: "taste", series: "library" };
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
+NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
 
 const store = createStore(chooseAdapter);
 
@@ -351,6 +354,7 @@ bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/sw
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
 bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it grows into a preview card
+bindTiers({ ui, render, toast, getCtx });
 bindStats({ ui, render });
 bindShareCard({ ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);

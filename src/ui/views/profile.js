@@ -3,6 +3,7 @@
 // colour), your favourite four, then the numbers, each section of which you can hide,
 // and your achievements (views/achievements.js). Your own page starts with the year's
 // recap card (views/recap.js); a friend's page never shows it.
+import { tiersLink } from "./tiers.js"; // "Tier list": rank your watched movies S to D (#tiers)
 import { hasPage, personHash } from "../../logic/person.js";
 import { esc, poster, starText, genreColour, markeySays, ICONS } from "../dom.js";
 import { achievementsBlock } from "./achievements.js";
@@ -189,7 +190,7 @@ export function meView(ctx) {
   return `<section class="sec taste-page" style="--accent:${ACCENT_COLOURS[profile.accent] || ACCENT_COLOURS.red}">
     ${recapBlock(ctx)}
     <div class="sec-h"><h2>Your taste</h2>
-      <span class="taste-btns"><a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
+      <span class="taste-btns">${taste.watchedCount >= 3 ? tiersLink() : ""}<a class="btn sm" href="#stats" title="Charts of your hours, months, genres and more">${ICONS.me}<span>Stats</span></a>
       ${taste.watchedCount >= STATS_MIN ? `<a class="btn sm" href="#share" title="A picture of your taste to save or send">${SHARE_ICON}<span>Share card</span></a>` : ""}
       <button class="btn sm" data-action="profile-edit">${ICONS.gear}<span>Customize</span></button></span></div>
     <p class="sub">Friends see this page, plus your reviews of movies they've watched too.</p>
