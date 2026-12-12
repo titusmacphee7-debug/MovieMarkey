@@ -70,7 +70,22 @@ export function seriesStrip(ctx, movieId) {
 }
 
 // Library's bar: the way into the Series page, with how many you have on the go.
-export function seriesButton(ctx) {
-  const n = seriesData(ctx).going.length;
-  return `<a class="btn sr-open" id="sr-open" href="#series" title="Movie series and how far you are through each">Series${n ? ` <b>${n}</b>` : ""}</a>`;
+// The Library's Series button follows the Watched | Marked switch (NOD-452): on Watched it
+// opens the series you've watched from, on Marked the series with movies on your Marked list.
+// On phones it sits under the chosen tab and slides across when you switch (styles/series.css).
+//   tab    "watched" or "want" (the Library's tab)
+//   slide  true right after the tab changed, so the button glides over from the other side
+//
+// If you do this: give it only href="#series" (no data-series filter)
+// Then this happens: the Series page opens on whatever filter you used last, not the list
+// matching the tab you were on.
+export function seriesButton(ctx, tab = "watched", slide = false) {
+  const data = seriesData(ctx);
+  const marked = tab === "want";
+  const n = marked ? data.all.filter(hasMarked).length : data.going.length + data.done.length;
+  const what = marked ? "series with movies on your Marked list" : "series you've watched from";
+  return `<a class="btn sr-open ${marked ? "sr-on-marked" : "sr-on-watched"}${slide ? " sr-slide" : ""}" id="sr-open" href="#series" data-series="filter" data-v="${marked ? "marked" : "watched"}" title="Your ${what}" aria-label="Series: your ${n ? `${n} ` : ""}${what}">Series${n ? ` <b>${n}</b>` : ""}</a>`;
 }
+
+// A series with at least one movie on your Marked list.
+export const hasMarked = (p) => p.items.some((x) => x.status === "want");

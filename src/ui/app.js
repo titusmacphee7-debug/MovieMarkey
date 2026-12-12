@@ -59,7 +59,15 @@ import { registerOffline } from "../store/offline.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
+import { challengesView } from "./views/challenges.js"; // challenges with friends (#challenges, NOD-442)
+import { bindChallenges, syncChallenges } from "./challenges.js";
 import { bindShareCard } from "./share-card-events.js";
+import { listView } from "./views/list.js"; // one custom list (#list/<id>), NOD-393
+import { bindLists } from "./lists.js";
+import { bindReactions } from "./reactions.js"; // 🍿😂😱 on friends' updates
+import { diaryView } from "./views/diary.js"; // the diary (#diary, NOD-392), opened from Library
+import { bindDiary } from "./diary-events.js";
+import { bindPublicProfile } from "./public-profile.js"; // Settings → Privacy → Public profile link (NOD-443)
 
 // series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
 const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
@@ -69,6 +77,12 @@ const NAV_TAB = { stats: "taste", series: "library", marathon: "library" };
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
 NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
+VIEWS.list = listView; // a custom list: your lists live on Taste
+NAV_TAB.list = "taste";
+VIEWS.diary = diaryView; // #diary: every watch by month, rewatches too. Lives under Library
+NAV_TAB.diary = "library";
+VIEWS.challenges = challengesView; // #challenges: opened from the Friends tab, so Friends stays lit
+NAV_TAB.challenges = "friends";
 
 const store = createStore(chooseAdapter);
 
@@ -197,7 +211,8 @@ function draw() {
   // Names for friends, and for anyone in a movie night with me (a host's other guests
   // might not be my friends).
   const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
-  lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
+  const inChallenges = state.challenges.flatMap((c) => [c.host, ...c.members.map((m) => m.person)]); // the same for challenges
+  lookUpNames([...new Set([...state.people.keys(), ...inNights, ...inChallenges])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading…" : "";
@@ -210,14 +225,16 @@ function draw() {
   badge.textContent = String(ctx.inbox.length);
   badge.setAttribute("aria-label", `${ctx.inbox.length} new in your inbox`); // read out as more than a bare number
   const fbadge = $("#friends-badge");
-  // Friend requests plus movie night invites you haven't answered.
+  // Friend requests plus movie night and challenge invites you haven't answered.
   const nightsWaiting = waitingOnMe(state.nights, state.meId);
-  const waiting = ctx.rel.incoming.length + nightsWaiting;
+  const challengesWaiting = ctx.challenges.invites.length;
+  const waiting = ctx.rel.incoming.length + nightsWaiting + challengesWaiting;
   fbadge.hidden = !waiting;
   fbadge.textContent = String(waiting);
   fbadge.setAttribute("aria-label", [
     ctx.rel.incoming.length ? `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}` : "",
     nightsWaiting ? `${nightsWaiting} movie night invite${nightsWaiting === 1 ? "" : "s"}` : "",
+    challengesWaiting ? `${challengesWaiting} challenge invite${challengesWaiting === 1 ? "" : "s"}` : "",
   ].filter(Boolean).join(", "));
 
   let main;
@@ -237,7 +254,7 @@ function draw() {
   }
   updateRails();
   // Slide the page in when the tab (or the friend you're looking at) changes.
-  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ui.tab === "series" ? ui.series || "" : ""}`;
+  const key = `${ui.tab}:${ui.friend || ""}:${ui.tab === "person" ? ui.person?.slug : ui.tab === "series" ? ui.series || "" : ui.tab === "list" ? ui.list : ""}`;
   if (key !== lastViewKey && lastViewKey !== null && !motionOff()) {
     view.classList.remove("enter");
     void view.offsetWidth;
@@ -269,6 +286,7 @@ function draw() {
   syncBack(() => panelOpen(ui)); // the phone's Back button closes an open panel (ui/closing.js)
   if (store.state.platform === "web") watchPosters();
   checkAchievements({ store, ctx, toast });
+  syncChallenges({ store, ctx, toast }); // keeps your count in each challenge up to date (ui/challenges.js)
   // One-shot effects: shown in this draw only.
   ui.pop = null;
   ui.flip = null;
@@ -324,7 +342,7 @@ function route() {
   // If you do this: leave this out
   // Then this happens: scroll halfway down Home, tap Library, and Library opens halfway
   // down too, because the page never moved.
-  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore)) { toTop(); document.body.classList.remove("top-away"); }
+  if (ui.tab !== before || (ui.tab === "person" && ui.person.slug !== personBefore) || ui.tab === "list") { toTop(); document.body.classList.remove("top-away"); }
   // "/" asks for the cursor in the search box. If you end up on any other tab, the ask
   // is dropped, so the box can't grab the cursor on some later visit to Search.
   if (ui.tab !== "search") ui.focusSearch = false;
@@ -358,6 +376,7 @@ bindBell({ store, ui, render, getCtx }); // the notification bell in the header 
 bindBracket({ store, ui, render, getCtx });
 bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
+bindLists({ store, ui, render, toast }); // the same, for which list the address names (ui/lists.js)
 bindMarathon({ ui, render, toast, getCtx }); // the same, for the marathon planner
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
@@ -366,6 +385,10 @@ bindHoverPreview({ store, ui, getCtx }); // point at a poster on a computer: it 
 bindTiers({ ui, render, toast, getCtx });
 bindStats({ ui, render });
 bindShareCard({ ui, render, toast, getCtx });
+bindReactions({ store, toast });
+bindDiary({ store, ui, render, toast, getCtx });
+bindChallenges({ store, ui, render, toast, getCtx });
+bindPublicProfile({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.

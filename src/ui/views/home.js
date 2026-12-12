@@ -30,13 +30,13 @@ export function homeView(ctx) {
   const enough = taste.ratedCount >= 3;
   // Someone tapping through the quick start keeps it until 8 ratings or "Show my picks".
   // ui.quick lives only on this screen, so coming back later with 3+ ratings shows Home as usual.
-  const rating = !enough || (ctx.ui.quick && taste.ratedCount < QUICK_START_GOAL);
+  const rating = !me.blankCanvas && (!enough || (ctx.ui.quick && taste.ratedCount < QUICK_START_GOAL));
   const ready = !rating;
   const title = (id) => ctx.byId.get(id)?.title || "a favourite";
   const why = (r) => { const b = bestReason(r.reasons); return b ? reasonText(b, title, ctx.nameOf) : ""; };
 
   // Onboarding: welcome, rate 3, then a tip about friends. Each step disappears once done.
-  if (!me.welcomed) parts.push(welcome());
+  if (!me.welcomed && !me.blankCanvas) parts.push(welcome());
   if (rating) parts.push(quickStart(ctx, !me.welcomed));
 
   // The billboard takes the first 5 picks; the "Top picks" row carries on from the 6th,
@@ -194,6 +194,15 @@ function welcome() {
   </section>`;
 }
 
+// "Blank canvas?": skip the quick start for good, after one confirm. You can still open
+// the taste starter any time from Settings.
+function blankAsk(asking) {
+  return asking
+    ? `<div class="rm-confirm" role="alertdialog" aria-label="Start with a blank canvas"><p>Start with an empty Library? You can set up your taste starter later in Settings.</p>
+      <div class="btns"><button class="btn pri" data-action="blank-yes">Yes, blank canvas</button><button class="btn" data-action="blank-no">Keep rating</button></div></div>`
+    : `<p class="sub"><button class="link" data-action="blank-ask">Blank canvas? Skip this</button></p>`;
+}
+
 // One poster with its three one-tap buttons. The picked one stays lit; tapping it again undoes it.
 function rateCard(ctx, m) {
   const e = ctx.state.me.entries[m.id];
@@ -222,6 +231,7 @@ function quickStart(ctx, quiet) {
     <p class="sub">One tap each: ${ICONS.heart} loved it, ${ICONS.like} liked it, ${ICONS.nope} not for me. Haven't seen it? Skip it. Tap a poster for exact stars.</p>
     ${ctx.state.me.starter ? "" : `<button class="link" data-action="starter-open">Or give Markey a head start with your favourite genres</button>`}
     <div class="grid rate">${movies.map((m) => rateCard(ctx, m)).join("")}</div>
+    ${blankAsk(ctx.ui.blankAsk)}
     <div class="btns">
       ${n >= 3 ? `<button class="btn pri" data-action="quick-done">Show my picks</button>` : ""}
       ${all.length > movies.length ? `<button class="btn" data-action="quick-more">Show more movies</button>` : ""}

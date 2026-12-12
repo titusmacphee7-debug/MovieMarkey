@@ -33,9 +33,13 @@ export function nightBlock(ctx, id) {
       <p class="sub">Plan a night to watch this with friends. <a href="#friends" data-night-go>Add a friend</a> first, then you can invite them.</p></div>`;
   }
   if (!form) {
-    return `<div class="blk"><h3>Movie night</h3>${already}
-      <p class="sub">Pick a night to watch this and invite friends.</p>
-      <button class="btn sm" data-night-plan="${esc(id)}">${ICONS.calendar}<span>Plan a movie night</span></button></div>`;
+    // One button, then a "sure?" box, so a stray tap does nothing (it only opens the planner below).
+    const m = ctx.byId.get(id);
+    return ctx.ui.nightAsk === id
+      ? `<div class="blk nt-ask rm-confirm" role="alertdialog" aria-label="Start a movie night"><p>Start a movie night for ${esc(m?.title || "this movie")}?</p>
+        <div class="btns"><button class="btn sm pri" data-night-plan="${esc(id)}">Yes, start it</button>
+        <button class="btn sm ghost" data-night-act="ask-cancel">Not now</button></div></div>`
+      : `<div class="blk nt-ask"><button class="btn" data-night-ask="${esc(id)}">${ICONS.calendar}<span>Start a movie night</span></button></div>`;
   }
   const picked = new Set(form.invite);
   return `<form class="blk form night-form" id="night-form" data-night-form="${esc(id)}">
@@ -119,6 +123,7 @@ function chat(ctx, n) {
 // ---- taps and typing ------------------------------------------------------------
 export function bindNights({ store, ui, render, toast, getCtx }) {
   const openForm = (id) => {
+    ui.nightAsk = null;
     if (ui.night?.id !== id) ui.night = { id, when: defaultNightTime(), note: "", invite: [], saving: false, error: "" };
     render();
     // The planner sits below the movie's details, so bring it into view once it's drawn.
@@ -126,6 +131,8 @@ export function bindNights({ store, ui, render, toast, getCtx }) {
   };
 
   document.addEventListener("click", (ev) => {
+    const ask = ev.target.closest("[data-night-ask]");
+    if (ask) { play("click"); ui.nightAsk = ask.dataset.nightAsk; render(); return; }
     const plan = ev.target.closest("[data-night-plan]");
     if (plan) { play("click"); openForm(plan.dataset.nightPlan); return; }
     if (ev.target.closest("[data-night-go]")) {
@@ -138,6 +145,7 @@ export function bindNights({ store, ui, render, toast, getCtx }) {
     if (!t) return;
     const d = t.dataset;
     play("click");
+    if (d.nightAct === "ask-cancel") { ui.nightAsk = null; render(); return; }
     if (d.nightAct === "form-close") { ui.night = null; render(); }
     if (d.nightAct === "reply") {
       // Tapping the lit answer again takes it back to "hasn't answered".

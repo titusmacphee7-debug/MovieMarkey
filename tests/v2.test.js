@@ -489,6 +489,10 @@ test("supabase adapter: Copy my data holds everything the privacy policy lists",
       { id: "r2", from_id: "u_f", to_id: "u_me", movie_id: "up-2009", note: "theirs", at: 6 },
     ],
     rec_replies: [{ id: "p1", rec_id: "r2", from_id: "u_me", text: "On my list now", at: 7 }],
+    reactions: [
+      { from_id: "u_me", to_id: "u_f", movie_id: "heat-1995", target: "mark", kind: "popcorn", at: 8 },
+      { from_id: "u_f", to_id: "u_me", movie_id: "up-2009", target: "review", kind: "laugh", at: 9 },
+    ],
     movies: [{ id: "my-film-2020", doc: { id: "my-film-2020", title: "My Film" }, added_by: "u_me" }, { id: "other-2021", doc: { title: "Other" }, added_by: "u_f" }],
   });
   sb.auth.getUser = async () => ({ data: { user: { id: "u_me", email: "me@example.com", identities: [{ provider: "google", id: "g123" }] } }, error: null });
@@ -511,6 +515,11 @@ test("supabase adapter: Copy my data holds everything the privacy policy lists",
   assert.deepEqual(out.recommendationsReceived, [{ id: "r2", from: "u_f", movieId: "up-2009", note: "theirs", at: 6 }]);
   // Movie notes: replies say which sent movie they sit under (its id is in the lists above).
   assert.deepEqual(out.movieNoteReplies, [{ onSentMovie: "r2", from: "u_me", text: "On my list now", at: 7 }]);
+  // Reactions: the ones I left, and the ones friends left on my updates.
+  assert.deepEqual(out.reactions, {
+    iLeft: [{ to: "u_f", movieId: "heat-1995", on: "watched or marked", reaction: "popcorn", at: 8 }],
+    onMyUpdates: [{ from: "u_f", movieId: "up-2009", on: "review", reaction: "laugh", at: 9 }],
+  });
   assert.deepEqual(out.linkedTvs, { count: 1, tvs: [{ linkedAt: "2026-12-01", lastOpened: "2026-12-10" }] });
   assert.deepEqual(out.friendLinks.map((l) => [l.person, l.startedBy, l.status]), [["u_f", "me", "accepted"], ["u_x", "them", "pending"]]);
   assert.deepEqual(out.moviesAdded.map((m) => m.id), ["my-film-2020"]);

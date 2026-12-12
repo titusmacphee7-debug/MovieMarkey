@@ -9,6 +9,15 @@ import { newlyEarned } from "../logic/achievements.js";
 import { popcorn } from "./confetti.js";
 import { play } from "./sound.js";
 import { motionOff } from "./prefs.js";
+import { seriesParty } from "./series-party.js";
+import { lastWatchedAt } from "../logic/series-badges.js";
+
+// A series only gets its party if you finished it just now.
+//
+// If you do this: party for every newly earned series badge
+// Then this happens: the day series badges ship, someone who finished 12 series last year
+// gets 12 parties at once on their next visit. Old ones are saved quietly instead.
+const PARTY_WINDOW = 30 * 60 * 1000;
 
 let pending = false;
 
@@ -26,8 +35,15 @@ export function checkAchievements({ store, ctx, toast }) {
   queueMicrotask(() => {
     pending = false;
     if (store.patchMe({ badges, badgesSince: state.me.badgesSince || now }) === false || firstTime || !fresh.length) return;
-    const best = fresh[fresh.length - 1];
-    toast(fresh.length === 1 ? `Badge unlocked: ${best.name}` : `${fresh.length} badges unlocked, including ${best.name}`);
+    // Finishing a series is the big one: a WATCHED SERIES moment instead of a toast
+    // (ui/series-party.js). Any other badges earned at the same time still get the toast.
+    const series = fresh.filter((a) => a.group === "series" && now - lastWatchedAt(a.series, state.me.entries) < PARTY_WINDOW);
+    const rest = fresh.filter((a) => a.group !== "series");
+    if (series.length) seriesParty(series);
+    if (!rest.length) return;
+    const best = rest[rest.length - 1];
+    toast(rest.length === 1 ? `Badge unlocked: ${best.name}` : `${rest.length} badges unlocked, including ${best.name}`);
+    if (series.length) return; // the series moment already has its own sound and confetti
     play("mark");
     if (!motionOff()) popcorn();
   });

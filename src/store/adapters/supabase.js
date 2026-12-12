@@ -13,6 +13,7 @@
 // If you do this: trust the `friends` list saved inside a person's record
 // Then this happens: a friend who removed you still looks like a friend, because only
 // the friendships table is real.
+import { publicLink } from "../../logic/public-profile.js";
 const toRows = (data, idKey, map) => (data || []).map((r) => ({ id: r[idKey], data: map(r) }));
 
 // Supabase errors -> the codes the store understands.
@@ -23,6 +24,9 @@ function fail(error) {
   }
   throw { code: "unavailable", message: error.message };
 }
+
+// "That table doesn't exist" (a migration that isn't applied to this database yet).
+const noTable = (error) => Boolean(error) && (error.code === "42P01" || error.code === "PGRST205");
 
 // Re-reads a query whenever one of its tables changes (realtime), and once now.
 function live(supabase, name, tables, filter, read) {
@@ -88,6 +92,40 @@ export function friendChanges(links, me, wanted) {
   return out;
 }
 
+// Custom lists (migration 0011): every list the database lets me see, each joined with
+// its movies, oldest first. With { owner }, only that person's lists.
+// Kept apart from the adapter so another page (a public profile, say) can reuse it.
+//
+// If you do this: read list_movies with one plain request
+// Then this happens: past 1,000 rows (a few big lists between friends) the rest are
+// quietly missing, so allRows reads it a page at a time.
+export async function readLists(supabase, { owner = null } = {}) {
+  const lists = await allRows(() => {
+    const q = supabase.from("lists").select("id, owner_id, name, created_at");
+    return owner ? q.eq("owner_id", owner) : q;
+  }, "id");
+  if (lists.error) return { data: [], error: lists.error };
+  const ids = (lists.data || []).map((l) => l.id);
+  const movies = ids.length ? await allRows(() => {
+    const q = supabase.from("list_movies").select("list_id, movie_id, added_at");
+    // Paged reads need an order that never ties: a list and a movie together are unique.
+    return (owner ? q.in("list_id", ids) : q).order("movie_id");
+  }, "list_id") : { data: [], error: null };
+  if (movies.error) return { data: [], error: movies.error };
+  const by = new Map(ids.map((id) => [id, []]));
+  for (const r of movies.data || []) by.get(r.list_id)?.push({ id: r.movie_id, at: Date.parse(r.added_at) || 0 });
+  return {
+    data: (lists.data || []).map((l) => ({ id: l.id, data: { owner: l.owner_id, name: l.name, at: Date.parse(l.created_at) || 0, movies: by.get(l.id) } })),
+    error: null,
+  };
+}
+
+// A list name someone already used for another of their lists (the database's unique rule).
+function failList(error) {
+  if (error?.code === "23505") throw { code: "duplicate", message: error.message };
+  fail(error);
+}
+
 // `extraIds`: people to show even though we're not linked yet (someone's friend link).
 export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
   let meId = null;
@@ -95,7 +133,10 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
   let refreshPeople = () => {};
   let visibility = null; // last "who can see my profile" sent to the profiles table
   let refreshNights = () => {};
+  let refreshChallenges = () => {};
+  let challengesHere = false; // the challenges tables answered once
   let tidied = false; // my old movie nights are erased once per visit
+  let refreshLists = () => {};
 
   async function readLinks() {
     const [out, inc] = await Promise.all([
@@ -191,6 +232,27 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     },
     async deleteReply(id, replyId) {
       const { error } = await supabase.from("rec_replies").delete().eq("id", replyId).eq("from_id", id);
+      fail(error);
+    },
+
+    // ---- reactions (migration 0012) ----
+    // The database only hands over reactions I made or that were made on my updates.
+    watchReactions(cb) {
+      live(supabase, "reactions", "reactions", null, async () => {
+        const { data, error } = await allRows(() => supabase.from("reactions").select("from_id, to_id, movie_id, target, kind, at"), "at");
+        if (!error) cb((data || []).map((r) => ({ from: r.from_id, to: r.to_id, movieId: r.movie_id, target: r.target, kind: r.kind, at: r.at })));
+      });
+    },
+    // One reaction per update: a new emoji replaces the old one (same row, new kind).
+    async react(id, r) {
+      const { error } = await supabase.from("reactions").upsert(
+        { from_id: id, to_id: r.to, movie_id: r.movieId, target: r.target, kind: r.kind, at: r.at },
+        { onConflict: "from_id,to_id,movie_id,target" });
+      fail(error);
+    },
+    async unreact(id, r) {
+      const { error } = await supabase.from("reactions").delete()
+        .eq("from_id", id).eq("to_id", r.to).eq("movie_id", r.movieId).eq("target", r.target);
       fail(error);
     },
 
@@ -296,6 +358,96 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       refreshNights();
     },
 
+    // ---- custom lists (migration 0011) ----
+    // Mine and my friends'. The list's id is made in the page, so a new list and its
+    // first movie can be saved without reading anything back.
+    watchLists(cb, onError) {
+      refreshLists = live(supabase, "lists", ["lists", "list_movies"], null, async () => {
+        const { data, error } = await readLists(supabase);
+        if (error) { onError?.(error); return; }
+        cb(data);
+      });
+    },
+    // list: { id, name, movies: [movie ids] (optional) }
+    async makeList(id, list) {
+      failList((await supabase.from("lists").insert({ id: list.id, owner_id: id, name: list.name })).error);
+      if (list.movies?.length) fail((await supabase.from("list_movies").insert(list.movies.map((movieId) => ({ list_id: list.id, movie_id: movieId })))).error);
+      refreshLists();
+    },
+    async renameList(id, listId, name) {
+      failList((await supabase.from("lists").update({ name }).eq("id", listId).eq("owner_id", id)).error);
+      refreshLists();
+    },
+    async deleteList(id, listId) {
+      // Its movies go with it (the database's "on delete cascade").
+      fail((await supabase.from("lists").delete().eq("id", listId).eq("owner_id", id)).error);
+      refreshLists();
+    },
+    async addToList(id, listId, movieId) {
+      const { error } = await supabase.from("list_movies").insert({ list_id: listId, movie_id: movieId });
+      if (error?.code !== "23505") fail(error); // already on it: nothing to do
+      refreshLists();
+    },
+    async removeFromList(id, listId, movieId) {
+      fail((await supabase.from("list_movies").delete().eq("list_id", listId).eq("movie_id", movieId)).error);
+      refreshLists();
+    },
+    // ---- challenges (migration 0013) ----
+    // Like movie nights: the database only hands over challenges I'm in, so whatever comes
+    // back is mine to see. cb(null) means challenges can't be read here at all (the
+    // migration isn't in this database yet), and the page says so instead of breaking.
+    watchChallenges(cb) {
+      refreshChallenges = live(supabase, "challenges", ["challenges", "challenge_members"], null, async () => {
+        const [list, members] = await Promise.all([
+          supabase.from("challenges").select("id, host_id, name, kind, target, goal, starts_on, ends_on"),
+          supabase.from("challenge_members").select("challenge_id, person_id, status, progress, finished_at"),
+        ]);
+        if (list.error || members.error) { if (!challengesHere) cb(null); return; } // a blip after it worked once: keep what's showing
+        challengesHere = true;
+        cb((list.data || []).map((c) => ({
+          id: c.id,
+          data: {
+            host: c.host_id, name: c.name, kind: c.kind, target: c.target, goal: c.goal, start: c.starts_on, end: c.ends_on,
+            members: (members.data || []).filter((m) => m.challenge_id === c.id).map((m) => ({
+              person: m.person_id, status: m.status, progress: m.progress, finishedAt: m.finished_at ? Date.parse(m.finished_at) : null,
+            })),
+          },
+        })));
+      });
+    },
+    // challenge: { id, name, kind, target, goal, start, end, invite: [friend ids] }. The
+    // challenge goes in first (only its host may add people), then the host and the invites.
+    async startChallenge(id, c) {
+      fail((await supabase.from("challenges").insert({ id: c.id, host_id: id, name: c.name || "", kind: c.kind, target: c.target || "", goal: c.goal, starts_on: c.start, ends_on: c.end })).error);
+      const rows = [{ challenge_id: c.id, person_id: id, status: "joined" }, ...c.invite.map((person) => ({ challenge_id: c.id, person_id: person, status: "invited" }))];
+      const { error } = await supabase.from("challenge_members").insert(rows);
+      if (error) {
+        // Half made is no use: take it back.
+        await supabase.from("challenges").delete().eq("id", c.id);
+        fail(error);
+      }
+      refreshChallenges();
+    },
+    async joinChallenge(id, challengeId) {
+      fail((await supabase.from("challenge_members").update({ status: "joined", updated_at: new Date().toISOString() }).eq("challenge_id", challengeId).eq("person_id", id)).error);
+      refreshChallenges();
+    },
+    // Saying no to an invite and leaving are the same: my row goes.
+    async leaveChallenge(id, challengeId) {
+      fail((await supabase.from("challenge_members").delete().eq("challenge_id", challengeId).eq("person_id", id)).error);
+      refreshChallenges();
+    },
+    async deleteChallenge(id, challengeId) {
+      fail((await supabase.from("challenges").delete().eq("id", challengeId).eq("host_id", id)).error);
+      refreshChallenges();
+    },
+    // My count so far, worked out by my own app from my Watched movies.
+    async reportChallenge(id, challengeId, { progress, finishedAt }) {
+      fail((await supabase.from("challenge_members").update({
+        progress, finished_at: finishedAt ? new Date(finishedAt).toISOString() : null, updated_at: new Date().toISOString(),
+      }).eq("challenge_id", challengeId).eq("person_id", id)).error);
+    },
+
     async saveMovie(movie) {
       const { error } = await supabase.from("movies").upsert({ id: movie.id, doc: movie, added_by: meId }, { onConflict: "id", ignoreDuplicates: true });
       fail(error);
@@ -305,6 +457,25 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       const { data, error } = await supabase.from("details").select("doc").eq("movie_id", movieId).maybeSingle();
       fail(error);
       return data?.doc ?? null;
+    },
+
+    // ---- public profile link (migration 0014, NOD-443) ----
+    // Your own row only (the database shows nobody else theirs). null = the link is off.
+    async readPublic(id) {
+      const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched").eq("owner_id", id).maybeSingle();
+      fail(error);
+      return data ?? null;
+    },
+    // Turn it on, or update the copy strangers see. A handle someone else has is "taken".
+    async savePublic(id, row) {
+      const { error } = await supabase.from("public_profiles")
+        .upsert({ owner_id: id, handle: row.handle, favs: row.favs, genres: row.genres, badges: row.badges, accent: row.accent, watched: row.watched }, { onConflict: "owner_id" });
+      if (error?.code === "23505") throw { code: "taken" };
+      fail(error);
+    },
+    // Turn it off: the row is deleted, so the link stops working at once.
+    async deletePublic(id) {
+      fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error);
     },
 
     // Your sign-in account itself is deleted separately (Supabase auth), which also
@@ -319,6 +490,18 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail((await supabase.from("movie_night_comments").delete().eq("person_id", id)).error);
       fail((await supabase.from("movie_night_invites").delete().eq("person_id", id)).error);
       fail((await supabase.from("movie_nights").delete().eq("host_id", id)).error);
+      // My lists (their movies go with them).
+      fail((await supabase.from("lists").delete().eq("owner_id", id)).error);
+      // Reactions I left, and the ones friends left on my updates.
+      fail((await supabase.from("reactions").delete().eq("from_id", id)).error);
+      fail((await supabase.from("reactions").delete().eq("to_id", id)).error);
+      // Challenges: the ones I host go (with everyone's place in them), and I leave the rest.
+      // Where the challenges tables don't exist yet (before 0013 is applied) there's nothing to erase.
+      for (const [table, col] of [["challenge_members", "person_id"], ["challenges", "host_id"]]) {
+        const { error } = await supabase.from(table).delete().eq(col, id);
+        if (!noTable(error)) fail(error);
+      }
+      fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error); // the public link stops working
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
       for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
       links = [];
@@ -378,6 +561,15 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         part("movieNoteReplies", async () =>
           (await rows(() => supabase.from("rec_replies").select("id, rec_id, from_id, text, at"), "id"))
             .map((r) => ({ onSentMovie: r.rec_id, from: r.from_id, text: r.text, at: r.at }))),
+        // Reactions: the ones you left on friends' updates, and the ones friends left on yours.
+        part("reactions", async () => {
+          const all = await rows(() => supabase.from("reactions").select("from_id, to_id, movie_id, target, kind, at"), "at");
+          const row = (r, who) => ({ [who]: who === "to" ? r.to_id : r.from_id, movieId: r.movie_id, on: r.target === "review" ? "review" : "watched or marked", reaction: r.kind, at: r.at });
+          return {
+            iLeft: all.filter((r) => r.from_id === id).map((r) => row(r, "to")),
+            onMyUpdates: all.filter((r) => r.to_id === id).map((r) => row(r, "from")),
+          };
+        }),
         // Movie nights I host (with who I invited and their answers), nights I'm invited
         // to (with my answer), and everything I wrote in a night's chat.
         part("movieNights", async () => {
@@ -396,6 +588,45 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
             invitedTo: invited.map((i) => ({ night: i.night_id, myReply: i.reply })),
             chatMessages: said.map((c) => ({ night: c.night_id, text: c.text, at: c.created_at })),
           };
+        }),
+        // My lists: each name, when it was made, and its movies with when each was added.
+        // Only mine: friends' lists are theirs.
+        part("lists", async () => {
+          const { data, error } = await readLists(supabase, { owner: id });
+          if (error) throw error;
+          return data.map(({ id: listId, data: l }) => ({
+            id: listId, name: l.name, madeAt: l.at ? new Date(l.at).toISOString() : null,
+            movies: l.movies.slice().sort((a, b) => a.at - b.at).map((m) => ({ movieId: m.id, addedAt: m.at ? new Date(m.at).toISOString() : null })),
+          }));
+        }),
+        // Challenges I host (with who's in them), and my place in every challenge I'm in:
+        // my answer, my count and when I finished.
+        part("challenges", async () => {
+          let hosted, mine;
+          try {
+            [hosted, mine] = await Promise.all([
+              rows(() => supabase.from("challenges").select("id, name, kind, target, goal, starts_on, ends_on, created_at").eq("host_id", id), "id"),
+              rows(() => supabase.from("challenge_members").select("challenge_id, status, progress, finished_at").eq("person_id", id), "challenge_id"),
+            ]);
+          } catch (e) {
+            if (noTable(e)) return { hosting: [], myPlaces: [] }; // no challenges here yet, so none are held
+            throw e;
+          }
+          const ids = hosted.map((c) => c.id);
+          const people = ids.length ? await rows(() => supabase.from("challenge_members").select("challenge_id, person_id, status").in("challenge_id", ids), "challenge_id") : [];
+          return {
+            hosting: hosted.map((c) => ({
+              id: c.id, name: c.name || "", kind: c.kind, target: c.target || "", goal: c.goal, firstDay: c.starts_on, lastDay: c.ends_on, madeAt: c.created_at ?? null,
+              people: people.filter((p) => p.challenge_id === c.id && p.person_id !== id).map((p) => ({ person: p.person_id, status: p.status })),
+            })),
+            myPlaces: mine.map((m) => ({ challenge: m.challenge_id, status: m.status, count: m.progress, finishedAt: m.finished_at ?? null })),
+          };
+        }),
+        // The public profile link, if it's on: the handle and the copy strangers see.
+        part("publicProfile", async () => {
+          const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched, updated_at").eq("owner_id", id).maybeSingle();
+          if (error) throw error;
+          return data ? { on: true, link: publicLink(data.handle), ...data } : { on: false };
         }),
         part("moviesAdded", async () =>
           (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),
