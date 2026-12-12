@@ -21,6 +21,9 @@ import { SORTS, filtersFor, sortFor, sortList, filterCounts, applyFilter, findIn
   genreCounts, byGenre, surprise, needStars, dateText, lengthText } from "../../logic/library.js";
 
 const FIND_FROM = 12; // the find box and filters show once a list has this many movies
+// The tab drawn last time, so the phone's Series button only slides when you switch tabs,
+// not on every redraw (typing in the find box, sorting).
+let drawnTab = null;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 // What you're looking at: the list, its order, the filter and the find text.
@@ -119,6 +122,8 @@ export function libraryView(ctx) {
         <div class="grid cards lib-start">${starters.map((r) => card(ctx, r.movie, `<span>${esc(String(r.movie.year || ""))}</span>`, { quick: "mark" })).join("")}</div>` : ""}`;
   const hrs = narrowed ? hoursOf(list) : 0;
 
+  const slid = drawnTab !== null && drawnTab !== tab;
+  drawnTab = tab;
   return `<section class="lbar">
     <h1 class="lib-t">Library</h1>
     <div class="seg" role="tablist" aria-label="Your lists">
@@ -132,7 +137,7 @@ export function libraryView(ctx) {
     </div>` : ""}
     ${tab === "watched" && all.length ? diaryLink() : ""}
     ${tab === "watched" && all.length >= 3 ? tiersLink("btn") : ""}
-    ${seriesButton(ctx)}
+    ${seriesButton(ctx, tab, slid)}
     ${tonightButton(ui)}
   </section>
   ${tonightView(ctx)}
