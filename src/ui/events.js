@@ -205,7 +205,7 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
     },
     "starter-open": () => {
       const cur = store.state.me.starter || {};
-      Object.assign(ui, { starter: { love: [...(cur.love || [])], skip: [...(cur.skip || [])], era: cur.era || "any" }, sheet: null });
+      Object.assign(ui, { starter: { love: [...(cur.love || [])], skip: [...(cur.skip || [])], era: cur.era || "any" }, sheet: null, settings: false });
       render();
     },
     "starter-save": () => {
@@ -332,7 +332,16 @@ export function bindEvents({ store, ui, render, toast, markey, getCtx }) {
       return;
     }
     if (d.open !== undefined) { ev.preventDefault(); open(d.open, t); return; }
-    if (d.status !== undefined) { setStatus(d.id, d.status); return; }
+    if (d.status !== undefined) {
+      // Tapping a lit button un-does it: Marked unmarks at once; Watched asks first, because
+      // it also wipes the rating and review (the box is in ui/sheet.js).
+      const now = store.state.me.entries[d.id]?.s;
+      if (d.status && d.status === now) {
+        if (d.status === "watched") { ui.removeAsk = d.id; render(); } else setStatus(d.id, "");
+        return;
+      }
+      setStatus(d.id, d.status); return;
+    }
     // One tap on the quick start: Loved it / Liked it / Not for me, saved as 5, 4 or 2 stars.
     // Tapping the lit button again takes the movie back off your Watched list.
     if (d.quick !== undefined) {

@@ -26,7 +26,8 @@ function press(window, key, { on = window.document.body, ...more } = {}) {
   on.dispatchEvent(ev);
   return ev;
 }
-const marked = (doc) => doc.querySelector('#sheet [data-status="want"]')?.getAttribute("aria-pressed");
+// null once the movie is Watched: the Mark button is hidden then.
+const marked = (doc) => doc.querySelector('#sheet .status [data-status="want"]')?.getAttribute("aria-pressed") ?? null;
 
 test("which key presses count as shortcuts", () => {
   const on = (tag) => ({ closest: (sel) => (sel.split(", ").includes(tag) ? {} : null) });
@@ -128,7 +129,7 @@ test("shortcuts stay quiet while typing a review, and M never wipes a rating", a
   assert.equal(slash.defaultPrevented, false, "a / in a review is just a /");
   assert.notEqual(window.location.hash, "#search", "typing / in a review doesn't jump to Search");
   assert.ok(doc.querySelector("#sheet .sheet"), "the movie stays open");
-  assert.equal(marked(doc), "false", "typing m in a review doesn't Mark the movie");
+  assert.equal(marked(doc), null, "typing m in a review doesn't Mark the movie (and Mark is hidden on a watched one)");
   assert.equal(doc.querySelector('#sheet [data-status="watched"]').getAttribute("aria-pressed"), "true");
 
   // Outside the box, M on a watched movie changes nothing: Marking it would drop the rating.

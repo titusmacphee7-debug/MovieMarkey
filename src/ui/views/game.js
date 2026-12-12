@@ -249,7 +249,7 @@ export function gameView(ctx, now = Date.now()) {
 // The card on Home that leads to the game. One line of state: not started, halfway, done.
 export function gameCard(ctx, now = Date.now()) {
   const game = todayGame(ctx, now);
-  if (!game.answer) return "";
+  if (!game.answer || game.over) return ""; // done for today: the card goes, the game stays at #game
   const streak = gameStats(getGame(), game.day).streak;
   const text = game.won ? `Solved in ${game.guesses.length} of ${MAX_GUESSES}. A new movie arrives at midnight.`
     : game.lost ? "Today's movie got away. A new one arrives at midnight."

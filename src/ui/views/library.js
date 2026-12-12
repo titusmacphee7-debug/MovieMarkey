@@ -99,12 +99,6 @@ export function libraryView(ctx) {
   // Every card in Marked would say "Marked", so only Watched gets a badge (your stars).
   const badge = (m) => (tab === "watched" ? ctx.badge(m.id) : "");
 
-  // The numbers beside Sort: hours and your average on Watched, hours waiting on Marked.
-  const stats = tab === "watched"
-    ? [taste.hours ? `${plural(taste.hours, "hour")} watched` : "", taste.ratedCount ? `Average ★ ${taste.avg.toFixed(1)}` : ""]
-    : [hoursOf(all) ? `About ${plural(hoursOf(all), "hour")} to watch` : ""];
-  const meta = stats.filter(Boolean).join(" · ");
-
   const empty = tab === "watched"
     ? `Nothing here yet. Open any movie and tap <b>Watched</b>.`
     : `Nothing marked yet. Open any movie and tap <b>Mark it</b>.`;
@@ -132,7 +126,6 @@ export function libraryView(ctx) {
       <button role="tab" id="lib-tab-want" aria-controls="lib-panel" aria-selected="${tab === "want"}" tabindex="${tab === "want" ? 0 : -1}" data-lib="want">Marked <b>${taste.wantCount}</b></button>
     </div>
     ${all.length ? `<div class="ftools">
-      ${meta ? `<span class="meta">${meta}</span>` : ""}
       <label class="sr" for="lib-sort">Sort your ${name} list</label>
       <select id="lib-sort">${Object.entries(SORTS[tab])
         .map(([k, v]) => `<option value="${k}" ${k === sort ? "selected" : ""}>${v}</option>`).join("")}</select>

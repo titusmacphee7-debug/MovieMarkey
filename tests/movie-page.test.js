@@ -90,23 +90,35 @@ test("the movie page: runtime, tab name, the director's page, and the genre link
   window.close();
 });
 
-test("removing a rated movie asks once more; the rating gets a word", async () => {
+test("tapping the lit Watched button asks, and only Confirm removes (rating goes too)", async () => {
   const { window, doc, errors } = await page(watched(5, "Why so serious."));
   doc.querySelector(`[data-open="${DARK_KNIGHT}"]`).click();
   await wait(50);
   assert.match(doc.querySelector("#sheet .star-n").textContent, /5 \/ 5 · Loved it/);
-  assert.equal(doc.querySelector('#sheet [data-rate="5"]').getAttribute("aria-pressed"), "true");
-  assert.match(doc.querySelector("#sheet .when").textContent, /You watched this today/);
-
-  doc.querySelector('#sheet [data-sheet="remove"]').click();
+  assert.equal(doc.querySelector("#sheet .sh-links [data-status='']"), null, "the small Remove text is gone");
+  doc.querySelector('#sheet [data-status="watched"]').click();
   await wait(50);
-  assert.ok(doc.querySelector('#sheet [data-status="watched"][aria-pressed="true"]'), "still on the list after one tap");
-  const again = doc.querySelector('#sheet .link.warn[data-status=""]');
-  assert.match(again.textContent, /Tap again to remove. Your rating and review go too./);
-  again.click();
+  assert.ok(doc.querySelector('#sheet [data-status="watched"][aria-pressed="true"]'), "still watched after one tap");
+  assert.match(doc.querySelector("#sheet .rm-confirm").textContent, /also removes your rating and review/);
+  doc.querySelector('#sheet [data-sheet="remove-cancel"]').click();
   await wait(50);
-  assert.ok(doc.querySelector('#sheet [data-status="watched"][aria-pressed="false"]'), "gone after the second");
+  assert.equal(doc.querySelector("#sheet .rm-confirm"), null, "Keep it closes the box");
+  doc.querySelector('#sheet [data-status="watched"]').click();
+  await wait(50);
+  doc.querySelector('#sheet .rm-confirm [data-status=""]').click();
+  await wait(50);
+  assert.ok(doc.querySelector('#sheet [data-status="watched"][aria-pressed="false"]'), "gone after Confirm");
   assert.deepEqual(errors, []);
+  window.close();
+});
+
+test("a watched movie hides Mark it, and the Share link is gone from the bottom", async () => {
+  const { window, doc, errors } = await page(watched(4));
+  doc.querySelector(`[data-open="${DARK_KNIGHT}"]`).click();
+  await wait(50);
+  assert.equal(doc.querySelector('#sheet .status [data-status="want"]'), null, "no Mark button once watched");
+  assert.equal(doc.querySelector("#sheet .sh-links [data-sheet=share]"), null, "the old text link is gone");
+  assert.equal(doc.querySelector("#sheet .sheet").textContent.includes("Share this movie"), false, "no 'Share this movie' words on the page");
   window.close();
 });
 
