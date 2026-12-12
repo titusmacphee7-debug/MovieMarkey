@@ -8,6 +8,7 @@ import { validateTriggers } from "../v2/triggers.js";
 import { cleanWatch } from "../v2/tmdb.js";
 import { validatePerson, validateMovie, validateReview, validateRec, validateReply, validateDetails, validateNight, isSafeId, validRating, text as cleanText } from "../logic/validate.js";
 import { checkNight } from "../logic/nights.js";
+import { checkChallenge, validateChallenge, NAME_MAX } from "../logic/challenges.js";
 import { mergePending } from "./offline.js";
 
 const MAX_PEOPLE = 30;  // each person costs two live subscriptions; a page may hold 64
@@ -36,6 +37,8 @@ export function createStore(chooseAdapter) {
     tmdbIds: new Map(), // movieId -> its TMDB number, for the link on its card (v2 only)
     nights: [],         // movie nights I host or am invited to (v2 only)
     nightsOn: false,    // can movie nights be planned here? (only where the database has them)
+    challenges: [],     // challenges I'm in or invited to (v2 only, logic/challenges.js)
+    challengesOn: false, // can challenges be used here? (only once the database has them, 0013)
   };
   const listeners = new Set();
   // rev goes up with every change, so the screens can skip re-working-out things that
@@ -261,6 +264,13 @@ export function createStore(chooseAdapter) {
           emit();
         });
       }
+      if (adapter.watchChallenges) {
+        adapter.watchChallenges((rows) => {
+          state.challengesOn = Boolean(rows);
+          state.challenges = (rows || []).map(({ id, data }) => validateChallenge(data, id)).filter(Boolean);
+          emit();
+        });
+      }
     },
 
     names: (ids) => (adapter ? adapter.names(ids) : Promise.resolve({})),
@@ -393,6 +403,70 @@ export function createStore(chooseAdapter) {
       catch (e) { state.nights = before; problem(e); return false; }
     },
 
+    // ---- challenges (v2) ----
+    // Start one: what counts, how many, the first and last day, and which friends to
+    // invite. Returns "" when it's saved, or what went wrong in plain words.
+    //
+    // If you do this: send a refused challenge to problem() like other saves
+    // Then this happens: one refused challenge (a friend who just unfriended you) switches
+    // off ALL saving for the visit, because problem() reads a refusal as "you can't write".
+    async startChallenge({ kind, target, goal, start, end, name, invite }) {
+      if (!canChange() || !state.challengesOn) return "Challenges can't be saved right now.";
+      const friends = (state.me.friends || []).filter((id) => state.people.get(id)?.doc.friends?.includes(state.meId));
+      const list = [...new Set(invite || [])];
+      const cleanName = cleanText(String(name || ""), NAME_MAX).trim();
+      const wrong = checkChallenge({ kind, target, goal, start, end, invite: list, friends, name: cleanName });
+      if (wrong) return wrong;
+      const c = { id: crypto.randomUUID(), name: cleanName, kind, target: kind === "any" ? "" : target, goal, start, end, invite: list };
+      try {
+        await retryOnce(() => adapter.startChallenge(state.meId, c));
+        return "";
+      } catch (e) {
+        if (e?.code === "invalid_argument") return "That challenge couldn't be saved. Check everyone you picked is still your friend, or delete an old challenge first.";
+        return "That challenge didn't save. Check your connection and try again.";
+      }
+    },
+    async joinChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId)) return false;
+      const before = state.challenges;
+      // Shown straight away; put back if the save fails.
+      state.challenges = before.map((c) => (c.id !== challengeId ? c : { ...c, members: c.members.map((m) => (m.person === state.meId ? { ...m, status: "joined" } : m)) }));
+      emit();
+      try { await retryOnce(() => adapter.joinChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    // Saying no to an invite, or leaving one you joined. The host deletes instead.
+    async leaveChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId && c.host !== state.meId)) return false;
+      const before = state.challenges;
+      state.challenges = before.filter((c) => c.id !== challengeId);
+      emit();
+      try { await retryOnce(() => adapter.leaveChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    async deleteChallenge(challengeId) {
+      if (!canChange() || !state.challenges.some((c) => c.id === challengeId && c.host === state.meId)) return false;
+      const before = state.challenges;
+      state.challenges = before.filter((c) => c.id !== challengeId);
+      emit();
+      try { await retryOnce(() => adapter.deleteChallenge(state.meId, challengeId)); return true; }
+      catch { state.challenges = before; emit(); return false; }
+    },
+    // My count in a challenge, so people who can't see my movies (a friend's friend in the
+    // same challenge) still see where I am. ui/challenges.js calls this when it changes.
+    async reportChallenge(challengeId, { progress, finishedAt }) {
+      const c = state.challenges.find((x) => x.id === challengeId);
+      const mine = c?.members.find((m) => m.person === state.meId);
+      if (!canChange() || mine?.status !== "joined" || !Number.isInteger(progress) || progress < 0) return false;
+      const p = Math.min(progress, 100);
+      const at = typeof finishedAt === "number" && finishedAt > 0 ? finishedAt : null;
+      try { await adapter.reportChallenge(state.meId, challengeId, { progress: p, finishedAt: at }); }
+      catch { return false; }
+      state.challenges = state.challenges.map((x) => (x.id !== challengeId ? x : { ...x, members: x.members.map((m) => (m.person === state.meId ? { ...m, progress: p, finishedAt: at } : m)) }));
+      emit();
+      return true;
+    },
+
     async addMovie(raw) {
       const movie = validateMovie(raw);
       if (!movie || !canChange()) return false;
@@ -450,6 +524,7 @@ export function createStore(chooseAdapter) {
       state.me = emptyMe();
       state.myReviews = {};
       state.nights = [];
+      state.challenges = [];
       emit();
       return true;
     },

@@ -16,6 +16,7 @@ import { qrSvg } from "../../logic/qr.js";
 import { friendProfile } from "./friend-profile.js";
 import { nightsSection } from "../nights.js";
 import { groupSection } from "../group-pick.js";
+import { challengesStrip } from "./challenges.js";
 
 const FEED_FIRST = 6;   // lines of Lately before "Show more"
 const FIRST_PEOPLE = 6; // people listed under Add friends before "Show all"
@@ -40,6 +41,7 @@ export function friendsView(ctx) {
     ${invitedCard(ctx)}
     ${requests(ctx)}
     ${nightsSection(ctx)}
+    ${challengesStrip(ctx)}
     ${groupSection(ctx)}
     ${none ? invite(ctx) : ""}
     ${activity(ctx)}
