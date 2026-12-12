@@ -1,11 +1,12 @@
 // Popcorn confetti for the big moments: a 5-star rating, finishing onboarding,
 // becoming friends, a 90%+ taste match. Drawn on a canvas; removed when done.
+// stars: true mixes in gold stars, for finishing a whole series (ui/series-party.js).
 import { motionOff } from "./prefs.js";
 import { play } from "./sound.js";
 
 let running = false;
 
-export function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count = 36 } = {}) {
+export function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.6, count = 36, stars = false } = {}) {
   play("pop");
   if (motionOff() || running) return;
   running = true;
@@ -29,7 +30,27 @@ export function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.
     spin: Math.random() * 6,
     turn: (Math.random() - 0.5) * 0.3,
     butter: Math.random() < 0.35, // some pieces are buttery yellow
+    star: stars && Math.random() < 0.55,
   }));
+  // The gold of the current theme, read once (canvas can't use CSS variables directly).
+  const gold = getComputedStyle(document.documentElement).getPropertyValue("--gold").trim() || "#ffd23f";
+
+  // A five-pointed gold star.
+  function star(p) {
+    g.save();
+    g.translate(p.x, p.y);
+    g.rotate(p.spin);
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? p.r * 0.5 : p.r * 1.3;
+      const a = (Math.PI / 5) * i - Math.PI / 2;
+      g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fillStyle = gold;
+    g.fill();
+    g.restore();
+  }
 
   // One popcorn piece: three overlapping puffs with a little shadow.
   function kernel(p) {
@@ -54,7 +75,7 @@ export function popcorn({ x = window.innerWidth / 2, y = window.innerHeight * 0.
       p.x += p.vx;
       p.y += p.vy;
       p.spin += p.turn;
-      kernel(p);
+      if (p.star) star(p); else kernel(p);
     }
     if (t < 1600) requestAnimationFrame(frame);
     else { c.remove(); running = false; }

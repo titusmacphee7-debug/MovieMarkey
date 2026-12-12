@@ -9,6 +9,7 @@
 // Then this happens: a badge nobody can ever earn. Check the catalog counts first.
 import { GENRES } from "../data/genres.js";
 import { decadeOf } from "./catalog.js";
+import { seriesAchievements, seriesCounts } from "./series-badges.js";
 
 export const TIERS = ["bronze", "silver", "gold", "platinum", "diamond"];
 
@@ -23,6 +24,7 @@ export const GROUPS = [
   ["habits", "Habits", "🍿"],
   ["social", "Friends and profile", "🤝"],
   ["challenges", "Challenges", "🏆"],
+  ["series", "Series finished", "🏆"],
 ];
 
 const defs = [];
@@ -132,6 +134,8 @@ ladder("challenges", "challenges-done", (s) => s.challengesDone, "challenges", [
   (n) => `Finish ${n === 1 ? "a challenge" : `${n} challenges`}`);
 ladder("challenges", "challenges-won", (s) => s.challengesWon, "wins", [[1, "Front Runner"], [3, "Champion"], [5, "Undisputed"]],
   (n) => `Be first to finish ${n === 1 ? "a challenge" : `${n} challenges`} against friends`);
+// ---- Series finished: one goofy badge per series (logic/series-badges.js) ----
+defs.push(...seriesAchievements());
 
 export const ACHIEVEMENTS = Object.freeze(defs);
 export const ACHIEVEMENT_IDS = new Set(defs.map((d) => d.id));
@@ -209,6 +213,7 @@ export function achievementStats(me, moviesById, { reviews = 0, friends = [], ch
     showcase: (profile.showcase || []).length,
     challengesDone: challenges.done || 0,
     challengesWon: challenges.won || 0,
+    series: seriesCounts(me?.entries || {}),
   };
 }
 
