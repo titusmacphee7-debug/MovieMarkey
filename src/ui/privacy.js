@@ -24,6 +24,7 @@ export function privacyView(ui, web = false) {
       ${web ? "<li>Your name, photo and email from Google, so friends know who you are and you can sign in</li>" : ""}
       ${web ? "<li>Your lists: each list's name, when you made it, and which movies are on it (with when each was added)</li>" : ""}
       ${web ? "<li>Movie nights: the movie, the day and time, your note, which friends you invited and their answers (Going or Can't make it), and what's written in the night's chat</li>" : ""}
+      ${web ? "<li>Challenges: what counts (a genre, decade or series), how many movies, the first and last day and the name, which friends you invited and whether they joined, and each person's count and when they finished</li>" : ""}
       ${web ? "<li>Roku TVs you link: a scrambled copy of each TV's key, and when it was linked and last used</li>" : ""}
     </ul>
     <h3>Shared, not tied to you</h3>
@@ -50,6 +51,7 @@ export function privacyView(ui, web = false) {
       <li>Your reviews only show to friends who've watched that movie too. The database itself enforces this, so nobody can dig around it.</li>
       <li>Your lists show to your friends, and to nobody else.</li>
       <li>A movie night, its guest list and its chat show only to the host and the friends invited to it. Nights you host are erased a day after they happen, the next time you open MovieMarkey.</li>
+      <li>A challenge and its leaderboard show only to its host and the friends invited to it. Your count there comes from the movies you mark Watched while it runs. Leaving one takes you off its leaderboard, and the host can delete it for everyone.</li>
       <li>Nothing is sent to any AI.</li>
       <li>Your browser loads posters from TMDB, so TMDB sees your IP address.</li>
       <li>MovieMarkey's owner can see everything stored here, like any website owner. Full details: <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</li>` : `<li>Friends (people you've both added) see your taste page (what you write there too), your badges, your ratings, what you've watched and your diary (the days you watched and rewatched). Everyone else on the page sees your name, so they can add you.</li>

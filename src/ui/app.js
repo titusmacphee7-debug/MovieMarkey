@@ -59,6 +59,8 @@ import { registerOffline } from "../store/offline.js";
 import { statsView } from "./views/stats.js";
 import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
+import { challengesView } from "./views/challenges.js"; // challenges with friends (#challenges, NOD-442)
+import { bindChallenges, syncChallenges } from "./challenges.js";
 import { bindShareCard } from "./share-card-events.js";
 import { listView } from "./views/list.js"; // one custom list (#list/<id>), NOD-393
 import { bindLists } from "./lists.js";
@@ -78,6 +80,8 @@ VIEWS.list = listView; // a custom list: your lists live on Taste
 NAV_TAB.list = "taste";
 VIEWS.diary = diaryView; // #diary: every watch by month, rewatches too. Lives under Library
 NAV_TAB.diary = "library";
+VIEWS.challenges = challengesView; // #challenges: opened from the Friends tab, so Friends stays lit
+NAV_TAB.challenges = "friends";
 
 const store = createStore(chooseAdapter);
 
@@ -206,7 +210,8 @@ function draw() {
   // Names for friends, and for anyone in a movie night with me (a host's other guests
   // might not be my friends).
   const inNights = state.nights.flatMap((n) => [n.host, ...n.invites.map((i) => i.person)]);
-  lookUpNames([...new Set([...state.people.keys(), ...inNights])].filter((id) => id !== state.meId));
+  const inChallenges = state.challenges.flatMap((c) => [c.host, ...c.members.map((m) => m.person)]); // the same for challenges
+  lookUpNames([...new Set([...state.people.keys(), ...inNights, ...inChallenges])].filter((id) => id !== state.meId));
   ui.ai.picks = state.me.picks?.items || [];
 
   $("#mode").textContent = state.mode === "local" ? "Saved on this device only" : state.mode === "offline" ? "Offline copy" : state.mode === "loading" ? "Loading…" : "";
@@ -219,14 +224,16 @@ function draw() {
   badge.textContent = String(ctx.inbox.length);
   badge.setAttribute("aria-label", `${ctx.inbox.length} new in your inbox`); // read out as more than a bare number
   const fbadge = $("#friends-badge");
-  // Friend requests plus movie night invites you haven't answered.
+  // Friend requests plus movie night and challenge invites you haven't answered.
   const nightsWaiting = waitingOnMe(state.nights, state.meId);
-  const waiting = ctx.rel.incoming.length + nightsWaiting;
+  const challengesWaiting = ctx.challenges.invites.length;
+  const waiting = ctx.rel.incoming.length + nightsWaiting + challengesWaiting;
   fbadge.hidden = !waiting;
   fbadge.textContent = String(waiting);
   fbadge.setAttribute("aria-label", [
     ctx.rel.incoming.length ? `${ctx.rel.incoming.length} friend request${ctx.rel.incoming.length === 1 ? "" : "s"}` : "",
     nightsWaiting ? `${nightsWaiting} movie night invite${nightsWaiting === 1 ? "" : "s"}` : "",
+    challengesWaiting ? `${challengesWaiting} challenge invite${challengesWaiting === 1 ? "" : "s"}` : "",
   ].filter(Boolean).join(", "));
 
   let main;
@@ -278,6 +285,7 @@ function draw() {
   syncBack(() => panelOpen(ui)); // the phone's Back button closes an open panel (ui/closing.js)
   if (store.state.platform === "web") watchPosters();
   checkAchievements({ store, ctx, toast });
+  syncChallenges({ store, ctx, toast }); // keeps your count in each challenge up to date (ui/challenges.js)
   // One-shot effects: shown in this draw only.
   ui.pop = null;
   ui.flip = null;
@@ -378,6 +386,7 @@ bindStats({ ui, render });
 bindShareCard({ ui, render, toast, getCtx });
 bindReactions({ store, toast });
 bindDiary({ store, ui, render, toast, getCtx });
+bindChallenges({ store, ui, render, toast, getCtx });
 window.addEventListener("hashchange", route);
 // Search draws differently on a phone-sized screen (ui/dom.js isPhone), so redraw when the
 // screen crosses that width: turning a tablet, or dragging a window narrower.
