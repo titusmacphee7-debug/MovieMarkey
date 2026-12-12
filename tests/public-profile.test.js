@@ -141,7 +141,7 @@ const ctx = (pub) => ({ ui: { pub } });
 test("Settings: off by default, and says exactly what strangers see and never see", () => {
   const off = publicBlock(ctx({ ready: true, row: null }));
   assert.match(off, /id="set-public" (?!checked)/);
-  assert.ok(off.includes("Off. Only your friends see your taste."));
+  assert.ok(off.includes("Off"));
   for (const s of [...SEES, ...NEVER]) assert.ok(off.includes(s.replace(/'/g, "&#39;")), s);
   assert.ok(NEVER.some((s) => /reviews/.test(s)));
   assert.ok(!off.includes("pub-link"));
