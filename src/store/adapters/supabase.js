@@ -478,6 +478,15 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
       fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error);
     },
 
+    // ---- feedback (migration 0016) ----
+    // Goes to the MovieMarkey team. The database allows 5 a day; past that it says
+    // "feedback_limit", which comes back as { code: "limit" }.
+    async sendFeedback(id, { stars, text }) {
+      const { error } = await supabase.from("feedback").insert({ person_id: id, stars, text, app_version: "web" });
+      if (error && /feedback_limit/.test(error.message || "")) throw { code: "limit" };
+      fail(error);
+    },
+
     // Your sign-in account itself is deleted separately (Supabase auth), which also
     // cascades to everything here.
     async deleteAllMine(id) {
@@ -502,6 +511,8 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
         if (!noTable(error)) fail(error);
       }
       fail((await supabase.from("public_profiles").delete().eq("owner_id", id)).error); // the public link stops working
+      // Feedback you sent the team. Before 0016 is applied there's none to erase.
+      { const { error } = await supabase.from("feedback").delete().eq("person_id", id); if (!noTable(error)) fail(error); }
       fail((await supabase.from("people").update({ doc: {} }).eq("id", id)).error);
       for (const l of links) await supabase.from("friendships").delete().eq("requester", l.requester).eq("addressee", l.addressee);
       links = [];
@@ -627,6 +638,16 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
           const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched, updated_at").eq("owner_id", id).maybeSingle();
           if (error) throw error;
           return data ? { on: true, link: publicLink(data.handle), ...data } : { on: false };
+        }),
+        // Feedback you sent the MovieMarkey team: the stars, what you wrote, and when.
+        part("feedbackSent", async () => {
+          try {
+            return (await rows(() => supabase.from("feedback").select("id, stars, text, created_at").eq("person_id", id), "id"))
+              .map((f) => ({ stars: f.stars, text: f.text || "", at: f.created_at }));
+          } catch (e) {
+            if (noTable(e)) return []; // no feedback table here yet, so none is held
+            throw e;
+          }
         }),
         part("moviesAdded", async () =>
           (await rows(() => supabase.from("movies").select("id, doc").eq("added_by", id), "id")).map((r) => r.doc ?? { id: r.id })),

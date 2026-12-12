@@ -12,6 +12,7 @@ import { validateList, checkName, cleanName, listsOf, MAX_LISTS, MAX_MOVIES } fr
 import { checkChallenge, validateChallenge, NAME_MAX } from "../logic/challenges.js";
 import { mergePending } from "./offline.js";
 import { validateReaction, kindOf, tapResult, myReaction } from "../logic/reactions.js";
+import { validFeedback } from "../logic/feedback.js";
 import { rerate, forget, dayOf, setWatchDay, addRewatch, setWatchStars, removeRewatch, newRewatchId } from "../logic/diary.js";
 
 // The diary's changes (logic/diary.js), by name, for store.diaryEdit().
@@ -701,6 +702,16 @@ export function createStore(chooseAdapter) {
     async removePublic() {
       if (!canChange() || !adapter?.deletePublic) return { ok: false, code: "unavailable" };
       try { await adapter.deletePublic(state.meId); return { ok: true }; } catch (e) { return { ok: false, code: e?.code || "unavailable" }; }
+    },
+
+    // Feedback for the MovieMarkey team (NOD-458), website only. Answers { ok, code }:
+    // code "limit" = 5 already sent today, "invalid" = no stars picked.
+    canFeedback: () => Boolean(adapter?.sendFeedback) && state.platform === "web",
+    async sendFeedback(raw) {
+      const fb = validFeedback(raw);
+      if (!fb) return { ok: false, code: "invalid" };
+      if (!canChange() || !adapter?.sendFeedback || !state.meId) return { ok: false, code: "unavailable" };
+      try { await adapter.sendFeedback(state.meId, fb); return { ok: true }; } catch (e) { return { ok: false, code: e?.code === "limit" ? "limit" : "unavailable" }; }
     },
 
     // Import from Letterboxd (logic/letterboxd.js made the plan; this saves it).
