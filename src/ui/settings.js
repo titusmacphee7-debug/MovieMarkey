@@ -94,6 +94,8 @@ export function settingsView(ctx) {
     ${section("picks", "Your picks", "", `
       ${row("Taste starter", ctx.state.me.starter ? `Loves: ${esc((ctx.state.me.starter.love || []).join(", ") || "none")}. Skips: ${esc((ctx.state.me.starter.skip || []).join(", ") || "none")}.` : "",
         `<button class="btn sm" data-action="starter-open">${ctx.state.me.starter ? "Edit my taste starter" : "Start my taste starter"}</button>`)}
+      ${row("Markey's tutorial", "The one-minute practice run new accounts start with. Nothing in it is saved.",
+        `<button class="btn sm" data-action="tutorial-open">Replay the tutorial</button>`)}
       ${row("Exclude", "", `
         <input id="exclude-input" list="exclude-list" autocomplete="off" placeholder="Actor, director, genre or movie">
         <datalist id="exclude-list"></datalist>
