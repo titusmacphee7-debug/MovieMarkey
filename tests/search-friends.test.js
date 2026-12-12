@@ -7,6 +7,7 @@ import { JSDOM, VirtualConsole } from "jsdom";
 import { takeFriend, invitedBy } from "../src/v2/friend-link.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(50); return ok(); }; // poll: GitHub's machines are slow
 const NAMES = { u_me: "Titus", u_a: "Sam Rivera", u_b: "Jordan Lee", u_f: "Ava Chen" };
 
 function fakeClaude() {
@@ -69,8 +70,9 @@ test("Search: an empty box shows Home-style rows, not every movie", async () => 
 test("Search: typing shows a Top result spotlight, Home-style cards, and Show more", async () => {
   const { window, doc, errors } = await page();
   window.location.hash = "#search";
-  await wait(120);
+  await until(() => doc.querySelector("#q"));
   await type(window, doc.querySelector("#q"), "Alien");
+  await until(() => doc.querySelector("#view .hero.compact"));
   const top = doc.querySelector("#view .hero.compact");
   assert.ok(top, "a title match gets the spotlight");
   assert.match(top.textContent, /Top result/);
@@ -94,7 +96,7 @@ test("Search: typing shows a Top result spotlight, Home-style cards, and Show mo
 test("Friends: Accept all, and a box to find people", async () => {
   const { window, doc, errors } = await page();
   window.location.hash = "#friends";
-  await wait(150);
+  await until(() => doc.querySelector('[data-action="friend-accept-all"]'));
   const all = doc.querySelector('[data-action="friend-accept-all"]');
   assert.ok(all, "2+ requests get an Accept all button");
   assert.match(all.textContent, /2/);

@@ -9,6 +9,7 @@ import { GENRES } from "../src/data/genres.js";
 import { nextMilestone, yearCompare, records, blindSpots } from "../src/logic/taste-extras.js";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const until = async (ok) => { for (let i = 0; i < 60 && !ok(); i++) await wait(50); return ok(); }; // poll: GitHub's machines are slow
 
 test("taste extras: the next milestone", () => {
   assert.deepEqual(nextMilestone(0), { goal: 5, left: 5 });
@@ -84,6 +85,7 @@ function entries() {
 
 test("Taste page: progress line, records, and shortcuts into the Library", async () => {
   const { window, doc, errors } = await page("#taste", entries(), { [CATALOG[100].id]: 1 });
+  await until(() => doc.querySelector(".taste-progress"));
   assert.match(doc.querySelector(".taste-progress").textContent, /20 movies to go until 50 watched/);
   const recs = [...doc.querySelectorAll(".recs li")];
   assert.ok(recs.length >= 4, "the records panel lists longest, shortest, oldest, newest");
@@ -95,7 +97,7 @@ test("Taste page: progress line, records, and shortcuts into the Library", async
   const go = doc.querySelector(".bl-go[data-genre]");
   const genre = go.dataset.genre;
   go.click();
-  await wait(150);
+  await until(() => doc.querySelector("#lib-genre")?.value === genre);
   assert.equal(window.location.hash, "#library");
   assert.equal(doc.querySelector("#lib-genre").value, genre);
   const shown = [...doc.querySelectorAll("#lib-panel .grid.cards .poster")].map((p) => p.dataset.open);
@@ -104,7 +106,7 @@ test("Taste page: progress line, records, and shortcuts into the Library", async
 
   // Clear puts everything back.
   doc.querySelector(".lib-clear").click();
-  await wait(100);
+  await until(() => doc.querySelectorAll("#lib-panel .grid.cards .card").length === 30);
   assert.equal(doc.querySelectorAll("#lib-panel .grid.cards .card").length, 30);
   assert.deepEqual(errors, []);
   window.close();
