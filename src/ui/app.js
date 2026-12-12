@@ -46,6 +46,8 @@ import { personView } from "./views/person.js";
 import { bindPerson, openPerson } from "./person-events.js";
 import { seriesView } from "./views/series.js";
 import { bindSeries } from "./series-events.js";
+import { marathonView } from "./views/marathon.js"; // the marathon planner (#marathon), opened from the Series pages
+import { bindMarathon } from "./marathon-events.js";
 import { bindSwipe } from "./swipe-events.js";
 import { gameView } from "./views/game.js"; // "Guess the movie", the daily game (#game)
 import { bindGame } from "./game-events.js";
@@ -58,11 +60,11 @@ import { bindStats } from "./stats-events.js";
 import { shareCardView } from "./views/share-card.js";
 import { bindShareCard } from "./share-card-events.js";
 
-// series, game, person and stats aren't in the tab bar: they open from links on other screens.
-const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView };
+// series, game, person, stats, marathon, share and tiers aren't in the tab bar: they open from links on other screens.
+const VIEWS = { home: homeView, search: searchView, library: libraryView, friends: friendsView, taste: meView, series: seriesView, game: gameView, person: personView, tiers: tiersView, marathon: marathonView };
 VIEWS.stats = statsView; // #stats: opened from the Taste tab, so Taste stays lit in the tab bar (NAV_TAB)
-// Pages that light up another tab in the tab bar: Stats lives under Taste, Series under Library.
-const NAV_TAB = { stats: "taste", series: "library" };
+// Pages that light up another tab in the tab bar: Stats lives under Taste, Series and Marathon under Library.
+const NAV_TAB = { stats: "taste", series: "library", marathon: "library" };
 VIEWS.share = shareCardView; // #share: the share card (NOD-435), also opened from Taste
 NAV_TAB.share = "taste";
 NAV_TAB.tiers = "taste"; // the tier list maker opens from Taste too
@@ -355,6 +357,7 @@ bindBell({ store, ui, render, getCtx }); // the notification bell in the header 
 bindBracket({ store, ui, render, getCtx });
 bindPerson({ store, ui, render, toast, getCtx });
 bindSeries({ store, ui, render, toast, getCtx }); // before the hashchange line below: it reads which series the address names
+bindMarathon({ ui, render, toast, getCtx }); // the same, for the marathon planner
 bindSwipe({ store, ui, render, toast, getCtx }); // swipe mode, at #swipe (ui/swipe-events.js)
 bindGame({ store, ui, render, toast, getCtx });
 bindLetterboxd({ store, ui, render, toast, getCtx }); // Import from Letterboxd: its own full screen (ui/letterboxd.js)
