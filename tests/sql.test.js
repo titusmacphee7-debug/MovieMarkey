@@ -165,10 +165,7 @@ test("accepting a request can't swap who sent it (no forced friendships)", async
 
 test("signed-out visitors can't read or write anything", async () => {
   const db = await setup();
-  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments", "lists", "list_movies"]) {
-});
-
-  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments", "challenges", "challenge_members"]) {
+  for (const table of ["profiles", "people", "friendships", "reviews", "recs", "movies", "details", "markey_usage", "movie_nights", "movie_night_invites", "movie_night_comments", "lists", "list_movies", "challenges", "challenge_members", "reactions", "public_profiles"]) {
     await fails(as(db, null, `select * from ${table}`, [], "anon"));
   }
   await fails(as(db, null, "insert into movies (id, doc) values ('x-2000', '{}')", [], "anon"));

@@ -391,7 +391,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
     async removeFromList(id, listId, movieId) {
       fail((await supabase.from("list_movies").delete().eq("list_id", listId).eq("movie_id", movieId)).error);
       refreshLists();
-      }
+    },
     // ---- challenges (migration 0013) ----
     // Like movie nights: the database only hands over challenges I'm in, so whatever comes
     // back is mine to see. cb(null) means challenges can't be read here at all (the
@@ -598,7 +598,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
             id: listId, name: l.name, madeAt: l.at ? new Date(l.at).toISOString() : null,
             movies: l.movies.slice().sort((a, b) => a.at - b.at).map((m) => ({ movieId: m.id, addedAt: m.at ? new Date(m.at).toISOString() : null })),
           }));
-      }
+        }),
         // Challenges I host (with who's in them), and my place in every challenge I'm in:
         // my answer, my count and when I finished.
         part("challenges", async () => {
@@ -621,7 +621,7 @@ export function createSupabaseAdapter(supabase, { extraIds = [] } = {}) {
             })),
             myPlaces: mine.map((m) => ({ challenge: m.challenge_id, status: m.status, count: m.progress, finishedAt: m.finished_at ?? null })),
           };
-      }
+        }),
         // The public profile link, if it's on: the handle and the copy strangers see.
         part("publicProfile", async () => {
           const { data, error } = await supabase.from("public_profiles").select("handle, favs, genres, badges, accent, watched, updated_at").eq("owner_id", id).maybeSingle();

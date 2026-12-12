@@ -545,7 +545,7 @@ export function createStore(chooseAdapter) {
         await retryOnce(() => (on ? adapter.addToList(state.meId, listId, movieId) : adapter.removeFromList(state.meId, listId, movieId)));
         return true;
       } catch (e) { state.lists = before; problem(e); return false; }
-      }
+    },
     // ---- challenges (v2) ----
     // Start one: what counts, how many, the first and last day, and which friends to
     // invite. Returns "" when it's saved, or what went wrong in plain words.

@@ -183,12 +183,16 @@ export const ICONS = {
   showcase: `<path d="M7 3.5h10V9a5 5 0 0 1-10 0zM7 5.5H4V7a3.5 3.5 0 0 0 3.5 3.5M17 5.5h3V7a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5"/>`,
 };
 ICONS.trophy = ICONS.showcase;
+ICONS["challenges-done"] = ICONS.trophy; // finishing a challenge (NOD-442)
+ICONS["challenges-won"] = ICONS.trophy;
+ICONS.series = ICONS.trophy; // a finished series (NOD-449)
 
 // "hours-24" -> "hours", "genre-sci-fi-5" -> "sci-fi", "decade-1980s-10" -> "decade".
 export function iconKey(a = {}) {
   if (a.icon) return a.icon;
   const fam = String(a.id || "").replace(/-\d+$/, "");
   if (fam.startsWith("genre-")) return fam.slice(6);
+  if (fam.startsWith("series-")) return "series";
   if (/^decade-\d{4}s$/.test(fam)) return "decade";
   return fam;
 }
